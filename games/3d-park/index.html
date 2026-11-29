@@ -7,7 +7,7 @@
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#05010f;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
   #app{position:fixed;inset:0;}
-  canvas{display:block;}
+  canvas{display:block;touch-action:none;}
   /* 准星 */
   #cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;
     background:rgba(255,255,255,.85);box-shadow:0 0 8px rgba(255,220,150,.9);pointer-events:none;z-index:9;display:none;}
@@ -32,6 +32,17 @@
     color:#1a0b2e;background:linear-gradient(90deg,#ffd27a,#ff8ad0,#8a9bff);box-shadow:0 0 30px rgba(255,150,220,.6);}
   #err{position:fixed;inset:0;display:none;place-items:center;z-index:30;color:#ffd0e6;background:rgba(10,0,20,.94);
     font-size:14px;line-height:1.7;padding:24px;text-align:center;white-space:pre-wrap;}
+
+  /* ---------- 移动端触屏 UI ---------- */
+  #joy{position:fixed;left:22px;bottom:26px;width:130px;height:130px;border-radius:50%;z-index:12;display:none;
+    background:radial-gradient(circle,rgba(255,255,255,.08),rgba(120,80,255,.14));border:2px solid rgba(180,160,255,.55);
+    box-shadow:0 0 26px rgba(120,80,255,.45);touch-action:none;}
+  #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#ffe9b0,#ff8ad0);box-shadow:0 0 18px rgba(255,150,220,.85);}
+  #rideBtn{position:fixed;right:22px;bottom:34px;z-index:12;display:none;padding:16px 24px;border-radius:40px;
+    font-size:17px;font-weight:800;color:#1a0b2e;border:none;touch-action:none;
+    background:linear-gradient(90deg,#ffd27a,#ff8ad0);box-shadow:0 0 28px rgba(255,140,210,.85);}
+  body.touch #joy{display:block;}
 </style>
 </head>
 <body>
@@ -46,7 +57,8 @@
   <div class="keys">W A S D 行走　·　鼠标 环视　·　走进设施按 <b>E</b> 乘坐 / 离开</div>
   <div class="go">点击进入游乐园</div>
 </div></div>
-<div id="err"></div>
+<div id="joy"><div id="joyKnob"></div></div>
+<button id="rideBtn">乘坐</button><div id="err"></div>
 
 <script type="importmap">
 {
@@ -275,6 +287,9 @@ markerRing(0,trackR,0x33e0ff);   // 小火车站(在轨道前)
 const EYE=1.65;
 const player={pos:new THREE.Vector3(0,0,22), yaw:0, pitch:0};
 const keys={};
+const joy={x:0,y:0,active:false};
+const isTouch = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window);
+if(isTouch) document.body.classList.add('touch');
 let riding=null, returnPos=new THREE.Vector3();
 
 // 乘坐设施定义
@@ -309,7 +324,7 @@ const startEl=document.getElementById('start');
 const crossEl=document.getElementById('cross');
 const promptEl=document.getElementById('prompt');
 renderer.domElement.addEventListener('click',function(){ if(!locked) renderer.domElement.requestPointerLock(); });
-startEl.addEventListener('click',function(){ renderer.domElement.requestPointerLock(); });
+startEl.addEventListener('click',function(){ if(isTouch){ locked=true; startEl.style.display='none'; crossEl.style.display='block'; } else { renderer.domElement.requestPointerLock(); } });
 document.addEventListener('pointerlockchange',function(){
   locked=(document.pointerLockElement===renderer.domElement);
   startEl.style.display=locked?'none':'grid';
@@ -330,26 +345,62 @@ addEventListener('keydown',function(e){
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup',function(e){ keys[e.code]=false; });
+// ---------- 移动端触屏操作 ----------
+const joyEl=document.getElementById('joy'), knobEl=document.getElementById('joyKnob'), rideBtn=document.getElementById('rideBtn');
+function setJoy(dx,dy){ const R=46; const d=Math.hypot(dx,dy); const k=d>R?R/d:1; dx*=k; dy*=k;
+  if(knobEl) knobEl.style.transform='translate('+dx+'px,'+dy+'px)';
+  joy.x=dx/R; joy.y=-dy/R; joy.active=true; }
+if(joyEl){
+  let jId=null, base={x:0,y:0};
+  joyEl.addEventListener('touchstart',function(e){ e.preventDefault(); const t=e.changedTouches[0]; jId=t.identifier;
+    const r=joyEl.getBoundingClientRect(); base={x:r.left+r.width/2,y:r.top+r.height/2}; setJoy(t.clientX-base.x,t.clientY-base.y); },{passive:false});
+  joyEl.addEventListener('touchmove',function(e){ e.preventDefault(); for(const t of e.changedTouches){ if(t.identifier===jId) setJoy(t.clientX-base.x,t.clientY-base.y); } },{passive:false});
+  const endJ=function(e){ for(const t of e.changedTouches){ if(t.identifier===jId){ jId=null; joy.x=0;joy.y=0;joy.active=false; if(knobEl)knobEl.style.transform='translate(0,0)'; } } };
+  joyEl.addEventListener('touchend',endJ); joyEl.addEventListener('touchcancel',endJ);
+}
+// 右侧滑动看四周
+let lookId=null, lastL={x:0,y:0};
+renderer.domElement.addEventListener('touchstart',function(e){ if(e.changedTouches.length){ const t=e.changedTouches[0]; lookId=t.identifier; lastL={x:t.clientX,y:t.clientY}; } },{passive:true});
+renderer.domElement.addEventListener('touchmove',function(e){ for(const t of e.changedTouches){ if(t.identifier===lookId){ player.yaw-=(t.clientX-lastL.x)*0.005; player.pitch-=(t.clientY-lastL.y)*0.005; player.pitch=Math.max(-1.2,Math.min(1.2,player.pitch)); lastL={x:t.clientX,y:t.clientY}; } } e.preventDefault(); },{passive:false});
+const endL=function(e){ for(const t of e.changedTouches){ if(t.identifier===lookId) lookId=null; } };
+renderer.domElement.addEventListener('touchend',endL); renderer.domElement.addEventListener('touchcancel',endL);
+// 乘坐/离开按钮
+if(rideBtn){ rideBtn.addEventListener('touchstart',function(e){ e.preventDefault(); e.stopPropagation(); if(riding) exitRide(); else if(nearRide) enterRide(nearRide); },{passive:false}); rideBtn.addEventListener('click',function(e){ e.preventDefault(); if(riding) exitRide(); else if(nearRide) enterRide(nearRide); }); }
+function updateMobileUI(){
+  if(!rideBtn) return;
+  if(!document.body.classList.contains('touch')){ rideBtn.style.display='none'; return; }
+  if(riding){ rideBtn.style.display='block'; rideBtn.textContent='⬇ 离开'; }
+  else if(nearRide){ rideBtn.style.display='block'; rideBtn.textContent='🔼 乘坐 '+nearRide.name; }
+  else { rideBtn.style.display='none'; }
+}
+window.__joy=function(x,y){ joy.x=x; joy.y=y; };
+window.__pos=function(){ return {x:player.pos.x, z:player.pos.z}; };
+window.__touchUI=function(){ document.body.classList.add('touch'); };
 
 function updateWalk(dt){
   const speed=(keys['ShiftLeft']||keys['ShiftRight'])?10:6;
   const fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
   const rx=Math.cos(player.yaw), rz=-Math.sin(player.yaw);
-  let mx=0,mz=0;
-  if(keys['KeyW']){mx+=fx;mz+=fz;} if(keys['KeyS']){mx-=fx;mz-=fz;}
-  if(keys['KeyD']){mx+=rx;mz+=rz;} if(keys['KeyA']){mx-=rx;mz-=rz;}
+  let fk=0, sk=0;
+  if(keys['KeyW'])fk+=1; if(keys['KeyS'])fk-=1;
+  if(keys['KeyD'])sk+=1; if(keys['KeyA'])sk-=1;
+  fk+=joy.y; sk+=joy.x;
+  const mx=fx*fk+rx*sk, mz=fz*fk+rz*sk;
   const len=Math.hypot(mx,mz);
-  if(len>0){ mx/=len; mz/=len; player.pos.x+=mx*speed*dt; player.pos.z+=mz*speed*dt; }
-  // 边界
+  if(len>0.02){ const k=len>1?1/len:1; player.pos.x+=mx*k*speed*dt; player.pos.z+=mz*k*speed*dt; }
   const Rlimit=24; const d=Math.hypot(player.pos.x,player.pos.z);
   if(d>Rlimit){ player.pos.x*=Rlimit/d; player.pos.z*=Rlimit/d; }
 }
 
 function updateBumper(dt){
   const acc=6, turn=2.2, maxv=7;
-  if(keys['KeyW']) bump.v+=acc*dt; else if(keys['KeyS']) bump.v-=acc*dt; else bump.v*=0.96;
+  let thr=0, tin=0;
+  if(keys['KeyW'])thr+=1; if(keys['KeyS'])thr-=1;
+  if(keys['KeyA'])tin+=1; if(keys['KeyD'])tin-=1;
+  thr+=joy.y; tin+=joy.x;
+  if(Math.abs(thr)>0.02) bump.v+=thr*acc*dt; else bump.v*=0.96;
   bump.v=Math.max(-3,Math.min(maxv,bump.v));
-  if(keys['KeyA']) bump.h+=turn*dt; if(keys['KeyD']) bump.h-=turn*dt;
+  bump.h+=tin*turn*dt;
   const fx=Math.sin(bump.h), fz=Math.cos(bump.h);
   bump.x+=fx*bump.v*dt; bump.z+=fz*bump.v*dt;
   const d=Math.hypot(bump.x,bump.z);
@@ -462,6 +513,7 @@ function animate(){
     else if(!locked){ promptEl.style.display='none'; }
     else { promptEl.style.display='none'; }
   }
+  updateMobileUI();
   composer.render();
   requestAnimationFrame(animate);
 }
