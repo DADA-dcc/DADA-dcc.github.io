@@ -447,6 +447,42 @@ function makeCoasterCar(){ const g=new THREE.Group();
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;}); return g; }
 const coasterCar=makeCoasterCar(); scene.add(coasterCar);
 let coasterU=0;
+// ---------- 节日限定粒子（圣诞雪 / 万圣南瓜 / 情人节爱心 / 春节灯笼） ----------
+const snowN=900; const snowPos=new Float32Array(snowN*3); const snowSeed=new Float32Array(snowN);
+for(let i=0;i<snowN;i++){ snowPos[i*3]=(Math.random()-0.5)*60; snowPos[i*3+1]=Math.random()*40; snowPos[i*3+2]=(Math.random()-0.5)*60; snowSeed[i]=Math.random(); }
+const snowGeo=new THREE.BufferGeometry(); snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
+const snowPts=new THREE.Points(snowGeo,new THREE.PointsMaterial({size:0.42,color:0xffffff,map:dotTex,transparent:true,opacity:0.95,depthWrite:false}));
+snowPts.visible=false; scene.add(snowPts);
+
+const pumpkinGroup=new THREE.Group(); pumpkinGroup.visible=false; scene.add(pumpkinGroup);
+function makePumpkin(){ const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.SphereGeometry(0.5,16,12), new THREE.MeshStandardMaterial({color:0xff7a1a,emissive:0xff5500,emissiveIntensity:0.6,roughness:0.5,metalness:0.1})); body.scale.set(1,0.82,1); g.add(body);
+  for(let k=0;k<6;k++){ const rib=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.028,6,16,Math.PI), new THREE.MeshStandardMaterial({color:0xcc5500,roughness:0.6})); rib.rotation.y=k/6*Math.PI; rib.scale.set(1,0.82,1); g.add(rib); }
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,0.22,8), new THREE.MeshStandardMaterial({color:0x3a7a2a,roughness:0.7})); stem.position.y=0.5; g.add(stem);
+  const eyeMat=new THREE.MeshBasicMaterial({color:0xffe066});
+  const e1=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,8),eyeMat); e1.position.set(-0.15,0.05,0.44);
+  const e2=e1.clone(); e2.position.set(0.15,0.05,0.44); g.add(e1); g.add(e2);
+  g.traverse(function(o){ if(o.isMesh) o.castShadow=true; }); return g; }
+const pumpkins=[];
+for(let i=0;i<8;i++){ const p=makePumpkin(); const a=Math.random()*Math.PI*2, r=6+Math.random()*14;
+  p.position.set(Math.cos(a)*r, 1.4+Math.random()*2.5, Math.sin(a)*r-2); p.scale.setScalar(0.8+Math.random()*0.6); pumpkinGroup.add(p);
+  pumpkins.push({m:p, baseY:p.position.y, phase:Math.random()*6.28, orb:Math.random()*6.28, r:r}); }
+
+const riseN=280; const risePos=new Float32Array(riseN*3); const riseSeed=new Float32Array(riseN);
+for(let i=0;i<riseN;i++){ risePos[i*3]=(Math.random()-0.5)*44; risePos[i*3+1]=Math.random()*16; risePos[i*3+2]=(Math.random()-0.5)*44; riseSeed[i]=Math.random(); }
+const riseGeo=new THREE.BufferGeometry(); riseGeo.setAttribute('position',new THREE.BufferAttribute(risePos,3));
+const riseMat=new THREE.PointsMaterial({size:0.34,color:0xff5bb0,map:dotTex,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending});
+const risePts=new THREE.Points(riseGeo,riseMat); risePts.visible=false; scene.add(risePts);
+
+function applyFestival(k){
+  snowPts.visible=(k==='xmas');
+  pumpkinGroup.visible=(k==='halloween');
+  const riseOn=(k==='valentine'||k==='spring');
+  risePts.visible=riseOn;
+  if(k==='valentine') riseMat.color.setHex(0xff5bb0);
+  else if(k==='spring') riseMat.color.setHex(0xff5a2a);
+}
+window.__fest=function(){ return {snow:snowPts.visible, pump:pumpkinGroup.visible, rise:risePts.visible}; };
 // ---------- 节日主题配色 ----------
 const THEMES={
  cyber:{name:'赛博紫',bg:0x06010f,fog:0x0a0620,key:0xffe9c0,outline:0x6b4bff,ring1:0x33e0ff,ring2:0xff3fa4,mist:[0x9a7bff,0x66e6ff,0xffd27a],fw:0.0},
@@ -463,8 +499,10 @@ function applyTheme(k){ const Th=THEMES[k]; if(!Th) return; currentTheme=k;
   neonLines.forEach(function(n){ n.mat.color.set(Th.outline); });
   mists.forEach(function(m,i){ m.mesh.material.color.set(Th.mist[i%Th.mist.length]); });
   document.querySelectorAll('.theme-chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t')===k); });
+  applyFestival(k);
 }
 document.querySelectorAll('.theme-chip').forEach(function(b){ b.addEventListener('click',function(){ applyTheme(b.getAttribute('data-t')); }); });
+applyTheme('cyber');
 
 // ---------- 集章打卡 ----------
 const RIDE_KEYS=['carousel','ferris','tea','bumper','train','coaster'];
@@ -842,6 +880,10 @@ function animate(){
   coasterU=(coasterU+dt*0.045)%1;
   const cp=coasterCurve.getPointAt(coasterU), ctan=coasterCurve.getTangentAt(coasterU);
   coasterCar.position.set(cp.x, cp.y+0.35, cp.z); coasterCar.rotation.y=Math.atan2(ctan.x,ctan.z);
+  // 节日粒子
+  if(snowPts.visible){ const a=snowGeo.attributes.position.array; for(let i=0;i<snowN;i++){ a[i*3+1]-=(1.2+snowSeed[i]*2.2)*dt; a[i*3]+=Math.sin(t*0.8+snowSeed[i]*6.28)*0.01; if(a[i*3+1]<0){ a[i*3+1]=38+Math.random()*4; a[i*3]=(Math.random()-0.5)*60; a[i*3+2]=(Math.random()-0.5)*60; } } snowGeo.attributes.position.needsUpdate=true; }
+  if(pumpkinGroup.visible){ pumpkins.forEach(function(p){ p.orb+=dt*0.3; p.m.position.x=Math.cos(p.orb+p.phase)*p.r; p.m.position.z=Math.sin(p.orb+p.phase)*p.r-2; p.m.position.y=p.baseY+Math.sin(t*1.5+p.phase)*0.4; p.m.rotation.y=t*0.6+p.phase; }); }
+  if(risePts.visible){ const a=riseGeo.attributes.position.array; for(let i=0;i<riseN;i++){ a[i*3+1]+=(0.8+riseSeed[i]*1.2)*dt; if(a[i*3+1]>17){ a[i*3+1]=-1; a[i*3]=(Math.random()-0.5)*44; a[i*3+2]=(Math.random()-0.5)*44; } } riseGeo.attributes.position.needsUpdate=true; riseMat.size=0.28+0.08*Math.sin(t*4); }
   updateFireworks(dt,t);
   // 相机
   if(cineMode){ cineT+=dt; const ca=cineT*0.12, cR=23; camera.position.set(Math.cos(ca)*cR, 8+3*Math.sin(ca*0.7), Math.sin(ca)*cR-4); camera.lookAt(0,3.2,-4); camera.fov=66; camera.updateProjectionMatrix(); promptEl.style.display='none'; } else if(riding){
