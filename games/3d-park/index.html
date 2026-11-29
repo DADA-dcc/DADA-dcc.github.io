@@ -115,6 +115,13 @@
   #bday .btext{font-size:34px;color:#ffd27a;text-align:center;line-height:1.6;text-shadow:0 0 30px rgba(255,180,80,.95);}
   #bday .btext span{font-size:20px;color:#fff;}
   body.photo #bdayBtn,body.cine #bdayBtn{display:none!important;}
+
+  /* ---------- 小丑对话气泡 ---------- */
+  #clownMsg{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:14;display:none;max-width:70vw;
+    background:rgba(30,15,50,.93);border:2px solid rgba(255,210,120,.7);color:#fff;padding:12px 18px;border-radius:18px;
+    font-size:15px;line-height:1.5;box-shadow:0 0 24px rgba(255,150,200,.55);}
+  #clownMsg.show{display:block;animation:clownpop .25s;}
+  @keyframes clownpop{from{transform:translateX(-50%) scale(.85);opacity:.4}to{transform:translateX(-50%) scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -163,7 +170,8 @@
   <div class="btns"><button id="bSave">保存</button><button id="bPreview">立即预览蛋糕</button><button id="bClose">关闭</button></div>
   <div class="hint" id="bHint">到生日当天打开页面会自动触发蛋糕彩蛋。默认农历四月初一。</div>
 </div>
-<div id="bday"><div class="btext">🎂 生日快乐！<br><span id="bdaySub"></span></div></div><div id="err"></div>
+<div id="bday"><div class="btext">🎂 生日快乐！<br><span id="bdaySub"></span></div></div>
+<div id="clownMsg"></div><div id="err"></div>
 
 <script type="importmap">
 {
@@ -554,6 +562,38 @@ function unlockEgg(){ eggOn=true; const ov=document.getElementById('egg'); if(ov
   toast('🏆 集齐 6 枚印章！彩蛋解锁 🎉');
   const sc=document.querySelector('.theme-chip[data-t="secret"]'); if(sc){ sc.classList.remove('hidden'); setTimeout(function(){ applyTheme('secret'); toast('🎁 解锁隐藏皮肤：极光！'); }, 600); } }
 updateStampUI();
+// ---------- NPC 小丑 ----------
+const clown=new THREE.Group(); clown.position.set(7,0,14); scene.add(clown);
+(function buildClown(){
+  const red=new THREE.MeshStandardMaterial({color:0xff2a3a,roughness:0.5,emissive:0x330008,emissiveIntensity:0.28});
+  const blue=new THREE.MeshStandardMaterial({color:0x2a7bff,roughness:0.5,emissive:0x001433,emissiveIntensity:0.22});
+  const yellow=new THREE.MeshStandardMaterial({color:0xffd23a,roughness:0.5,emissive:0x332200,emissiveIntensity:0.22});
+  const white=new THREE.MeshStandardMaterial({color:0xfff2e6,roughness:0.5});
+  [-0.28,0.28].forEach(function(x){ const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.9,10), blue); leg.position.set(x,0.55,0); clown.add(leg);
+    const shoe=new THREE.Mesh(new THREE.SphereGeometry(0.24,12,10), yellow); shoe.scale.set(1.2,0.6,1.6); shoe.position.set(x,0.14,0.12); clown.add(shoe); });
+  const body=new THREE.Mesh(new THREE.SphereGeometry(0.55,18,16), red); body.scale.set(1,1.1,0.9); body.position.y=1.5; clown.add(body);
+  for(let i=0;i<10;i++){ const a=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1); const dot=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,8), white); dot.position.set(Math.cos(a)*Math.sin(ph)*0.55, 1.5+Math.cos(ph)*0.6, Math.sin(a)*Math.sin(ph)*0.5); clown.add(dot); }
+  [-1,1].forEach(function(s){ const arm=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.7,8), red); arm.position.set(s*0.62,1.55,0); arm.rotation.z=s*0.5; clown.add(arm);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(0.15,10,10), white); hand.position.set(s*0.9,1.28,0); clown.add(hand); });
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.42,20,18), white); head.position.y=2.35; clown.add(head);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,12), red); nose.position.set(0,2.33,0.4); clown.add(nose);
+  [-0.15,0.15].forEach(function(x){ const eye=new THREE.Mesh(new THREE.SphereGeometry(0.06,10,10), new THREE.MeshBasicMaterial({color:0x111111})); eye.position.set(x,2.45,0.37); clown.add(eye); });
+  const mouth=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.035,8,16,Math.PI), new THREE.MeshBasicMaterial({color:0xcc1133})); mouth.position.set(0,2.22,0.38); mouth.rotation.z=Math.PI; clown.add(mouth);
+  [0xff2a3a,0x2a7bff,0xffd23a,0x9a3aff,0x2aff9a].forEach(function(col,i){ const a=i/5*Math.PI*2; const h=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,10), new THREE.MeshStandardMaterial({color:col,roughness:0.5,emissive:col,emissiveIntensity:0.22})); h.position.set(Math.cos(a)*0.32,2.72,Math.sin(a)*0.32); clown.add(h); });
+  const hat=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.6,16), new THREE.MeshStandardMaterial({color:0x9a3aff,roughness:0.5,emissive:0x220044,emissiveIntensity:0.3})); hat.position.y=3.02; clown.add(hat);
+  const pom=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,10), yellow); pom.position.y=3.34; clown.add(pom);
+  clown.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+})();
+let clownJump=0;
+const CLOWN_LINES=['欢迎来到梦幻游乐园！想坐摩天轮还是过山车呀？','嘿嘿，我刚刚差点把魔术帽吃掉了～','悄悄告诉你：坐遍 6 个项目会有惊喜哦！','看我的红鼻子，晚上会发光！','祝你今天笑得像气球一样圆～','嘘——生日那天记得回来看看我。'];
+function clownInteract(){
+  const msg=CLOWN_LINES[Math.floor(Math.random()*CLOWN_LINES.length)]; clownJump=1.0;
+  try{ sfxTone(880,0.12,'square',0.12); setTimeout(function(){sfxTone(660,0.12,'square',0.12);},120); setTimeout(function(){sfxTone(990,0.18,'square',0.12);},240); }catch(e){}
+  for(let i=0;i<3;i++){ (function(k){ setTimeout(function(){ spawnFirework(clown.position.x+(Math.random()-0.5)*3, 1.8+Math.random()*2, clown.position.z+(Math.random()-0.5)*3, 55); }, k*130); })(i); }
+  const bubble=document.getElementById('clownMsg'); if(bubble){ bubble.textContent='🤡 小丑：'+msg; bubble.classList.add('show'); clearTimeout(bubble._h); bubble._h=setTimeout(function(){ bubble.classList.remove('show'); },4500); }
+  if(Math.random()<0.35){ toast('🎈 小丑送了你一只彩色气球！'); }
+}
+window.__clown=clownInteract;
 // ================= 第一人称控制 =================
 const EYE=1.65;
 const player={pos:new THREE.Vector3(0,0,22), yaw:0, pitch:0};
@@ -573,6 +613,7 @@ const rideDefs=[
   {key:'coaster',  name:'过山车',   pos:new THREE.Vector3(19.6,0,0), zone:4.2, cam:coasterCam},
 ];
 let nearRide=null;
+let nearClown=false;
 
 function updateNearRide(){
   nearRide=null; let best=1e9;
@@ -616,6 +657,7 @@ addEventListener('keydown',function(e){
   if(e.code==='KeyE'){
     if(riding){ exitRide(); }
     else if(nearRide){ enterRide(nearRide); }
+    else if(nearClown){ clownInteract(); }
   }
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
 });
@@ -640,12 +682,13 @@ renderer.domElement.addEventListener('touchmove',function(e){ for(const t of e.c
 const endL=function(e){ for(const t of e.changedTouches){ if(t.identifier===lookId) lookId=null; } };
 renderer.domElement.addEventListener('touchend',endL); renderer.domElement.addEventListener('touchcancel',endL);
 // 乘坐/离开按钮
-if(rideBtn){ rideBtn.addEventListener('touchstart',function(e){ e.preventDefault(); e.stopPropagation(); if(riding) exitRide(); else if(nearRide) enterRide(nearRide); },{passive:false}); rideBtn.addEventListener('click',function(e){ e.preventDefault(); if(riding) exitRide(); else if(nearRide) enterRide(nearRide); }); }
+if(rideBtn){ rideBtn.addEventListener('touchstart',function(e){ e.preventDefault(); e.stopPropagation(); if(riding) exitRide(); else if(nearRide) enterRide(nearRide); else if(nearClown) clownInteract(); },{passive:false}); rideBtn.addEventListener('click',function(e){ e.preventDefault(); if(riding) exitRide(); else if(nearRide) enterRide(nearRide); else if(nearClown) clownInteract(); }); }
 function updateMobileUI(){
   if(!rideBtn) return;
   if(!document.body.classList.contains('touch')){ rideBtn.style.display='none'; return; }
   if(riding){ rideBtn.style.display='block'; rideBtn.textContent='⬇ 离开'; }
   else if(nearRide){ rideBtn.style.display='block'; rideBtn.textContent='🔼 乘坐 '+nearRide.name; }
+  else if(nearClown){ rideBtn.style.display='block'; rideBtn.textContent='🤡 和小丑互动'; }
   else { rideBtn.style.display='none'; }
 }
 window.__joy=function(x,y){ joy.x=x; joy.y=y; };
@@ -968,7 +1011,10 @@ function animate(){
   if(snowPts.visible){ const a=snowGeo.attributes.position.array; for(let i=0;i<snowN;i++){ a[i*3+1]-=(1.2+snowSeed[i]*2.2)*dt; a[i*3]+=Math.sin(t*0.8+snowSeed[i]*6.28)*0.01; if(a[i*3+1]<0){ a[i*3+1]=38+Math.random()*4; a[i*3]=(Math.random()-0.5)*60; a[i*3+2]=(Math.random()-0.5)*60; } } snowGeo.attributes.position.needsUpdate=true; }
   if(pumpkinGroup.visible){ pumpkins.forEach(function(p){ p.orb+=dt*0.3; p.m.position.x=Math.cos(p.orb+p.phase)*p.r; p.m.position.z=Math.sin(p.orb+p.phase)*p.r-2; p.m.position.y=p.baseY+Math.sin(t*1.5+p.phase)*0.4; p.m.rotation.y=t*0.6+p.phase; }); }
   if(risePts.visible){ const a=riseGeo.attributes.position.array; for(let i=0;i<riseN;i++){ a[i*3+1]+=(0.8+riseSeed[i]*1.2)*dt; if(a[i*3+1]>17){ a[i*3+1]=-1; a[i*3]=(Math.random()-0.5)*44; a[i*3+2]=(Math.random()-0.5)*44; } } riseGeo.attributes.position.needsUpdate=true; riseMat.size=0.28+0.08*Math.sin(t*4); }
-  updateFireworks(dt,t);
+  // 小丑朝向镜头 + 跳跃
+  if(clown){ clown.rotation.y=Math.atan2(camera.position.x-clown.position.x, camera.position.z-clown.position.z);
+    if(clownJump>0){ clownJump-=dt; clown.position.y=Math.abs(Math.sin((1-clownJump)*12))*0.5*Math.max(0,clownJump); }
+    else { clown.position.y=Math.sin(t*2)*0.05; } }  updateFireworks(dt,t);
   // 相机
   if(cineMode){ cineT+=dt; const ca=cineT*0.12, cR=23; camera.position.set(Math.cos(ca)*cR, 8+3*Math.sin(ca*0.7), Math.sin(ca)*cR-4); camera.lookAt(0,3.2,-4); camera.fov=66; camera.updateProjectionMatrix(); promptEl.style.display='none'; } else if(riding){
     if(riding.key==='bumper'){ updateBumper(dt); }
@@ -984,9 +1030,11 @@ function animate(){
   } else {
     updateWalk(dt);
     updateNearRide();
+    nearClown=(Math.hypot(player.pos.x-clown.position.x, player.pos.z-clown.position.z)<4.0);
     camera.position.set(player.pos.x, EYE, player.pos.z);
     camera.rotation.set(player.pitch, player.yaw, 0);
     if(locked && nearRide){ promptEl.style.display='block'; promptEl.innerHTML='走近了！按 <b>E</b> 乘坐 <b>'+nearRide.name+'</b>'; }
+    else if(locked && nearClown){ promptEl.style.display='block'; promptEl.innerHTML='按 <b>E</b> 和 <b>🤡 小丑</b> 互动'; }
     else if(!locked){ promptEl.style.display='none'; }
     else { promptEl.style.display='none'; }
   }
