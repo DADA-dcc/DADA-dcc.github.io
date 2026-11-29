@@ -82,6 +82,20 @@
   body.photo #hint,body.photo #prompt,body.photo #themes,body.photo #stampPanel,body.photo #muteBtn,
   body.photo #rideBtn,body.photo #cross,body.photo #photoBtn,body.photo #start{display:none!important;}
   body.photo #photoExit{display:block;}
+
+  /* ---------- 成绩卡 / 昼夜 / 电影 ---------- */
+  #shareBtn{position:fixed;right:124px;top:14px;z-index:13;width:46px;height:46px;border-radius:50%;
+    border:2px solid rgba(180,160,255,.55);background:rgba(20,10,40,.6);color:#ffe9b0;font-size:20px;cursor:pointer;backdrop-filter:blur(6px);}
+  #dayBtn{position:fixed;right:178px;top:14px;z-index:13;width:46px;height:46px;border-radius:50%;
+    border:2px solid rgba(180,160,255,.55);background:rgba(20,10,40,.6);color:#ffe9b0;font-size:20px;cursor:pointer;backdrop-filter:blur(6px);}
+  #cineBtn{position:fixed;right:232px;top:14px;z-index:13;width:46px;height:46px;border-radius:50%;
+    border:2px solid rgba(180,160,255,.55);background:rgba(20,10,40,.6);color:#ffe9b0;font-size:20px;cursor:pointer;backdrop-filter:blur(6px);}
+  #cineExit{position:fixed;right:14px;top:14px;z-index:14;display:none;padding:9px 14px;border-radius:18px;font-size:13px;
+    color:#ffe9b0;border:1px solid rgba(180,160,255,.6);background:rgba(20,10,40,.72);cursor:pointer;}
+  body.photo #shareBtn,body.photo #dayBtn,body.photo #cineBtn{display:none!important;}
+  body.cine #hint,body.cine #prompt,body.cine #themes,body.cine #stampPanel,body.cine #muteBtn,
+  body.cine #rideBtn,body.cine #cross,body.cine #photoBtn,body.cine #shareBtn,body.cine #dayBtn,body.cine #cineBtn,body.cine #start{display:none!important;}
+  body.cine #cineExit{display:block;}
 </style>
 </head>
 <body>
@@ -113,7 +127,11 @@
 <button id="photoBtn" title="拍照模式">📸</button>
 <button id="photoExit">✕ 退出拍照</button>
 <button id="shotBtn">📷 保存照片</button>
-<div id="photoTip">📸 拍照模式 · P 退出 · 点「保存照片」或按 O 存图</div><div id="err"></div>
+<div id="photoTip">📸 拍照模式 · P 退出 · 点「保存照片」或按 O 存图</div>
+<button id="shareBtn" title="生成成绩卡">🏅</button>
+<button id="dayBtn" title="昼夜切换">🌙</button>
+<button id="cineBtn" title="电影巡游">🎬</button>
+<button id="cineExit">✕ 退出电影</button><div id="err"></div>
 
 <script type="importmap">
 {
@@ -189,9 +207,23 @@ const starGeo=new THREE.BufferGeometry(); const SN=1400; const sp=new Float32Arr
 for(let i=0;i<SN;i++){ const r=70+Math.random()*50, th=Math.random()*Math.PI*2, ph=Math.random()*Math.PI*0.5;
   sp[i*3]=Math.cos(th)*Math.cos(ph)*r; sp[i*3+1]=Math.sin(ph)*r+10; sp[i*3+2]=Math.sin(th)*Math.cos(ph)*r; }
 starGeo.setAttribute('position',new THREE.BufferAttribute(sp,3));
-scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({size:0.5,color:0xbfd0ff,transparent:true,opacity:0.8,depthWrite:false})));
+const starsPts=new THREE.Points(starGeo,new THREE.PointsMaterial({size:0.5,color:0xbfd0ff,transparent:true,opacity:0.8,depthWrite:false})); scene.add(starsPts);
 const moon=new THREE.Mesh(new THREE.SphereGeometry(4,32,32),new THREE.MeshBasicMaterial({color:0xfff2cf})); moon.position.set(-22,30,-46); scene.add(moon);
 const moonGlow=new THREE.Mesh(new THREE.SphereGeometry(7,32,32),new THREE.MeshBasicMaterial({color:0xffe6a8,transparent:true,opacity:0.12,blending:THREE.AdditiveBlending,depthWrite:false})); moonGlow.position.copy(moon.position); scene.add(moonGlow);
+// 太阳 + 昼夜切换
+const sun=new THREE.Mesh(new THREE.SphereGeometry(5,24,24), new THREE.MeshBasicMaterial({color:0xfff2c0}));
+sun.position.set(22,36,-42); sun.visible=false; scene.add(sun);
+const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(8,24,24), new THREE.MeshBasicMaterial({color:0xffe6a8,transparent:true,opacity:0.18,blending:THREE.AdditiveBlending,depthWrite:false}));
+sunGlow.position.copy(sun.position); sunGlow.visible=false; scene.add(sunGlow);
+let dayMode=false;
+function setDay(on){ dayMode=on;
+  starsPts.visible=!on; moon.visible=!on; moonGlow.visible=!on; sun.visible=on; sunGlow.visible=on;
+  if(on){ scene.background.set(0x9ec6e8); scene.fog.color.set(0xcfe2ef); scene.fog.density=0.006; key.intensity=2.0; key.color.set(0xfff4e0); hemi.intensity=1.05; ambient.intensity=1.0;
+    if(mirror&&mirror.material&&mirror.material.uniforms&&mirror.material.uniforms.color) mirror.material.uniforms.color.value.setHex(0x33465a); }
+  else { scene.background.set(THEMES[currentTheme].bg); scene.fog.color.set(THEMES[currentTheme].fog); scene.fog.density=0.011; key.intensity=1.0; key.color.set(THEMES[currentTheme].key); hemi.intensity=0.7; ambient.intensity=0.7;
+    if(mirror&&mirror.material&&mirror.material.uniforms&&mirror.material.uniforms.color) mirror.material.uniforms.color.value.setHex(0x04020e); }
+  const db=document.getElementById('dayBtn'); if(db) db.textContent=on?'☀️':'🌙';
+}
 
 // ---------- 光点贴图 ----------
 const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
@@ -426,7 +458,7 @@ const THEMES={
 };
 let currentTheme='cyber';
 function applyTheme(k){ const Th=THEMES[k]; if(!Th) return; currentTheme=k;
-  scene.background.set(Th.bg); scene.fog.color.set(Th.fog); key.color.set(Th.key);
+  scene.background.set(dayMode?0x9ec6e8:Th.bg); scene.fog.color.set(dayMode?0xcfe2ef:Th.fog); if(!dayMode) key.color.set(Th.key);
   parkRing.material.color.set(Th.ring1); parkRing2.material.color.set(Th.ring2);
   neonLines.forEach(function(n){ n.mat.color.set(Th.outline); });
   mists.forEach(function(m,i){ m.mesh.material.color.set(Th.mist[i%Th.mist.length]); });
@@ -624,6 +656,49 @@ const shotBtn=document.getElementById('shotBtn'); if(shotBtn) shotBtn.addEventLi
 addEventListener('keydown',function(e){ if(e.code==='KeyP'){ togglePhoto(); } else if(e.code==='KeyO' && photoMode){ savePhoto(); } });
 window.__photo=togglePhoto; window.__savePhoto=savePhoto; window.__sfx=playRideSfx;
 
+// ---------- 分享成绩卡 ----------
+const RIDE_NAME={carousel:'旋转木马',ferris:'摩天轮',tea:'旋转茶杯',bumper:'碰碰车',train:'小火车',coaster:'过山车'};
+function makeShareCard(){
+  try{
+    composer.render();
+    const W=1080,H=1350; const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+    const src=renderer.domElement, sw=src.width, sh=src.height; const sc=Math.max(W/sw,H/sh), dw=sw*sc, dh=sh*sc;
+    g.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);
+    const grd=g.createLinearGradient(0,0,0,H); grd.addColorStop(0,'rgba(10,4,25,.30)'); grd.addColorStop(0.5,'rgba(10,4,25,.55)'); grd.addColorStop(1,'rgba(10,4,25,.94)');
+    g.fillStyle=grd; g.fillRect(0,0,W,H);
+    g.strokeStyle='rgba(255,210,120,.9)'; g.lineWidth=6; g.strokeRect(26,26,W-52,H-52);
+    g.textAlign='center';
+    g.fillStyle='#ffd27a'; g.shadowColor='rgba(255,150,220,.9)'; g.shadowBlur=34;
+    g.font='800 70px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif'; g.fillText('🎡 3D 游乐园', W/2, 190);
+    g.shadowBlur=0; g.fillStyle='#ffffff'; g.font='700 42px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('我玩遍了全园 '+stamped.size+'/'+RIDE_KEYS.length+' 个项目！', W/2, 270);
+    g.font='64px sans-serif'; g.fillText(RIDE_KEYS.map(function(k){return RIDE_EMOJI[k];}).join('  '), W/2, 400);
+    g.font='600 30px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif'; let y=480;
+    RIDE_KEYS.forEach(function(k){ const done=stamped.has(k); g.textAlign='left'; g.fillStyle=done?'#8affc0':'#8a80b0';
+      g.fillText((done?'✅ ':'⬜ ')+RIDE_EMOJI[k]+' '+(RIDE_NAME[k]||k), 210, y); y+=52; });
+    g.textAlign='center'; g.fillStyle='#ffe9b0'; g.font='600 32px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('主题：'+THEMES[currentTheme].name+'　·　'+new Date().toLocaleDateString('zh-CN'), W/2, H-150);
+    g.fillStyle='#9a8fd0'; g.font='500 26px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('space.xs06.de5.net/games/3d-park', W/2, H-100);
+    const a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download='游乐园成绩卡_'+Date.now()+'.png'; document.body.appendChild(a); a.click(); a.remove();
+    toast('🏅 成绩卡已生成并下载');
+  }catch(e){ toast('成绩卡生成失败'); }
+}
+
+// ---------- 电影巡游模式 ----------
+let cineMode=false, cineT=0;
+function toggleCine(){ cineMode=!cineMode; document.body.classList.toggle('cine',cineMode);
+  const ce=document.getElementById('cineExit'); if(ce) ce.style.display=cineMode?'block':'none';
+  if(cineMode){ cineT=0; if(riding){ try{exitRide();}catch(e){} } }
+  else { camera.fov=70; camera.updateProjectionMatrix(); }
+}
+const shareBtn=document.getElementById('shareBtn'); if(shareBtn) shareBtn.addEventListener('click',function(e){ e.stopPropagation(); makeShareCard(); });
+const dayBtn=document.getElementById('dayBtn'); if(dayBtn) dayBtn.addEventListener('click',function(e){ e.stopPropagation(); setDay(!dayMode); });
+const cineBtn=document.getElementById('cineBtn'); if(cineBtn) cineBtn.addEventListener('click',function(e){ e.stopPropagation(); toggleCine(); });
+const cineExit=document.getElementById('cineExit'); if(cineExit) cineExit.addEventListener('click',function(e){ e.stopPropagation(); toggleCine(); });
+addEventListener('keydown',function(e){ if(e.code==='KeyC'){ toggleCine(); } else if(e.code==='KeyG'){ makeShareCard(); } else if(e.code==='KeyN'){ setDay(!dayMode); } });
+window.__share=makeShareCard; window.__cine=toggleCine; window.__day=setDay;
+
 function updateWalk(dt){
   const speed=(keys['ShiftLeft']||keys['ShiftRight'])?10:6;
   const fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
@@ -769,7 +844,7 @@ function animate(){
   coasterCar.position.set(cp.x, cp.y+0.35, cp.z); coasterCar.rotation.y=Math.atan2(ctan.x,ctan.z);
   updateFireworks(dt,t);
   // 相机
-  if(riding){
+  if(cineMode){ cineT+=dt; const ca=cineT*0.12, cR=23; camera.position.set(Math.cos(ca)*cR, 8+3*Math.sin(ca*0.7), Math.sin(ca)*cR-4); camera.lookAt(0,3.2,-4); camera.fov=66; camera.updateProjectionMatrix(); promptEl.style.display='none'; } else if(riding){
     if(riding.key==='bumper'){ updateBumper(dt); }
     const c=riding.cam(t); camera.position.copy(c.pos); camera.lookAt(c.target);
     if(riding.key==='coaster'){
