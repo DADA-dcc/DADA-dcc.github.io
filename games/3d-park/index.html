@@ -47,6 +47,26 @@
   #muteBtn{position:fixed;right:16px;top:14px;z-index:13;width:46px;height:46px;border-radius:50%;
     border:2px solid rgba(180,160,255,.55);background:rgba(20,10,40,.6);color:#ffe9b0;font-size:20px;cursor:pointer;
     backdrop-filter:blur(6px);box-shadow:0 0 18px rgba(120,80,255,.4);}
+
+  /* ---------- 节日主题 / 集章打卡 ---------- */
+  #themes{position:fixed;left:12px;top:12px;z-index:13;display:flex;gap:6px;flex-wrap:wrap;max-width:46vw;}
+  .theme-chip{font:12px/1 -apple-system,"PingFang SC",sans-serif;color:#cfc7ef;background:rgba(20,10,40,.6);
+    border:1px solid rgba(150,130,220,.5);border-radius:16px;padding:7px 10px;cursor:pointer;backdrop-filter:blur(6px);}
+  .theme-chip.on{color:#1a0b2e;background:linear-gradient(90deg,#ffd27a,#ff8ad0);border-color:transparent;font-weight:800;}
+  #stampPanel{position:fixed;left:12px;top:56px;z-index:13;background:rgba(20,10,40,.5);border:1px solid rgba(255,210,120,.42);
+    border-radius:14px;padding:7px 11px;color:#ffe9b0;font-size:13px;backdrop-filter:blur(6px);}
+  #stampPanel b{color:#ffd27a;}
+  #stampSlots{margin-top:4px;display:flex;gap:3px;}
+  #stampSlots .slot{font-size:17px;opacity:.25;filter:grayscale(1);}
+  #stampSlots .slot.done{opacity:1;filter:none;text-shadow:0 0 8px rgba(255,200,120,.9);}
+  #toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:15;background:rgba(30,15,50,.88);
+    border:1px solid rgba(255,210,120,.6);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;
+    opacity:0;transition:opacity .3s,top .3s;pointer-events:none;white-space:nowrap;}
+  #toast.show{opacity:1;top:68px;}
+  #egg{position:fixed;inset:0;z-index:30;display:none;place-items:center;pointer-events:none;
+    background:radial-gradient(circle at 50% 45%,rgba(255,200,80,.26),rgba(5,1,15,.86));}
+  #egg.show{display:grid;}
+  #egg .big{font-size:26px;color:#ffd27a;text-align:center;line-height:1.7;text-shadow:0 0 30px rgba(255,180,80,.95);}
 </style>
 </head>
 <body>
@@ -63,7 +83,17 @@
 </div></div>
 <div id="joy"><div id="joyKnob"></div></div>
 <button id="rideBtn">乘坐</button>
-<button id="muteBtn" title="背景音乐">🔊</button><div id="err"></div>
+<button id="muteBtn" title="背景音乐">🔊</button>
+<div id="themes">
+  <button class="theme-chip on" data-t="cyber">赛博紫</button>
+  <button class="theme-chip" data-t="xmas">圣诞</button>
+  <button class="theme-chip" data-t="spring">春节</button>
+  <button class="theme-chip" data-t="halloween">万圣</button>
+  <button class="theme-chip" data-t="valentine">情人节</button>
+</div>
+<div id="stampPanel">🎫 打卡 <b id="stampCount">0/6</b><div id="stampSlots"></div></div>
+<div id="toast"></div>
+<div id="egg"><div class="big">🎉 恭喜集齐 6 枚印章！<br>彩蛋解锁 · 全园烟花秀 🎆</div></div><div id="err"></div>
 
 <script type="importmap">
 {
@@ -80,6 +110,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
@@ -109,8 +140,8 @@ scene.environment=pmrem.fromScene(new RoomEnvironment(),0.06).texture;
 scene.environmentIntensity=0.78;
 
 // ---------- 灯光 ----------
-scene.add(new THREE.HemisphereLight(0x6a3cff,0x140020,0.7));
-scene.add(new THREE.AmbientLight(0x40306a,0.7));
+const hemi=new THREE.HemisphereLight(0x6a3cff,0x140020,0.7); scene.add(hemi);
+const ambient=new THREE.AmbientLight(0x40306a,0.7); scene.add(ambient);
 const key=new THREE.DirectionalLight(0xffe9c0,1.0); key.position.set(10,20,10); key.castShadow=true;
 key.shadow.mapSize.set(2048,2048); key.shadow.camera.near=1; key.shadow.camera.far=80;
 key.shadow.camera.left=-30; key.shadow.camera.right=30; key.shadow.camera.top=30; key.shadow.camera.bottom=-30;
@@ -123,7 +154,7 @@ const neon=(hex)=>new THREE.MeshBasicMaterial({color:hex});
 const glass=new THREE.MeshPhysicalMaterial({color:0xcfeeff,metalness:0.05,roughness:0.05,transmission:0.92,thickness:0.6,ior:1.45,clearcoat:1,clearcoatRoughness:0.06,emissive:0x2aa7ff,emissiveIntensity:0.24,transparent:true,side:THREE.DoubleSide,envMapIntensity:1.2});
 
 // ---------- 地面 + 围栏 ----------
-const mirror=new Reflector(new THREE.CircleGeometry(60,96),{clipBias:0.003,textureWidth:512,textureHeight:512,color:0x04020e});
+const mirror=new Reflector(new THREE.CircleGeometry(60,96),{clipBias:0.003,textureWidth:768,textureHeight:768,color:0x04020e});
 mirror.rotateX(-Math.PI/2); mirror.position.y=0.002; scene.add(mirror);
 const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
   const gr=g.createRadialGradient(128,128,8,128,128,128);gr.addColorStop(0,'rgba(0,0,0,0.66)');gr.addColorStop(0.5,'rgba(0,0,0,0.3)');gr.addColorStop(1,'rgba(0,0,0,0)');
@@ -364,6 +395,41 @@ function makeCoasterCar(){ const g=new THREE.Group();
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;}); return g; }
 const coasterCar=makeCoasterCar(); scene.add(coasterCar);
 let coasterU=0;
+// ---------- 节日主题配色 ----------
+const THEMES={
+ cyber:{name:'赛博紫',bg:0x06010f,fog:0x0a0620,key:0xffe9c0,outline:0x6b4bff,ring1:0x33e0ff,ring2:0xff3fa4,mist:[0x9a7bff,0x66e6ff,0xffd27a],fw:0.0},
+ xmas:{name:'圣诞',bg:0x03110a,fog:0x06180f,key:0xeaf6ff,outline:0x33ff88,ring1:0xff3344,ring2:0x33ff88,mist:[0x66e6ff,0x7cffb2,0xffffff],fw:0.36},
+ spring:{name:'春节',bg:0x180300,fog:0x2a0800,key:0xffd9a0,outline:0xffaa22,ring1:0xffdd33,ring2:0xff2a2a,mist:[0xffaa33,0xff5533,0xffdd88],fw:0.06},
+ halloween:{name:'万圣',bg:0x0a0510,fog:0x140a1e,key:0xffb060,outline:0xff7a1a,ring1:0xff7a1a,ring2:0x9a7bff,mist:[0xff8a3d,0x9a7bff,0x7cffb2],fw:0.09},
+ valentine:{name:'情人节',bg:0x150310,fog:0x22061a,key:0xffd0e0,outline:0xff5bb0,ring1:0xff5bb0,ring2:0xff9ecb,mist:[0xff8ad0,0xffd27a,0x9a7bff],fw:0.93}
+};
+let currentTheme='cyber';
+function applyTheme(k){ const Th=THEMES[k]; if(!Th) return; currentTheme=k;
+  scene.background.set(Th.bg); scene.fog.color.set(Th.fog); key.color.set(Th.key);
+  parkRing.material.color.set(Th.ring1); parkRing2.material.color.set(Th.ring2);
+  neonLines.forEach(function(n){ n.mat.color.set(Th.outline); });
+  mists.forEach(function(m,i){ m.mesh.material.color.set(Th.mist[i%Th.mist.length]); });
+  document.querySelectorAll('.theme-chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t')===k); });
+}
+document.querySelectorAll('.theme-chip').forEach(function(b){ b.addEventListener('click',function(){ applyTheme(b.getAttribute('data-t')); }); });
+
+// ---------- 集章打卡 ----------
+const RIDE_KEYS=['carousel','ferris','tea','bumper','train','coaster'];
+const RIDE_EMOJI={carousel:'🎠',ferris:'🎡',tea:'🍵',bumper:'🚗',train:'🚂',coaster:'🎢'};
+const stamped=new Set(); let eggOn=false;
+function updateStampUI(){ const el=document.getElementById('stampSlots'); if(!el) return;
+  el.innerHTML=RIDE_KEYS.map(function(k){ return '<span class="slot'+(stamped.has(k)?' done':'')+'">'+RIDE_EMOJI[k]+'</span>'; }).join('');
+  const cEl=document.getElementById('stampCount'); if(cEl) cEl.textContent=stamped.size+'/'+RIDE_KEYS.length; }
+function toast(msg){ const el=document.getElementById('toast'); if(!el) return; el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._h); el._h=setTimeout(function(){ el.classList.remove('show'); },1900); }
+function recordStamp(r){ if(eggOn) return; if(!r||!RIDE_EMOJI[r.key]) return; if(stamped.has(r.key)) return;
+  stamped.add(r.key); updateStampUI(); toast('🎫 打卡 +1：'+r.name+'（'+stamped.size+'/'+RIDE_KEYS.length+'）');
+  if(stamped.size===RIDE_KEYS.length) unlockEgg(); }
+function unlockEgg(){ eggOn=true; const ov=document.getElementById('egg'); if(ov) ov.classList.add('show');
+  for(let i=0;i<16;i++){ setTimeout(function(){ spawnFirework((Math.random()-0.5)*40,16+Math.random()*12,-12-Math.random()*24, Math.random()<0.5?180:120); }, i*220); }
+  setTimeout(function(){ if(ov) ov.classList.remove('show'); }, 8500);
+  toast('🏆 集齐 6 枚印章！彩蛋解锁 🎉'); }
+updateStampUI();
 // ================= 第一人称控制 =================
 const EYE=1.65;
 const player={pos:new THREE.Vector3(0,0,22), yaw:0, pitch:0};
@@ -391,13 +457,16 @@ function updateNearRide(){
 }
 
 function enterRide(r){
-  rideDefs.length; // noop
   riding=r; returnPos.copy(player.pos);
+  if(r.key==='coaster'){ try{ startBGM(); }catch(e){} }
   if(r.key==='bumper'){ bump.x=0; bump.z=0; bump.v=0; bump.h=0; myCar.visible=true; myCar.position.set(0,0.15,10); }
+  recordStamp(r);
 }
 function exitRide(){
   if(riding && riding.key==='bumper'){ myCar.visible=false; }
   riding=null; player.pos.copy(returnPos);
+  camera.fov=70; camera.updateProjectionMatrix();
+  if(windGain && audioCtx){ try{ windGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.2); }catch(e){} }
 }
 
 // --- 鼠标/指针锁 ---
@@ -461,13 +530,20 @@ window.__touchUI=function(){ document.body.classList.add('touch'); };
 window.__barrage=function(){ for(let i=0;i<12;i++){ spawnFirework((Math.random()-0.5)*46,16+Math.random()*12,-12-Math.random()*26, Math.random()<0.5?170:110); } };
 
 // ---------- 背景音乐（WebAudio 程序生成，无需外部文件） ----------
-let audioCtx=null, bgmMaster=null, bgmOn=true;
+let audioCtx=null, bgmMaster=null, bgmOn=true, windGain=null;
 function startBGM(){
   try{
     if(audioCtx){ if(audioCtx.state==='suspended') audioCtx.resume(); return; }
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
     audioCtx=new AC();
     const master=audioCtx.createGain(); master.gain.value=0.22; master.connect(audioCtx.destination); bgmMaster=master;
+    // 风噪（过山车速度感）
+    const wbuf=audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate*2), audioCtx.sampleRate); const wd=wbuf.getChannelData(0);
+    for(let i=0;i<wd.length;i++) wd[i]=Math.random()*2-1;
+    const wsrc=audioCtx.createBufferSource(); wsrc.buffer=wbuf; wsrc.loop=true;
+    const wbp=audioCtx.createBiquadFilter(); wbp.type='bandpass'; wbp.frequency.value=1100; wbp.Q.value=0.7;
+    const wg=audioCtx.createGain(); wg.gain.value=0.0; wsrc.connect(wbp); wbp.connect(wg); wg.connect(master); wsrc.start();
+    windGain=wg;
     const delay=audioCtx.createDelay(); delay.delayTime.value=0.34; const fb=audioCtx.createGain(); fb.gain.value=0.32; const wet=audioCtx.createGain(); wet.gain.value=0.55;
     delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
     const chords=[[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66],[164.81,196.00,246.94]];
@@ -489,6 +565,9 @@ const muteBtn=document.getElementById('muteBtn');
 if(muteBtn){ muteBtn.addEventListener('click',function(e){ e.stopPropagation(); startBGM(); setTimeout(function(){ setBgm(!bgmOn); },0); }); }
 ['pointerdown','touchstart'].forEach(function(ev){ window.addEventListener(ev, function once(){ startBGM(); window.removeEventListener(ev, once); }, {once:true, passive:true}); });
 window.__bgm=startBGM; window.__mute=function(v){ setBgm(v); };
+window.__fov=function(){return camera.fov;};
+window.__theme=applyTheme;
+window.__stamp=function(){return Array.from(stamped);};
 
 function updateWalk(dt){
   const speed=(keys['ShiftLeft']||keys['ShiftRight'])?10:6;
@@ -563,7 +642,7 @@ function coasterCam(t){
 // ---------- 烟花（自动 + 太浪漫） ----------
 const fireworks=[]; let fwNext=0, showEnd=0, showSpawn=0, nextShow=14;
 function spawnFirework(ox,oy,oz,cnt){
-  const n=cnt||120, pos=new Float32Array(n*3), vel=[], col=new Float32Array(n*3); const hue=Math.random(), cc=new THREE.Color();
+  const n=cnt||120, pos=new Float32Array(n*3), vel=[], col=new Float32Array(n*3); const hue=(THEMES[currentTheme].fw+(Math.random()-0.5)*0.16+1)%1, cc=new THREE.Color();
   for(let i=0;i<n;i++){ const th=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1), spd=3+Math.random()*3.4;
     vel.push(Math.sin(ph)*Math.cos(th)*spd, Math.cos(ph)*spd, Math.sin(ph)*Math.sin(th)*spd);
     cc.setHSL((hue+Math.random()*0.12)%1,1,0.6); col[i*3]=cc.r; col[i*3+1]=cc.g; col[i*3+2]=cc.b; }
@@ -638,6 +717,13 @@ function animate(){
   if(riding){
     if(riding.key==='bumper'){ updateBumper(dt); }
     const c=riding.cam(t); camera.position.copy(c.pos); camera.lookAt(c.target);
+    if(riding.key==='coaster'){
+      const tanC=coasterCurve.getTangentAt(coasterU);
+      const feel=Math.min(1,0.35+Math.abs(tanC.y)*1.1+0.15*Math.sin(t*3));
+      const tf=70+22*feel; camera.fov+=(tf-camera.fov)*Math.min(1,dt*6); camera.updateProjectionMatrix();
+      camera.position.x+=(Math.random()-0.5)*0.06*feel; camera.position.y+=(Math.random()-0.5)*0.06*feel;
+      if(windGain&&audioCtx) windGain.gain.setTargetAtTime(0.02+0.10*feel, audioCtx.currentTime, 0.12);
+    }
     promptEl.style.display='block'; promptEl.innerHTML='🎠 正在体验 <b>'+riding.name+'</b>　·　按 <b>E</b> 离开';
   } else {
     updateWalk(dt);
