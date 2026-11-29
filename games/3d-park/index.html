@@ -279,6 +279,36 @@ function tower(x,z,w,h,rh){ const b=new THREE.Mesh(new THREE.CylinderGeometry(w,
   const r=new THREE.Mesh(new THREE.ConeGeometry(w*1.25,rh,14),stone); r.position.set(x,h+rh/2,z); castle.add(r); }
 tower(-12,-38,1.8,12,3.5); tower(12,-38,1.8,13,3.6); tower(-4,-40,1.3,8,2.4); tower(5,-39,1.3,9,2.6); tower(0,-41,2.1,17,4.5);
 
+// ---------- 赛博霓虹轮廓 / 灯带 ----------
+const neonLines=[];
+function addEdges(mesh, color, opacity){
+  const eg=new THREE.EdgesGeometry(mesh.geometry, 20);
+  const mat=new THREE.LineBasicMaterial({color:color, transparent:true, opacity:(opacity||0.9)});
+  const ls=new THREE.LineSegments(eg, mat); mesh.add(ls);
+  neonLines.push({mat:mat, base:(opacity||0.9), phase:Math.random()*6.28}); return ls;
+}
+function neonBand(radius, y, tube, color, parent){
+  const m=new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 8, 72), neon(color));
+  m.rotation.x=Math.PI/2; m.position.y=y; parent.add(m); return m;
+}
+// 鬼屋：紫主体棱 + 绿屋顶棱 + 顶底座环 + 地脚环 + 窗辉
+addEdges(hBody,0x9a7bff,0.95); addEdges(hRoof,0x8affc0,0.9);
+neonBand(3.05,3.61,0.045,0x8affc0,haunted);
+neonBand(3.2,0.06,0.05,0x9a7bff,haunted);
+hWins.forEach(function(w){ const f2=new THREE.Mesh(new THREE.PlaneGeometry(0.82,1.02), new THREE.MeshBasicMaterial({color:0x33ff9a,transparent:true,opacity:0.13,blending:THREE.AdditiveBlending,depthWrite:false})); f2.position.copy(w.position); f2.position.z+=0.006; haunted.add(f2); });
+// 帐篷：墙/顶棱 + 墙角环 + 地脚环
+addEdges(tWall,0xff3fa4,0.9); addEdges(tRoof,0xffd27a,0.9);
+neonBand(3.02,3.0,0.05,0xff3fa4,tent);
+neonBand(3.05,0.08,0.045,0xffd27a,tent);
+// 城堡：逐塔轮廓 + 塔尖灯
+const castleMeshes=castle.children.slice();
+castleMeshes.forEach(function(o){ if(o.isMesh) addEdges(o,0x6b4bff,0.8); });
+castleMeshes.forEach(function(o){ if(o.isMesh && o.geometry && o.geometry.type==='ConeGeometry'){
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,10), neon(0xffd27a));
+  tip.position.copy(o.position); tip.position.y += (o.geometry.parameters.height/2); castle.add(tip); } });
+// 园区赛博地灯边界
+const parkRing=new THREE.Mesh(new THREE.TorusGeometry(25,0.06,8,180), neon(0x33e0ff)); parkRing.rotation.x=Math.PI/2; parkRing.position.y=0.03; scene.add(parkRing);
+const parkRing2=new THREE.Mesh(new THREE.TorusGeometry(24.4,0.035,8,180), neon(0xff3fa4)); parkRing2.rotation.x=Math.PI/2; parkRing2.position.y=0.03; scene.add(parkRing2);
 // --- 糖果棒 / 路灯（点缀 & 指引）---
 function lamp(x,z,col){ const g=new THREE.Group(); const p=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.4,8),goldDark); p.position.y=1.2; g.add(p);
   const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,12),neon(col)); bulb.position.y=2.5; g.add(bulb);
@@ -498,6 +528,8 @@ function animate(){
     cc.m.rotation.y=Math.atan2(cc.vx,cc.vz); });
   // 鬼屋窗闪
   hWins.forEach(function(w,i){ w.material.color.setHSL(0.34+0.12*Math.sin(t*3+i*1.7),0.85,0.45+0.2*Math.sin(t*5+i)); });
+  // 霓虹轮廓呼吸
+  neonLines.forEach(function(n){ n.mat.opacity=n.base*(0.55+0.45*(0.5+0.5*Math.sin(t*2+n.phase))); });
   // 萤火虫
   const fa=fGeo.attributes.position.array;
   for(let i=0;i<FN;i++){ let y=fa[i*3+1]+0.012*(0.5+fSeed[i]); if(y>11)y=0.2; fa[i*3+1]=y;
