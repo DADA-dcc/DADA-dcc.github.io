@@ -75,6 +75,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const errBox=document.getElementById('err');
 function fatal(m){ errBox.style.display='grid'; errBox.textContent='加载出错：'+m+'\n（请确认能联网访问 unpkg.com 的 three.js）'; }
@@ -85,7 +87,7 @@ window.addEventListener('unhandledrejection',e=>fatal((e.reason&&e.reason.messag
 const app=document.getElementById('app');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x06010f);
-scene.fog=new THREE.FogExp2(0x0a0620,0.02);
+scene.fog=new THREE.FogExp2(0x0a0620,0.011);
 
 const camera=new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.05, 400);
 
@@ -93,9 +95,13 @@ const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-pe
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.95;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 app.appendChild(renderer.domElement);
+// HDR 环境反射（金属/玻璃核心质感）
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.06).texture;
+scene.environmentIntensity=0.78;
 
 // ---------- 灯光 ----------
 scene.add(new THREE.HemisphereLight(0x6a3cff,0x140020,0.7));
@@ -106,14 +112,19 @@ key.shadow.camera.left=-30; key.shadow.camera.right=30; key.shadow.camera.top=30
 key.shadow.bias=-0.0004; scene.add(key);
 
 // ---------- 材质 ----------
-const gold=new THREE.MeshStandardMaterial({color:0xffcf6b,metalness:1,roughness:0.24,emissive:0x2a1a00,emissiveIntensity:0.3});
-const goldDark=new THREE.MeshStandardMaterial({color:0xc9973f,metalness:1,roughness:0.34});
+const gold=new THREE.MeshStandardMaterial({color:0xffd27a,metalness:1,roughness:0.16,emissive:0x2a1a00,emissiveIntensity:0.35,envMapIntensity:1.35});
+const goldDark=new THREE.MeshStandardMaterial({color:0xd7a94a,metalness:1,roughness:0.22,envMapIntensity:1.2});
 const neon=(hex)=>new THREE.MeshBasicMaterial({color:hex});
-const glass=new THREE.MeshPhysicalMaterial({color:0xbfe9ff,metalness:0,roughness:0.1,transmission:0.85,thickness:0.5,ior:1.4,clearcoat:1,clearcoatRoughness:0.12,emissive:0x2aa7ff,emissiveIntensity:0.15,transparent:true,side:THREE.DoubleSide});
+const glass=new THREE.MeshPhysicalMaterial({color:0xcfeeff,metalness:0.05,roughness:0.05,transmission:0.92,thickness:0.6,ior:1.45,clearcoat:1,clearcoatRoughness:0.06,emissive:0x2aa7ff,emissiveIntensity:0.24,transparent:true,side:THREE.DoubleSide,envMapIntensity:1.2});
 
 // ---------- 地面 + 围栏 ----------
-const ground=new THREE.Mesh(new THREE.CircleGeometry(60,96), new THREE.MeshStandardMaterial({color:0x0a0720,metalness:0.6,roughness:0.5}));
-ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+const mirror=new Reflector(new THREE.CircleGeometry(60,96),{clipBias:0.003,textureWidth:512,textureHeight:512,color:0x04020e});
+mirror.rotateX(-Math.PI/2); mirror.position.y=0.002; scene.add(mirror);
+const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(128,128,8,128,128,128);gr.addColorStop(0,'rgba(0,0,0,0.66)');gr.addColorStop(0.5,'rgba(0,0,0,0.3)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);})();
+const aoPlane=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false,opacity:0.65}));
+aoPlane.rotation.x=-Math.PI/2; aoPlane.position.y=0.01; scene.add(aoPlane);
 // 地面霓虹网格（放射感）
 const grid=new THREE.PolarGridHelper(26,16,8,64,0x3a2a6a,0x24184a); grid.position.y=0.01; scene.add(grid);
 
@@ -464,7 +475,7 @@ function updateFireworks(dt,t){
 // ---------- 后期 ----------
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.55,0.5,0.75));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.62,0.55,0.8));
 composer.addPass(new OutputPass());
 
 addEventListener('resize',function(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); composer.setSize(innerWidth,innerHeight); });
