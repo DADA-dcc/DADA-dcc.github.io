@@ -96,6 +96,25 @@
   body.cine #hint,body.cine #prompt,body.cine #themes,body.cine #stampPanel,body.cine #muteBtn,
   body.cine #rideBtn,body.cine #cross,body.cine #photoBtn,body.cine #shareBtn,body.cine #dayBtn,body.cine #cineBtn,body.cine #start{display:none!important;}
   body.cine #cineExit{display:block;}
+
+  /* ---------- 生日彩蛋 ---------- */
+  #bdayBtn{position:fixed;right:286px;top:14px;z-index:13;width:46px;height:46px;border-radius:50%;
+    border:2px solid rgba(180,160,255,.55);background:rgba(20,10,40,.6);color:#ffe9b0;font-size:20px;cursor:pointer;backdrop-filter:blur(6px);}
+  #bdayPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:22;display:none;width:330px;
+    background:rgba(18,10,34,.97);border:1px solid rgba(255,210,120,.5);border-radius:16px;padding:16px 18px;color:#ffe9b0;font-size:14px;box-shadow:0 0 40px rgba(120,80,255,.5);}
+  #bdayPanel h3{margin:0 0 10px;font-size:16px;color:#ffd27a;}
+  #bdayPanel .row{margin:9px 0;}
+  #bdayPanel input[type=number],#bdayPanel input[type=date]{width:58px;background:rgba(255,255,255,.08);border:1px solid rgba(180,160,255,.5);color:#fff;border-radius:8px;padding:4px 6px;}
+  #bdayPanel .btns{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;}
+  #bdayPanel button{flex:1;padding:9px 6px;border-radius:10px;border:none;cursor:pointer;font-weight:700;color:#1a0b2e;background:linear-gradient(90deg,#ffd27a,#ff8ad0);}
+  #bdayPanel #bClose{background:rgba(255,255,255,.15);color:#ffe9b0;}
+  #bdayPanel .hint{margin-top:8px;font-size:12px;color:#bfb3e6;}
+  #bday{position:fixed;inset:0;z-index:31;display:none;place-items:center;pointer-events:none;
+    background:radial-gradient(circle at 50% 40%,rgba(255,210,120,.22),rgba(10,2,20,.5));}
+  #bday.show{display:grid;}
+  #bday .btext{font-size:34px;color:#ffd27a;text-align:center;line-height:1.6;text-shadow:0 0 30px rgba(255,180,80,.95);}
+  #bday .btext span{font-size:20px;color:#fff;}
+  body.photo #bdayBtn,body.cine #bdayBtn{display:none!important;}
 </style>
 </head>
 <body>
@@ -131,7 +150,20 @@
 <button id="shareBtn" title="生成成绩卡">🏅</button>
 <button id="dayBtn" title="昼夜切换">🌙</button>
 <button id="cineBtn" title="电影巡游">🎬</button>
-<button id="cineExit">✕ 退出电影</button><div id="err"></div>
+<button id="cineExit">✕ 退出电影</button>
+<button id="bdayBtn" title="生日彩蛋">🎂</button>
+<div id="bdayPanel">
+  <h3>🎂 生日彩蛋设置</h3>
+  <div class="row"><label><input type="radio" name="btype" value="lunar" checked> 农历</label>
+    <label style="margin-left:14px"><input type="radio" name="btype" value="solar"> 公历</label></div>
+  <div class="row" id="btypeLunar">农历 <input id="bMonth" type="number" min="1" max="12" value="4"> 月
+    <input id="bDay" type="number" min="1" max="30" value="1"> 日
+    <label style="margin-left:8px"><input id="bLeap" type="checkbox"> 闰月</label></div>
+  <div class="row" id="btypeSolar" style="display:none">公历 <input id="bSolar" type="date"></div>
+  <div class="btns"><button id="bSave">保存</button><button id="bPreview">立即预览蛋糕</button><button id="bClose">关闭</button></div>
+  <div class="hint" id="bHint">到生日当天打开页面会自动触发蛋糕彩蛋。默认农历四月初一。</div>
+</div>
+<div id="bday"><div class="btext">🎂 生日快乐！<br><span id="bdaySub"></span></div></div><div id="err"></div>
 
 <script type="importmap">
 {
@@ -736,6 +768,58 @@ const cineBtn=document.getElementById('cineBtn'); if(cineBtn) cineBtn.addEventLi
 const cineExit=document.getElementById('cineExit'); if(cineExit) cineExit.addEventListener('click',function(e){ e.stopPropagation(); toggleCine(); });
 addEventListener('keydown',function(e){ if(e.code==='KeyC'){ toggleCine(); } else if(e.code==='KeyG'){ makeShareCard(); } else if(e.code==='KeyN'){ setDay(!dayMode); } });
 window.__share=makeShareCard; window.__cine=toggleCine; window.__day=setDay;
+// ---------- 生日彩蛋（支持农历，默认农历四月初一） ----------
+const cakeGroup=new THREE.Group(); cakeGroup.visible=false; cakeGroup.position.set(0,0,3); scene.add(cakeGroup);
+(function buildCake(){
+  const plate=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.8,0.1,32), new THREE.MeshStandardMaterial({color:0xf2f2ff,metalness:0.3,roughness:0.4})); plate.position.y=0.05; cakeGroup.add(plate);
+  const tiers=[[1.5,0.9,0xffd1e6],[1.05,0.8,0xffe6a8],[0.62,0.62,0xb6e0ff]]; let y=0.1;
+  tiers.forEach(function(t){ const mat=new THREE.MeshStandardMaterial({color:t[2],metalness:0.2,roughness:0.5,emissive:t[2],emissiveIntensity:0.06});
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(t[0],t[0]*1.02,t[1],32),mat); m.position.y=y+t[1]/2; m.castShadow=true; cakeGroup.add(m);
+    const cream=new THREE.Mesh(new THREE.TorusGeometry(t[0]*0.98,0.06,8,32), new THREE.MeshStandardMaterial({color:0xfff6e0,roughness:0.6})); cream.rotation.x=Math.PI/2; cream.position.y=y+t[1]; cakeGroup.add(cream); y+=t[1]; });
+  for(let i=0;i<5;i++){ const a=i/5*Math.PI*2, cr=0.5, cx=Math.cos(a)*cr, cz=Math.sin(a)*cr;
+    const candle=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.4,8), new THREE.MeshStandardMaterial({color:0xff5bb0,emissive:0xff3377,emissiveIntensity:0.5})); candle.position.set(cx,y+0.2,cz); cakeGroup.add(candle);
+    const flame=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.16,8), new THREE.MeshBasicMaterial({color:0xffd27a})); flame.position.set(cx,y+0.48,cz); cakeGroup.add(flame); }
+  const cherryMat=new THREE.MeshStandardMaterial({color:0xff2a2a,emissive:0x660000,emissiveIntensity:0.5,roughness:0.3});
+  for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; const ch=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,10),cherryMat); ch.position.set(Math.cos(a)*0.8,y+0.02,Math.sin(a)*0.8); cakeGroup.add(ch); }
+})();
+function cnToNum(s){ s=(s||'').replace(/[月日号]/g,''); if(/^\d+$/.test(s)) return parseInt(s,10);
+  const d={'零':0,'〇':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+  if(s.indexOf('十')>=0){ const p=s.split('十'); const ten=p[0]?d[p[0]]:1; const one=p[1]?d[p[1]]:0; return ten*10+one; }
+  if(s==='正') return 1; if(s==='冬') return 11; if(s==='腊') return 12;
+  let n=0; for(const ch of s){ if(d[ch]!==undefined) n=n*10+d[ch]; } return n||0; }
+function lunarMD(date){ try{ const fmt=new Intl.DateTimeFormat('zh-u-ca-chinese',{month:'long',day:'numeric'}); const parts=fmt.formatToParts(date);
+  let ms='',ds=''; parts.forEach(function(p){ if(p.type==='month') ms=p.value; if(p.type==='day') ds=p.value; });
+  const leap=(ms.indexOf('闰')>=0); ms=ms.replace('闰',''); return {m:cnToNum(ms), d:cnToNum(ds), leap:leap}; }catch(e){ return null; } }
+let bday={type:'lunar',m:4,d:1,leap:false,solar:''};
+try{ const s=localStorage.getItem('bday'); if(s) bday=JSON.parse(s); }catch(e){}
+function playBirthdaySong(){ if(!audioCtx){ try{startBGM();}catch(e){} } if(!audioCtx) return;
+  const N={G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+  const seq=[['G4',.35],['G4',.25],['A4',.5],['G4',.5],['C5',.5],['B4',.9],['G4',.35],['G4',.25],['A4',.5],['G4',.5],['D5',.5],['C5',.9],['G4',.35],['G4',.25],['G5',.5],['E5',.5],['C5',.5],['B4',.5],['A4',.9],['F5',.35],['F5',.25],['E5',.5],['C5',.5],['D5',.5],['C5',.9]];
+  let d=0; seq.forEach(function(s){ sfxTone(N[s[0]], s[1], 'triangle', 0.13, null, d); d+=s[1]; }); }
+function showBirthdayEgg(sub){ cakeGroup.visible=true;
+  const ov=document.getElementById('bday'); if(ov) ov.classList.add('show'); const sEl=document.getElementById('bdaySub'); if(sEl) sEl.textContent=sub||('农历'+bday.m+'月'+bday.d+'日 · 祝你生日快乐！');
+  playBirthdaySong();
+  for(let i=0;i<10;i++){ setTimeout(function(){ spawnFirework((Math.random()-0.5)*40,14+Math.random()*10,-8-Math.random()*18, Math.random()<0.5?170:110); }, i*260); }
+  toast('🎂 生日快乐！');
+  setTimeout(function(){ if(ov) ov.classList.remove('show'); }, 9000);
+  setTimeout(function(){ cakeGroup.visible=false; }, 32000); }
+function checkBirthday(){ try{ const now=new Date();
+  if(bday.type==='lunar'){ const L=lunarMD(now); if(L && L.m===bday.m && L.d===bday.d && (!!L.leap===!!bday.leap)) showBirthdayEgg(); }
+  else { if(bday.solar){ const t=new Date(bday.solar); if(t.getMonth()===now.getMonth() && t.getDate()===now.getDate()) showBirthdayEgg(); } } }catch(e){} }
+const bdayBtn=document.getElementById('bdayBtn'), bdayPanel=document.getElementById('bdayPanel');
+if(bdayBtn&&bdayPanel){ bdayBtn.addEventListener('click',function(e){ e.stopPropagation(); bdayPanel.style.display=(bdayPanel.style.display==='block')?'none':'block';
+  document.getElementById('bMonth').value=bday.m; document.getElementById('bDay').value=bday.d; document.getElementById('bLeap').checked=!!bday.leap; if(bday.solar) document.getElementById('bSolar').value=bday.solar;
+  document.querySelectorAll('input[name=btype]').forEach(function(r){ r.checked=(r.value===bday.type); }); }); }
+document.querySelectorAll('input[name=btype]').forEach(function(r){ r.addEventListener('change',function(){ const lunar=(document.querySelector('input[name=btype]:checked')||{}).value!=='solar';
+  document.getElementById('btypeLunar').style.display=lunar?'block':'none'; document.getElementById('btypeSolar').style.display=lunar?'none':'block'; }); });
+const bSave=document.getElementById('bSave'); if(bSave) bSave.addEventListener('click',function(e){ e.stopPropagation(); const type=(document.querySelector('input[name=btype]:checked')||{}).value||'lunar';
+  bday={type:type, m:parseInt(document.getElementById('bMonth').value,10)||1, d:parseInt(document.getElementById('bDay').value,10)||1, leap:document.getElementById('bLeap').checked, solar:document.getElementById('bSolar').value};
+  try{ localStorage.setItem('bday', JSON.stringify(bday)); }catch(e){}
+  document.getElementById('bHint').textContent='已保存：'+(type==='lunar'?('农历'+bday.m+'月'+bday.d+'日'+(bday.leap?'(闰)':'')):('公历 '+bday.solar)); toast('🎂 生日已保存'); });
+const bPreview=document.getElementById('bPreview'); if(bPreview) bPreview.addEventListener('click',function(e){ e.stopPropagation(); showBirthdayEgg('预览模式 · 生日快乐！'); });
+const bClose=document.getElementById('bClose'); if(bClose) bClose.addEventListener('click',function(e){ e.stopPropagation(); bdayPanel.style.display='none'; });
+window.__bday=showBirthdayEgg; window.__lunar=function(){return lunarMD(new Date());}; window.__setBday=function(o){ bday=o; };
+checkBirthday();
 
 function updateWalk(dt){
   const speed=(keys['ShiftLeft']||keys['ShiftRight'])?10:6;
