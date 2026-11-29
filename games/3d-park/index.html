@@ -324,6 +324,35 @@ markerRing(14,-2,0xff5bb0);      // 茶杯
 markerRing(0,10,0xffd27a);       // 碰碰车
 markerRing(0,trackR,0x33e0ff);   // 小火车站(在轨道前)
 
+// ---------- 地面雾气（体积感）----------
+const mistTex=(()=>{const s=256,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d');
+  for(let i=0;i<52;i++){const x=Math.random()*s,y=Math.random()*s,r=18+Math.random()*70;const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,'rgba(255,255,255,'+(0.05+Math.random()*0.06).toFixed(3)+')');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  return new THREE.CanvasTexture(cv);})();
+const mists=[];
+for(let i=0;i<12;i++){
+  const size=26+Math.random()*18;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size), new THREE.MeshBasicMaterial({map:mistTex,transparent:true,opacity:0.09+Math.random()*0.06,depthWrite:false,blending:THREE.AdditiveBlending,color:(i%3===0?0x9a7bff:(i%3===1?0x66e6ff:0xffd27a))}));
+  m.rotation.x=-Math.PI/2; const ang=Math.random()*6.28, rad=Math.random()*17;
+  m.position.set(Math.cos(ang)*rad, 0.5+Math.random()*1.6, Math.sin(ang)*rad-2); m.rotation.z=Math.random()*6.28; scene.add(m);
+  mists.push({mesh:m, vx:(Math.random()-0.5)*0.35, vz:(Math.random()-0.5)*0.35, spin:(Math.random()-0.5)*0.08, base:0.09+Math.random()*0.06});
+}
+
+// ---------- 过山车轨道穿场 ----------
+const cpts=[];
+for(let k=0;k<16;k++){ const a=k/16*Math.PI*2; const rad=21+(k%2?1.4:-1.4); const h=4.0+4.2*Math.sin(k*0.92)+2.6*Math.cos(k*1.7); cpts.push(new THREE.Vector3(Math.cos(a)*rad, Math.max(1.2,h), Math.sin(a)*rad)); }
+const coasterCurve=new THREE.CatmullRomCurve3(cpts,true,'catmullrom',0.5);
+const coasterTrack=new THREE.Mesh(new THREE.TubeGeometry(coasterCurve,420,0.16,10,true), gold); coasterTrack.castShadow=true; scene.add(coasterTrack);
+const coasterNeon=new THREE.Mesh(new THREE.TubeGeometry(coasterCurve,420,0.055,8,true), neon(0x33e0ff));
+coasterNeon.material.transparent=true; coasterNeon.material.opacity=0.95; coasterNeon.material.blending=THREE.AdditiveBlending; scene.add(coasterNeon);
+for(let k=0;k<16;k++){ const p=cpts[k]; if(p.y>2.4){ const col=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.1,p.y,8), goldDark); col.position.set(p.x,p.y/2,p.z); col.castShadow=true; scene.add(col); } }
+function makeCoasterCar(){ const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.5,1.3), new THREE.MeshStandardMaterial({color:0xff3fa4,metalness:0.7,roughness:0.3,emissive:0x551133,emissiveIntensity:0.4})); body.position.y=0.4; g.add(body);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.35,0.5), new THREE.MeshStandardMaterial({color:0x33e0ff,metalness:0.5,roughness:0.3,emissive:0x113355,emissiveIntensity:0.4})); seat.position.set(0,0.72,-0.1); g.add(seat);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,12), neon(0xfff1a8)); nose.position.set(0,0.45,0.7); g.add(nose);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true;}); return g; }
+const coasterCar=makeCoasterCar(); scene.add(coasterCar);
+let coasterU=0;
 // ================= 第一人称控制 =================
 const EYE=1.65;
 const player={pos:new THREE.Vector3(0,0,22), yaw:0, pitch:0};
@@ -417,6 +446,7 @@ function updateMobileUI(){
 window.__joy=function(x,y){ joy.x=x; joy.y=y; };
 window.__pos=function(){ return {x:player.pos.x, z:player.pos.z}; };
 window.__touchUI=function(){ document.body.classList.add('touch'); };
+window.__barrage=function(){ for(let i=0;i<12;i++){ spawnFirework((Math.random()-0.5)*46,16+Math.random()*12,-12-Math.random()*26, Math.random()<0.5?170:110); } };
 
 function updateWalk(dt){
   const speed=(keys['ShiftLeft']||keys['ShiftRight'])?10:6;
@@ -483,19 +513,24 @@ function trainCam(t){
 }
 
 // ---------- 烟花（自动 + 太浪漫） ----------
-const fireworks=[]; let fwNext=0;
-function spawnFirework(){
-  const n=120,pos=new Float32Array(n*3),vel=[],col=new Float32Array(n*3); const hue=Math.random(),cc=new THREE.Color();
-  for(let i=0;i<n;i++){ const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),spd=3+Math.random()*3;
-    vel.push(Math.sin(ph)*Math.cos(th)*spd,Math.cos(ph)*spd,Math.sin(ph)*Math.sin(th)*spd);
-    cc.setHSL((hue+Math.random()*0.12)%1,1,0.6); col[i*3]=cc.r;col[i*3+1]=cc.g;col[i*3+2]=cc.b; }
+const fireworks=[]; let fwNext=0, showEnd=0, showSpawn=0, nextShow=14;
+function spawnFirework(ox,oy,oz,cnt){
+  const n=cnt||120, pos=new Float32Array(n*3), vel=[], col=new Float32Array(n*3); const hue=Math.random(), cc=new THREE.Color();
+  for(let i=0;i<n;i++){ const th=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1), spd=3+Math.random()*3.4;
+    vel.push(Math.sin(ph)*Math.cos(th)*spd, Math.cos(ph)*spd, Math.sin(ph)*Math.sin(th)*spd);
+    cc.setHSL((hue+Math.random()*0.12)%1,1,0.6); col[i*3]=cc.r; col[i*3+1]=cc.g; col[i*3+2]=cc.b; }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
   const m=new THREE.PointsMaterial({size:0.24,vertexColors:true,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending,map:dotTex});
-  const pts=new THREE.Points(g,m); pts.position.set((Math.random()-0.5)*40,14+Math.random()*8,-12-Math.random()*24); scene.add(pts);
-  fireworks.push({pts,vel,life:0,max:1.7+Math.random()*0.9});
+  const pts=new THREE.Points(g,m);
+  if(ox===undefined){ ox=(Math.random()-0.5)*44; oy=15+Math.random()*10; oz=-14-Math.random()*24; }
+  pts.position.set(ox,oy,oz); scene.add(pts);
+  fireworks.push({pts:pts,vel:vel,life:0,max:(cnt?2.3:1.8)+Math.random()*0.8});
 }
 function updateFireworks(dt,t){
-  if(t>fwNext){ spawnFirework(); fwNext=t+1.4+Math.random()*1.8; }
+  if(t>nextShow){ showEnd=t+6.5; showSpawn=0; nextShow=t+40+Math.random()*20; }
+  if(t<showEnd){
+    if(t>showSpawn){ const big=Math.random()<0.42; spawnFirework((Math.random()-0.5)*46,16+Math.random()*12,-12-Math.random()*26,big?170:110); showSpawn=t+0.2+Math.random()*0.26; }
+  } else if(t>fwNext){ spawnFirework(); fwNext=t+1.6+Math.random()*2.0; }
   for(let i=fireworks.length-1;i>=0;i--){ const fw=fireworks[i]; fw.life+=dt; const arr=fw.pts.geometry.attributes.position.array;
     for(let k=0;k<arr.length/3;k++){ fw.vel[k*3+1]-=4.2*dt; arr[k*3]+=fw.vel[k*3]*dt; arr[k*3+1]+=fw.vel[k*3+1]*dt; arr[k*3+2]+=fw.vel[k*3+2]*dt; }
     fw.pts.geometry.attributes.position.needsUpdate=true; fw.pts.material.opacity=Math.max(0,1-fw.life/fw.max);
@@ -541,6 +576,14 @@ function animate(){
   // 提示光圈呼吸
   markers.forEach(function(m){ const s=1+0.08*Math.sin(t*3+m.phase); m.mesh.scale.set(s,s,1); m.mesh.material.opacity=1; });
   // 烟花
+  // 雾气漂移
+  mists.forEach(function(m){ m.mesh.position.x+=m.vx*dt; m.mesh.position.z+=m.vz*dt; m.mesh.rotation.z+=m.spin*dt;
+    if(Math.hypot(m.mesh.position.x,m.mesh.position.z)>24){ m.vx*=-1; m.vz*=-1; }
+    m.mesh.material.opacity=m.base*(0.7+0.3*Math.sin(t*0.7+m.spin*10)); });
+  // 过山车行驶
+  coasterU=(coasterU+dt*0.045)%1;
+  const cp=coasterCurve.getPointAt(coasterU), ctan=coasterCurve.getTangentAt(coasterU);
+  coasterCar.position.set(cp.x, cp.y+0.35, cp.z); coasterCar.rotation.y=Math.atan2(ctan.x,ctan.z);
   updateFireworks(dt,t);
   // 相机
   if(riding){
