@@ -43,6 +43,10 @@
     font-size:17px;font-weight:800;color:#1a0b2e;border:none;touch-action:none;
     background:linear-gradient(90deg,#ffd27a,#ff8ad0);box-shadow:0 0 28px rgba(255,140,210,.85);}
   body.touch #joy{display:block;}
+
+  #muteBtn{position:fixed;right:16px;top:14px;z-index:13;width:46px;height:46px;border-radius:50%;
+    border:2px solid rgba(180,160,255,.55);background:rgba(20,10,40,.6);color:#ffe9b0;font-size:20px;cursor:pointer;
+    backdrop-filter:blur(6px);box-shadow:0 0 18px rgba(120,80,255,.4);}
 </style>
 </head>
 <body>
@@ -58,7 +62,8 @@
   <div class="go">点击进入游乐园</div>
 </div></div>
 <div id="joy"><div id="joyKnob"></div></div>
-<button id="rideBtn">乘坐</button><div id="err"></div>
+<button id="rideBtn">乘坐</button>
+<button id="muteBtn" title="背景音乐">🔊</button><div id="err"></div>
 
 <script type="importmap">
 {
@@ -209,6 +214,11 @@ for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; const cab=new THREE.Group(); cab.
 }
 [-1,1].forEach(s=>{ const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.14,cyF,10),gold); leg.position.set(0,cyF/2,s*1.0); leg.rotation.x=s*0.26; ferris.add(leg); });
 const fHub=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,1.7,16),gold); fHub.rotation.x=Math.PI/2; fHub.position.y=cyF; ferris.add(fHub);
+
+// 摩天轮座舱灯串
+const ferrisLights=[];
+for(let i=0;i<48;i++){ const a=i/48*Math.PI*2; const s=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,8), new THREE.MeshBasicMaterial({color:0xfff1a8})); s.position.set(Math.cos(a)*Rw, Math.sin(a)*Rw, 0.35); fWheel.add(s); ferrisLights.push(s); }
+fCabins.forEach(function(cab){ const b=new THREE.Mesh(new THREE.SphereGeometry(0.1,10,10), new THREE.MeshBasicMaterial({color:0x33e0ff})); b.position.set(0,-0.7,0.3); cab.add(b); });
 let ferrisAngle=0;
 
 // --- 旋转茶杯 ---
@@ -323,6 +333,7 @@ markerRing(-15,-2,0x33e0ff);     // 摩天轮
 markerRing(14,-2,0xff5bb0);      // 茶杯
 markerRing(0,10,0xffd27a);       // 碰碰车
 markerRing(0,trackR,0x33e0ff);   // 小火车站(在轨道前)
+markerRing(19.6,0,0x66e6ff);   // 过山车上车点
 
 // ---------- 地面雾气（体积感）----------
 const mistTex=(()=>{const s=256,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d');
@@ -369,6 +380,7 @@ const rideDefs=[
   {key:'tea',      name:'旋转茶杯', pos:new THREE.Vector3(14,0,-2), zone:5.0, cam:teaCam},
   {key:'bumper',   name:'碰碰车',   pos:new THREE.Vector3(0,0,10), zone:5.5, cam:bumperCam, drive:true},
   {key:'train',    name:'小火车',   pos:new THREE.Vector3(0,0,trackR), zone:3.5, cam:trainCam},
+  {key:'coaster',  name:'过山车',   pos:new THREE.Vector3(19.6,0,0), zone:4.2, cam:coasterCam},
 ];
 let nearRide=null;
 
@@ -448,6 +460,36 @@ window.__pos=function(){ return {x:player.pos.x, z:player.pos.z}; };
 window.__touchUI=function(){ document.body.classList.add('touch'); };
 window.__barrage=function(){ for(let i=0;i<12;i++){ spawnFirework((Math.random()-0.5)*46,16+Math.random()*12,-12-Math.random()*26, Math.random()<0.5?170:110); } };
 
+// ---------- 背景音乐（WebAudio 程序生成，无需外部文件） ----------
+let audioCtx=null, bgmMaster=null, bgmOn=true;
+function startBGM(){
+  try{
+    if(audioCtx){ if(audioCtx.state==='suspended') audioCtx.resume(); return; }
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    audioCtx=new AC();
+    const master=audioCtx.createGain(); master.gain.value=0.22; master.connect(audioCtx.destination); bgmMaster=master;
+    const delay=audioCtx.createDelay(); delay.delayTime.value=0.34; const fb=audioCtx.createGain(); fb.gain.value=0.32; const wet=audioCtx.createGain(); wet.gain.value=0.55;
+    delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+    const chords=[[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66],[164.81,196.00,246.94]];
+    let ci=0;
+    function padStep(){ const now=audioCtx.currentTime; const chord=chords[ci%chords.length]; ci++;
+      chord.forEach(function(freq){ const o=audioCtx.createOscillator(); o.type='sine'; o.frequency.value=freq; const g=audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001,now); g.gain.exponentialRampToValueAtTime(0.075,now+1.4); g.gain.exponentialRampToValueAtTime(0.0001,now+3.9);
+        o.connect(g); g.connect(master); g.connect(delay); o.start(now); o.stop(now+4.1); }); }
+    padStep(); setInterval(padStep,4000);
+    const notes=[523.25,587.33,659.25,783.99,880.00,987.77,783.99,659.25]; let ni=0;
+    setInterval(function(){ if(!bgmOn||!audioCtx) return; const now=audioCtx.currentTime; const f=notes[ni%notes.length]; ni++;
+      const o=audioCtx.createOscillator(); o.type='triangle'; o.frequency.value=f; const g=audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001,now); g.gain.exponentialRampToValueAtTime(0.05,now+0.02); g.gain.exponentialRampToValueAtTime(0.0001,now+1.1);
+      o.connect(g); g.connect(master); g.connect(delay); o.start(now); o.stop(now+1.2); }, 780);
+  }catch(e){}
+}
+function setBgm(on){ bgmOn=on; try{ if(bgmMaster&&audioCtx) bgmMaster.gain.setTargetAtTime(on?0.22:0.0, audioCtx.currentTime, 0.1); }catch(e){} const b=document.getElementById('muteBtn'); if(b) b.textContent=on?'🔊':'🔇'; }
+const muteBtn=document.getElementById('muteBtn');
+if(muteBtn){ muteBtn.addEventListener('click',function(e){ e.stopPropagation(); startBGM(); setTimeout(function(){ setBgm(!bgmOn); },0); }); }
+['pointerdown','touchstart'].forEach(function(ev){ window.addEventListener(ev, function once(){ startBGM(); window.removeEventListener(ev, once); }, {once:true, passive:true}); });
+window.__bgm=startBGM; window.__mute=function(v){ setBgm(v); };
+
 function updateWalk(dt){
   const speed=(keys['ShiftLeft']||keys['ShiftRight'])?10:6;
   const fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
@@ -512,6 +554,12 @@ function trainCam(t){
   return {pos:_v, target:_t};
 }
 
+function coasterCam(t){
+  const cp=coasterCurve.getPointAt(coasterU), tan=coasterCurve.getTangentAt(coasterU);
+  _v.set(cp.x, cp.y+1.5, cp.z);
+  _t.set(cp.x+tan.x*9, cp.y+tan.y*9+1.2, cp.z+tan.z*9);
+  return {pos:_v, target:_t};
+}
 // ---------- 烟花（自动 + 太浪漫） ----------
 const fireworks=[]; let fwNext=0, showEnd=0, showSpawn=0, nextShow=14;
 function spawnFirework(ox,oy,oz,cnt){
@@ -555,6 +603,7 @@ function animate(){
   carAngle+=dt*0.5; carousel.rotation.y=carAngle;
   horses.forEach(function(h){ h.mesh.position.y=h.baseY+Math.sin(t*2.2+h.phase)*0.22; });
   ferrisAngle+=dt*0.17; fWheel.rotation.z=ferrisAngle; fCabins.forEach(function(c){c.rotation.z=-ferrisAngle;});
+  ferrisLights.forEach(function(s,i){ s.material.color.setHSL((((i/48*2)+t*0.12)%1+1)%1,1,0.62); });
   teaAngle+=dt*0.6; tSpin.rotation.y=teaAngle; tCups.forEach(function(c){c.spin+=dt*1.4; c.g.rotation.y=c.spin;});
   trainAngle+=dt*0.32; train.position.set(Math.cos(trainAngle)*trackR,trackY+0.4,Math.sin(trainAngle)*trackR); train.rotation.y=-trainAngle-Math.PI/2;
   // 环境碰碰车乱撞
