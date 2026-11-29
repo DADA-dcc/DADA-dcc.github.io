@@ -201,7 +201,7 @@ window.addEventListener('unhandledrejection',e=>fatal((e.reason&&e.reason.messag
 const app=document.getElementById('app');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x06010f);
-scene.fog=new THREE.FogExp2(0x0a0620,0.011);
+scene.fog=new THREE.FogExp2(0x0a0620,0.008);
 
 const camera=new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.05, 400);
 
@@ -222,7 +222,7 @@ const hemi=new THREE.HemisphereLight(0x6a3cff,0x140020,0.7); scene.add(hemi);
 const ambient=new THREE.AmbientLight(0x40306a,0.7); scene.add(ambient);
 const key=new THREE.DirectionalLight(0xffe9c0,1.0); key.position.set(10,20,10); key.castShadow=true;
 key.shadow.mapSize.set(2048,2048); key.shadow.camera.near=1; key.shadow.camera.far=80;
-key.shadow.camera.left=-30; key.shadow.camera.right=30; key.shadow.camera.top=30; key.shadow.camera.bottom=-30;
+key.shadow.camera.left=-48; key.shadow.camera.right=48; key.shadow.camera.top=48; key.shadow.camera.bottom=-48;
 key.shadow.bias=-0.0004; scene.add(key);
 
 // ---------- 材质 ----------
@@ -240,7 +240,7 @@ const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;
 const aoPlane=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false,opacity:0.65}));
 aoPlane.rotation.x=-Math.PI/2; aoPlane.position.y=0.01; scene.add(aoPlane);
 // 地面霓虹网格（放射感）
-const grid=new THREE.PolarGridHelper(26,16,8,64,0x3a2a6a,0x24184a); grid.position.y=0.01; scene.add(grid);
+const grid=new THREE.PolarGridHelper(38,16,8,64,0x3a2a6a,0x24184a); grid.position.y=0.01; scene.add(grid);
 
 // ---------- 天空：星星 + 月亮 ----------
 const starGeo=new THREE.BufferGeometry(); const SN=1400; const sp=new Float32Array(SN*3);
@@ -258,9 +258,9 @@ sunGlow.position.copy(sun.position); sunGlow.visible=false; scene.add(sunGlow);
 let dayMode=false;
 function setDay(on){ dayMode=on;
   starsPts.visible=!on; moon.visible=!on; moonGlow.visible=!on; sun.visible=on; sunGlow.visible=on;
-  if(on){ scene.background.set(0x9ec6e8); scene.fog.color.set(0xcfe2ef); scene.fog.density=0.006; key.intensity=2.0; key.color.set(0xfff4e0); hemi.intensity=1.05; ambient.intensity=1.0;
+  if(on){ scene.background.set(0x9ec6e8); scene.fog.color.set(0xcfe2ef); scene.fog.density=0.0045; key.intensity=2.0; key.color.set(0xfff4e0); hemi.intensity=1.05; ambient.intensity=1.0;
     if(mirror&&mirror.material&&mirror.material.uniforms&&mirror.material.uniforms.color) mirror.material.uniforms.color.value.setHex(0x33465a); }
-  else { scene.background.set(THEMES[currentTheme].bg); scene.fog.color.set(THEMES[currentTheme].fog); scene.fog.density=0.011; key.intensity=1.0; key.color.set(THEMES[currentTheme].key); hemi.intensity=0.7; ambient.intensity=0.7;
+  else { scene.background.set(THEMES[currentTheme].bg); scene.fog.color.set(THEMES[currentTheme].fog); scene.fog.density=0.008; key.intensity=1.0; key.color.set(THEMES[currentTheme].key); hemi.intensity=0.7; ambient.intensity=0.7;
     if(mirror&&mirror.material&&mirror.material.uniforms&&mirror.material.uniforms.color) mirror.material.uniforms.color.value.setHex(0x04020e); }
   const db=document.getElementById('dayBtn'); if(db) db.textContent=on?'☀️':'🌙';
 }
@@ -272,7 +272,7 @@ const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;
 
 // ---------- 萤火虫 ----------
 const FN=1200; const fGeo=new THREE.BufferGeometry(); const fPos=new Float32Array(FN*3); const fSeed=new Float32Array(FN);
-for(let i=0;i<FN;i++){ const r=Math.sqrt(Math.random())*24, a=Math.random()*Math.PI*2;
+for(let i=0;i<FN;i++){ const r=Math.sqrt(Math.random())*36, a=Math.random()*Math.PI*2;
   fPos[i*3]=Math.cos(a)*r; fPos[i*3+1]=Math.random()*10; fPos[i*3+2]=Math.sin(a)*r-4; fSeed[i]=Math.random(); }
 fGeo.setAttribute('position',new THREE.BufferAttribute(fPos,3));
 const fMat=new THREE.PointsMaterial({size:0.14,map:dotTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffd98a});
@@ -283,13 +283,13 @@ const balloons=[]; const balCols=[0xff5bb0,0x66e6ff,0xffd27a,0x9a7bff,0x7cffb2];
 for(let i=0;i<12;i++){ const g=new THREE.Group(); const col=balCols[i%balCols.length];
   const b=new THREE.Mesh(new THREE.SphereGeometry(0.4,16,16),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.5,roughness:0.3})); b.scale.y=1.2; g.add(b);
   const str=new THREE.Mesh(new THREE.CylinderGeometry(0.01,0.01,0.9,4),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.35})); str.position.y=-0.6; g.add(str);
-  const ang=Math.random()*Math.PI*2, rad=4+Math.random()*16; g.position.set(Math.cos(ang)*rad,2+Math.random()*7,Math.sin(ang)*rad-4); scene.add(g);
+  const ang=Math.random()*Math.PI*2, rad=6+Math.random()*26; g.position.set(Math.cos(ang)*rad,2+Math.random()*7,Math.sin(ang)*rad-4); scene.add(g);
   balloons.push({mesh:g,speed:0.25+Math.random()*0.3,sway:Math.random()*6.28,baseX:g.position.x,baseZ:g.position.z});
 }
 
 // ================= 游乐设施 =================
 // --- 旋转木马 ---
-const carousel=new THREE.Group(); carousel.position.set(0,0,-6); scene.add(carousel);
+const carousel=new THREE.Group(); carousel.position.set(0,0,-9); scene.add(carousel);
 const R=4.2, platY=0.9;
 const cBase=new THREE.Mesh(new THREE.CylinderGeometry(R*1.02,R*1.12,0.7,64),goldDark); cBase.position.y=0.3; cBase.castShadow=cBase.receiveShadow=true; carousel.add(cBase);
 const cBaseNeon=new THREE.Mesh(new THREE.TorusGeometry(R*1.02,0.05,10,80),neon(0xff2fa0)); cBaseNeon.rotation.x=Math.PI/2; cBaseNeon.position.y=platY; carousel.add(cBaseNeon);
@@ -324,7 +324,7 @@ for(let i=0;i<HN;i++){ const a=i/HN*Math.PI*2;
 let carAngle=0;
 
 // --- 摩天轮 ---
-const ferris=new THREE.Group(); ferris.position.set(-15,0,-2); scene.add(ferris);
+const ferris=new THREE.Group(); ferris.position.set(-22,0,-3); scene.add(ferris);
 const Rw=4.2, cyF=5.6;
 const fWheel=new THREE.Group(); fWheel.position.y=cyF; ferris.add(fWheel);
 const fr1=new THREE.Mesh(new THREE.TorusGeometry(Rw,0.08,10,72),gold); fWheel.add(fr1);
@@ -345,7 +345,7 @@ fCabins.forEach(function(cab){ const b=new THREE.Mesh(new THREE.SphereGeometry(0
 let ferrisAngle=0;
 
 // --- 旋转茶杯 ---
-const tea=new THREE.Group(); tea.position.set(14,0,-2); scene.add(tea);
+const tea=new THREE.Group(); tea.position.set(21,0,-3); scene.add(tea);
 const tBase=new THREE.Mesh(new THREE.CylinderGeometry(3.3,3.5,0.35,40),goldDark); tBase.position.y=0.175; tBase.receiveShadow=true; tea.add(tBase);
 const tBaseN=new THREE.Mesh(new THREE.TorusGeometry(3.35,0.05,8,64),neon(0xff5bb0)); tBaseN.rotation.x=Math.PI/2; tBaseN.position.y=0.36; tea.add(tBaseN);
 const tSpin=new THREE.Group(); tSpin.position.y=0.35; tea.add(tSpin);
@@ -360,7 +360,7 @@ for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; const cg=new THREE.Group(); cg.posi
 let teaAngle=0;
 
 // --- 碰碰车 ---
-const bumper=new THREE.Group(); bumper.position.set(0,0,10); scene.add(bumper);
+const bumper=new THREE.Group(); bumper.position.set(0,0,15); scene.add(bumper);
 const bFloor=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,0.15,40),new THREE.MeshStandardMaterial({color:0x101828,metalness:0.5,roughness:0.4})); bFloor.position.y=0.1; bFloor.receiveShadow=true; bumper.add(bFloor);
 const bWall=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,0.6,40,1,true),new THREE.MeshStandardMaterial({color:0x1a1030,metalness:0.4,roughness:0.5,side:THREE.DoubleSide})); bWall.position.y=0.35; bumper.add(bWall);
 const bNeon=new THREE.Mesh(new THREE.TorusGeometry(3.5,0.05,8,64),neon(0x33e0ff)); bNeon.rotation.x=Math.PI/2; bNeon.position.y=0.66; bumper.add(bNeon);
@@ -377,7 +377,7 @@ const myCar=makeCar(0xffd34d); myCar.visible=false; scene.add(myCar);
 const bump={x:0,z:0,h:0,v:0};
 
 // --- 小火车轨道 ---
-const trackR=15, trackY=0.25;
+const trackR=22, trackY=0.25;
 const railO=new THREE.Mesh(new THREE.TorusGeometry(trackR+0.13,0.045,8,180),gold); railO.rotation.x=Math.PI/2; railO.position.y=trackY; scene.add(railO);
 const railI=new THREE.Mesh(new THREE.TorusGeometry(trackR-0.13,0.045,8,180),gold); railI.rotation.x=Math.PI/2; railI.position.y=trackY; scene.add(railI);
 const railN=new THREE.Mesh(new THREE.TorusGeometry(trackR,0.03,8,200),neon(0x33e0ff)); railN.rotation.x=Math.PI/2; railN.position.y=trackY-0.02; scene.add(railN);
@@ -390,7 +390,7 @@ for(let i=0;i<3;i++){ const c=makeCarTrain([0x33e0ff,0xffd27a,0x9a7bff][i],0.8);
 let trainAngle=0;
 
 // --- 马戏团帐篷 ---
-const tent=new THREE.Group(); tent.position.set(-17,0,-14); scene.add(tent);
+const tent=new THREE.Group(); tent.position.set(-25,0,-21); scene.add(tent);
 const tWall=new THREE.Mesh(new THREE.CylinderGeometry(3,3,3,32,1,true),new THREE.MeshStandardMaterial({color:0x2a0f3a,metalness:0.3,roughness:0.7,side:THREE.DoubleSide})); tWall.position.y=1.5; tent.add(tWall);
 const stripes=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');for(let i=0;i<8;i++){g.fillStyle=i%2?'#ff3f8f':'#ffe6a8';g.fillRect(i*16,0,16,128);}return new THREE.CanvasTexture(cv);})();
 const tRoof=new THREE.Mesh(new THREE.ConeGeometry(3.4,2.4,32,1,true),new THREE.MeshStandardMaterial({map:stripes,metalness:0.2,roughness:0.6,emissive:0x331122,emissiveIntensity:0.3,side:THREE.DoubleSide})); tRoof.position.y=4.2; tent.add(tRoof);
@@ -399,7 +399,7 @@ const tFlag=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.5),neon(0xff3fa4)); tFl
 const tDoor=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.8),new THREE.MeshBasicMaterial({color:0xffd27a})); tDoor.position.set(0,0.9,3.01); tent.add(tDoor);
 
 // --- 鬼屋 ---
-const haunted=new THREE.Group(); haunted.position.set(17,0,-14); scene.add(haunted);
+const haunted=new THREE.Group(); haunted.position.set(25,0,-21); scene.add(haunted);
 const hBody=new THREE.Mesh(new THREE.BoxGeometry(4.2,3.6,4.2),new THREE.MeshStandardMaterial({color:0x1a0f2e,metalness:0.3,roughness:0.82})); hBody.position.y=1.8; hBody.castShadow=hBody.receiveShadow=true; haunted.add(hBody);
 const hRoof=new THREE.Mesh(new THREE.ConeGeometry(3.2,2.0,4),new THREE.MeshStandardMaterial({color:0x120a20,metalness:0.3,roughness:0.82})); hRoof.position.y=4.6; hRoof.rotation.y=Math.PI/4; haunted.add(hRoof);
 const hWins=[]; [[-1.2,2.4,2.12],[1.2,2.4,2.12],[-1.2,1.1,2.12],[1.2,1.1,2.12]].forEach(p=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(0.7,0.9),new THREE.MeshBasicMaterial({color:0x8affc0}));w.position.set(p[0],p[1],p[2]);haunted.add(w);hWins.push(w);});
@@ -440,8 +440,8 @@ castleMeshes.forEach(function(o){ if(o.isMesh && o.geometry && o.geometry.type==
   const tip=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,10), neon(0xffd27a));
   tip.position.copy(o.position); tip.position.y += (o.geometry.parameters.height/2); castle.add(tip); } });
 // 园区赛博地灯边界
-const parkRing=new THREE.Mesh(new THREE.TorusGeometry(25,0.06,8,180), neon(0x33e0ff)); parkRing.rotation.x=Math.PI/2; parkRing.position.y=0.03; scene.add(parkRing);
-const parkRing2=new THREE.Mesh(new THREE.TorusGeometry(24.4,0.035,8,180), neon(0xff3fa4)); parkRing2.rotation.x=Math.PI/2; parkRing2.position.y=0.03; scene.add(parkRing2);
+const parkRing=new THREE.Mesh(new THREE.TorusGeometry(34,0.06,8,180), neon(0x33e0ff)); parkRing.rotation.x=Math.PI/2; parkRing.position.y=0.03; scene.add(parkRing);
+const parkRing2=new THREE.Mesh(new THREE.TorusGeometry(33.4,0.035,8,180), neon(0xff3fa4)); parkRing2.rotation.x=Math.PI/2; parkRing2.position.y=0.03; scene.add(parkRing2);
 // --- 糖果棒 / 路灯（点缀 & 指引）---
 function lamp(x,z,col){ const g=new THREE.Group(); const p=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.4,8),goldDark); p.position.y=1.2; g.add(p);
   const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,12),neon(col)); bulb.position.y=2.5; g.add(bulb);
@@ -451,12 +451,12 @@ function lamp(x,z,col){ const g=new THREE.Group(); const p=new THREE.Mesh(new TH
 // 每个设施的"乘坐提示光圈"
 function markerRing(x,z,col){ const m=new THREE.Mesh(new THREE.TorusGeometry(2.2,0.05,8,48),neon(col)); m.rotation.x=Math.PI/2; m.position.set(x,0.05,z); m.userData={base:0}; scene.add(m); markers.push({mesh:m,phase:Math.random()*6}); }
 const markers=[];
-markerRing(0,-6,0xff2fa0);       // 木马
-markerRing(-15,-2,0x33e0ff);     // 摩天轮
-markerRing(14,-2,0xff5bb0);      // 茶杯
-markerRing(0,10,0xffd27a);       // 碰碰车
+markerRing(0,-9,0xff2fa0);       // 木马
+markerRing(-22,-3,0x33e0ff);     // 摩天轮
+markerRing(21,-3,0xff5bb0);      // 茶杯
+markerRing(0,15,0xffd27a);       // 碰碰车
 markerRing(0,trackR,0x33e0ff);   // 小火车站(在轨道前)
-markerRing(19.6,0,0x66e6ff);   // 过山车上车点
+markerRing(28,0,0x66e6ff);   // 过山车上车点
 
 // ---------- 地面雾气（体积感）----------
 const mistTex=(()=>{const s=256,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d');
@@ -467,14 +467,14 @@ const mists=[];
 for(let i=0;i<12;i++){
   const size=26+Math.random()*18;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size), new THREE.MeshBasicMaterial({map:mistTex,transparent:true,opacity:0.09+Math.random()*0.06,depthWrite:false,blending:THREE.AdditiveBlending,color:(i%3===0?0x9a7bff:(i%3===1?0x66e6ff:0xffd27a))}));
-  m.rotation.x=-Math.PI/2; const ang=Math.random()*6.28, rad=Math.random()*17;
+  m.rotation.x=-Math.PI/2; const ang=Math.random()*6.28, rad=Math.random()*28;
   m.position.set(Math.cos(ang)*rad, 0.5+Math.random()*1.6, Math.sin(ang)*rad-2); m.rotation.z=Math.random()*6.28; scene.add(m);
   mists.push({mesh:m, vx:(Math.random()-0.5)*0.35, vz:(Math.random()-0.5)*0.35, spin:(Math.random()-0.5)*0.08, base:0.09+Math.random()*0.06});
 }
 
 // ---------- 过山车轨道穿场 ----------
 const cpts=[];
-for(let k=0;k<16;k++){ const a=k/16*Math.PI*2; const rad=21+(k%2?1.4:-1.4); const h=4.0+4.2*Math.sin(k*0.92)+2.6*Math.cos(k*1.7); cpts.push(new THREE.Vector3(Math.cos(a)*rad, Math.max(1.2,h), Math.sin(a)*rad)); }
+for(let k=0;k<16;k++){ const a=k/16*Math.PI*2; const rad=30+(k%2?2:-2); const h=5.5+5.2*Math.sin(k*0.92)+3.2*Math.cos(k*1.7); cpts.push(new THREE.Vector3(Math.cos(a)*rad, Math.max(1.2,h), Math.sin(a)*rad)); }
 const coasterCurve=new THREE.CatmullRomCurve3(cpts,true,'catmullrom',0.5);
 const coasterTrack=new THREE.Mesh(new THREE.TubeGeometry(coasterCurve,420,0.16,10,true), gold); coasterTrack.castShadow=true; scene.add(coasterTrack);
 const coasterNeon=new THREE.Mesh(new THREE.TubeGeometry(coasterCurve,420,0.055,8,true), neon(0x33e0ff));
@@ -563,7 +563,7 @@ function unlockEgg(){ eggOn=true; const ov=document.getElementById('egg'); if(ov
   const sc=document.querySelector('.theme-chip[data-t="secret"]'); if(sc){ sc.classList.remove('hidden'); setTimeout(function(){ applyTheme('secret'); toast('🎁 解锁隐藏皮肤：极光！'); }, 600); } }
 updateStampUI();
 // ---------- NPC 小丑 ----------
-const clown=new THREE.Group(); clown.position.set(7,0,14); scene.add(clown);
+const clown=new THREE.Group(); clown.position.set(10,0,21); scene.add(clown);
 (function buildClown(){
   const red=new THREE.MeshStandardMaterial({color:0xff2a3a,roughness:0.5,emissive:0x330008,emissiveIntensity:0.28});
   const blue=new THREE.MeshStandardMaterial({color:0x2a7bff,roughness:0.5,emissive:0x001433,emissiveIntensity:0.22});
@@ -596,7 +596,7 @@ function clownInteract(){
 window.__clown=clownInteract;
 // ================= 第一人称控制 =================
 const EYE=1.65;
-const player={pos:new THREE.Vector3(0,0,22), yaw:0, pitch:0};
+const player={pos:new THREE.Vector3(0,0,30), yaw:0, pitch:0};
 const keys={};
 const joy={x:0,y:0,active:false};
 const isTouch = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window);
@@ -605,12 +605,12 @@ let riding=null, returnPos=new THREE.Vector3();
 
 // 乘坐设施定义
 const rideDefs=[
-  {key:'carousel', name:'旋转木马', pos:new THREE.Vector3(0,0,-6), zone:6.8, cam:carouselCam},
-  {key:'ferris',   name:'摩天轮',   pos:new THREE.Vector3(-15,0,-2), zone:5.5, cam:ferrisCam},
-  {key:'tea',      name:'旋转茶杯', pos:new THREE.Vector3(14,0,-2), zone:5.0, cam:teaCam},
-  {key:'bumper',   name:'碰碰车',   pos:new THREE.Vector3(0,0,10), zone:5.5, cam:bumperCam, drive:true},
-  {key:'train',    name:'小火车',   pos:new THREE.Vector3(0,0,trackR), zone:3.5, cam:trainCam},
-  {key:'coaster',  name:'过山车',   pos:new THREE.Vector3(19.6,0,0), zone:4.2, cam:coasterCam},
+  {key:'carousel', name:'旋转木马', pos:new THREE.Vector3(0,0,-9), zone:8.0, cam:carouselCam},
+  {key:'ferris',   name:'摩天轮',   pos:new THREE.Vector3(-22,0,-3), zone:6.5, cam:ferrisCam},
+  {key:'tea',      name:'旋转茶杯', pos:new THREE.Vector3(21,0,-3), zone:6.0, cam:teaCam},
+  {key:'bumper',   name:'碰碰车',   pos:new THREE.Vector3(0,0,15), zone:6.5, cam:bumperCam, drive:true},
+  {key:'train',    name:'小火车',   pos:new THREE.Vector3(0,0,trackR), zone:4.0, cam:trainCam},
+  {key:'coaster',  name:'过山车',   pos:new THREE.Vector3(28,0,0), zone:5.5, cam:coasterCam},
 ];
 let nearRide=null;
 let nearClown=false;
@@ -875,7 +875,7 @@ function updateWalk(dt){
   const mx=fx*fk+rx*sk, mz=fz*fk+rz*sk;
   const len=Math.hypot(mx,mz);
   if(len>0.02){ const k=len>1?1/len:1; player.pos.x+=mx*k*speed*dt; player.pos.z+=mz*k*speed*dt; }
-  const Rlimit=24; const d=Math.hypot(player.pos.x,player.pos.z);
+  const Rlimit=34; const d=Math.hypot(player.pos.x,player.pos.z);
   if(d>Rlimit){ player.pos.x*=Rlimit/d; player.pos.z*=Rlimit/d; }
 }
 
@@ -1001,7 +1001,7 @@ function animate(){
   // 烟花
   // 雾气漂移
   mists.forEach(function(m){ m.mesh.position.x+=m.vx*dt; m.mesh.position.z+=m.vz*dt; m.mesh.rotation.z+=m.spin*dt;
-    if(Math.hypot(m.mesh.position.x,m.mesh.position.z)>24){ m.vx*=-1; m.vz*=-1; }
+    if(Math.hypot(m.mesh.position.x,m.mesh.position.z)>38){ m.vx*=-1; m.vz*=-1; }
     m.mesh.material.opacity=m.base*(0.7+0.3*Math.sin(t*0.7+m.spin*10)); });
   // 过山车行驶
   coasterU=(coasterU+dt*0.045)%1;
