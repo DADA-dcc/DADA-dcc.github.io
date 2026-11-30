@@ -66,6 +66,8 @@
   #lb.on{display:flex}#lb img{max-width:96vw;max-height:88vh;border-radius:12px}
   #lb .x{position:absolute;top:22px;right:30px;font-size:30px;color:#8b96a6;cursor:pointer}
   @media(max-width:900px){.hero{grid-template-columns:1fr;gap:28px}.g3,.videos{grid-template-columns:1fr}.sgrid{grid-template-columns:repeat(2,1fr)}.nav .links{display:none}}
+  .poster-wrap{max-width:820px;margin:0 auto}
+  .poster-wrap img{width:100%;display:block;border-radius:16px;border:1px solid rgba(255,122,26,.28);box-shadow:0 30px 80px rgba(0,0,0,.6);cursor:zoom-in}
 </style>
 </head>
 <body>
@@ -100,6 +102,11 @@
       <span class="tag">BLENDER · CYCLES · 涂装版</span>
       <img src="./hero.png" alt="天枢守门人 GZ-01 工业涂装版">
     </div>
+  </section>
+
+  <section class="gallery" id="poster">
+    <div class="sec-h"><h2>工业风海报</h2><span>POSTER · A4 印刷级</span></div>
+    <div class="poster-wrap"><img src="./poster.png" alt="GZ-01 工业风海报" onclick="openLB('./poster.png')"></div>
   </section>
 
   <section class="gallery" id="angles">
