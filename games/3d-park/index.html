@@ -4,6 +4,19 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
 <link rel="icon" href="data:," />
+<link rel="modulepreload" href="./vendor/three/three.module.js" />
+<link rel="modulepreload" href="./vendor/three/addons/environments/RoomEnvironment.js" />
+<link rel="modulepreload" href="./vendor/three/addons/objects/Reflector.js" />
+<link rel="modulepreload" href="./vendor/three/addons/postprocessing/EffectComposer.js" />
+<link rel="modulepreload" href="./vendor/three/addons/postprocessing/RenderPass.js" />
+<link rel="modulepreload" href="./vendor/three/addons/postprocessing/UnrealBloomPass.js" />
+<link rel="modulepreload" href="./vendor/three/addons/postprocessing/OutputPass.js" />
+<link rel="modulepreload" href="./vendor/three/addons/postprocessing/Pass.js" />
+<link rel="modulepreload" href="./vendor/three/addons/postprocessing/ShaderPass.js" />
+<link rel="modulepreload" href="./vendor/three/addons/postprocessing/MaskPass.js" />
+<link rel="modulepreload" href="./vendor/three/addons/shaders/CopyShader.js" />
+<link rel="modulepreload" href="./vendor/three/addons/shaders/LuminosityHighPassShader.js" />
+<link rel="modulepreload" href="./vendor/three/addons/shaders/OutputShader.js" />
 <title>梦幻赛博童话 · 3D 游乐园（第一人称可乘坐）</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#05010f;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
@@ -177,24 +190,19 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
   }
 }
 </script>
 
 <script type="module">
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const errBox=document.getElementById('err');
-function fatal(m){ errBox.style.display='grid'; errBox.textContent='加载出错：'+m+'\n（请确认能联网访问 unpkg.com 的 three.js）'; }
+function fatal(m){ errBox.style.display='grid'; errBox.textContent='加载出错：'+m+'\n（请确认 vendor/three/ 下的本地模块可正常访问）'; }
 window.addEventListener('error',e=>fatal(e.message||e.error));
 window.addEventListener('unhandledrejection',e=>fatal((e.reason&&e.reason.message)||e.reason));
 
@@ -235,6 +243,16 @@ const glass=new THREE.MeshPhysicalMaterial({color:0xcfeeff,metalness:0.05,roughn
 // ---------- 地面 + 围栏 ----------
 const mirror=new Reflector(new THREE.CircleGeometry(60,96),{clipBias:0.003,textureWidth:512,textureHeight:512,color:0x04020e});
 mirror.rotateX(-Math.PI/2); mirror.position.y=0.002; scene.add(mirror);
+// 镜面节流：每 2 帧更新一次；抬头到地面离开视锥（pitch 大于垂直半视角）时整帧跳过。
+// 反射内容与分辨率不变，仅降低更新频率；Reflector 内部已自动避免阴影重算。
+const mirrorRender=mirror.onBeforeRender, mirrorDir=new THREE.Vector3();
+let mirrorTick=0;
+mirror.onBeforeRender=function(renderer,scene,camera){
+  camera.getWorldDirection(mirrorDir);
+  if(mirrorDir.y>Math.sin(camera.fov*Math.PI/360)) return;
+  if((mirrorTick++&1)===1) return;
+  mirrorRender.call(mirror,renderer,scene,camera);
+};
 const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
   const gr=g.createRadialGradient(128,128,8,128,128,128);gr.addColorStop(0,'rgba(0,0,0,0.66)');gr.addColorStop(0.5,'rgba(0,0,0,0.3)');gr.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=gr;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);})();
@@ -639,8 +657,8 @@ let nearClown=false;
 
 function updateNearRide(){
   nearRide=null; let best=1e9;
-  for(const r of rideDefs){ const dx=player.pos.x-r.pos.x, dz=player.pos.z-r.pos.z; const d=Math.hypot(dx,dz);
-    if(d<r.zone && d<best){ best=d; nearRide=r; } }
+  for(const r of rideDefs){ const dx=player.pos.x-r.pos.x, dz=player.pos.z-r.pos.z; const d2=dx*dx+dz*dz;
+    if(d2<r.zone*r.zone && d2<best){ best=d2; nearRide=r; } }
 }
 
 function enterRide(r){
@@ -707,11 +725,14 @@ renderer.domElement.addEventListener('touchend',endL); renderer.domElement.addEv
 if(rideBtn){ rideBtn.addEventListener('touchstart',function(e){ e.preventDefault(); e.stopPropagation(); if(riding) exitRide(); else if(nearRide) enterRide(nearRide); else if(nearClown) clownInteract(); },{passive:false}); rideBtn.addEventListener('click',function(e){ e.preventDefault(); if(riding) exitRide(); else if(nearRide) enterRide(nearRide); else if(nearClown) clownInteract(); }); }
 function updateMobileUI(){
   if(!rideBtn) return;
-  if(!document.body.classList.contains('touch')){ rideBtn.style.display='none'; return; }
-  if(riding){ rideBtn.style.display='block'; rideBtn.textContent='⬇ 离开'; }
-  else if(nearRide){ rideBtn.style.display='block'; rideBtn.textContent='🔼 乘坐 '+nearRide.name; }
-  else if(nearClown){ rideBtn.style.display='block'; rideBtn.textContent='🤡 和小丑互动'; }
-  else { rideBtn.style.display='none'; }
+  let disp='none', txt='';
+  if(document.body.classList.contains('touch')){
+    if(riding){ disp='block'; txt='⬇ 离开'; }
+    else if(nearRide){ disp='block'; txt='🔼 乘坐 '+nearRide.name; }
+    else if(nearClown){ disp='block'; txt='🤡 和小丑互动'; }
+  }
+  if(rideBtn.style.display!==disp) rideBtn.style.display=disp;
+  if(txt && rideBtn.textContent!==txt) rideBtn.textContent=txt;
 }
 window.__joy=function(x,y){ joy.x=x; joy.y=y; };
 window.__pos=function(){ return {x:player.pos.x, z:player.pos.z}; };
@@ -782,7 +803,7 @@ let photoMode=false;
 function togglePhoto(){ photoMode=!photoMode; document.body.classList.toggle('photo',photoMode);
   const tip=document.getElementById('photoTip'), sb=document.getElementById('shotBtn');
   if(tip) tip.style.display=photoMode?'block':'none'; if(sb) sb.style.display=photoMode?'block':'none'; }
-function savePhoto(){ try{ composer.render(); const url=renderer.domElement.toDataURL('image/png');
+function savePhoto(){ try{ renderFrame(); const url=renderer.domElement.toDataURL('image/png');
   const a=document.createElement('a'); a.href=url; a.download='游乐园_'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';
   document.body.appendChild(a); a.click(); a.remove(); toast('📸 照片已保存'); }catch(e){ toast('截图失败'); } }
 const photoBtn=document.getElementById('photoBtn'); if(photoBtn) photoBtn.addEventListener('click',function(e){ e.stopPropagation(); togglePhoto(); });
@@ -795,7 +816,7 @@ window.__photo=togglePhoto; window.__savePhoto=savePhoto; window.__sfx=playRideS
 const RIDE_NAME={carousel:'旋转木马',ferris:'摩天轮',tea:'旋转茶杯',bumper:'碰碰车',train:'小火车',coaster:'过山车'};
 function makeShareCard(){
   try{
-    composer.render();
+    renderFrame();
     const W=1080,H=1350; const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
     const src=renderer.domElement, sw=src.width, sh=src.height; const sc=Math.max(W/sw,H/sh), dw=sw*sc, dh=sh*sc;
     g.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);
@@ -918,7 +939,7 @@ function updateBumper(dt){
 }
 
 // --- 各设施乘坐视角 ---
-const _v=new THREE.Vector3(), _t=new THREE.Vector3();
+const _v=new THREE.Vector3(), _t=new THREE.Vector3(), _cp=new THREE.Vector3(), _ctan=new THREE.Vector3();
 function carouselCam(t){
   const a=carAngle+0.6, seatR=3.7;
   _v.set(Math.cos(a)*seatR, platY+2.2, -6+Math.sin(a)*seatR);
@@ -951,9 +972,8 @@ function trainCam(t){
 }
 
 function coasterCam(t){
-  const cp=coasterCurve.getPointAt(coasterU), tan=coasterCurve.getTangentAt(coasterU);
-  _v.set(cp.x, cp.y+1.5, cp.z);
-  _t.set(cp.x+tan.x*9, cp.y+tan.y*9+1.2, cp.z+tan.z*9);
+  _v.set(_cp.x, _cp.y+1.5, _cp.z);
+  _t.set(_cp.x+_ctan.x*9, _cp.y+_ctan.y*9+1.2, _cp.z+_ctan.z*9);
   return {pos:_v, target:_t};
 }
 // ---------- 烟花（自动 + 太浪漫） ----------
@@ -981,19 +1001,33 @@ function updateFireworks(dt,t){
     if(fw.life>=fw.max){ scene.remove(fw.pts); fw.pts.geometry.dispose(); fw.pts.material.dispose(); fireworks.splice(i,1); } }
 }
 
-// ---------- 后期 ----------
-const composer=new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene,camera));
-const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),0.62,0.55,0.8);
-composer.addPass(bloomPass);
-bloomPass.setSize(innerWidth/2,innerHeight/2);
-composer.addPass(new OutputPass());
+// ---------- 后期（后处理模块异步加载：首帧先直接渲染，加载完成后自动挂回 Bloom 链，参数不变） ----------
+let composer=null, bloomPass=null;
+function renderFrame(){ if(composer) composer.render(); else renderer.render(scene,camera); }
+Promise.all([
+  import('three/addons/postprocessing/EffectComposer.js'),
+  import('three/addons/postprocessing/RenderPass.js'),
+  import('three/addons/postprocessing/UnrealBloomPass.js'),
+  import('three/addons/postprocessing/OutputPass.js')
+]).then(function(mods){
+  const c=new mods[0].EffectComposer(renderer);
+  c.addPass(new mods[1].RenderPass(scene,camera));
+  const bp=new mods[2].UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),0.62,0.55,0.8);
+  c.addPass(bp);
+  bp.setSize(innerWidth/2,innerHeight/2);
+  c.addPass(new mods[3].OutputPass());
+  composer=c; bloomPass=bp; window.__postReady=true;
+}).catch(function(e){ console.warn('后处理模块加载失败，保持直接渲染',e); });
 
-addEventListener('resize',function(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); composer.setSize(innerWidth,innerHeight); bloomPass.setSize(innerWidth/2,innerHeight/2); });
+addEventListener('resize',function(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); if(composer){ composer.setSize(innerWidth,innerHeight); bloomPass.setSize(innerWidth/2,innerHeight/2); } });
 
 // ---------- 主循环 ----------
 camera.rotation.order='YXZ';
 const clock=new THREE.Clock(); let _p=0, frameIndex=0, particleDt=0;
+// DOM 写入缓存：内容未变时不重复写 innerHTML/display，避免每帧解析 HTML
+let _promptHtml=null;
+function setPrompt(html){ if(_promptHtml!==html){ _promptHtml=html; promptEl.innerHTML=html; } if(promptEl.style.display!=='block') promptEl.style.display='block'; }
+function hidePrompt(){ if(promptEl.style.display!=='none') promptEl.style.display='none'; }
 function animate(){
   const t=clock.getElapsedTime(); const dt=Math.min(0.05,t-_p); _p=t;
   const frame=frameIndex++; const updateParticles=(frame&1)===1, updateDistant=frame%3===0; particleDt+=dt;
@@ -1006,8 +1040,8 @@ function animate(){
   teaAngle+=dt*0.6; tSpin.rotation.y=teaAngle; tCups.forEach(function(c){c.spin+=dt*1.4; c.g.rotation.y=c.spin;});
   trainAngle+=dt*0.32; train.position.set(Math.cos(trainAngle)*trackR,trackY+0.4,Math.sin(trainAngle)*trackR); train.rotation.y=-trainAngle-Math.PI/2;
   // 环境碰碰车乱撞
-  bCars.forEach(function(cc){ const p=cc.m.position; p.x+=cc.vx*dt; p.z+=cc.vz*dt; const d=Math.hypot(p.x,p.z);
-    if(d>2.65){ const nx=p.x/d,nz=p.z/d,dot=cc.vx*nx+cc.vz*nz; cc.vx-=2*dot*nx; cc.vz-=2*dot*nz; p.x=nx*2.65; p.z=nz*2.65; }
+  bCars.forEach(function(cc){ const p=cc.m.position; p.x+=cc.vx*dt; p.z+=cc.vz*dt; const d2=p.x*p.x+p.z*p.z;
+    if(d2>7.0225){ const d=Math.sqrt(d2), nx=p.x/d,nz=p.z/d,dot=cc.vx*nx+cc.vz*nz; cc.vx-=2*dot*nx; cc.vz-=2*dot*nz; p.x=nx*2.65; p.z=nz*2.65; }
     cc.m.rotation.y=Math.atan2(cc.vx,cc.vz); });
   // 鬼屋窗闪
   if(updateDistant) hWins.forEach(function(w,i){ w.material.color.setHSL(0.34+0.12*Math.sin(t*3+i*1.7),0.85,0.45+0.2*Math.sin(t*5+i)); });
@@ -1028,12 +1062,12 @@ function animate(){
   // 烟花
   // 雾气漂移
   mists.forEach(function(m){ m.mesh.position.x+=m.vx*dt; m.mesh.position.z+=m.vz*dt; m.mesh.rotation.z+=m.spin*dt;
-    if(Math.hypot(m.mesh.position.x,m.mesh.position.z)>38){ m.vx*=-1; m.vz*=-1; }
+    if(m.mesh.position.x*m.mesh.position.x+m.mesh.position.z*m.mesh.position.z>1444){ m.vx*=-1; m.vz*=-1; }
     m.mesh.material.opacity=m.base*(0.7+0.3*Math.sin(t*0.7+m.spin*10)); });
   // 过山车行驶
   coasterU=(coasterU+dt*0.045)%1;
-  const cp=coasterCurve.getPointAt(coasterU), ctan=coasterCurve.getTangentAt(coasterU);
-  coasterCar.position.set(cp.x, cp.y+0.35, cp.z); coasterCar.rotation.y=Math.atan2(ctan.x,ctan.z);
+  coasterCurve.getPointAt(coasterU,_cp); coasterCurve.getTangentAt(coasterU,_ctan);
+  coasterCar.position.set(_cp.x, _cp.y+0.35, _cp.z); coasterCar.rotation.y=Math.atan2(_ctan.x,_ctan.z);
   // 节日粒子
   if(snowPts.visible&&updateParticles){ const a=snowGeo.attributes.position.array; for(let i=0;i<snowN;i++){ a[i*3+1]-=(1.2+snowSeed[i]*2.2)*particleDt; a[i*3]+=Math.sin(t*0.8+snowSeed[i]*6.28)*0.02; if(a[i*3+1]<0){ a[i*3+1]=38+Math.random()*4; a[i*3]=(Math.random()-0.5)*60; a[i*3+2]=(Math.random()-0.5)*60; } } snowGeo.attributes.position.needsUpdate=true; }
   if(pumpkinGroup.visible){ pumpkins.forEach(function(p){ p.orb+=dt*0.3; p.m.position.x=Math.cos(p.orb+p.phase)*p.r; p.m.position.z=Math.sin(p.orb+p.phase)*p.r-2; p.m.position.y=p.baseY+Math.sin(t*1.5+p.phase)*0.4; p.m.rotation.y=t*0.6+p.phase; }); }
@@ -1049,30 +1083,28 @@ function animate(){
     gd.m.rotation.z=Math.sin(t*1.2+gd.sway)*0.06;
   }); if(updateParticles){ updateFireworks(particleDt,t); particleDt=0; }
   // 相机
-  if(cineMode){ cineT+=dt; const ca=cineT*0.12, cR=23; camera.position.set(Math.cos(ca)*cR, 8+3*Math.sin(ca*0.7), Math.sin(ca)*cR-4); camera.lookAt(0,3.2,-4); camera.fov=66; camera.updateProjectionMatrix(); promptEl.style.display='none'; } else if(riding){
+  if(cineMode){ cineT+=dt; const ca=cineT*0.12, cR=23; camera.position.set(Math.cos(ca)*cR, 8+3*Math.sin(ca*0.7), Math.sin(ca)*cR-4); camera.lookAt(0,3.2,-4); if(camera.fov!==66){ camera.fov=66; camera.updateProjectionMatrix(); } hidePrompt(); } else if(riding){
     if(riding.key==='bumper'){ updateBumper(dt); }
     const c=riding.cam(t); camera.position.copy(c.pos); camera.lookAt(c.target);
     if(riding.key==='coaster'){
-      const tanC=coasterCurve.getTangentAt(coasterU);
-      const feel=Math.min(1,0.35+Math.abs(tanC.y)*1.1+0.15*Math.sin(t*3));
+      const feel=Math.min(1,0.35+Math.abs(_ctan.y)*1.1+0.15*Math.sin(t*3));
       const tf=70+22*feel; camera.fov+=(tf-camera.fov)*Math.min(1,dt*6); camera.updateProjectionMatrix();
       camera.position.x+=(Math.random()-0.5)*0.06*feel; camera.position.y+=(Math.random()-0.5)*0.06*feel;
       if(windGain&&audioCtx) windGain.gain.setTargetAtTime(0.02+0.10*feel, audioCtx.currentTime, 0.12);
     }
-    promptEl.style.display='block'; promptEl.innerHTML='🎠 正在体验 <b>'+riding.name+'</b>　·　按 <b>E</b> 离开';
+    setPrompt('🎠 正在体验 <b>'+riding.name+'</b>　·　按 <b>E</b> 离开');
   } else {
     updateWalk(dt);
     updateNearRide();
-    nearClown=(Math.hypot(player.pos.x-clown.position.x, player.pos.z-clown.position.z)<4.0);
+    const cdx=player.pos.x-clown.position.x, cdz=player.pos.z-clown.position.z; nearClown=(cdx*cdx+cdz*cdz<16.0);
     camera.position.set(player.pos.x, EYE, player.pos.z);
     camera.rotation.set(player.pitch, player.yaw, 0);
-    if(locked && nearRide){ promptEl.style.display='block'; promptEl.innerHTML='走近了！按 <b>E</b> 乘坐 <b>'+nearRide.name+'</b>'; }
-    else if(locked && nearClown){ promptEl.style.display='block'; promptEl.innerHTML='按 <b>E</b> 和 <b>🤡 小丑</b> 互动'; }
-    else if(!locked){ promptEl.style.display='none'; }
-    else { promptEl.style.display='none'; }
+    if(locked && nearRide){ setPrompt('走近了！按 <b>E</b> 乘坐 <b>'+nearRide.name+'</b>'); }
+    else if(locked && nearClown){ setPrompt('按 <b>E</b> 和 <b>🤡 小丑</b> 互动'); }
+    else { hidePrompt(); }
   }
   updateMobileUI();
-  composer.render();
+  renderFrame();
   requestAnimationFrame(animate);
 }
 animate();
