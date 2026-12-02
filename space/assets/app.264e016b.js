@@ -881,6 +881,16 @@ async function fetchT(url,opts,ms){
   try{ return await fetch(url,Object.assign({},opts,{signal:c.signal})); }
   finally{ clearTimeout(timer); }
 }
+/* in-flight 去重：同一个 key 在飞时复用同一个 Promise。
+   从根上保证 notes / messages 无论被几处调用，同一时刻只有一个真实请求。
+   实测原先 messages 被请求 2 次（初始化 + 另一处），各卡 1.1s。 */
+const INFLIGHT=new Map();
+function dedupFetch(key,fn){
+  if(INFLIGHT.has(key)) return INFLIGHT.get(key);
+  const p=fn().finally(function(){ INFLIGHT.delete(key); });
+  INFLIGHT.set(key,p);
+  return p;
+}
 // 云端写入永远 best-effort：失败静默，本机数据已经落盘
 async function cloudPush(table,method,body,filter){
   if(!CLOUD) return;
@@ -919,7 +929,9 @@ function loadNotes(){
 }
 async function syncNotes(){
   try{
-    const r=await fetchT(cloudTable('notes')+'?select=*&order=ts.desc',{headers:cloudHeaders()},8000);
+    const r=await dedupFetch('notes',function(){
+      return fetchT(cloudTable('notes')+'?select=*&order=ts.desc',{headers:cloudHeaders()},8000);
+    });
     if(!r.ok) throw new Error('HTTP '+r.status);
     const remote=await r.json();
     if(!Array.isArray(remote)) throw new Error('云端数据格式异常');
@@ -1074,7 +1086,9 @@ function loadMessages(){
   all=all.filter(m=>m&&String(m.name||'').indexOf(VISIT_PREFIX)!==0&&String(m.name||'').indexOf(FILE_PREFIX)!==0);
   renderMessages(all);
   if(CLOUD){
-    fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:cloudHeaders()},8000).then(async r=>{
+    dedupFetch('messages',function(){
+      return fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:cloudHeaders()},8000);
+    }).then(async r=>{
       if(!r.ok) return; const remote=await r.json(); if(!Array.isArray(remote)) return;
       const remoteMsgs=remote.filter(m=>m&&String(m.name||'').indexOf(VISIT_PREFIX)!==0&&String(m.name||'').indexOf(FILE_PREFIX)!==0);
       const bodies=new Set(all.map(m=>String(m.body)+'|'+String(m.name)));
@@ -1133,7 +1147,10 @@ async function askAI(){
 document.getElementById('aiSend').addEventListener('click',askAI);
 document.getElementById('aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); askAI(); } });
 
-loadNotes(); loadMessages(); trackVisit(); mountCloudButton();
+/* 首屏非阻塞：loadNotes/loadMessages 内部先同步渲染本机数据（localStorage），
+   云同步是 fire-and-forget（.then/.catch 不 await），本就不会阻塞首屏；
+   这里只调用一次，避免重复请求。 */
+trackVisit(); mountCloudButton(); loadNotes(); loadMessages();
 
 /* ============ 游戏 ============ */
 const overlay=document.getElementById('overlay'), gameMount=document.getElementById('gameMount'), gameBar=document.getElementById('gameBar'), gameTitle=document.getElementById('gameTitle');
@@ -1681,20 +1698,41 @@ function startChess(){
   // ---- 动画清单：运行时拉取 pet2/manifest.json（含全部 106 个动画）----
   const CACHE={}; let ANIM_ARR=[], ANIMS={}, IDLE=[], ONCE=[], REACT=[], DRAG_ID=null;
   function fpath(id,i){ return 'pet2/'+id+'/f_'+String(i+1).padStart(2,'0')+'.webp'; }
+  /* 空闲调度：优先 requestIdleCallback（带 timeout 兜底），Safari 退回 setTimeout。
+     不用固定 setTimeout(2000)：那是硬等 2 秒，既不保证空闲、也可能撞上首屏忙碌期。 */
+  function whenIdle(fn,timeout){
+    if(typeof requestIdleCallback==='function'){ requestIdleCallback(fn,{timeout:timeout||4000}); }
+    else { setTimeout(fn,1500); }
+  }
   function preloadAnim(a){
-    /* 首帧优先：只先取第 1 帧，其余帧在浏览器空闲时小批量补齐，
-       避免首屏带宽被上百张小图挤占（原来一次性拉全部帧） */
+    /* 首帧立即出（LCP 元素就是它），其余帧等浏览器空闲后限并发补齐：
+       - 首帧 eager，保持默认高优先级，不拖 LCP
+       - 其余帧 fetchPriority='low'，不抢首屏带宽
+       - 并发上限 3，避免 40+ 个请求同时打满连接池
+       - 单帧失败不阻断队列，播放时跳过未加载帧 */
     if(CACHE[a.id]) return CACHE[a.id];
     const arr=[]; CACHE[a.id]=arr;
     const first=new Image(); first.src=fpath(a.id,0); arr[0]=first;
     const rest=[]; for(let i=1;i<a.count;i++) rest.push(i);
-    const schedule=(fn,delay)=>{ setTimeout(fn, delay||60); };
-    function loadBatch(){
-      const t0=performance.now();
-      while(rest.length && performance.now()-t0<40){ const i=rest.shift(); const im=new Image(); im.src=fpath(a.id,i); arr[i]=im; }
-      if(rest.length) schedule(loadBatch, 60);
+    function loadOne(i){
+      return new Promise(function(resolve){
+        const im=new Image();
+        try{ im.fetchPriority='low'; }catch(e){}
+        im.decoding='async';
+        im.onload=resolve; im.onerror=resolve;
+        im.src=fpath(a.id,i); arr[i]=im;
+      });
     }
-    if(rest.length) schedule(loadBatch, 2000);
+    async function loadRest(){
+      const CONC=3;
+      let cursor=0;
+      async function worker(){
+        while(cursor<rest.length){ const i=rest[cursor++]; await loadOne(i); }
+      }
+      const ws=[]; for(let k=0;k<CONC;k++) ws.push(worker());
+      await Promise.all(ws);
+    }
+    if(rest.length) whenIdle(loadRest,4000);
     return arr;
   }
   function byName(n){ return ANIM_ARR.find(a=>a.name===n); }
