@@ -1746,7 +1746,13 @@ function startChess(){
     render();
   }
   function play(a){ if(!a || !a.count) return; preloadAnim(a); cur=a; idx=0; dir=1; busy=(a.mode!=='loop'); render(); }
-  function goIdle(){ if(!IDLE.length) return; const a=IDLE[Math.floor(Math.random()*IDLE.length)]; preloadAnim(a); cur=a; idx=0; dir=1; busy=false; render(); }
+  let firstIdleDone=false;
+  function goIdle(){
+    if(!IDLE.length) return;
+    const a = firstIdleDone ? IDLE[Math.floor(Math.random()*IDLE.length)] : IDLE[0];
+    firstIdleDone=true;
+    preloadAnim(a); cur=a; idx=0; dir=1; busy=false; render();
+  }
   function playRandomOnce(){ const pool=ONCE.length?ONCE:ANIM_ARR; if(!pool.length) return; const a=pool[Math.floor(Math.random()*pool.length)]; preloadAnim(a); play(a); }
   function playRandomReact(){ const pool=REACT.length?REACT:(ONCE.length?ONCE:ANIM_ARR); if(!pool.length) return; const a=pool[Math.floor(Math.random()*pool.length)]; preloadAnim(a); play(a); }
   function playSleep(){ const s=byName('原地小憩沉眠')||byName('深度睡眠')||byName('打瞌睡被惊醒'); if(s) play(s); }
