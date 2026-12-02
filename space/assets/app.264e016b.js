@@ -12,11 +12,19 @@ function rafThrottle(fn){
 /* ============ 基础：星空 / 时钟 / 导航 ============ */
 (function starfield(){
   const cv=document.getElementById('stars'), ctx=cv.getContext('2d');
-  const TAU=Math.PI*2, LEVELS=12;
-  /* 星星透明度只由 z 决定且恒定：按透明度分 12 桶，每桶一条路径一次 fill，
-     fillStyle 预生成，避免每颗星一次 beginPath + arc + fill 的状态切换 */
-  const FILLS=[];
-  for(let i=0;i<LEVELS;i++) FILLS.push('rgba(150,200,255,'+(i/(LEVELS-1)).toFixed(3)+')');
+  const TAU=Math.PI*2, LEVELS=12, SPR=32;
+  /* 星星透明度恒定：预渲染 12 档透明度的圆形星点精灵，每帧用 drawImage 绘制，
+     彻底消除每帧 N 次 beginPath+arc() 的路径构建（drawImage 比路径填充快得多）。
+     原先只合并了 fill 调用，但 arc() 仍是 O(N) 路径开销，这才是大头。 */
+  const sprites=[];
+  for(let i=0;i<LEVELS;i++){
+    const sc=document.createElement('canvas'); sc.width=SPR; sc.height=SPR;
+    const sg=sc.getContext('2d');
+    sg.fillStyle='rgba(150,200,255,'+(i/(LEVELS-1)).toFixed(3)+')';
+    sg.beginPath(); sg.arc(SPR/2,SPR/2,SPR/2-1,0,TAU); sg.fill();
+    sprites.push(sc);
+  }
+  const SPR_K=SPR/(SPR-2);  // 补偿精灵内边距，使绘制直径与原 arc 半径一致
   let w=0,h=0,buckets=[],raf=0,inView=true;
   function resize(){
     const dpr=Math.min(1.5,devicePixelRatio||1);
@@ -37,12 +45,12 @@ function rafThrottle(fn){
     ctx.clearRect(0,0,w,h);
     for(let b=0;b<LEVELS;b++){
       const arr=buckets[b]; if(!arr.length) continue;
-      ctx.fillStyle=FILLS[b]; ctx.beginPath();
+      const sp=sprites[b];
       for(const s of arr){
-        ctx.moveTo(s.x+s.r,s.y); ctx.arc(s.x,s.y,s.r,0,TAU);
+        const d=s.r*2*SPR_K;
+        ctx.drawImage(sp, s.x-d*0.5, s.y-d*0.5, d, d);
         s.y+=s.z*.18; if(s.y>h){ s.y=-2; s.x=Math.random()*w; }
       }
-      ctx.fill();
     }
     raf=requestAnimationFrame(tick);
   }
@@ -1641,7 +1649,7 @@ function startChess(){
   // 注入样式
   const css=document.createElement('style'); css.setAttribute('data-pet','1');
   css.textContent=`
-  .pet-root{position:fixed;left:0;top:0;z-index:70;width:120px;user-select:none;touch-action:none;cursor:grab;filter:drop-shadow(0 8px 18px rgba(10,30,60,.4));}
+  .pet-root{position:fixed;left:0;top:0;z-index:70;width:120px;user-select:none;touch-action:none;cursor:grab;will-change:transform;filter:drop-shadow(0 8px 18px rgba(10,30,60,.4));}
   .pet-root.dragging{cursor:grabbing;}
   .pet-body{width:120px;height:auto;display:block;pointer-events:none;animation:petBob 2.6s ease-in-out infinite;}
   @keyframes petBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
