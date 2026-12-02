@@ -1,16 +1,59 @@
 
+/* ============ 性能工具：rAF 节流，高频事件每帧最多执行一次 ============ */
+function rafThrottle(fn){
+  let queued=false;
+  return function(){
+    if(queued) return;
+    queued=true;
+    requestAnimationFrame(function(){ queued=false; fn(); });
+  };
+}
+
 /* ============ 基础：星空 / 时钟 / 导航 ============ */
 (function starfield(){
   const cv=document.getElementById('stars'), ctx=cv.getContext('2d');
-  let w,h,stars=[];
-  function resize(){ w=cv.width=innerWidth; h=cv.height=innerHeight; stars=[]; const n=Math.min(180,Math.floor(w*h/12000));
-    for(let i=0;i<n;i++) stars.push({x:Math.random()*w,y:Math.random()*h,z:Math.random()*1.6+.3,r:Math.random()*1.4+.2}); }
-  resize(); addEventListener('resize',resize);
-  function tick(){ ctx.clearRect(0,0,w,h);
-    for(const s of stars){ ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7); const a=.35+s.z*.4; ctx.fillStyle='rgba(150,200,255,'+a+')'; ctx.fill();
-      s.y+=s.z*.18; if(s.y>h){ s.y=-2; s.x=Math.random()*w; } }
-    requestAnimationFrame(tick); }
-  tick();
+  const TAU=Math.PI*2, LEVELS=12;
+  /* 星星透明度只由 z 决定且恒定：按透明度分 12 桶，每桶一条路径一次 fill，
+     fillStyle 预生成，避免每颗星一次 beginPath + arc + fill 的状态切换 */
+  const FILLS=[];
+  for(let i=0;i<LEVELS;i++) FILLS.push('rgba(150,200,255,'+(i/(LEVELS-1)).toFixed(3)+')');
+  let w=0,h=0,buckets=[],raf=0,inView=true;
+  function resize(){
+    const dpr=Math.min(1.5,devicePixelRatio||1);
+    w=innerWidth; h=innerHeight;
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    buckets=[]; for(let i=0;i<LEVELS;i++) buckets.push([]);
+    const n=Math.min(180,Math.floor(w*h/12000));
+    for(let i=0;i<n;i++){
+      const z=Math.random()*1.6+.3, a=Math.min(1,.35+z*.4);
+      const s={x:Math.random()*w,y:Math.random()*h,z:z,r:Math.random()*1.4+.2};
+      buckets[Math.round(a*(LEVELS-1))].push(s);
+    }
+  }
+  function tick(){
+    raf=0;
+    if(document.hidden||!inView) return;
+    ctx.clearRect(0,0,w,h);
+    for(let b=0;b<LEVELS;b++){
+      const arr=buckets[b]; if(!arr.length) continue;
+      ctx.fillStyle=FILLS[b]; ctx.beginPath();
+      for(const s of arr){
+        ctx.moveTo(s.x+s.r,s.y); ctx.arc(s.x,s.y,s.r,0,TAU);
+        s.y+=s.z*.18; if(s.y>h){ s.y=-2; s.x=Math.random()*w; }
+      }
+      ctx.fill();
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  function start(){ if(!raf&&!document.hidden&&inView) raf=requestAnimationFrame(tick); }
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) stop(); else start(); });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ inView=es[0].isIntersecting; if(inView) start(); else stop(); },{threshold:0.02}).observe(cv);
+  }
+  resize(); addEventListener('resize',rafThrottle(resize));
+  start();
 })();
 
 /* ============ 流动粒子 ============
@@ -26,7 +69,7 @@
   const ctx=cv.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const GRAV=470, TAU=Math.PI*2;
-  let w=0,h=0,dpr=1,raf=0,last=0,motes=[],acc=0,meteors=[],shot=0.30;
+  let w=0,h=0,dpr=1,raf=0,last=0,motes=[],acc=0,meteors=[],shot=0.30,inView=true;
 
   const PAL=[
     [73,230,255],   /* 青，主色 */
@@ -198,15 +241,23 @@
   }
 
   function tick(now){
+    raf=0;
+    if(document.hidden||!inView) return;
     const dt=last ? Math.min(0.05,(now-last)/1000) : 0.016;
     last=now;
-    if(!document.hidden && w>0) step(dt);
+    if(w>0) step(dt);
     raf=requestAnimationFrame(tick);
   }
+  function start(){ if(reduce||raf||document.hidden||!inView) return; last=0; raf=requestAnimationFrame(tick); }
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) stop(); else start(); });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ inView=es[0].isIntersecting; if(inView) start(); else stop(); },{threshold:0.02}).observe(cv);
+  }
 
-  resize(); addEventListener('resize',resize);
+  resize(); addEventListener('resize',rafThrottle(resize));
   if(reduce){ /* 静态一帧，然后停手 */ step(0); }
-  else { raf=requestAnimationFrame(tick); }
+  else { start(); }
 })();
 
 /* ============ 渐变液态玻璃封面 ============
@@ -274,6 +325,7 @@
 (function coverLiquid(){
   const host=document.querySelector('.cover');
   const cv=document.getElementById('coverLiquid');
+  const glass=document.querySelector('.cover-glass');
   if(!host||!cv) return;
   const ctx=cv.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -298,17 +350,18 @@
   ];
 
   function measure(){
+    /* 布局读集中在最前，读完再写 canvas，避免读写交错；玻璃元素引用已缓存 */
     const r=host.getBoundingClientRect();
+    const gr=glass?glass.getBoundingClientRect():null;
     if(r.width<2||r.height<2) return false;
-    dpr=Math.min(2, devicePixelRatio||1);
+    dpr=Math.min(1.5, devicePixelRatio||1);
     w=Math.round(r.width); h=Math.round(r.height);
-    if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
-      cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    const pw=Math.round(w*dpr), ph=Math.round(h*dpr);
+    if(cv.width!==pw||cv.height!==ph){
+      cv.width=pw; cv.height=ph;
       ctx.setTransform(dpr,0,0,dpr,0,0);
     }
-    const g=document.querySelector('.cover-glass');
-    if(g){
-      const gr=g.getBoundingClientRect();
+    if(gr){
       gx=gr.left-r.left; gy=gr.top-r.top; gw=gr.width; gh=gr.height;
     } else { gx=0; gy=0; gw=w; gh=h; }
     return true;
@@ -345,7 +398,8 @@
   }
 
   function frame(t){
-    if(!measure()) return;
+    /* 尺寸只在 resize / ResizeObserver / 恢复可见时测量，帧内不再读布局 */
+    if(!w||!h){ if(!measure()) return; }
 
     /* 底：深空渐变，保证玻璃后面永远有东西可透 */
     const base=ctx.createLinearGradient(0,0,w,h);
@@ -435,12 +489,15 @@
   }
 
   function tick(now){
+    raf=0;
+    if(document.hidden||!vis) return;
     /* 绝对时间：水珠层要用同一套几何算球棱，两层的 t 必须一致 */
-    if(!document.hidden && vis) frame(now/1000);
+    frame(now/1000);
     raf=requestAnimationFrame(tick);
   }
-  function start(){ if(!raf) raf=requestAnimationFrame(tick); }
+  function start(){ if(reduce||raf||document.hidden||!vis) return; raf=requestAnimationFrame(tick); }
   function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) stop(); else start(); });
 
   const dash=host.closest('.view');
   if(dash && 'IntersectionObserver' in window){
@@ -449,8 +506,8 @@
       if(vis){ measure(); start(); } else { stop(); }
     },{threshold:0.02}).observe(host);
   }
-  if('ResizeObserver' in window){ new ResizeObserver(function(){ if(vis) frame(performance.now()/1000); }).observe(host); }
-  addEventListener('resize',function(){ if(vis) frame(performance.now()/1000); });
+  if('ResizeObserver' in window){ new ResizeObserver(function(){ if(vis&&!document.hidden){ measure(); frame(performance.now()/1000); } }).observe(host); }
+  addEventListener('resize',rafThrottle(function(){ if(vis&&!document.hidden){ measure(); frame(performance.now()/1000); } }));
 
   measure();
   if(reduce){ frame(1.2); } else { start(); }
@@ -483,7 +540,7 @@
   function measure(){
     const r=host.getBoundingClientRect();
     if(r.width<2||r.height<2) return false;
-    dpr=Math.min(2,devicePixelRatio||1);
+    dpr=Math.min(1.5,devicePixelRatio||1);
     w=Math.round(r.width); h=Math.round(r.height);
     if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
       cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
@@ -686,7 +743,8 @@
   }
 
   function frame(t){
-    if(!measure()) return;
+    /* 尺寸只在 resize / ResizeObserver / 恢复可见时测量，帧内不再读布局 */
+    if(!w||!h){ if(!measure()) return; }
     ctx.clearRect(0,0,w,h);
 
     const narrow=w<560;
@@ -712,11 +770,14 @@
   }
 
   function tick(now){
-    if(!document.hidden && vis) frame(now/1000);
+    raf=0;
+    if(document.hidden||!vis) return;
+    frame(now/1000);
     raf=requestAnimationFrame(tick);
   }
-  function start(){ if(!raf) raf=requestAnimationFrame(tick); }
+  function start(){ if(reduce||raf||document.hidden||!vis) return; raf=requestAnimationFrame(tick); }
   function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) stop(); else start(); });
 
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){
@@ -724,19 +785,19 @@
       if(vis){ measure(); start(); } else { stop(); }
     },{threshold:0.02}).observe(host);
   }
-  if('ResizeObserver' in window){ new ResizeObserver(function(){ if(vis) frame(performance.now()/1000); }).observe(host); }
-  addEventListener('resize',function(){ if(vis) frame(performance.now()/1000); });
+  if('ResizeObserver' in window){ new ResizeObserver(function(){ if(vis&&!document.hidden){ measure(); frame(performance.now()/1000); } }).observe(host); }
+  addEventListener('resize',rafThrottle(function(){ if(vis&&!document.hidden){ measure(); frame(performance.now()/1000); } }));
 
   measure();
   if(reduce){ frame(1.2); } else { start(); }
 })();
 function pad(n){ return String(n).padStart(2,'0'); }
-function updateClock(){ const d=new Date(); document.getElementById('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+function updateClock(){ if(document.hidden) return; const d=new Date(); document.getElementById('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
 setInterval(updateClock,1000); updateClock();
 document.getElementById('year').textContent=new Date().getFullYear();
 
 const startTs=Date.now();
-setInterval(()=>{ document.getElementById('statUptime').textContent=Math.floor((Date.now()-startTs)/60000); },5000);
+setInterval(()=>{ if(document.hidden) return; document.getElementById('statUptime').textContent=Math.floor((Date.now()-startTs)/60000); },5000);
 
 /* nav */
 const nav=document.getElementById('nav');
@@ -1580,7 +1641,7 @@ function startChess(){
   // 注入样式
   const css=document.createElement('style'); css.setAttribute('data-pet','1');
   css.textContent=`
-  .pet-root{position:fixed;z-index:70;width:120px;user-select:none;touch-action:none;cursor:grab;filter:drop-shadow(0 8px 18px rgba(10,30,60,.4));}
+  .pet-root{position:fixed;left:0;top:0;z-index:70;width:120px;user-select:none;touch-action:none;cursor:grab;filter:drop-shadow(0 8px 18px rgba(10,30,60,.4));}
   .pet-root.dragging{cursor:grabbing;}
   .pet-body{width:120px;height:auto;display:block;pointer-events:none;animation:petBob 2.6s ease-in-out infinite;}
   @keyframes petBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -1604,7 +1665,8 @@ function startChess(){
   // 位置
   let pos={ x: innerWidth-150, y: innerHeight-200 };
   try{ const s=JSON.parse(localStorage.getItem('pet_pos_v3')||'null'); if(s&&typeof s.x==='number') pos=s; }catch(e){}
-  function applyPos(){ root.style.left=Math.round(pos.x)+'px'; root.style.top=Math.round(pos.y)+'px'; }
+  /* transform 定位：拖拽只走合成，不触发 layout（原先每帧写 left/top） */
+  function applyPos(){ root.style.transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y)+'px)'; }
   function clamp(){ const w=120,h=150; pos.x=Math.max(0,Math.min(innerWidth-w,pos.x)); pos.y=Math.max(0,Math.min(innerHeight-h,pos.y)); }
   clamp(); applyPos();
 
@@ -1632,7 +1694,7 @@ function startChess(){
   let cur=null, idx=0, dir=1, busy=false, dragging=false, moved=false, sx=0, sy=0, ox=0, oy=0, hidden=false;
   function render(){ if(cur) img.src=fpath(cur.id, idx); }
   function tick(){
-    if(!cur) return;
+    if(!cur || hidden || document.hidden) return;   /* 桌宠隐藏 / 页面后台：不推进帧、不换图 */
     if(cur.mode==='loop'){ idx+=dir; if(idx>=cur.count-1){ idx=cur.count-1; dir=-1; } else if(idx<=0){ idx=0; dir=1; } }
     else { idx++; if(idx>=cur.count){ cur=null; busy=false; goIdle(); return; } }
     render();
@@ -1644,18 +1706,19 @@ function startChess(){
   function playSleep(){ const s=byName('原地小憩沉眠')||byName('深度睡眠')||byName('打瞌睡被惊醒'); if(s) play(s); }
   setInterval(tick, 150);
   // 待机轮换
-  setInterval(()=>{ if(!busy && !dragging && !hidden && cur && cur.mode==='loop') goIdle(); }, 14000);
+  setInterval(()=>{ if(!busy && !dragging && !hidden && !document.hidden && cur && cur.mode==='loop') goIdle(); }, 14000);
 
   // 气泡台词
   const LINES=['主人～今天也要加油哦♪','咕噜咕噜…鱼鱼在吐泡泡','写代码累了吧，摸摸头～','要不要休息一下下？','大肥鱼今天也在吃白饭呢','Ciallo～(∠・ω< )⌒★','主人又在摸鱼吗？带我一个～','这里好安静…适合发呆','有鱼吃就满足啦','嘿嘿，被主人发现我在偷懒了'];
   let sayTimer=null;
   function say(text,ms){ if(!text){ text=LINES[Math.floor(Math.random()*LINES.length)]; } bubble.textContent=text; bubble.classList.add('show'); clearTimeout(sayTimer); sayTimer=setTimeout(()=>bubble.classList.remove('show'), ms||3200); }
-  setInterval(()=>{ if(!busy && !dragging && !hidden && Math.random()<0.5) say(null); }, 26000);
+  setInterval(()=>{ if(!busy && !dragging && !hidden && !document.hidden && Math.random()<0.5) say(null); }, 26000);
 
   // 拖拽 / 点击
   root.addEventListener('pointerdown',(e)=>{ if(e.button!==0) return; dragging=true; moved=false; sx=e.clientX; sy=e.clientY; ox=e.clientX-pos.x; oy=e.clientY-pos.y; try{ root.setPointerCapture(e.pointerId); }catch(_){} root.classList.add('dragging'); });
-  root.addEventListener('pointermove',(e)=>{ if(!dragging) return; if(!moved && (Math.abs(e.clientX-sx)>4||Math.abs(e.clientY-sy)>4)){ moved=true; if(DRAG_ID && ANIMS[DRAG_ID]) play(ANIMS[DRAG_ID]); } pos.x=e.clientX-ox; pos.y=e.clientY-oy; applyPos(); });
-  root.addEventListener('pointerup',(e)=>{ if(!dragging) return; dragging=false; root.classList.remove('dragging'); clamp(); applyPos(); try{ localStorage.setItem('pet_pos_v3',JSON.stringify(pos)); }catch(_){} if(moved){ goIdle(); } else { onTap(); } });
+  let dragRaf=0;
+  root.addEventListener('pointermove',(e)=>{ if(!dragging) return; if(!moved && (Math.abs(e.clientX-sx)>4||Math.abs(e.clientY-sy)>4)){ moved=true; if(DRAG_ID && ANIMS[DRAG_ID]) play(ANIMS[DRAG_ID]); } pos.x=e.clientX-ox; pos.y=e.clientY-oy; if(!dragRaf) dragRaf=requestAnimationFrame(()=>{ dragRaf=0; applyPos(); }); });
+  root.addEventListener('pointerup',(e)=>{ if(!dragging) return; dragging=false; if(dragRaf){ cancelAnimationFrame(dragRaf); dragRaf=0; } root.classList.remove('dragging'); clamp(); applyPos(); try{ localStorage.setItem('pet_pos_v3',JSON.stringify(pos)); }catch(_){} if(moved){ goIdle(); } else { onTap(); } });
   function onTap(){ if(!loadedAnim()) return; say(null); playRandomReact(); }
   function loadedAnim(){ return ANIM_ARR.length>0; }
 
@@ -1742,7 +1805,15 @@ setTimeout(()=>{ try{ loadFiles(); }catch(e){ console.warn('loadFiles',e); } }, 
   btn.setAttribute('aria-label','返回顶部');
   btn.style.cssText='position:fixed;right:20px;bottom:20px;z-index:40;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--cyan);font-size:20px;font-weight:800;cursor:pointer;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 10px 24px -10px rgba(73,230,255,.5)';
   document.body.appendChild(btn);
-  addEventListener('scroll',()=>{ const show=scrollY>300; btn.style.opacity=show?'1':'0'; btn.style.pointerEvents=show?'auto':'none'; },{passive:true});
+  let shown=false, queued=false;
+  function update(){
+    queued=false;
+    const show=scrollY>300;
+    if(show===shown) return;
+    shown=show;
+    btn.style.opacity=show?'1':'0'; btn.style.pointerEvents=show?'auto':'none';
+  }
+  addEventListener('scroll',()=>{ if(!queued){ queued=true; requestAnimationFrame(update); } },{passive:true});
   btn.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
 })();
 

@@ -128,20 +128,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-#stars {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  pointer-events: none;
-}
-
-/* 流动粒子：星野之上再叠一层，同层但后画，只加光不挡路 */
+/* 星空 + 流动粒子：同层叠放，flow 后画，只加光不挡路 */
+#stars,
 #flow {
   position: fixed;
   inset: 0;
   z-index: 0;
   display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
@@ -235,11 +230,6 @@ body {
 
 .small {
   font-size: 12px;
-}
-
-.num {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ═══════════════ 页头 ═══════════════ */
@@ -434,14 +424,6 @@ nav button.active {
 .grid {
   display: grid;
   gap: var(--sp-3);
-}
-
-.g3 {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.g2 {
-  grid-template-columns: repeat(2, 1fr);
 }
 
 /* 小游戏：自适应列数，窄屏自然回落到 3 / 2 / 1 */
@@ -1065,18 +1047,6 @@ select.field {
   resize: none;
 }
 
-.kbd {
-  font: 500 10.5px/1 var(--mono);
-  letter-spacing: 0.02em;
-  padding: 2px 5px;
-  border: 1px solid var(--hair-strong);
-  border-bottom-width: 2px;
-  border-radius: var(--r-xs);
-  background: var(--s2);
-  color: var(--muted);
-  white-space: nowrap;
-}
-
 /* ═══════════════ 页脚 ═══════════════ */
 
 footer {
@@ -1305,10 +1275,6 @@ canvas.game {
 @media (max-width: 760px) {
   .wrap {
     padding: var(--sp-4) var(--sp-3) var(--sp-8);
-  }
-  .g3,
-  .g2 {
-    grid-template-columns: 1fr;
   }
   .quick {
     grid-template-columns: repeat(2, 1fr);
