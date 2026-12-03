@@ -27,6 +27,8 @@ const RE_IDCARD = /(?<![\dXx])\d{17}[\dXx](?![\dXx])/g;
 const RE_IDCARD15 = /(?<!\d)\d{15}(?!\d)/g;
 const RE_CASENO = /[（(]\s*\d{4}\s*[）)][\u4e00-\u9fa5\d]{1,20}号/g;
 const RE_PHONE = /(?<!\d)1[3-9]\d{9}(?!\d)/g;
+// 3-4-4 分组写法：138 0013 8000 / 138-0013-8000 / 138 0013 8000
+const RE_PHONE_SPACED = /(?<!\d)1[3-9]\d[\s-]?\d{4}[\s-]?\d{4}(?!\d)/g;
 const RE_BANKCARD = /(?<!\d)\d{16,19}(?!\d)/g;
 
 /** 18 位身份证校验（GB 11643 加权模 11）。 */
@@ -107,6 +109,7 @@ export function findSensitive(text) {
     ...collect(src, RE_IDCARD15, TYPES.idcard, oldIdCard15Valid),
     ...collect(src, RE_CASENO, TYPES.caseno),
     ...collect(src, RE_PHONE, TYPES.phone),
+    ...collect(src, RE_PHONE_SPACED, TYPES.phone, (v) => /[\s-]/.test(v)),
     ...collect(src, RE_BANKCARD, TYPES.bankcard, luhnValid)
   ];
   candidates.sort((a, b) => (a.start - b.start) || (a.priority - b.priority) || (b.end - a.end));

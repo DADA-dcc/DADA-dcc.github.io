@@ -123,6 +123,7 @@
     <h2>AI 双模型互检（BYOK）</h2>
     <p id="ai-gate" class="status" role="status" aria-live="polite">未配置模型</p>
     <p class="hint">填两组 OpenAI 兼容端点（<code>/chat/completions</code>）与 Key，全部只存在本机 localStorage；Key 只放进请求头，不写日志、不进 URL。未配置 Key 时本页不会发出任何外网请求。</p>
+    <p class="hint"><b>风险提示：</b>Key 以<b>明文</b>保存在本机 localStorage，同源脚本可读；请勿在公用电脑上保存，也不要用主账号的长期密钥。端点若为 <code>http://</code> 而非 <code>https://</code>，Key 会以明文经网络发送，页面会给出告警。</p>
 
     <form id="settings-form" novalidate>
       <fieldset class="settings-group">
