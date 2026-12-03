@@ -104,7 +104,7 @@
       <label for="redact-text">待脱敏文本</label>
       <textarea id="redact-text" rows="7" spellcheck="false"
                 placeholder="粘贴含身份证号、手机号、案号、邮箱或银行卡号的文本"></textarea>
-      <p class="hint">识别身份证（18 位含校验位）、手机号、案号、邮箱、银行卡（16–19 位且通过 Luhn 校验），替换为【类型N】标记；映射只存在本机，可一键还原。</p>
+      <p class="hint">识别身份证（18 位含校验位 / 15 位老证）、手机号（含 3-4-4 分组）、案号、邮箱、银行卡（16–19 位且通过 Luhn 校验），替换为【类型N】标记；映射<b>仅存于当前页面内存</b>（刷新即清除），可一键还原。</p>
     </div>
     <div class="row row-actions">
       <button id="redact-run" type="button" class="btn btn-primary">脱敏</button>

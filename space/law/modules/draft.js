@@ -168,7 +168,9 @@ export function validate(templateId, values) {
 /** 强制追加 AI 标识（幂等）。任何出口都必须经过这里。 */
 export function ensureMarker(text) {
   const body = String(text === null || text === undefined ? '' : text);
-  if (body.includes(AI_MARKER)) return body;
+  // 仅当标识确实出现在**末尾**时才视为已具备；否则一律在末尾补一条，
+  // 防止把标识混在某个字段正文中却让结尾没有标识（规避标识要求）。
+  if (body.replace(/\s+$/, '').endsWith(AI_MARKER)) return body;
   return body.replace(/\s+$/, '') + MARKER_BLOCK;
 }
 

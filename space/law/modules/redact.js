@@ -151,11 +151,34 @@ export function redact(text) {
 
 /**
  * 还原。标记逐个替换回原值，结果必须与原文逐字一致（AC7）。
- * 标记缺失时返回 null，由 UI 提示「无可还原的脱敏记录」。
+ * 标记缺失或存在歧义时返回 null，由 UI 提示「无可还原的脱敏记录」。
+ *
+ * 防呆（避免错误回填）：
+ *  - 任一占位标记在文本中出现多于一次 → 无法确定替换位置，返回 null；
+ *  - 任一原始值本身包含任一占位标记（如原文本就写着「【身份证1】」）→ 歧义，返回 null。
+ * 这两条保证「只有能百分之百确定时才还原」，绝不产生错乱文本。
  */
 export function restore(redactedText, tokens) {
   if (!Array.isArray(tokens) || tokens.length === 0) return null;
+  const markers = tokens
+    .filter((t) => t && typeof t.marker === 'string' && t.marker)
+    .map((t) => t.marker);
+  if (markers.length === 0) return null;
+
   let out = String(redactedText === null || redactedText === undefined ? '' : redactedText);
+
+  for (const token of tokens) {
+    if (!token || typeof token.marker !== 'string' || !token.marker) continue;
+    // 占位符重复出现 → 歧义
+    const occurrences = out.split(token.marker).length - 1;
+    if (occurrences > 1) return null;
+    // 原值里包含任意占位标记 → 歧义
+    const value = String(token.value);
+    for (const m of markers) {
+      if (value.includes(m)) return null;
+    }
+  }
+
   for (const token of tokens) {
     if (!token || typeof token.marker !== 'string' || !token.marker) continue;
     out = out.split(token.marker).join(String(token.value));

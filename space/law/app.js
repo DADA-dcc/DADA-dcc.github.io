@@ -308,6 +308,8 @@ function initRedact() {
   const sampleBtn = $('#redact-sample');
   const status = $('#redact-status');
   const output = $('#redact-output');
+  // 迁移/隐私：清除旧版本可能写入 localStorage 的明文映射（含原始敏感值），改为仅本页内存。
+  removeKey(KEYS.redactTokens);
   const auditList = $('#audit-list');
   const auditSummary = $('#audit-summary');
   if (!textarea || !runBtn) return;
@@ -328,19 +330,19 @@ function initRedact() {
       return;
     }
     state.lastRedact = { original: text, redacted: result.text, tokens: result.tokens };
-    writeJSON(KEYS.redactTokens, result.tokens);
+    // 隐私：含原始敏感值的映射**只存在本页内存**，不写入 localStorage，避免明文 PII 落盘。
     const audit = appendAudit(auditEntries(result.tokens));
     ui.renderAudit(auditList, auditSummary, audit);
     output.textContent = result.text;
     output.hidden = false;
-    status.textContent = `已脱敏 ${result.count} 处（${describeAudit(auditEntries(result.tokens)).split('：')[1] || ''}），映射已存本机，可一键还原。`;
+    status.textContent = `已脱敏 ${result.count} 处（${describeAudit(auditEntries(result.tokens)).split('：')[1] || ''}），映射仅存于本页内存（刷新后清除），可一键还原。`;
     ui.announce(`已脱敏 ${result.count} 处`);
   });
 
   restoreBtn.addEventListener('click', () => {
-    const tokens = (state.lastRedact && state.lastRedact.tokens) || readJSON(KEYS.redactTokens, null);
+    const tokens = state.lastRedact && state.lastRedact.tokens;
     if (!Array.isArray(tokens) || tokens.length === 0) {
-      status.textContent = '没有可还原的脱敏记录。';
+      status.textContent = '没有可还原的脱敏记录（映射仅存于本页内存，刷新后需重新脱敏）。';
       return;
     }
     const source = state.lastRedact && state.lastRedact.redacted

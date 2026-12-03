@@ -45,7 +45,7 @@ const SENTENCE_BREAK = /[。！？\n]/;
  * 数量状语识别：「共1260条」「本法共3条」「合计 25 条」这类是计数陈述，
  * 不是法条引用；其后的「N条」不得计入引用核验统计（否则污染 共/通过/存疑）。
  */
-const QUANTITY_BEFORE = /(?:共|总共|合计|共计|总计|计有|一共|约|近|逾|超过|不足|多达|累计)\s*$/;
+const QUANTITY_BEFORE = /(?:共|总共|合计|共计|总计|计有|一共|约|近|逾|超过|不足|多达|累计|总计有|合共有)\s*(?:有|为|计)?\s*$/;
 
 /** 法名前的连接词/动词：避免把「另见民法典」当成法名。 */
 const PREFIX_WORDS = [
@@ -262,7 +262,7 @@ export function verify(text, lib) {
       display: `《${law}》${shown}`,
       status: STATUS.PASS,
       detail: DETAIL.EXISTS,
-      reason: `条号与正文在库中精确命中（施行日期 ${record.effectiveDate || '未标注'}）。`,
+      reason: `该条号在库快照中存在（施行日期 ${record.effectiveDate || '未标注'}）。注意：本工具仅校验「条号存在性」，不比对被引正文是否与官方条文一致，也不判断法律适用。`,
       record: {
         law: record.law,
         article: record.article,
