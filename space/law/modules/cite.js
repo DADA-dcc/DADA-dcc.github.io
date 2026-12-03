@@ -41,6 +41,12 @@ const LAW_STOPWORDS = new Set([
 
 const SENTENCE_BREAK = /[。！？\n]/;
 
+/**
+ * 数量状语识别：「共1260条」「本法共3条」「合计 25 条」这类是计数陈述，
+ * 不是法条引用；其后的「N条」不得计入引用核验统计（否则污染 共/通过/存疑）。
+ */
+const QUANTITY_BEFORE = /(?:共|总共|合计|共计|总计|计有|一共|约|近|逾|超过|不足|多达|累计)\s*$/;
+
 /** 法名前的连接词/动词：避免把「另见民法典」当成法名。 */
 const PREFIX_WORDS = [
   '另见', '参见', '参见见', '依据', '根据', '按照', '参照', '适用', '违反', '符合',
@@ -174,6 +180,8 @@ export function extractCitations(text, lib) {
     if (!Number.isInteger(num) || num <= 0) continue;
     const start = m.index;
     const end = m.index + m[0].length;
+    // 过滤「共1260条」这类数量陈述，避免误判为第1260条引用
+    if (QUANTITY_BEFORE.test(src.slice(Math.max(0, start - 8), start))) continue;
     const law = pickLaw(mentions, start, src);
     if (!hasDi && !law) continue; // 光秃秃的「1260条」不算引用
     const lawName = law ? law.name : null;

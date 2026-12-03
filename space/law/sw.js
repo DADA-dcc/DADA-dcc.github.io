@@ -7,7 +7,7 @@
  *  - 只接管本站同源 GET 请求，不代理任何第三方请求
  */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `law-agent-${VERSION}`;
 
 const PRECACHE = [
@@ -39,6 +39,9 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
     await self.clients.claim();
+    // 通知已打开的页面：新版本已接管，可刷新取新版
+    const clients = await self.clients.matchAll({ type: 'window' });
+    clients.forEach((client) => client.postMessage({ type: 'SW_UPDATED', version: VERSION }));
   })());
 });
 

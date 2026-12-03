@@ -670,7 +670,7 @@ h2.sec::after {
 
 .quick {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: var(--sp-3);
   margin-top: var(--sp-4);
 }
@@ -690,6 +690,30 @@ h2.sec::after {
 }
 
 .quick button:hover {
+  background: var(--s2);
+  border-color: var(--hair-accent);
+  transform: translateY(-2px);
+  box-shadow: var(--lift-2);
+}
+
+/* 快捷区里的链接卡片（默认首屏可见、可 Tab 聚焦） */
+.quick a.quick-law {
+  display: block;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  padding: var(--sp-4);
+  border: 1px solid var(--hair-accent);
+  border-radius: var(--r-lg);
+  background: var(--s1);
+  color: var(--txt);
+  text-decoration: none;
+  transition: border-color var(--t) var(--ease),
+    background-color var(--t) var(--ease), transform var(--t) var(--ease),
+    box-shadow var(--t) var(--ease);
+}
+
+.quick a.quick-law:hover {
   background: var(--s2);
   border-color: var(--hair-accent);
   transform: translateY(-2px);

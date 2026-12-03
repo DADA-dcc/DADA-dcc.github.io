@@ -23,6 +23,8 @@ const ID_CHECK = '10X98765432';
 
 const RE_EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
 const RE_IDCARD = /(?<![\dXx])\d{17}[\dXx](?![\dXx])/g;
+// 15 位老身份证（1999 年前启用，无校验位；6 位地址 + 6 位出生日期 YYMMDD + 3 位顺序码）
+const RE_IDCARD15 = /(?<!\d)\d{15}(?!\d)/g;
 const RE_CASENO = /[（(]\s*\d{4}\s*[）)][\u4e00-\u9fa5\d]{1,20}号/g;
 const RE_PHONE = /(?<!\d)1[3-9]\d{9}(?!\d)/g;
 const RE_BANKCARD = /(?<!\d)\d{16,19}(?!\d)/g;
@@ -34,6 +36,22 @@ export function idCardValid(value) {
   let sum = 0;
   for (let i = 0; i < 17; i += 1) sum += Number(s[i]) * ID_WEIGHTS[i];
   return ID_CHECK[sum % 11] === s[17];
+}
+
+/**
+ * 15 位老身份证校验（无校验位，只能按“内嵌出生日期”做可行性校验，避免误伤普通 15 位数字）。
+ * 结构：6 位地址 + YYMMDD + 3 位顺序码；年份按 19YY 还原。
+ */
+export function oldIdCard15Valid(value) {
+  const s = String(value || '');
+  if (!/^\d{15}$/.test(s)) return false;
+  const yy = Number(s.slice(6, 8));
+  const mm = Number(s.slice(8, 10));
+  const dd = Number(s.slice(10, 12));
+  if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return false;
+  const year = 1900 + yy;
+  const d = new Date(year, mm - 1, dd);
+  return d.getFullYear() === year && d.getMonth() === mm - 1 && d.getDate() === dd;
 }
 
 /** Luhn 校验（银行卡）。 */
@@ -86,6 +104,7 @@ export function findSensitive(text) {
   const candidates = [
     ...collect(src, RE_EMAIL, TYPES.email),
     ...collect(src, RE_IDCARD, TYPES.idcard, idCardValid),
+    ...collect(src, RE_IDCARD15, TYPES.idcard, oldIdCard15Valid),
     ...collect(src, RE_CASENO, TYPES.caseno),
     ...collect(src, RE_PHONE, TYPES.phone),
     ...collect(src, RE_BANKCARD, TYPES.bankcard, luhnValid)

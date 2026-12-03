@@ -555,6 +555,16 @@ function registerServiceWorker() {
         if (label) label.textContent = `离线缓存：注册失败（${err && err.message ? err.message : err}）`;
       });
   });
+  // SW 检测到新版本时提示刷新（避免用户长期停留在旧缓存）
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    const data = event && event.data;
+    if (!data || data.type !== 'SW_UPDATED') return;
+    if (label) {
+      label.textContent = `离线缓存：已更新到 ${data.version}，刷新页面即可用新版`;
+    }
+    const bar = $('#sw-update');
+    if (bar) bar.hidden = false;
+  });
 }
 
 function initStorageNotice() {

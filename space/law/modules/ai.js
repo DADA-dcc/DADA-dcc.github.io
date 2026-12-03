@@ -74,6 +74,21 @@ export function resolveChatUrl(endpoint) {
   return `${base}/chat/completions`;
 }
 
+/**
+ * BYOK 风险提示：端点非 https 时，Key 会以明文发出。
+ * 返回提示文案（null 表示无需提示）。只做提示，不阻断——用户可能确实在用本地端点。
+ */
+export function insecureEndpointWarning(slot) {
+  const cfg = normalizeSlot(slot);
+  const ep = String(cfg.endpoint || '').trim();
+  if (!ep) return null;
+  if (/^https:\/\//i.test(ep)) return null;
+  if (/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(ep)) {
+    return '端点是本机地址，走 http 不加密；仅建议用于本地自建服务。';
+  }
+  return '该端点不是 https：你的 API Key 会以明文发送，请确认此域名可信。';
+}
+
 function snippet(text, max = 200) {
   const s = String(text || '').replace(/\s+/g, ' ').trim();
   return s.length > max ? `${s.slice(0, max)}…` : s;
