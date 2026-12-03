@@ -4,6 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
 <link rel="icon" href="data:," />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+
 <link rel="modulepreload" href="./vendor/three/three.module.js" />
 <link rel="modulepreload" href="./vendor/three/addons/environments/RoomEnvironment.js" />
 <link rel="modulepreload" href="./vendor/three/addons/objects/Reflector.js" />
@@ -186,15 +195,6 @@
 </div>
 <div id="bday"><div class="btext">🎂 生日快乐！<br><span id="bdaySub"></span></div></div>
 <div id="clownMsg"></div><div id="err"></div>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three/three.module.js",
-    "three/addons/": "./vendor/three/addons/"
-  }
-}
-</script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -1115,6 +1115,25 @@ window.__tp=function(x,z){ player.pos.set(x,0,z); };
 window.__ride=function(i){ enterRide(rideDefs[i]); };
 window.__exit=function(){ exitRide(); };
 window.__lock=function(){ locked=true; startEl.style.display='none'; crossEl.style.display='block'; };
+</script>
+<script>
+/* Service Worker 注册（浏览器端缓存层）。首次访问后即可离线秒开；检测到新版本
+   接管时自动刷新一次，避免长时间停在旧页面。sw.js 里的 VERSION 需随部署递增。 */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var hadController = !!navigator.serviceWorker.controller;
+  var reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      try { reg.update(); } catch (e) {}
+    }).catch(function () {});
+  });
+})();
 </script>
 </body>
 </html>
