@@ -10,7 +10,7 @@ import { verify } from './modules/cite.js';
 import { redact, restore, auditEntries, describeAudit, AUDIT_LIMIT } from './modules/redact.js';
 import {
   loadSettings, saveSettings, normalizeSettings, hasAnyKey, hasPair,
-  crossCheck, buildMessages, NOT_CONFIGURED
+  crossCheck, buildMessages, NOT_CONFIGURED, insecureEndpointWarning
 } from './modules/ai.js';
 import { KEYS, readJSON, writeJSON, removeKey, storageAvailable } from './modules/store.js';
 import * as ui from './modules/ui.js';
@@ -441,6 +441,17 @@ function initAi() {
     status.textContent = ok
       ? '设置已保存到本机 localStorage（不上传、不写日志）。'
       : '设置已在本会话生效，但写入 localStorage 失败（可能被浏览器限制）。';
+    // BYOK 风险告警：非 https 端点会把 Key 明文外发，按文案承诺动态提示
+    const warn = insecureEndpointWarning(state.settings.a) || insecureEndpointWarning(state.settings.b);
+    const warnEl = $('#ai-warn');
+    if (warnEl) {
+      warnEl.textContent = warn ? warn : '';
+      warnEl.hidden = !warn;
+    }
+    if (warn) {
+      ui.announce('检测到非 https 端点，已给出风险告警');
+      status.textContent += '（注意：非 https 端点存在 Key 明文外发风险，已提示）';
+    }
     ui.announce('设置已保存');
   });
 

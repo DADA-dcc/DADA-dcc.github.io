@@ -297,6 +297,13 @@ textarea::placeholder {
   display: none;
 }
 
+.status.is-warn {
+  border-left-color: #b45309;
+  background: #fff7ed;
+  color: #7c2d12;
+  font-weight: 600;
+}
+
 .field-error {
   color: var(--c-danger);
   font-size: 0.9rem;
