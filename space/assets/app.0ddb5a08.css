@@ -171,6 +171,30 @@ body {
   border-radius: var(--r-xs);
 }
 
+.skip-link {
+  position: fixed;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  z-index: 100;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--cyan);
+  border-radius: var(--r-md);
+  background: var(--s2);
+  color: var(--txt-strong);
+  text-decoration: none;
+  transform: translateY(calc(-100% - var(--sp-6)));
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* .field 的基础样式会重置 outline；键盘聚焦时恢复高对比轮廓。 */
+.field:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
 ::-webkit-scrollbar {
   width: 9px;
   height: 9px;
@@ -1237,6 +1261,9 @@ canvas.game {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  color: inherit;
+  font-family: inherit;
   border: 1px solid var(--hair);
   border-radius: var(--r-md);
   background: var(--s3);
@@ -1332,5 +1359,46 @@ canvas.game {
   /* 液态层退化为一张静态渐变（由 canvas 首帧绘制），这里只把动效压掉 */
   #flow {
     display: none;
+  }
+}
+
+
+/* ═══════════════ 触控热区（移动端可用性）═══════════════
+   仅对粗指针（触摸屏）生效：把主要可交互元素的最小点击热区提升到 44x44px
+   （WCAG 2.5.5 / Apple HIG 建议），不影响鼠标桌面的视觉密度。 */
+@media (pointer: coarse) {
+  nav button {
+    min-height: 44px;
+  }
+  .btn {
+    min-height: 44px;
+  }
+  .x {
+    width: 44px;
+    height: 44px;
+  }
+  /* 页脚纯文字链接：用透明内边距扩展热区，视觉不变 */
+  footer a {
+    display: inline-block;
+    padding: 13px 5px;
+    margin: -13px 0;
+  }
+  /* 卡片内小按钮/链接统一兜底 */
+  .game-bar button,
+  .modal-head button {
+    min-height: 44px;
+  }
+  /* 表单控件触控热区 */
+  .field {
+    min-height: 44px;
+  }
+  /* 删除/关闭等图标小按钮 */
+  .del {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* skip-link（触摸时也保证达标） */
+  .skip-link {
+    min-height: 44px;
   }
 }

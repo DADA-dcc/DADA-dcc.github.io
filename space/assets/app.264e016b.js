@@ -801,23 +801,39 @@ function rafThrottle(fn){
 })();
 function pad(n){ return String(n).padStart(2,'0'); }
 function updateClock(){ if(document.hidden) return; const d=new Date(); document.getElementById('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
-setInterval(updateClock,1000); updateClock();
-document.getElementById('year').textContent=new Date().getFullYear();
-
 const startTs=Date.now();
-setInterval(()=>{ if(document.hidden) return; document.getElementById('statUptime').textContent=Math.floor((Date.now()-startTs)/60000); },5000);
+let clockTimer=null, uptimeTimer=null;
+function updateUptime(){ if(!document.hidden) document.getElementById('statUptime').textContent=Math.floor((Date.now()-startTs)/60000); }
+function startShellTimers(){
+  if(document.hidden) return;
+  if(!clockTimer) clockTimer=setInterval(updateClock,1000);
+  if(!uptimeTimer) uptimeTimer=setInterval(updateUptime,5000);
+  updateClock(); updateUptime();
+}
+function stopShellTimers(){ clearInterval(clockTimer); clearInterval(uptimeTimer); clockTimer=null; uptimeTimer=null; }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopShellTimers(); else startShellTimers(); });
+addEventListener('pagehide',stopShellTimers);
+addEventListener('pageshow',startShellTimers);
+document.getElementById('year').textContent=new Date().getFullYear();
+startShellTimers();
 
 /* nav */
 const nav=document.getElementById('nav');
 function showView(v){
+  const target=document.getElementById('view-'+v);
+  if(!target) return;
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
-  document.getElementById('view-'+v).classList.add('active');
+  target.classList.add('active');
 
   // 首次进入「资料库」时才做跨设备同步（省首屏 30KB）
-  if(v==='notes'){ try{ if(window.__syncNotes) window.__syncNotes(); }catch(e){} }
-  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+  if(v==='notes'&&window.__syncNotes) window.__syncNotes().catch(e=>console.warn('静态资料同步失败',e));
+  nav.querySelectorAll('button').forEach(b=>{
+    const active=b.dataset.view===v;
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  });
   window.scrollTo({top:0,behavior:'smooth'});
-  try{ history.replaceState(null,'','#'+v); document.title=({dash:'🚀 驾驶舱',games:'🎮 小游戏',notes:'📚 资料库',board:'💬 留言板',ai:'🤖 AI助手',about:'✨ 关于',works:'🛠 作品',me:'👤 关于我'}[v]||'XS 空间站')+' · XS 空间站'; }catch(e){}
+  try{ history.replaceState(null,'','#'+v); document.title=({dash:'🚀 驾驶舱',games:'🎮 小游戏',notes:'📚 资料库',board:'💬 留言板',ai:'🤖 AI助手',about:'✨ 关于',works:'🛠 作品',me:'👤 关于我'}[v]||'XS 空间站')+' · XS 空间站'; }catch(e){ console.warn('更新视图地址或标题失败',e); }
 }
 // 首次加载：支持 #位置 / 页面视图直达
 (function(){
@@ -828,17 +844,20 @@ nav.addEventListener('click',e=>{ const b=e.target.closest('button[data-view]');
 document.getElementById('quick').addEventListener('click',e=>{ const b=e.target.closest('button[data-go]'); if(b) showView(b.dataset.go); });
 // 任意位置的 data-go 按钮也能跳视图
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b && !b.closest('#quick')) showView(b.dataset.go);});
-// 快捷键：`/` 聚焦搜索（资料库页）、`g` + 方向跳转、Esc 关弹窗
-document.addEventListener('keydown',(e)=>{
+// 快捷键：`/` 聚焦搜索（资料库页），单字母跳视图，Esc 关闭游戏弹窗
+ document.addEventListener('keydown',(e)=>{
+  const gameOpen=overlay.classList.contains('show');
+  if(gameOpen&&e.key==='Tab'){ trapFocus(e,overlay); return; }
+  if(e.key==='Escape'){
+    if(gameOpen){ e.preventDefault(); e.stopPropagation(); closeGame(); }
+    return;
+  }
+  if(gameOpen||e.ctrlKey||e.metaKey||e.altKey) return;
   const tag=(e.target.tagName||'').toLowerCase();
-  if(tag==='input'||tag==='textarea') return;
+  if(tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable) return;
   if(e.key==='/'){
     const s=document.getElementById('noteSearch');
     if(s && document.getElementById('view-notes').classList.contains('active')){ e.preventDefault(); s.focus(); }
-  } else if(e.key==='Escape'){
-    closeGame();
-  } else if(e.key==='g'){
-    // g 有争议，改用 F 打开游戏、B 打开留言板、A 打开AI
   } else if(e.key==='f'){ showView('games'); }
   else if(e.key==='b'){ showView('board'); }
   else if(e.key==='n'){ showView('notes'); }
@@ -858,8 +877,14 @@ const LS = {
   visits: 'xs_space_visits_v1', files: 'xs_space_files_v1', cloud: 'xs_cloud_config'
 };
 function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function readJSON(k,fb){ try{ const v=JSON.parse(localStorage.getItem(k)); return (v===null||v===undefined)?fb:v; }catch(e){ return fb; } }
-function writeJSON(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
+function readJSON(k,fb){
+  try{ const v=JSON.parse(localStorage.getItem(k)); return (v===null||v===undefined)?fb:v; }
+  catch(e){ console.warn('读取本机数据失败：'+k,e); return fb; }
+}
+function writeJSON(k,v){
+  try{ localStorage.setItem(k,JSON.stringify(v)); return true; }
+  catch(e){ console.warn('写入本机数据失败：'+k,e); return false; }
+}
 function uid(){ return 'l-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7); }
 const DEFAULT_CLOUD = {
   url: 'https://sync.xs06.de5.net',
@@ -870,7 +895,7 @@ function readCloud(){
   try{
     const c=JSON.parse(localStorage.getItem(LS.cloud)||'null');
     if(c && /^https:\/\//.test(c.url||'') && c.key) return {base:String(c.url).replace(/\/+$/,''), key:String(c.key)};
-  }catch(e){}
+  }catch(e){ console.warn('读取云同步配置失败',e); }
   return {base:String(DEFAULT_CLOUD.url).replace(/\/+$/,''), key:String(DEFAULT_CLOUD.key)};
 }
 let CLOUD = readCloud();
@@ -891,11 +916,14 @@ function dedupFetch(key,fn){
   INFLIGHT.set(key,p);
   return p;
 }
-// 云端写入永远 best-effort：失败静默，本机数据已经落盘
+// 云端写入永远 best-effort：失败只告警，本机数据已经落盘
 async function cloudPush(table,method,body,filter){
   if(!CLOUD) return;
   let url=cloudTable(table); if(filter) url+='?id=eq.'+encodeURIComponent(filter);
-  try{ await fetchT(url,{method,headers:cloudHeaders({'Content-Type':'application/json'}),body:body?JSON.stringify(body):undefined},6000); }catch(e){}
+  try{
+    const r=await fetchT(url,{method,headers:cloudHeaders({'Content-Type':'application/json'}),body:body?JSON.stringify(body):undefined},6000);
+    if(!r.ok) console.warn('云同步写入失败：'+table+' HTTP '+r.status);
+  }catch(e){ console.warn('云同步写入失败：'+table,e); }
 }
 function setSrc(t){ const el=document.getElementById('noteSource'); if(el) el.textContent=t; }
 function mountCloudButton(){
@@ -905,15 +933,18 @@ function mountCloudButton(){
   b.textContent='云同步：开';
   b.setAttribute('aria-label','配置可选的跨设备云同步');
   b.addEventListener('click',()=>{
-    const cur=localStorage.getItem(LS.cloud)||'';
+    let cur='';
+    try{ cur=localStorage.getItem(LS.cloud)||''; }catch(e){ console.warn('读取云同步配置失败',e); }
     const v=prompt('可选：填写云同步配置 JSON（留空恢复默认后端）。\n格式：{"url":"https://可达域名","key":"anon key"}',cur);
     if(v===null) return;
-    if(!v.trim()){ localStorage.removeItem(LS.cloud); }
-    else {
-      try{ JSON.parse(v.trim()); }catch(e){ alert('配置不是合法 JSON，已忽略'); return; }
-      localStorage.setItem(LS.cloud,v.trim());
-    }
-    CLOUD=readCloud(); loadNotes(); loadMessages(); loadFiles();
+    try{
+      if(!v.trim()){ localStorage.removeItem(LS.cloud); }
+      else {
+        try{ JSON.parse(v.trim()); }catch(e){ alert('配置不是合法 JSON，已忽略'); return; }
+        localStorage.setItem(LS.cloud,v.trim());
+      }
+    }catch(e){ console.warn('保存云同步配置失败',e); alert('云同步配置无法保存，请检查浏览器存储权限。'); return; }
+    CLOUD=readCloud(); loadNotes(); loadMessages(); loadFiles().catch(e=>console.warn('文件列表刷新失败',e));
     const old=document.getElementById('cloudBtn'); if(old) old.remove(); mountCloudButton();
   });
   host.appendChild(b);
@@ -923,6 +954,7 @@ function mountCloudButton(){
 let notesCache=[]; let noteQuery=''; let noteCatFilter='';
 function loadNotes(){
   notesCache=readJSON(LS.notes,[]); if(!Array.isArray(notesCache)) notesCache=[];
+  notesCache=notesCache.filter(n=>n&&typeof n==='object');
   setSrc(CLOUD?'本机 + 云同步':'本机存储');
   renderNotes();
   if(CLOUD) syncNotes();
@@ -937,21 +969,21 @@ async function syncNotes(){
     if(!Array.isArray(remote)) throw new Error('云端数据格式异常');
     const seen=new Set(notesCache.map(n=>String(n.id)));
     const merged=notesCache.slice();
-    remote.forEach(n=>{ if(n&&!seen.has(String(n.id))){ merged.push(n); seen.add(String(n.id)); } });
+    remote.forEach(n=>{ if(n&&typeof n==='object'&&!seen.has(String(n.id))){ merged.push(n); seen.add(String(n.id)); } });
     merged.sort((x,y)=>(y.ts||0)-(x.ts||0));
     notesCache=merged; writeJSON(LS.notes,notesCache);
     // 本机独有记录回传云端（best-effort）
-    const remoteIds=new Set(remote.map(n=>String(n.id)));
-    notesCache.filter(n=>String(n.id).indexOf('l-')===0 && !remoteIds.has(String(n.id)))
+    const remoteIds=new Set(remote.filter(n=>n&&typeof n==='object').map(n=>String(n.id)));
+    notesCache.filter(n=>String(n.id).indexOf('l-')===0&&!remoteIds.has(String(n.id)))
       .slice(0,20).forEach(n=>cloudPush('notes','POST',{title:n.title,body:n.body,cat:n.cat,ts:n.ts}));
     setSrc('本机 + 云同步'); renderNotes();
-  }catch(e){ setSrc('本机存储（云同步暂不可用）'); }
+  }catch(e){ setSrc('本机存储（云同步暂不可用）'); console.warn('云资料同步失败',e); }
 }
 function renderNotes(){
   const q=noteQuery.trim().toLowerCase(), cf=noteCatFilter;
   const arr=notesCache.filter(n=>{
-    if(cf && (n.cat||'笔记')!==cf) return false;
-    if(q && !(String(n.title||'').toLowerCase().includes(q)||String(n.body||'').toLowerCase().includes(q))) return false;
+    if(cf&&(n.cat||'笔记')!==cf) return false;
+    if(q&&!(String(n.title||'').toLowerCase().includes(q)||String(n.body||'').toLowerCase().includes(q))) return false;
     return true;
   });
   const box=document.getElementById('noteList'); box.innerHTML='';
@@ -960,7 +992,7 @@ function renderNotes(){
   arr.forEach(n=>{
     const body=String(n.body||''), isLink=/^https?:\/\//i.test(body.trim()), cat=n.cat||'笔记';
     const el=document.createElement('div'); el.className='note-item';
-    el.innerHTML='<button class="del" data-id="'+esc(n.id)+'" aria-label="删除这条资料" title="删除">🗑</button>'+
+    el.innerHTML='<button type="button" class="del" data-id="'+esc(n.id)+'" aria-label="删除这条资料" title="删除"><span aria-hidden="true">🗑</span></button>'+
       '<h4>'+esc(n.title||'(无标题)')+' <span class="type">'+esc(cat)+'</span></h4>'+
       (isLink?'<p><a href="'+esc(body.trim())+'" target="_blank" rel="noopener" style="color:var(--cyan)">'+esc(body.trim())+'</a></p>':'<p>'+esc(body)+'</p>');
     box.appendChild(el);
@@ -973,7 +1005,7 @@ function addNote(){
   notesCache=[rec,...notesCache];
   const ok=writeJSON(LS.notes,notesCache);
   if(CLOUD) cloudPush('notes','POST',{title:rec.title,body:rec.body,cat:rec.cat,ts:rec.ts});
-  setSrc(ok?'本机存储'+(CLOUD?' + 云同步':'（空间不足，未保存）'):'本机存储');
+  setSrc(ok?'本机存储'+(CLOUD?' + 云同步':''):'本机存储（空间不足，未保存）');
   document.getElementById('noteTitle').value=''; document.getElementById('noteBody').value='';
   renderNotes();
 }
@@ -1001,42 +1033,60 @@ async function loadFiles(){
   const box=document.getElementById('fileList');
   let items=readJSON(LS.files,[]);
   if(!Array.isArray(items)) items=[];
-  items=items.map(f=>({name:f.name,data:f.data,id:f.id,source:'本机'}));
+  items=items.filter(f=>f&&typeof f==='object').map(f=>({name:f.name,data:f.data,id:f.id,source:'本机'}));
   try{
     const r=await fetchT('../resources/index.json',{},5000);
-    if(r.ok){ const local=await r.json(); (Array.isArray(local)?local:[]).forEach(f=>items.push({name:f.name||f.path,path:staticPath(f.path),desc:f.desc,source:'仓库'})); }
-  }catch(e){}
+    if(!r.ok) console.warn('仓库文件清单加载失败：HTTP '+r.status);
+    else{
+      const local=await r.json();
+      if(!Array.isArray(local)) console.warn('仓库文件清单格式异常');
+      else local.filter(f=>f&&typeof f==='object'&&f.path).forEach(f=>items.push({name:f.name||f.path,path:staticPath(f.path),desc:f.desc,source:'仓库'}));
+    }
+  }catch(e){ console.warn('仓库文件清单加载失败',e); }
   if(CLOUD){
     try{
       const r=await fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:cloudHeaders()},8000);
-      if(r.ok){ const all=await r.json(); (Array.isArray(all)?all:[]).filter(x=>String(x.name||'').indexOf(FILE_PREFIX)===0).forEach(c=>{
-        let name=c.body||'file', data=null;
-        try{ const j=JSON.parse(c.body||''); if(j&&j.name){ name=j.name; data=j.data; } }catch(e){}
-        items.push({name,data,id:c.id,source:'云端'});
-      }); }
-    }catch(e){}
+      if(!r.ok) console.warn('云端文件清单加载失败：HTTP '+r.status);
+      else{
+        const all=await r.json();
+        if(!Array.isArray(all)) console.warn('云端文件清单格式异常');
+        else all.filter(x=>x&&typeof x==='object'&&String(x.name||'').indexOf(FILE_PREFIX)===0).forEach(c=>{
+          try{
+            const j=JSON.parse(c.body||'');
+            if(!j||!j.name||typeof j.data!=='string') throw new Error('文件元数据不完整');
+            items.push({name:j.name,data:j.data,id:c.id,source:'云端'});
+          }catch(e){ console.warn('忽略损坏的云端文件记录：'+String(c.id||''),e); }
+        });
+      }
+    }catch(e){ console.warn('云端文件清单加载失败',e); }
   }
   box.innerHTML='';
   if(!items.length){ box.innerHTML='<div class="small dim">暂无文件。可在上方保存到本机，或放仓库 resources/ 并在 index.json 登记。</div>'; return; }
   items.forEach(f=>{
     const el=document.createElement('div'); el.className='file-item';
-    const label='<span>📄</span>';
-    if(f.data){
+    const label='<span aria-hidden="true">📄</span>';
+    if(typeof f.data==='string'){
       el.innerHTML=label+'<a href="#" data-open="'+esc(f.id||'')+'" style="color:var(--cyan);font-weight:600">'+esc(f.name)+'</a>'+
         '<span class="small muted" style="margin-left:auto">'+esc(f.source)+'</span>'+
-        (f.source==='本机'?'<button class="del" data-del="'+esc(f.id)+'" aria-label="删除本机文件" title="删除">🗑</button>':'');
+        (f.source==='本机'?'<button type="button" class="del" data-del="'+esc(f.id)+'" aria-label="删除本机文件" title="删除"><span aria-hidden="true">🗑</span></button>':'');
       el.querySelector('a').addEventListener('click',ev=>{
         ev.preventDefault();
-        try{ const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0)); const u=URL.createObjectURL(new Blob([bytes]));
-          const a=document.createElement('a'); a.href=u; a.download=f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000);
-        }catch(e){ alert('文件数据已损坏'); }
+        let u=null;
+        try{
+          const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0)); u=URL.createObjectURL(new Blob([bytes]));
+          const a=document.createElement('a'); a.href=u; a.download=f.name; a.click();
+        }catch(e){ console.warn('本机文件打开失败',e); alert('文件数据已损坏'); }
+        finally{ if(u) setTimeout(()=>URL.revokeObjectURL(u),1000); }
       });
-    } else {
+    } else if(f.path) {
       el.innerHTML=label+'<a href="'+encodeURI(f.path)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>'+
         '<span class="small muted" style="margin-left:auto">'+esc(f.desc||f.source||'')+'</span>';
-    }
+      box.appendChild(el);
+      return;
+    } else { return; }
     box.appendChild(el);
   });
+  if(!box.children.length) box.innerHTML='<div class="small dim">暂无文件。可在上方保存到本机，或放仓库 resources/ 并在 index.json 登记。</div>';
 }
 async function uploadFile(){
   const inp=document.getElementById('upFile'), file=inp.files&&inp.files[0];
@@ -1048,18 +1098,19 @@ async function uploadFile(){
     const bytes=new Uint8Array(await file.arrayBuffer()); let bin='';
     for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
     const data=btoa(bin);
-    const list=readJSON(LS.files,[]); if(!Array.isArray(list)) list.length=0;
+    let list=readJSON(LS.files,[]); if(!Array.isArray(list)) list=[];
+    list=list.filter(f=>f&&typeof f==='object');
     const rec={id:uid(),name:file.name,data,size:file.size,ts:Date.now()};
     if(!writeJSON(LS.files,[rec,...list])){ hint.textContent='本机存储空间不足，请先删除部分文件'; return; }
     if(CLOUD) cloudPush('messages','POST',{name:FILE_PREFIX+Date.now(),body:JSON.stringify({name:file.name,data}),ts:Date.now()});
     inp.value=''; hint.textContent='✅ 已保存到本机'; await loadFiles();
-  }catch(e){ hint.textContent='保存失败：'+e.message; }
+  }catch(e){ console.warn('保存本机文件失败',e); hint.textContent='保存失败：'+e.message; }
 }
 document.getElementById('upFileBtn').addEventListener('click',uploadFile);
 document.getElementById('fileList').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]'); if(!d) return;
-  const list=readJSON(LS.files,[]).filter(f=>String(f.id)!==String(d.dataset.del));
-  writeJSON(LS.files,list); loadFiles();
+  const stored=readJSON(LS.files,[]), list=(Array.isArray(stored)?stored:[]).filter(f=>f&&typeof f==='object'&&String(f.id)!==String(d.dataset.del));
+  writeJSON(LS.files,list); loadFiles().catch(err=>console.warn('文件列表刷新失败',err));
 });
 
 /* ---------- 留言板 + 访问统计（本机） ---------- */
@@ -1075,27 +1126,28 @@ function trackVisit(){
   try{
     if(sessionStorage.getItem('xv_'+todayStr())){ updateStats(); return; }
     sessionStorage.setItem('xv_'+todayStr(),'1');
-    const v=readJSON(LS.visits,[]); if(!Array.isArray(v)) v.length=0;
+    let v=readJSON(LS.visits,[]); if(!Array.isArray(v)) v=[];
     v.push({d:todayStr(),ts:Date.now()}); writeJSON(LS.visits,v.slice(-1000));
     if(CLOUD) cloudPush('messages','POST',{name:VISIT_PREFIX+todayStr(),body:'#',ts:Date.now()});
-  }catch(e){}
+  }catch(e){ console.warn('记录访问统计失败',e); }
   updateStats();
 }
 function loadMessages(){
   let all=readJSON(LS.messages,[]); if(!Array.isArray(all)) all=[];
-  all=all.filter(m=>m&&String(m.name||'').indexOf(VISIT_PREFIX)!==0&&String(m.name||'').indexOf(FILE_PREFIX)!==0);
+  all=all.filter(m=>m&&typeof m==='object'&&String(m.name||'').indexOf(VISIT_PREFIX)!==0&&String(m.name||'').indexOf(FILE_PREFIX)!==0);
   renderMessages(all);
   if(CLOUD){
     dedupFetch('messages',function(){
       return fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:cloudHeaders()},8000);
     }).then(async r=>{
-      if(!r.ok) return; const remote=await r.json(); if(!Array.isArray(remote)) return;
-      const remoteMsgs=remote.filter(m=>m&&String(m.name||'').indexOf(VISIT_PREFIX)!==0&&String(m.name||'').indexOf(FILE_PREFIX)!==0);
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const remote=await r.json(); if(!Array.isArray(remote)) throw new Error('云端留言格式异常');
+      const remoteMsgs=remote.filter(m=>m&&typeof m==='object'&&String(m.name||'').indexOf(VISIT_PREFIX)!==0&&String(m.name||'').indexOf(FILE_PREFIX)!==0);
       const bodies=new Set(all.map(m=>String(m.body)+'|'+String(m.name)));
       const merged=all.concat(remoteMsgs.filter(m=>!bodies.has(String(m.body)+'|'+String(m.name))));
       merged.sort((x,y)=>(y.ts||0)-(x.ts||0));
       renderMessages(merged);
-    }).catch(()=>{});
+    }).catch(e=>console.warn('云端留言同步失败',e));
   }
 }
 function renderMessages(msgs){
@@ -1112,7 +1164,8 @@ function addMessage(){
   const name=document.getElementById('msgName').value.trim(), body=document.getElementById('msgBody').value.trim();
   if(!body) return;
   const rec={id:uid(),name:name||'匿名',body,ts:Date.now()};
-  const list=readJSON(LS.messages,[]); if(!Array.isArray(list)) list.length=0;
+  let list=readJSON(LS.messages,[]); if(!Array.isArray(list)) list=[];
+  list=list.filter(m=>m&&typeof m==='object');
   if(!writeJSON(LS.messages,[rec,...list])){ alert('本机存储空间不足'); return; }
   if(CLOUD) cloudPush('messages','POST',{name:rec.name,body:rec.body,ts:rec.ts});
   document.getElementById('msgName').value=''; document.getElementById('msgBody').value='';
@@ -1154,13 +1207,25 @@ trackVisit(); mountCloudButton(); loadNotes(); loadMessages();
 
 /* ============ 游戏 ============ */
 const overlay=document.getElementById('overlay'), gameMount=document.getElementById('gameMount'), gameBar=document.getElementById('gameBar'), gameTitle=document.getElementById('gameTitle');
-let activeGameStop=null;
+let activeGameStop=null, gameReturnFocus=null;
+function trapFocus(e,container){
+  const items=Array.from(container.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+    .filter(el=>el.getClientRects().length&&el.getAttribute('aria-hidden')!=='true');
+  if(!items.length){ e.preventDefault(); const modal=container.querySelector('.modal'); if(modal) modal.focus(); return; }
+  const first=items[0], last=items[items.length-1], active=document.activeElement;
+  if(e.shiftKey&&(active===first||!container.contains(active))){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey&&(active===last||!container.contains(active))){ e.preventDefault(); first.focus(); }
+}
 // 最高分记录（localStorage，本机）
 const HS_KEY='xs_space_highscores_v1';
-function loadHS(){ try{ return JSON.parse(localStorage.getItem(HS_KEY)||'{}'); }catch(e){ return {}; } }
+function loadHS(){
+  try{ const v=JSON.parse(localStorage.getItem(HS_KEY)||'{}'); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; }
+  catch(e){ console.warn('读取最高分失败',e); return {}; }
+}
 function getHS(id){ return loadHS()[id]||0; }
 function setScore(id,score){
-  const s=Math.floor(score||0); let all=loadHS(); if(s>=(all[id]||0)){ all[id]=s; try{ localStorage.setItem(HS_KEY,JSON.stringify(all)); }catch(e){} }
+  const s=Math.floor(score||0), all=loadHS();
+  if(s>=(all[id]||0)){ all[id]=s; writeJSON(HS_KEY,all); }
   return all[id]||0;
 }
 // 显示“最高分”徽章（游戏栏）
@@ -1172,25 +1237,68 @@ function addHSBadge(id){
 }
 // 记忆牌：完成时记录“最少步数”（存负值，越小越好）
 function recordMemory(moves){
-  const key=-Math.floor(moves||0); let all=loadHS(); const cur=all['memory']||0;
-  if(key<cur){ all['memory']=key; try{ localStorage.setItem(HS_KEY,JSON.stringify(all)); }catch(e){} }
+  const key=-Math.floor(moves||0), all=loadHS(), cur=all['memory']||0;
+  if(key<cur){ all['memory']=key; writeJSON(HS_KEY,all); }
   return all['memory']||0;
 }
+/* 象棋引擎按需加载：仅首次打开象棋时才拉取 42KB 的 vendor/xiangqi.js，
+   首屏不再请求它（原为 <script defer> 常驻首屏）。加载失败时 startChess 会显示提示。 */
+let openToken=0, xiangqiPromise=null;
+function ensureXiangqi(){
+  if((window.exports && window.exports.Xiangqi) || window.Xiangqi) return Promise.resolve(true);
+  if(!xiangqiPromise){
+    xiangqiPromise=new Promise(function(resolve){
+      const s=document.createElement('script');
+      s.src='./vendor/xiangqi.js';
+      s.async=true;
+      s.onload=function(){ resolve(true); };
+      s.onerror=function(){ console.warn('象棋引擎 xiangqi.js 加载失败'); xiangqiPromise=null; resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+  return xiangqiPromise;
+}
 function openGame(type){
+  const myToken=++openToken;
   if(type==='arena'){ open(''+location.origin+'/games/arena-zero/','_blank'); return; }
+  if(!overlay.classList.contains('show')) gameReturnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
   gameMount.innerHTML=''; gameBar.innerHTML='';
-  if(activeGameStop){ try{activeGameStop();}catch(e){} activeGameStop=null; }
+  if(activeGameStop){ try{activeGameStop();}catch(e){ console.warn('清理上一个游戏失败',e); } activeGameStop=null; }
   const titles={snake:'🐍 贪吃蛇', g2048:'🔢 2048', memory:'🃏 记忆翻牌', gomoku:'⚫ 五子棋', chess:'♞ 象棋'};
+  const labels={snake:'贪吃蛇',g2048:'2048',memory:'记忆翻牌',gomoku:'五子棋',chess:'象棋'};
   gameTitle.textContent=titles[type]||'游戏';
+  gameTitle.setAttribute('aria-label',labels[type]||'游戏');
   overlay.classList.add('show');
+  overlay.setAttribute('aria-hidden','false');
+  document.querySelector('.wrap').inert=true;
   if(type==='snake') activeGameStop=startSnake();
   if(type==='g2048') activeGameStop=start2048();
   if(type==='memory') activeGameStop=startMemory();
   if(type==='gomoku') activeGameStop=startGomoku();
-  if(type==='chess') activeGameStop=startChess();
+  if(type==='chess'){
+    gameMount.innerHTML='<div class="scorebadge">象棋引擎加载中…</div>';
+    document.getElementById('closeOverlay').focus({preventScroll:true});
+    ensureXiangqi().then(function(ok){
+      if(myToken!==openToken || !overlay.classList.contains('show')) return; /* 期间已关闭或切了别的游戏 */
+      gameMount.innerHTML='';
+      activeGameStop=startChess();
+    });
+    return;
+  }
+  document.getElementById('closeOverlay').focus({preventScroll:true});
 }
-function closeGame(){ overlay.classList.remove('show'); if(activeGameStop){ try{activeGameStop();}catch(e){} activeGameStop=null; } gameMount.innerHTML=''; }
-document.getElementById('gameTitle').parentElement.querySelector('#closeOverlay').addEventListener('click',closeGame);
+function closeGame(){
+  if(!overlay.classList.contains('show')) return;
+  openToken++; /* 使在途的异步游戏初始化失效（如象棋引擎加载中关闭） */
+  overlay.classList.remove('show');
+  overlay.setAttribute('aria-hidden','true');
+  document.querySelector('.wrap').inert=false;
+  if(activeGameStop){ try{activeGameStop();}catch(e){ console.warn('清理游戏失败',e); } activeGameStop=null; }
+  gameMount.innerHTML=''; gameBar.innerHTML='';
+  const returnTo=gameReturnFocus; gameReturnFocus=null;
+  if(returnTo&&returnTo.isConnected) returnTo.focus({preventScroll:true});
+}
+document.getElementById('closeOverlay').addEventListener('click',closeGame);
 overlay.addEventListener('click',e=>{ if(e.target===overlay) closeGame(); });
 document.getElementById('view-games').addEventListener('click',e=>{ const b=e.target.closest('button[data-game]'); if(b) openGame(b.dataset.game); });
 
@@ -1266,24 +1374,39 @@ function startMemory(){
   let deck=icons.concat(icons).map((v,i)=>({v,key:i}));
   // shuffle
   for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
-  const grid=document.createElement('div'); grid.className='memgrid'; gameMount.appendChild(grid);
+  const grid=document.createElement('div'); grid.className='memgrid'; grid.setAttribute('role','group'); grid.setAttribute('aria-label','记忆翻牌区'); gameMount.appendChild(grid);
   const movesEl=document.createElement('span'); movesEl.className='scorebadge'; movesEl.textContent='步数 0';
   gameBar.innerHTML=''; gameBar.appendChild(movesEl); addHSBadge('memory');
-  const restart=document.createElement('button'); restart.className='btn ghost'; restart.textContent='重开'; restart.onclick=()=>{ closeGame(); openGame('memory'); };
+  const restart=document.createElement('button'); restart.type='button'; restart.className='btn ghost'; restart.textContent='重开'; restart.onclick=()=>{ closeGame(); openGame('memory'); };
   gameBar.appendChild(restart);
-  let first=null, moves=0, lock=false, matched=0;
-  deck.forEach((card,idx)=>{ const el=document.createElement('div'); el.className='mcard'; el.dataset.idx=idx; el.textContent='';
+  let first=null, moves=0, lock=false, matched=0, flipTimer=null, doneTimer=null, disposed=false;
+  deck.forEach((card,idx)=>{
+    const el=document.createElement('button'); el.type='button'; el.className='mcard'; el.dataset.idx=idx; el.textContent='';
+    el.setAttribute('aria-label','记忆卡牌 '+(idx+1)+'，未翻开'); el.setAttribute('aria-pressed','false');
     el.addEventListener('click',()=>{
-      if(lock||el.classList.contains('flip')||el.classList.contains('done'))return;
-      el.classList.add('flip'); el.textContent=card.v;
-      if(!first){ first={el,card}; return; }
+      if(disposed||lock||el.classList.contains('flip')||el.classList.contains('done'))return;
+      el.classList.add('flip'); el.textContent=card.v; el.setAttribute('aria-pressed','true'); el.setAttribute('aria-label','记忆卡牌 '+(idx+1)+'，已翻开');
+      if(!first){ first={el,card,idx}; return; }
       moves++; movesEl.textContent='步数 '+moves;
-      if(first.card.v===card.v){ first.el.classList.add('done'); el.classList.add('done'); first=null; matched++; movesEl.textContent='步数 '+moves; if(matched===icons.length){ recordMemory(moves); movesEl.textContent='完成！步数 '+moves+' · 🏆最少 '+(-getHS('memory')); setTimeout(()=>alert('全部配对完成！步数 '+moves+'（最佳 '+(-getHS('memory'))+' 步）'),200); } }
-      else{ lock=true; const f=first; setTimeout(()=>{ f.el.classList.remove('flip'); f.el.textContent=''; el.classList.remove('flip'); el.textContent=''; first=null; lock=false; },720); }
+      if(first.card.v===card.v){
+        first.el.classList.add('done'); el.classList.add('done');
+        first.el.tabIndex=-1; el.tabIndex=-1;
+        first.el.setAttribute('aria-label','记忆卡牌 '+(first.idx+1)+'，已配对'); el.setAttribute('aria-label','记忆卡牌 '+(idx+1)+'，已配对');
+        first=null; matched++; movesEl.textContent='步数 '+moves;
+        if(matched===icons.length){ recordMemory(moves); movesEl.textContent='完成！步数 '+moves+' · 🏆最少 '+(-getHS('memory')); doneTimer=setTimeout(()=>{ if(!disposed) alert('全部配对完成！步数 '+moves+'（最佳 '+(-getHS('memory'))+' 步）'); },200); }
+      }else{
+        lock=true; const f=first;
+        flipTimer=setTimeout(()=>{
+          if(disposed) return;
+          f.el.classList.remove('flip'); f.el.textContent=''; f.el.setAttribute('aria-pressed','false'); f.el.setAttribute('aria-label','记忆卡牌 '+(f.idx+1)+'，未翻开');
+          el.classList.remove('flip'); el.textContent=''; el.setAttribute('aria-pressed','false'); el.setAttribute('aria-label','记忆卡牌 '+(idx+1)+'，未翻开');
+          first=null; lock=false; flipTimer=null;
+        },720);
+      }
     });
     grid.appendChild(el);
   });
-  return ()=>{};
+  return ()=>{ disposed=true; clearTimeout(flipTimer); clearTimeout(doneTimer); };
 }
 
 /* --- 五子棋（对 AI）--- */
@@ -1304,7 +1427,7 @@ function startGomoku(){
   wrap.appendChild(cv); const ctx=cv.getContext('2d');
   const HUMAN=1, AI=2;
   let board=Array.from({length:N},function(){return Array(N).fill(0);});
-  let over=false, busy=false, history=[], last=null;
+  let over=false, busy=false, history=[], last=null, aiTimer=null, disposed=false;
   const DIRS=[[0,1],[1,0],[1,1],[1,-1]];
   function inb(r,c){ return r>=0&&c>=0&&r<N&&c<N; }
   function px(c){ return pad+c*cell; } function py(r){ return pad+r*cell; }
@@ -1405,20 +1528,22 @@ function startGomoku(){
   }
 
   function aiTurn(){
-    if(over) return;
+    if(over||disposed) return;
     busy=true; msgEl.textContent='AI \u601D\u8003\u4E2D\u2026';
-    setTimeout(function(){
+    aiTimer=setTimeout(function(){
+      if(disposed) return;
+      aiTimer=null;
       var mv=aiChoose();
       if(!mv){ busy=false; return; }
       board[mv[0]][mv[1]]=AI; history.push({r:mv[0],c:mv[1],v:AI}); last={r:mv[0],c:mv[1]}; draw();
       if(five(mv[0],mv[1],AI)){ msgEl.textContent='AI \u8D62\u4E86\uFF01'; over=true; busy=false; return; }
       if(!emptyCells().length){ msgEl.textContent='\u5E73\u5C40'; over=true; busy=false; return; }
       busy=false; msgEl.textContent='\u9ED1\u65B9\uFF08\u4F60\uFF09\u56DE\u5408';
-    }, 30);
+    },30);
   }
 
   cv.addEventListener('click',function(e){
-    if(over||busy) return;
+    if(disposed||over||busy) return;
     var rect=cv.getBoundingClientRect(), sc=cv.width/rect.width;
     var x=(e.clientX-rect.left)*sc, y=(e.clientY-rect.top)*sc;
     var c=Math.round((x-pad)/cell), r=Math.round((y-pad)/cell);
@@ -1430,7 +1555,7 @@ function startGomoku(){
   });
 
   draw();
-  return function(){ wrap.remove(); };
+  return function(){ disposed=true; clearTimeout(aiTimer); wrap.remove(); };
 }
 
 /* --- 中国象棋（简化规则对 AI）--- */
@@ -1440,33 +1565,38 @@ function startChess(){
   const wrap=document.createElement('div'); wrap.style.cssText='display:flex;flex-direction:column;align-items:center;gap:10px';
   gameMount.appendChild(wrap);
   const info=document.createElement('div'); info.className='scorebadge'; info.textContent='\u4F60\u8D70';
-  const lv=document.createElement('select');
+  const lv=document.createElement('select'); lv.setAttribute('aria-label','象棋 AI 难度');
   lv.style.cssText='font-family:inherit;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer';
   [['2','\u7B80\u5355'],['3','\u666E\u901A'],['4','\u56F0\u96BE'],['5','\u68CB\u5723']].forEach(function(p){ var o=document.createElement('option'); o.value=p[0]; o.textContent='\u96BE\u5EA6 '+p[1]; lv.appendChild(o); });
   lv.value='3';
-  function mkBtn(t,fn){ var b=document.createElement('button'); b.className='btn ghost'; b.textContent=t; b.onclick=fn; return b; }
-  const firstBtn=mkBtn('AI\u5148\u624B', function(){ aiFirst=!aiFirst; paintFirst(); restart(); });
-  const flipBtn=mkBtn('\u7FFB\u8F6C', function(){ flipped=!flipped; render(); });
-  const undoBtn=mkBtn('\u6094\u68CB', function(){ doUndo(); });
-  const restartBtn=mkBtn('\u91CD\u5F00', function(){ restart(); });
+  function mkBtn(t,fn){ var b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.textContent=t; b.onclick=fn; return b; }
+  const firstBtn=mkBtn('AI\u5148\u624B',function(){ aiFirst=!aiFirst; paintFirst(); restart(); });
+  const flipBtn=mkBtn('\u7FFB\u8F6C',function(){ flipped=!flipped; render(); });
+  const undoBtn=mkBtn('\u6094\u68CB',function(){ doUndo(); });
+  const restartBtn=mkBtn('\u91CD\u5F00',function(){ restart(); });
   gameBar.innerHTML=''; gameBar.appendChild(info); gameBar.appendChild(lv); gameBar.appendChild(firstBtn); gameBar.appendChild(flipBtn); gameBar.appendChild(undoBtn); gameBar.appendChild(restartBtn);
-  function paintFirst(){ firstBtn.style.opacity=aiFirst?'1':'0.55'; firstBtn.style.borderColor=aiFirst?'var(--cyan)':''; }
+  function paintFirst(){ firstBtn.style.opacity=aiFirst?'1':'0.55'; firstBtn.style.borderColor=aiFirst?'var(--cyan)':''; firstBtn.setAttribute('aria-pressed',String(aiFirst)); }
 
   const FILES='abcdefghi';
-  function sqStr(r,c){ return FILES[c] + (9 - r); }
-  function rcOf(s){ return { r: 9 - parseInt(s[1],10), c: FILES.indexOf(s[0]) }; }
-  const CH={ k:'\u5E25', a:'\u4ED5', b:'\u76F8', n:'\u99AC', r:'\u8ECA', c:'\u70AE', p:'\u5175', K:'\u5C07', A:'\u58EB', B:'\u8C61', N:'\u99AC', R:'\u8ECA', C:'\u7832', P:'\u5352' };
-  function pieceChar(pc){ return pc.color==='r' ? CH[pc.type] : CH[pc.type.toUpperCase()] || '?'; }
+  function sqStr(r,c){ return FILES[c]+(9-r); }
+  function rcOf(s){ return {r:9-parseInt(s[1],10),c:FILES.indexOf(s[0])}; }
+  const CH={ k:'\u5E25',a:'\u4ED5',b:'\u76F8',n:'\u99AC',r:'\u8ECA',c:'\u70AE',p:'\u5175',K:'\u5C07',A:'\u58EB',B:'\u8C61',N:'\u99AC',R:'\u8ECA',C:'\u7832',P:'\u5352' };
+  function pieceChar(pc){ return pc.color==='r'?CH[pc.type]:CH[pc.type.toUpperCase()]||'?'; }
 
-  let xq = new XQ();
-  let selected=null, targets=[], busy=false;
+  let xq=new XQ();
+  let selected=null, targets=[], busy=false, disposed=false, localAiTimer=null;
   let aiFirst=false, flipped=false, aiColor='b', playerColor='r';
 
   // 音效
   let actx=null;
-  function tone(freq,dur,type,vol){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
-    var o=actx.createOscillator(), g=actx.createGain(); o.type=type||'triangle'; o.frequency.value=freq; o.connect(g); g.connect(actx.destination);
-    var t=actx.currentTime, v=vol||0.05; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.09)); o.start(t); o.stop(t+(dur||0.09)); }catch(e){} }
+  function tone(freq,dur,type,vol){
+    try{
+      actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+      if(actx.state==='suspended') actx.resume().catch(e=>console.warn('象棋音效恢复失败',e));
+      var o=actx.createOscillator(), g=actx.createGain(); o.type=type||'triangle'; o.frequency.value=freq; o.connect(g); g.connect(actx.destination);
+      var t=actx.currentTime, v=vol||0.05; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.09)); o.start(t); o.stop(t+(dur||0.09));
+    }catch(e){ console.warn('象棋音效不可用',e); }
+  }
   function sndMove(){ tone(540,0.07,'triangle',0.05); }
   function sndCap(){ tone(300,0.12,'square',0.06); }
   function sndCheck(){ tone(780,0.13,'sawtooth',0.05); }
@@ -1474,35 +1604,45 @@ function startChess(){
   // ===== Pikafish 引擎（棋圣级，Web Worker）=====
   function pfEngine(){
     if(window.__pf) return window.__pf;
-    var s={ ready:false, failed:false, worker:null, queue:[] };
+    var s={ready:false,failed:false,worker:null,queue:[]};
+    function fail(e){
+      s.failed=true;
+      while(s.queue.length){ var cb=s.queue.shift(); cb(''); }
+      console.warn('Pikafish 引擎不可用',e&&e.message?e.message:e||'未知错误');
+    }
     try{
-      var base=new URL('./vendor/pikafish/', location.href).href;
+      var base=new URL('./vendor/pikafish/',location.href).href;
       var w=new Worker(base+'pikafish-worker.js?v=3');
       w.onmessage=function(e){ var d=e.data||{};
-        if(d.type==='ready'){ s.ready=true; }
-        else if(d.type==='bestmove'){ var cb=s.queue.shift(); if(cb) cb(d.move||''); }
-        else if(d.type==='error'){ s.failed=true; } };
-      w.onerror=function(){ s.failed=true; };
-      w.postMessage({type:'init', base:base});
+        if(d.type==='ready'){s.ready=true;}
+        else if(d.type==='bestmove'){var cb=s.queue.shift();if(cb)cb(d.move||'');}
+        else if(d.type==='error'){fail(d.message||'引擎返回错误');}
+      };
+      w.onerror=function(e){fail(e);};
+      w.postMessage({type:'init',base:base});
       s.worker=w;
-    }catch(e){ s.failed=true; }
-    window.__pf=s; return s;
+    }catch(e){fail(e);}
+    window.__pf=s;return s;
   }
-  function toPFen(fen){ var p=fen.split(' '); if(p[1]==='r') p[1]='w'; return p.join(' '); }
-  function engineMove(fen, limit, timeoutMs){
+  function toPFen(fen){var p=fen.split(' ');if(p[1]==='r')p[1]='w';return p.join(' ');}
+  function engineMove(fen,limit,timeoutMs){
     return new Promise(function(resolve){
-      var s=pfEngine(); if(!s.worker||s.failed){ resolve(null); return; }
-      var done=false, t0=Date.now();
+      var s=pfEngine();if(!s.worker||s.failed){resolve(null);return;}
+      var done=false,t0=Date.now();
       (function waitReady(){
-        if(done) return;
+        if(done)return;
         if(s.ready){
-          var to=setTimeout(function(){ if(!done){ done=true; resolve(null); } }, timeoutMs);
-          s.queue.push(function(mv){ if(done) return; done=true; clearTimeout(to); resolve(mv||null); });
-          try{ s.worker.postMessage({type:'go', fen:fen, limit:limit}); }catch(e){ done=true; resolve(null); }
+          var cb=null;
+          function removeCallback(){var at=s.queue.indexOf(cb);if(at>=0)s.queue.splice(at,1);}
+          var to=setTimeout(function(){if(!done){done=true;removeCallback();resolve(null);}},timeoutMs);
+          cb=function(mv){if(done)return;done=true;clearTimeout(to);resolve(mv||null);};
+          s.queue.push(cb);
+          try{s.worker.postMessage({type:'go',fen:fen,limit:limit});}
+          catch(e){done=true;clearTimeout(to);removeCallback();console.warn('Pikafish 请求发送失败',e);resolve(null);}
           return;
         }
-        if(Date.now()-t0>15000 || s.failed){ done=true; resolve(null); return; }
-        setTimeout(waitReady, 60);
+        if(Date.now()-t0>15000||s.failed){done=true;resolve(null);return;}
+        setTimeout(waitReady,60);
       })();
     });
   }
@@ -1566,26 +1706,33 @@ function startChess(){
     if(cap) sndCap(); else sndMove();
     return true;
   }
-  function finishAITurn(){ busy=false; selected=null; targets=[]; render(); var st=status(); if(st==='on' && xq.in_check()) sndCheck(); }
+  function finishAITurn(){ if(disposed) return; busy=false; selected=null; targets=[]; render(); var st=status(); if(st==='on'&&xq.in_check()) sndCheck(); }
   function aiTurn(){
-    if(xq.game_over()) return;
+    if(disposed||xq.game_over()) return;
     busy=true; render();
-    var eng = isEngineLevel();
-    var pref = window.__pf;
-    info.textContent = eng ? ((pref && pref.ready) ? 'AI \u601D\u8003\u4E2D\u2026' : '\u5F15\u64CE\u52A0\u8F7D\u4E2D\u2026') : 'AI \u601D\u8003\u4E2D\u2026';
+    var eng=isEngineLevel();
+    var pref=window.__pf;
+    info.textContent=eng?((pref&&pref.ready)?'AI \u601D\u8003\u4E2D\u2026':'\u5F15\u64CE\u52A0\u8F7D\u4E2D\u2026'):'AI \u601D\u8003\u4E2D\u2026';
     if(eng){
       var fen=toPFen(xq.fen()); var lim=limitForLevel(); var to=(lv.value==='5')?9000:7000;
-      engineMove(fen, lim, to).then(function(mv){
-        var ok=applyAIMove(mv);
-        if(!ok){ var m=pickMove(localDepth()); if(m && applyAIMove(m.from+m.to)){} }
-        finishAITurn();
-      });
-    } else {
-      setTimeout(function(){
-        var m=pickMove(localDepth());
-        if(m) applyAIMove(m.from+m.to);
-        finishAITurn();
-      }, 40);
+      engineMove(fen,lim,to).then(function(mv){
+        if(disposed) return;
+        try{
+          var ok=applyAIMove(mv);
+          if(!ok){ var m=pickMove(localDepth()); if(m) applyAIMove(m.from+m.to); }
+          finishAITurn();
+        }catch(e){ console.warn('象棋引擎回合失败',e); finishAITurn(); }
+      }).catch(function(e){ console.warn('象棋引擎请求失败',e); if(!disposed) finishAITurn(); });
+    }else{
+      localAiTimer=setTimeout(function(){
+        if(disposed) return;
+        localAiTimer=null;
+        try{
+          var m=pickMove(localDepth());
+          if(m) applyAIMove(m.from+m.to);
+        }catch(e){ console.warn('本地象棋 AI 回合失败',e); }
+        finally{ finishAITurn(); }
+      },40);
     }
   }
 
@@ -1649,14 +1796,22 @@ function startChess(){
   }
 
   function restart(){
+    if(disposed) return;
+    clearTimeout(localAiTimer); localAiTimer=null;
     xq=new XQ(); selected=null; targets=[]; busy=false;
-    aiColor = aiFirst ? 'r' : 'b'; playerColor = aiFirst ? 'b' : 'r';
+    aiColor=aiFirst?'r':'b'; playerColor=aiFirst?'b':'r';
     render(); status(); if(isEngineLevel()) pfEngine(); maybeAI();
   }
 
   paintFirst();
   restart();
-  return function(){ wrap.remove(); };
+  return function(){
+    disposed=true; clearTimeout(localAiTimer); localAiTimer=null; wrap.remove();
+    if(actx&&actx.state!=='closed'){
+      try{ const closing=actx.close(); if(closing&&closing.catch) closing.catch(e=>console.warn('关闭象棋音效失败',e)); }
+      catch(e){ console.warn('关闭象棋音效失败',e); }
+    }
+  };
 }
 
 /* --- 大肥鱼桌宠（模仿 DSH dsh-pet：蓝发女仆·帧动画·拖拽·气泡·右键菜单）--- */
@@ -1676,20 +1831,24 @@ function startChess(){
   .pet-menu{position:fixed;z-index:72;background:#f4f9ff;border:1px solid #cfe0f5;border-radius:10px;box-shadow:0 12px 30px rgba(10,30,60,.3);padding:4px;font-size:13px;color:#1e3555;min-width:120px;}
   .pet-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 12px;border-radius:7px;cursor:pointer;font:inherit;color:inherit;}
   .pet-menu button:hover{background:#e2eeff;}
+  .pet-root:focus-visible{outline:2px solid #49e6ff;outline-offset:3px;border-radius:12px;}
+  .pet-menu button:focus-visible,.pet-restore:focus-visible{outline:2px solid #356a96;outline-offset:2px;}
   .pet-restore{position:fixed;z-index:70;right:16px;bottom:76px;width:42px;height:42px;border-radius:50%;border:1px solid #cfe0f5;background:#f4f9ff;cursor:pointer;font-size:19px;box-shadow:0 8px 20px rgba(10,30,60,.3);}
   `;
   document.head.appendChild(css);
 
   // DOM 结构
-  const root=document.createElement('div'); root.className='pet-root';
-  const bubble=document.createElement('div'); bubble.className='pet-bubble';
-  const img=document.createElement('img'); img.className='pet-body'; img.alt='大肥鱼'; img.draggable=false;
+  const root=document.createElement('div'); root.className='pet-root'; root.tabIndex=0;
+  root.setAttribute('role','button'); root.setAttribute('aria-label','大肥鱼桌宠，按 Enter 互动，按 M 打开菜单');
+  root.setAttribute('aria-haspopup','menu'); root.setAttribute('aria-expanded','false');
+  const bubble=document.createElement('div'); bubble.className='pet-bubble'; bubble.setAttribute('aria-hidden','true');
+  const img=document.createElement('img'); img.className='pet-body'; img.alt=''; img.setAttribute('aria-hidden','true'); img.draggable=false;
   root.appendChild(bubble); root.appendChild(img);
   document.body.appendChild(root);
 
   // 位置
   let pos={ x: innerWidth-150, y: innerHeight-200 };
-  try{ const s=JSON.parse(localStorage.getItem('pet_pos_v3')||'null'); if(s&&typeof s.x==='number') pos=s; }catch(e){}
+  try{ const s=JSON.parse(localStorage.getItem('pet_pos_v3')||'null'); if(s&&Number.isFinite(s.x)&&Number.isFinite(s.y)) pos=s; }catch(e){ console.warn('读取桌宠位置失败',e); }
   /* transform 定位：拖拽只走合成，不触发 layout（原先每帧写 left/top） */
   function applyPos(){ root.style.transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y)+'px)'; }
   function clamp(){ const w=120,h=150; pos.x=Math.max(0,Math.min(innerWidth-w,pos.x)); pos.y=Math.max(0,Math.min(innerHeight-h,pos.y)); }
@@ -1717,7 +1876,7 @@ function startChess(){
     function loadOne(i){
       return new Promise(function(resolve){
         const im=new Image();
-        try{ im.fetchPriority='low'; }catch(e){}
+        try{ im.fetchPriority='low'; }catch(e){ console.warn('设置桌宠帧加载优先级失败',e); }
         im.decoding='async';
         im.onload=resolve; im.onerror=resolve;
         im.src=fpath(a.id,i); arr[i]=im;
@@ -1732,7 +1891,7 @@ function startChess(){
       const ws=[]; for(let k=0;k<CONC;k++) ws.push(worker());
       await Promise.all(ws);
     }
-    if(rest.length) whenIdle(loadRest,4000);
+    if(rest.length) whenIdle(()=>{ loadRest().catch(e=>console.warn('桌宠动画帧预加载失败',e)); },4000);
     return arr;
   }
   function byName(n){ return ANIM_ARR.find(a=>a.name===n); }
@@ -1756,48 +1915,81 @@ function startChess(){
   function playRandomOnce(){ const pool=ONCE.length?ONCE:ANIM_ARR; if(!pool.length) return; const a=pool[Math.floor(Math.random()*pool.length)]; preloadAnim(a); play(a); }
   function playRandomReact(){ const pool=REACT.length?REACT:(ONCE.length?ONCE:ANIM_ARR); if(!pool.length) return; const a=pool[Math.floor(Math.random()*pool.length)]; preloadAnim(a); play(a); }
   function playSleep(){ const s=byName('原地小憩沉眠')||byName('深度睡眠')||byName('打瞌睡被惊醒'); if(s) play(s); }
-  setInterval(tick, 150);
-  // 待机轮换
-  setInterval(()=>{ if(!busy && !dragging && !hidden && !document.hidden && cur && cur.mode==='loop') goIdle(); }, 14000);
+  let petTickTimer=null, petIdleTimer=null, petLineTimer=null;
+  function startPetTimers(){
+    if(hidden||document.hidden) return;
+    if(!petTickTimer) petTickTimer=setInterval(tick,150);
+    if(!petIdleTimer) petIdleTimer=setInterval(()=>{ if(!busy&&!dragging&&!hidden&&!document.hidden&&cur&&cur.mode==='loop') goIdle(); },14000);
+    if(!petLineTimer) petLineTimer=setInterval(()=>{ if(!busy&&!dragging&&!hidden&&!document.hidden&&Math.random()<0.5) say(null); },26000);
+  }
+  function stopPetTimers(){
+    clearInterval(petTickTimer); clearInterval(petIdleTimer); clearInterval(petLineTimer);
+    petTickTimer=null; petIdleTimer=null; petLineTimer=null;
+    clearTimeout(sayTimer); sayTimer=null; bubble.classList.remove('show');
+  }
 
   // 气泡台词
   const LINES=['主人～今天也要加油哦♪','咕噜咕噜…鱼鱼在吐泡泡','写代码累了吧，摸摸头～','要不要休息一下下？','大肥鱼今天也在吃白饭呢','Ciallo～(∠・ω< )⌒★','主人又在摸鱼吗？带我一个～','这里好安静…适合发呆','有鱼吃就满足啦','嘿嘿，被主人发现我在偷懒了'];
   let sayTimer=null;
-  function say(text,ms){ if(!text){ text=LINES[Math.floor(Math.random()*LINES.length)]; } bubble.textContent=text; bubble.classList.add('show'); clearTimeout(sayTimer); sayTimer=setTimeout(()=>bubble.classList.remove('show'), ms||3200); }
-  setInterval(()=>{ if(!busy && !dragging && !hidden && !document.hidden && Math.random()<0.5) say(null); }, 26000);
+  function say(text,ms){ if(!text){ text=LINES[Math.floor(Math.random()*LINES.length)]; } bubble.textContent=text; bubble.classList.add('show'); clearTimeout(sayTimer); sayTimer=setTimeout(()=>{ bubble.classList.remove('show'); sayTimer=null; },ms||3200); }
+  startPetTimers();
 
   // 拖拽 / 点击
-  root.addEventListener('pointerdown',(e)=>{ if(e.button!==0) return; dragging=true; moved=false; sx=e.clientX; sy=e.clientY; ox=e.clientX-pos.x; oy=e.clientY-pos.y; try{ root.setPointerCapture(e.pointerId); }catch(_){} root.classList.add('dragging'); });
+  root.addEventListener('pointerdown',(e)=>{ if(e.button!==0) return; dragging=true; moved=false; sx=e.clientX; sy=e.clientY; ox=e.clientX-pos.x; oy=e.clientY-pos.y; try{ root.setPointerCapture(e.pointerId); }catch(_){ console.warn('桌宠指针捕获失败',_); } root.classList.add('dragging'); });
   let dragRaf=0;
-  root.addEventListener('pointermove',(e)=>{ if(!dragging) return; if(!moved && (Math.abs(e.clientX-sx)>4||Math.abs(e.clientY-sy)>4)){ moved=true; if(DRAG_ID && ANIMS[DRAG_ID]) play(ANIMS[DRAG_ID]); } pos.x=e.clientX-ox; pos.y=e.clientY-oy; if(!dragRaf) dragRaf=requestAnimationFrame(()=>{ dragRaf=0; applyPos(); }); });
-  root.addEventListener('pointerup',(e)=>{ if(!dragging) return; dragging=false; if(dragRaf){ cancelAnimationFrame(dragRaf); dragRaf=0; } root.classList.remove('dragging'); clamp(); applyPos(); try{ localStorage.setItem('pet_pos_v3',JSON.stringify(pos)); }catch(_){} if(moved){ goIdle(); } else { onTap(); } });
+  root.addEventListener('pointermove',(e)=>{ if(!dragging) return; if(!moved&&(Math.abs(e.clientX-sx)>4||Math.abs(e.clientY-sy)>4)){ moved=true; if(DRAG_ID&&ANIMS[DRAG_ID]) play(ANIMS[DRAG_ID]); } pos.x=e.clientX-ox; pos.y=e.clientY-oy; if(!dragRaf) dragRaf=requestAnimationFrame(()=>{ dragRaf=0; applyPos(); }); });
+  root.addEventListener('pointerup',(e)=>{ if(!dragging) return; dragging=false; if(dragRaf){ cancelAnimationFrame(dragRaf); dragRaf=0; } root.classList.remove('dragging'); clamp(); applyPos(); writeJSON('pet_pos_v3',pos); if(moved){ goIdle(); } else { onTap(); } });
+  root.addEventListener('pointercancel',()=>{ if(!dragging) return; dragging=false; if(dragRaf){ cancelAnimationFrame(dragRaf); dragRaf=0; } root.classList.remove('dragging'); clamp(); applyPos(); });
   function onTap(){ if(!loadedAnim()) return; say(null); playRandomReact(); }
   function loadedAnim(){ return ANIM_ARR.length>0; }
+  root.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ')&&!e.repeat){ e.preventDefault(); onTap(); }
+    else if((e.key==='m'||e.key==='M')&&!e.repeat){ e.preventDefault(); const r=root.getBoundingClientRect(); openMenu(r.left,r.top); }
+  });
 
   // 右键菜单
   let menu=null;
-  function closeMenu(){ if(menu){ menu.remove(); menu=null; } }
+  function closeMenu(restoreFocus){
+    if(!menu) return;
+    menu.remove(); menu=null; root.setAttribute('aria-expanded','false');
+    if(restoreFocus!==false&&!hidden) root.focus({preventScroll:true});
+  }
   root.addEventListener('contextmenu',(e)=>{ e.preventDefault(); openMenu(e.clientX,e.clientY); });
-  document.addEventListener('pointerdown',(e)=>{ if(menu && !menu.contains(e.target)) closeMenu(); }, true);
+  document.addEventListener('pointerdown',(e)=>{ if(menu&&!menu.contains(e.target)) closeMenu(false); },true);
   function openMenu(x,y){
-    closeMenu();
-    menu=document.createElement('div'); menu.className='pet-menu';
+    closeMenu(false);
+    menu=document.createElement('div'); menu.className='pet-menu'; menu.setAttribute('role','menu'); menu.setAttribute('aria-label','大肥鱼菜单');
     const items=[['表演才艺…',()=>{ openTalent(); }],
       ['随机动作',()=>{ playRandomOnce(); }],
       ['随机待机',()=>{ goIdle(); }],
       ['睡个觉',()=>{ playSleep(); say('Zzz…别吵我哦'); }],
       ['说句话',()=>{ say(null); }],
-      ['回到角落',()=>{ pos={x:innerWidth-150,y:innerHeight-200}; clamp(); applyPos(); localStorage.setItem('pet_pos_v3',JSON.stringify(pos)); }],
+      ['回到角落',()=>{ pos={x:innerWidth-150,y:innerHeight-200}; clamp(); applyPos(); writeJSON('pet_pos_v3',pos); }],
       ['隐藏鱼鱼',()=>{ hidePet(); }]];
-    for(const [t,fn] of items){ const b=document.createElement('button'); b.textContent=t; b.onclick=(ev)=>{ ev.stopPropagation(); fn(); closeMenu(); }; menu.appendChild(b); }
-    menu.style.left=Math.min(x, innerWidth-150)+'px'; menu.style.top=Math.min(y, innerHeight-200)+'px';
-    document.body.appendChild(menu);
+    for(const [t,fn] of items){
+      const b=document.createElement('button'); b.type='button'; b.textContent=t; b.setAttribute('role','menuitem');
+      b.onclick=(ev)=>{ ev.stopPropagation(); closeMenu(false); fn(); const target=hidden?document.querySelector('.pet-restore'):(!talentPanel?root:null); if(target) target.focus({preventScroll:true}); };
+      menu.appendChild(b);
+    }
+    menu.addEventListener('keydown',e=>{
+      const buttons=Array.from(menu.querySelectorAll('button'));
+      const at=buttons.indexOf(document.activeElement);
+      if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeMenu(); }
+      else if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End'){
+        e.preventDefault();
+        const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(at+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;
+        if(buttons[next]) buttons[next].focus();
+      }
+    });
+    menu.style.left=Math.max(0,Math.min(x,innerWidth-150))+'px'; menu.style.top=Math.max(0,Math.min(y,innerHeight-200))+'px';
+    document.body.appendChild(menu); root.setAttribute('aria-expanded','true');
+    const first=menu.querySelector('button'); if(first) first.focus({preventScroll:true});
   }
-  function hidePet(){ hidden=true; root.style.display='none'; say('那我先溜啦～'); showRestore(); }
+  function hidePet(){ hidden=true; root.style.display='none'; say('那我先溜啦～'); stopPetTimers(); showRestore(); }
   function showRestore(){
     let r=document.querySelector('.pet-restore'); if(r) return;
-    r=document.createElement('button'); r.className='pet-restore'; r.textContent='🐟'; r.title='唤回大肥鱼';
-    r.onclick=()=>{ r.remove(); hidden=false; root.style.display='block'; say('我回来啦！'); };
+    r=document.createElement('button'); r.type='button'; r.className='pet-restore'; r.textContent='🐟'; r.title='唤回大肥鱼'; r.setAttribute('aria-label','唤回大肥鱼');
+    r.onclick=()=>{ r.remove(); hidden=false; root.style.display='block'; startPetTimers(); say('我回来啦！'); root.focus({preventScroll:true}); };
     document.body.appendChild(r);
   }
 
@@ -1809,27 +2001,40 @@ function startChess(){
   .pet-talent-list{overflow:auto;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
   .pet-talent-list button{border:1px solid #dbe8f8;background:#fff;border-radius:8px;padding:8px 9px;font-size:13px;font-weight:600;cursor:pointer;color:#16324f;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .pet-talent-list button:hover{background:#e6f0ff;border-color:#a9c8ee;}
+  .pet-talent-x:focus-visible,.pet-talent-list button:focus-visible{outline:2px solid #356a96;outline-offset:2px;}
   `; document.head.appendChild(s); })();
 
-  // 才艺面板：列出全部动画供选择
+  // 才艺面板：非模态对话框，支持焦点移入/归还与 Esc
   let talentPanel=null;
   function openTalent(){
-    closeTalent();
-    const wrap=document.createElement('div'); wrap.className='pet-talent';
-    const head=document.createElement('div'); head.className='pet-talent-head'; head.textContent='大肥鱼的才艺（' + ANIM_ARR.length + '）';
-    const x=document.createElement('button'); x.className='pet-talent-x'; x.textContent='×'; x.onclick=closeTalent; head.appendChild(x);
+    closeTalent(false);
+    const wrap=document.createElement('div'); wrap.className='pet-talent'; wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','false'); wrap.setAttribute('aria-labelledby','petTalentTitle');
+    const head=document.createElement('div'); head.className='pet-talent-head';
+    const title=document.createElement('span'); title.id='petTalentTitle'; title.textContent='大肥鱼的才艺（'+ANIM_ARR.length+'）'; head.appendChild(title);
+    const x=document.createElement('button'); x.type='button'; x.className='pet-talent-x'; x.textContent='×'; x.setAttribute('aria-label','关闭才艺面板'); x.onclick=()=>closeTalent(); head.appendChild(x);
     const list=document.createElement('div'); list.className='pet-talent-list';
-    ANIM_ARR.forEach(a=>{ const b=document.createElement('button'); b.textContent=a.name; b.title=a.name; b.onclick=(ev)=>{ ev.stopPropagation(); closeTalent(); preloadAnim(a); play(a); say(a.name.replace(/-/g,' · ')); }; list.appendChild(b); });
+    ANIM_ARR.forEach(a=>{ const b=document.createElement('button'); b.type='button'; b.textContent=a.name; b.title=a.name; b.onclick=(ev)=>{ ev.stopPropagation(); closeTalent(); preloadAnim(a); play(a); say(a.name.replace(/-/g,' · ')); }; list.appendChild(b); });
     wrap.appendChild(head); wrap.appendChild(list); document.body.appendChild(wrap); talentPanel=wrap;
+    x.focus({preventScroll:true});
   }
-  function closeTalent(){ if(talentPanel){ talentPanel.remove(); talentPanel=null; } }
+  function closeTalent(restoreFocus){
+    if(!talentPanel) return;
+    talentPanel.remove(); talentPanel=null;
+    if(restoreFocus!==false){ const target=hidden?document.querySelector('.pet-restore'):root; if(target) target.focus({preventScroll:true}); }
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||e.key!=='Escape') return;
+    if(talentPanel){ e.preventDefault(); closeTalent(); }
+    else if(menu){ e.preventDefault(); closeMenu(); }
+  });
 
   // 载入动画清单（全部 106 个）并启动
   (async function initAnims(){
     try{
       const res=await fetch('pet2/manifest.json',{cache:'no-store'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
       const list=await res.json();
-      ANIM_ARR=(Array.isArray(list)?list:[]).filter(a=>a && a.count>0);
+      ANIM_ARR=(Array.isArray(list)?list:[]).filter(a=>a&&a.id&&typeof a.name==='string'&&Number.isFinite(a.count)&&a.count>0);
       ANIM_ARR.forEach(a=>{ ANIMS[a.id]=a; });
       IDLE=ANIM_ARR.filter(a=>a.mode==='loop');
       ONCE=ANIM_ARR.filter(a=>a.mode==='once');
@@ -1838,22 +2043,25 @@ function startChess(){
       // 审计优化：首屏只预加载 1 个待机动画，其余帧由 play()/goIdle() 按需加载，
       // 避免冷启动一次性并发 180+ 个 webp 请求（每个动画约 18 帧）。
       if(IDLE.length) preloadAnim(IDLE[0]);
-      if(!IDLE.length && ANIM_ARR.length) IDLE=[ANIM_ARR[0]];
+      if(!IDLE.length&&ANIM_ARR.length) IDLE=[ANIM_ARR[0]];
       goIdle();
-    }catch(e){ console.warn('pet manifest load failed', e); }
+    }catch(e){ console.warn('pet manifest load failed',e); }
   })();
 
-  // 首次问候
-  setTimeout(()=>say('登舰啦～我是桌面上的大肥鱼♪', 3500), 1200);
+  // 首次问候与桌宠生命周期
+  const greetTimer=setTimeout(()=>say('登舰啦～我是桌面上的大肥鱼♪',3500),1200);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopPetTimers(); else if(!hidden) startPetTimers(); });
+  addEventListener('pageshow',()=>{ if(!document.hidden&&!hidden) startPetTimers(); });
+  addEventListener('pagehide',e=>{ stopPetTimers(); if(!e.persisted) clearTimeout(greetTimer); });
 })();
 
 /* 统一初始化（依赖前述常量，放最后） */
-setTimeout(()=>{ try{ loadFiles(); }catch(e){ console.warn('loadFiles',e); } }, 100);
+setTimeout(()=>{ loadFiles().catch(e=>console.warn('loadFiles',e)); },100);
 
 /* 返回顶部按钮 */
 (function backTop(){
   const btn=document.createElement('button');
-  btn.id='backTop'; btn.textContent='↑';
+  btn.id='backTop'; btn.type='button'; btn.textContent='↑'; btn.tabIndex=-1; btn.setAttribute('aria-hidden','true');
   btn.setAttribute('aria-label','返回顶部');
   btn.style.cssText='position:fixed;right:20px;bottom:20px;z-index:40;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--cyan);font-size:20px;font-weight:800;cursor:pointer;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 10px 24px -10px rgba(73,230,255,.5)';
   document.body.appendChild(btn);
@@ -1864,6 +2072,7 @@ setTimeout(()=>{ try{ loadFiles(); }catch(e){ console.warn('loadFiles',e); } }, 
     if(show===shown) return;
     shown=show;
     btn.style.opacity=show?'1':'0'; btn.style.pointerEvents=show?'auto':'none';
+    btn.tabIndex=show?0:-1; btn.setAttribute('aria-hidden',String(!show));
   }
   addEventListener('scroll',()=>{ if(!queued){ queued=true; requestAnimationFrame(update); } },{passive:true});
   btn.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
@@ -1873,56 +2082,71 @@ setTimeout(()=>{ try{ loadFiles(); }catch(e){ console.warn('loadFiles',e); } }, 
 
 /* 同源静态云：从 notes.json 合并资料库（跨设备只读同步）
    优化：改为按需触发 —— 首次打开「资料库」时才拉取，首屏省 30KB */
-window.__syncNotes = async function(){
-  if (window.__notesSyncing || window.__notesDone) return;
-  window.__notesSyncing = true;
-  try {
+window.__syncNotes=async function(){
+  if(window.__notesSyncing||window.__notesDone) return;
+  window.__notesSyncing=true;
   try{
     var KEY='xs_space_notes_v1';
-    var ctl=new AbortController(); var tid=setTimeout(function(){ctl.abort()},8000);
-    var res; try{ res=await fetch('notes.json?t='+Date.now(),{cache:'no-store',signal:ctl.signal}); }finally{ clearTimeout(tid); }
-    if(!res.ok) return;
+    var ctl=new AbortController(); var tid=setTimeout(function(){ctl.abort();},8000);
+    var res;
+    try{ res=await fetch('notes.json?t='+Date.now(),{cache:'no-store',signal:ctl.signal}); }
+    finally{ clearTimeout(tid); }
+    if(!res.ok) throw new Error('HTTP '+res.status);
     var remote=await res.json();
-    if(!Array.isArray(remote)) return;
-    var arr=[]; try{ arr=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ arr=[]; }
+    if(!Array.isArray(remote)) throw new Error('静态资料格式异常');
+    var arr=readJSON(KEY,[]);
     if(!Array.isArray(arr)) arr=[];
+    arr=arr.filter(function(n){return n&&typeof n==='object';});
     var byId={};
-    arr.forEach(function(n){ if(n&&n.id) byId[String(n.id)]=n; });
+    arr.forEach(function(n){ if(n.id) byId[String(n.id)]=n; });
     var changed=0;
     remote.forEach(function(n){
-      if(!n||!n.id) return;
+      if(!n||typeof n!=='object'||!n.id) return;
       var k=String(n.id);
       if(byId[k]){
         var o=byId[k];
-        if(o.title!==n.title||o.body!==n.body||o.cat!==n.cat||o.ts!==n.ts){ o.title=n.title;o.body=n.body;o.cat=n.cat;o.ts=n.ts; changed++; }
-      } else { arr.push(n); byId[k]=n; changed++; }
+        if(o.title!==n.title||o.body!==n.body||o.cat!==n.cat||o.ts!==n.ts){ o.title=n.title;o.body=n.body;o.cat=n.cat;o.ts=n.ts;changed++; }
+      }else{ arr.push(n);byId[k]=n;changed++; }
     });
+    function reloadOnce(){
+      try{ var rc=parseInt(sessionStorage.getItem('xs_reload_guard')||'0',10); if(rc<1){ sessionStorage.setItem('xs_reload_guard','1');location.reload(); } }
+      catch(e){ console.warn('静态资料刷新保护失败',e); }
+    }
     if(changed>0){
-      arr.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
-      localStorage.setItem(KEY, JSON.stringify(arr));
-      try{ var rc=parseInt(sessionStorage.getItem('xs_reload_guard')||'0',10); if(rc<1){ sessionStorage.setItem('xs_reload_guard','1'); location.reload(); } }catch(e){}
+      arr.sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+      if(!writeJSON(KEY,arr)) return;
+      reloadOnce();
     }
     /* 以 notes.json 为准：移除本地多余（非 notes.json 内的）旧条目 */
-    var remoteIds={}; remote.forEach(function(n){ if(n&&n.id) remoteIds[String(n.id)]=1; });
-    var kept=arr.filter(function(n){ return n&&n.id&&remoteIds[String(n.id)]; });
+    var remoteIds={}; remote.forEach(function(n){if(n&&typeof n==='object'&&n.id) remoteIds[String(n.id)]=1;});
+    var kept=arr.filter(function(n){return n&&n.id&&remoteIds[String(n.id)];});
     var keptStr=JSON.stringify(kept);
-    if(kept.length!==arr.length && keptStr!==localStorage.getItem(KEY)){
-      localStorage.setItem(KEY, keptStr);
-      try{ var rc=parseInt(sessionStorage.getItem('xs_reload_guard')||'0',10); if(rc<1){ sessionStorage.setItem('xs_reload_guard','1'); location.reload(); } }catch(e){}
+    if(kept.length!==arr.length&&keptStr!==localStorage.getItem(KEY)){
+      if(!writeJSON(KEY,kept)) return;
+      reloadOnce();
     }
-  }catch(e){}
-  } finally { window.__notesSyncing = false; window.__notesDone = true; }
+  }catch(e){ console.warn('静态资料同步失败',e); }
+  finally{ window.__notesSyncing=false;window.__notesDone=true; }
 };
 // 首屏若直接带 #notes 进来，补一次触发
-if ((location.hash || "").replace("#", "") === "notes") { try { window.__syncNotes(); } catch (e) {} }
+if((location.hash||'').replace('#','')==='notes') window.__syncNotes().catch(e=>console.warn('静态资料同步失败',e));
 
 /* ============ PWA：manifest 注册（添加主屏/独立窗口）============ */
 (function(){
   try{
     if(!document.querySelector('link[rel="manifest"]')){
       var l=document.createElement('link');
-      l.rel='manifest'; l.href='./manifest.webmanifest';
+      l.rel='manifest';l.href='./manifest.webmanifest';
       document.head.appendChild(l);
     }
-  }catch(e){}
+  }catch(e){ console.warn('manifest 注册失败',e); }
 })();
+
+/* 页面卸载：停止活动游戏并释放可复用象棋 Worker。 */
+addEventListener('pagehide',()=>{
+  closeGame();
+  if(window.__pf&&window.__pf.worker){
+    const worker=window.__pf.worker;
+    worker.onmessage=null;worker.onerror=null;worker.terminate();window.__pf=null;
+  }
+});

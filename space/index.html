@@ -8,6 +8,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="canonical" href="https://space.xs06.de5.net/" />
+<meta name="author" content="DADA-dcc" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://space.xs06.de5.net/" />
 <meta property="og:title" content="XS 空间站 · 开发者个人空间" />
@@ -15,16 +17,19 @@
 <meta property="og:site_name" content="XS 空间站" />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:image" content="https://space.xs06.de5.net/assets/og-cover.png" />
+<meta property="og:image:secure_url" content="https://space.xs06.de5.net/assets/og-cover.png" />
+<meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="XS 空间站 · 开发者个人空间" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="XS 空间站 · 开发者个人空间" />
-<meta name="twitter:description" content="小游戏合集、资料库、留言板与 AI 助手，纯前端单页应用。" />
+<meta name="twitter:description" content="小游戏合集、资料库、留言板与 AI 助手，纯前端单页应用，数据本机可离线使用。" />
 <meta name="twitter:image" content="https://space.xs06.de5.net/assets/og-cover.png" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"XS 空间站","url":"https://space.xs06.de5.net/","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","description":"小游戏合集、资料库、留言板与 AI 助手。"}</script>
+<meta name="twitter:image:alt" content="XS 空间站 · 开发者个人空间" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://space.xs06.de5.net/#app","name":"XS 空间站","url":"https://space.xs06.de5.net/","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","inLanguage":"zh-CN","isAccessibleForFree":true,"description":"小游戏合集、资料库、留言板与 AI 助手，纯前端单页应用，数据本机可离线使用。","image":"https://space.xs06.de5.net/assets/og-cover.png","author":{"@type":"Person","name":"DADA-dcc","url":"https://github.com/DADA-dcc"}}</script>
 <title>XS 空间站 · 开发者个人空间</title>
-<meta name="description" content="XS 空间站：一个开发者的个人空间，收录小游戏、技术资料与 AI 助手。" />
+<meta name="description" content="小游戏合集、资料库、留言板与 AI 助手，纯前端单页应用，数据本机可离线使用。" />
 <link rel="preload" href="./pet2/a032/f_01.webp" as="image" fetchpriority="high">
 <link rel="preload" href="./assets/app.0ddb5a08.css" as="style">
 <link rel="preload" href="./assets/app.264e016b.js" as="script">
@@ -36,8 +41,9 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
 <body>
+<a class="skip-link" href="#main-content">跳到主内容</a>
 <canvas id="stars" aria-hidden="true"></canvas>
-<div class="glow"></div>
+<div class="glow" aria-hidden="true"></div>
 <canvas id="flow" aria-hidden="true"></canvas>
 
 <div class="wrap">
@@ -47,28 +53,29 @@
       <h1>XS 空间站</h1>
       <p class="tagline">开发者个人空间 · 小游戏 · 资料库 · AI 助手</p>
     </div>
-    <div class="clock" id="clock">--:--:--</div>
+    <div class="clock" id="clock" aria-label="当前时间">--:--:--</div>
   </header>
 
-  <nav id="nav">
-    <button data-view="dash" class="active"><span class="ic">🚀</span>驾驶舱</button>
-    <button data-view="games"><span class="ic">🎮</span>小游戏</button>
-    <button data-view="works"><span class="ic">🛠</span>作品</button>
-    <button data-view="notes"><span class="ic">📚</span>资料库</button>
-    <button data-view="board"><span class="ic">💬</span>留言板</button>
-    <button data-view="ai"><span class="ic">🤖</span>AI 助手</button>
-    <button data-view="about"><span class="ic">✨</span>关于</button>
-    <button data-view="me"><span class="ic">👤</span>关于我</button>
+  <nav id="nav" aria-label="主导航">
+    <button type="button" data-view="dash" class="active" aria-pressed="true" aria-controls="view-dash"><span class="ic" aria-hidden="true">🚀</span>驾驶舱</button>
+    <button type="button" data-view="games" aria-pressed="false" aria-controls="view-games"><span class="ic" aria-hidden="true">🎮</span>小游戏</button>
+    <button type="button" data-view="works" aria-pressed="false" aria-controls="view-works"><span class="ic" aria-hidden="true">🛠</span>作品</button>
+    <button type="button" data-view="notes" aria-pressed="false" aria-controls="view-notes"><span class="ic" aria-hidden="true">📚</span>资料库</button>
+    <button type="button" data-view="board" aria-pressed="false" aria-controls="view-board"><span class="ic" aria-hidden="true">💬</span>留言板</button>
+    <button type="button" data-view="ai" aria-pressed="false" aria-controls="view-ai"><span class="ic" aria-hidden="true">🤖</span>AI 助手</button>
+    <button type="button" data-view="about" aria-pressed="false" aria-controls="view-about"><span class="ic" aria-hidden="true">✨</span>关于</button>
+    <button type="button" data-view="me" aria-pressed="false" aria-controls="view-me"><span class="ic" aria-hidden="true">👤</span>关于我</button>
   </nav>
 
+  <main id="main-content" tabindex="-1">
   <!-- 驾驶舱 -->
-  <section class="view active" id="view-dash">
+  <section class="view active" id="view-dash" aria-labelledby="dashTitle">
     <div class="card hero cover">
       <canvas class="cover-liquid" id="coverLiquid" aria-hidden="true"></canvas>
       <div class="cover-glass">
         <canvas class="cover-drops" id="coverDrops" aria-hidden="true"></canvas>
         <p class="eyebrow">XS-06 · LOW ORBIT DECK</p>
-        <h2 class="display">欢迎登舰，指挥官 👨‍🚀</h2>
+        <h2 class="display" id="dashTitle">欢迎登舰，指挥官 <span aria-hidden="true">👨‍🚀</span></h2>
         <p class="lead">这里是你的私人空间站：放松玩几把小游戏、归档技术资料、或让 AI 助手搭把手。</p>
         <div class="stat">
           <span class="chip">已存资料 <b id="statNotes">0</b> 条</span>
@@ -80,22 +87,22 @@
       </div>
     </div>
     <div class="quick" id="quick">
-      <button data-go="games"><span class="qic">🎮</span><span class="qt">开玩小游戏</span><span class="qd">贪吃蛇 / 2048 / 记忆翻牌 / 零号竞技场 / 五子棋 / 象棋 / 星际战机 / 打砖块 / 打地鼠 / 俄罗斯方块 / 萌宠消消乐 / 水果忍者 / 飞机大战 / 风景滑块拼图</span></button>
-      <button data-go="notes"><span class="qic">📚</span><span class="qt">打开资料库</span><span class="qd">笔记、链接、文件归档</span></button>
-      <button data-go="board"><span class="qic">💬</span><span class="qt">去留言板</span><span class="qd">留下足迹 / 看访客留言</span></button>
-      <button data-go="ai"><span class="qic">🤖</span><span class="qt">呼叫 AI 助手</span><span class="qd">提问、拆解、写作</span></button>
-      <button data-go="about"><span class="qic">✨</span><span class="qt">关于空间站</span><span class="qd">开发者与技术栈</span></button>
-      <button data-go="works"><span class="qic">🛠</span><span class="qt">我的作品</span><span class="qd">法考智练 · 小游戏 · 本站</span></button>
-      <button data-go="me"><span class="qic">👤</span><span class="qt">关于我</span><span class="qd">我是谁 · 在做什么 · 怎么联系</span></button>
+      <button type="button" data-go="games"><span class="qic" aria-hidden="true">🎮</span><span class="qt">开玩小游戏</span><span class="qd">贪吃蛇 / 2048 / 记忆翻牌 / 零号竞技场 / 五子棋 / 象棋 / 星际战机 / 打砖块 / 打地鼠 / 俄罗斯方块 / 萌宠消消乐 / 水果忍者 / 飞机大战 / 风景滑块拼图</span></button>
+      <button type="button" data-go="notes"><span class="qic" aria-hidden="true">📚</span><span class="qt">打开资料库</span><span class="qd">笔记、链接、文件归档</span></button>
+      <button type="button" data-go="board"><span class="qic" aria-hidden="true">💬</span><span class="qt">去留言板</span><span class="qd">留下足迹 / 看访客留言</span></button>
+      <button type="button" data-go="ai"><span class="qic" aria-hidden="true">🤖</span><span class="qt">呼叫 AI 助手</span><span class="qd">提问、拆解、写作</span></button>
+      <button type="button" data-go="about"><span class="qic" aria-hidden="true">✨</span><span class="qt">关于空间站</span><span class="qd">开发者与技术栈</span></button>
+      <button type="button" data-go="works"><span class="qic" aria-hidden="true">🛠</span><span class="qt">我的作品</span><span class="qd">法考智练 · 小游戏 · 本站</span></button>
+      <button type="button" data-go="me"><span class="qic" aria-hidden="true">👤</span><span class="qt">关于我</span><span class="qd">我是谁 · 在做什么 · 怎么联系</span></button>
     </div>
   </section>
 
   <!-- 小游戏 -->
-  <section class="view" id="view-games">
-    <h2 class="sec">🎮 我开发的小游戏</h2>
+  <section class="view" id="view-games" aria-labelledby="gamesTitle">
+    <h2 class="sec" id="gamesTitle"><span aria-hidden="true">🎮</span> 我开发的小游戏</h2>
     <div class="grid games">
       <div class="game-card">
-        <div class="game-cover">🎡</div>
+        <div class="game-cover" aria-hidden="true">🎡</div>
         <div class="game-body">
           <h3>3D 游乐园 · 旋转木马</h3>
           <p>第一人称走进游乐园：WASD 行走 · 鼠标环视 · 走近设施按 E 亲自乘坐 —— 旋转木马 / 摩天轮 / 旋转茶杯 / 碰碰车（自己开）/ 小火车，还有鬼屋、帐篷、气球、烟花。</p>
@@ -104,7 +111,7 @@
       </div>
 
       <div class="game-card">
-        <div class="game-cover">🐍</div>
+        <div class="game-cover" aria-hidden="true">🐍</div>
         <div class="game-body">
           <h3>贪吃蛇</h3>
           <p>方向键 / 按钮控制，吃到果实变长，别撞墙撞自己。</p>
@@ -112,7 +119,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🔢</div>
+        <div class="game-cover" aria-hidden="true">🔢</div>
         <div class="game-body">
           <h3>2048</h3>
           <p>方向键合并相同数字，凑出 2048。</p>
@@ -120,7 +127,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🃏</div>
+        <div class="game-cover" aria-hidden="true">🃏</div>
         <div class="game-body">
           <h3>记忆翻牌</h3>
           <p>翻开配对相同的图标，考验记忆力。</p>
@@ -128,7 +135,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🎯</div>
+        <div class="game-cover" aria-hidden="true">🎯</div>
         <div class="game-body">
           <h3>零号竞技场 · FPS</h3>
           <p>我做的 3D 枪战竞技场：8 人乱斗 · 3 张地图 · WASD 移动 / 鼠标射击。</p>
@@ -139,7 +146,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">⚫</div>
+        <div class="game-cover" aria-hidden="true">⚫</div>
         <div class="game-body">
           <h3>五子棋</h3>
           <p>和 AI 对战五子连珠：黑先白后，先连成五子者胜。点击棋盘落子。</p>
@@ -147,7 +154,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">♞</div>
+        <div class="game-cover" aria-hidden="true">♞</div>
         <div class="game-body">
           <h3>象棋</h3>
           <p>经典中国象棋，和 AI 对弈：走法合法、将军、胜负判定齐全。</p>
@@ -155,7 +162,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🚀</div>
+        <div class="game-cover" aria-hidden="true">🚀</div>
         <div class="game-body">
           <h3>星际战机 · 太空射击</h3>
           <p>AI 生成的赛博太空射击：WASD/鼠标移动、空格射击，波次敌人、三阶段 Boss、火力/护盾/生命道具、粒子爆炸与音效。</p>
@@ -163,7 +170,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🧱</div>
+        <div class="game-cover" aria-hidden="true">🧱</div>
         <div class="game-body">
           <h3>打砖块 · 霓虹</h3>
           <p>AI 素材霓虹打砖块：鼠标/方向键/触屏移挡板反弹球，击碎砖块过关，含道具(加长/多球/穿透)、3 命、粒子与音效。</p>
@@ -171,7 +178,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🔨</div>
+        <div class="game-cover" aria-hidden="true">🔨</div>
         <div class="game-body">
           <h3>打地鼠 · 卡通</h3>
           <p>AI 素材卡通打地鼠：60 秒敲击冒头地鼠，黄金鼠/炸弹鼠/回血鼠、连击加成、3 命、音效与最高分。</p>
@@ -179,7 +186,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🟦</div>
+        <div class="game-cover" aria-hidden="true">🟦</div>
         <div class="game-body">
           <h3>俄罗斯方块 · 霓虹</h3>
           <p>AI 素材霓虹俄罗斯方块：方向键/触屏操作，7 种方块、消行连消、等级加速、下一块预览与暂存、最高分与音效。</p>
@@ -187,7 +194,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🍬</div>
+        <div class="game-cover" aria-hidden="true">🍬</div>
         <div class="game-body">
           <h3>萌宠消消乐</h3>
           <p>AI 素材三消：8x8 交换相邻消除，连击加成、4连直线炸弹/5连彩虹、关卡递进、最高分与音效，萌宠可爱。</p>
@@ -195,7 +202,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🍉</div>
+        <div class="game-cover" aria-hidden="true">🍉</div>
         <div class="game-body">
           <h3>霓虹水果忍者</h3>
           <p>AI 素材水果忍者：鼠标拖动/手指滑动切水果得分，切到炸弹扣命、连击加成、3 命、粒子飞溅与音效，霓虹手感顺滑。</p>
@@ -203,7 +210,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">✈️</div>
+        <div class="game-cover" aria-hidden="true">✈️</div>
         <div class="game-body">
           <h3>雷霆弹幕 · 飞机大战</h3>
           <p>AI 素材弹幕射击：3 款战机皮肤、6 种敌机+大型 Boss、火力/护盾/生命道具、粒子爆炸与屏幕震动、多波次、最高分与音效。</p>
@@ -211,7 +218,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🧩</div>
+        <div class="game-cover" aria-hidden="true">🧩</div>
         <div class="game-body">
           <h3>风景滑块拼图</h3>
           <p>AI 素材风景滑块拼图：点击与空格相邻的块交换，拼回原图过关；3x3/4x4/5x5 难度、多张唯美图片关卡、步数/用时/最高分与音效。</p>
@@ -222,10 +229,10 @@
   </section>
 
   <!-- 资料库 -->
-  <section class="view" id="view-notes">
-    <h2 class="sec">📚 资料库</h2>
+  <section class="view" id="view-notes" aria-labelledby="notesTitle">
+    <h2 class="sec" id="notesTitle"><span aria-hidden="true">📚</span> 资料库</h2>
     <div class="card" style="border-color:rgba(73,230,255,.35)">
-      <h3 style="margin:0 0 6px">📦 2026 法考核心考点精讲全集</h3>
+      <h3 style="margin:0 0 6px"><span aria-hidden="true">📦</span> 2026 法考核心考点精讲全集</h3>
       <p class="dim small" style="margin:0">第 2/3/9–15 期核心考点精讲 + 四大重难点专题深度答疑与易错复盘，依据现行法律及最新司法解释校准。</p>
       <div class="row" style="margin-top:10px">
         <a class="btn" href="./resources/2026法考.md" target="_blank" rel="noopener">阅读全文 →</a>
@@ -233,7 +240,7 @@
       </div>
     </div>
     <div class="card" style="border-color:rgba(160,107,255,.35)">
-      <h3 style="margin:0 0 6px">📝 六级精读笔记（Day 1–6）</h3>
+      <h3 style="margin:0 0 6px"><span aria-hidden="true">📝</span> 六级精读笔记（Day 1–6）</h3>
       <p class="dim small" style="margin:0">CET-6 Day 1–6 高频核心词汇 + 翻译/写作预测：非遗传承、新能源汽车、乡村振兴、银发经济、中国航天、中医药六大主题。</p>
       <div class="row" style="margin-top:10px">
         <a class="btn" href="./resources/cet_6_day_1_6_obsidian.md" target="_blank" rel="noopener">阅读全文 →</a>
@@ -243,8 +250,8 @@
     <div class="card">
       <div class="note-form">
         <div class="row">
-          <input class="field" id="noteTitle" placeholder="标题（如：某知识点的要点）" style="flex:1;min-width:160px" />
-          <select class="field" id="noteCat" style="flex:0 0 auto;min-width:132px">
+          <input class="field" id="noteTitle" aria-label="资料标题" placeholder="标题（如：某知识点的要点）" style="flex:1;min-width:160px" />
+          <select class="field" id="noteCat" aria-label="新资料分类" style="flex:0 0 auto;min-width:132px">
             <option value="笔记">📝 笔记</option>
             <option value="链接">🔗 链接</option>
             <option value="资料">📦 资料</option>
@@ -252,17 +259,17 @@
             <option value="待办">✅ 待办</option>
           </select>
         </div>
-        <textarea class="field" id="noteBody" placeholder="内容 / 备注 / 链接地址…"></textarea>
+        <textarea class="field" id="noteBody" aria-label="资料内容" placeholder="内容 / 备注 / 链接地址…"></textarea>
         <div class="row">
-          <button class="btn" id="addNote">保存资料</button>
-          <span class="hint" id="noteHint">资料库：<b id="noteSource">本机存储</b> · 数据保存在本机，离线可用</span>
+          <button type="button" class="btn" id="addNote">保存资料</button>
+          <span class="hint" id="noteHint" role="status">资料库：<b id="noteSource">本机存储</b> · 数据保存在本机，离线可用</span>
         </div>
       </div>
     </div>
     <div class="card">
       <div class="row">
-        <input class="field" id="noteSearch" placeholder="🔍 搜索标题 / 内容…" style="flex:1;min-width:180px" />
-        <select class="field" id="noteFilter" style="flex:0 0 auto;min-width:132px">
+        <input class="field" id="noteSearch" aria-label="搜索资料标题或内容" placeholder="🔍 搜索标题 / 内容…" style="flex:1;min-width:180px" />
+        <select class="field" id="noteFilter" aria-label="按分类筛选资料" style="flex:0 0 auto;min-width:132px">
           <option value="">全部分类</option>
           <option value="笔记">📝 笔记</option>
           <option value="链接">🔗 链接</option>
@@ -273,26 +280,26 @@
       </div>
     </div>
     <div class="note-list" id="noteList"></div>
-    <h2 class="sec" style="margin-top:26px">📎 文件区</h2>
+    <h2 class="sec" style="margin-top:26px"><span aria-hidden="true">📎</span> 文件区</h2>
     <div class="card">
       <div class="row">
-        <input class="field" id="upFile" type="file" style="flex:1;min-width:200px;padding:7px 10px" />
-        <button class="btn" id="upFileBtn">保存到本机</button>
-        <span class="hint" id="upHint"></span>
+        <input class="field" id="upFile" type="file" aria-label="选择要保存到本机的文件" style="flex:1;min-width:200px;padding:7px 10px" />
+        <button type="button" class="btn" id="upFileBtn">保存到本机</button>
+        <span class="hint" id="upHint" role="status"></span>
       </div>
     </div>
     <div class="note-list" id="fileList"><div class="small dim">加载中…</div></div>
   </section>
 
   <!-- 留言板（本机存储 + 可选云同步） -->
-  <section class="view" id="view-board">
-    <h2 class="sec">💬 留言板</h2>
+  <section class="view" id="view-board" aria-labelledby="boardTitle">
+    <h2 class="sec" id="boardTitle"><span aria-hidden="true">💬</span> 留言板</h2>
     <div class="card">
       <div class="note-form">
-        <input class="field" id="msgName" placeholder="你的昵称（选填）" maxlength="30" />
-        <textarea class="field" id="msgBody" placeholder="给站长说点什么… 建议 / 反馈 / 夸夸都行" maxlength="500"></textarea>
+        <input class="field" id="msgName" aria-label="留言昵称（选填）" placeholder="你的昵称（选填）" maxlength="30" />
+        <textarea class="field" id="msgBody" aria-label="留言内容" placeholder="给站长说点什么… 建议 / 反馈 / 夸夸都行" maxlength="500"></textarea>
         <div class="row">
-          <button class="btn" id="addMsg">留下足迹</button>
+          <button type="button" class="btn" id="addMsg">留下足迹</button>
           <span class="hint" id="msgHint">留言保存在本机浏览器，离线也能写；开启云同步后才会上传。</span>
         </div>
       </div>
@@ -301,16 +308,16 @@
   </section>
 
   <!-- AI 助手 -->
-  <section class="view" id="view-ai">
-    <h2 class="sec">🤖 AI 助手</h2>
+  <section class="view" id="view-ai" aria-labelledby="aiTitle">
+    <h2 class="sec" id="aiTitle"><span aria-hidden="true">🤖</span> AI 助手</h2>
     <div class="card">
       <div class="chat">
-        <div class="msgs" id="msgs">
+        <div class="msgs" id="msgs" role="log" aria-live="polite" aria-relevant="additions" aria-label="AI 对话记录">
           <div class="msg bot">你好，我是空间站 AI 助手。可以帮你回答问题、解释概念、写作润色。想聊点什么？</div>
         </div>
         <div class="chat-input">
-          <textarea class="field" id="aiInput" placeholder="输入你的问题…（Enter 发送，Shift+Enter 换行）"></textarea>
-          <button class="btn" id="aiSend">发送</button>
+          <textarea class="field" id="aiInput" aria-label="输入 AI 问题" placeholder="输入你的问题…（Enter 发送，Shift+Enter 换行）"></textarea>
+          <button type="button" class="btn" id="aiSend">发送</button>
         </div>
       </div>
       <p class="small dim" style="margin:12px 0 0">AI 走自建可达网关（与法考 App 共用）。网关暂时不可用时会自动提示，不影响其他功能。</p>
@@ -318,8 +325,8 @@
   </section>
 
   <!-- 作品 -->
-  <section class="view" id="view-works">
-    <h2 class="sec">🛠 我的作品</h2>
+  <section class="view" id="view-works" aria-labelledby="worksTitle">
+    <h2 class="sec" id="worksTitle"><span aria-hidden="true">🛠</span> 我的作品</h2>
 
     <div class="card" style="border-color:rgba(73,230,255,.35)">
       <p class="eyebrow" style="margin:0 0 6px">MAIN PROJECT · 主力作品</p>
@@ -339,7 +346,7 @@
 
     <div class="grid games" style="margin-top:14px">
       <div class="game-card">
-        <div class="game-cover">🤖</div>
+        <div class="game-cover" aria-hidden="true">🤖</div>
         <div class="game-body">
           <h3>天枢守门人 GZ-01 · 重机甲</h3>
           <p>Blender 4.2 实体建模 + Cycles 电影级渲染的重型机甲：四视图、雨夜守港电影场景、实时 3D 查看（GLB）。基于 CC0 开源资产二次创作。</p>
@@ -350,7 +357,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🚀</div>
+        <div class="game-cover" aria-hidden="true">🚀</div>
         <div class="game-body">
           <h3>XS 空间站（本站）</h3>
           <p>你正在看的这个站：纯前端单页、Canvas 星空、本机存储 + 云同步、内置 AI 助手，无框架手写。</p>
@@ -358,15 +365,15 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🎮</div>
+        <div class="game-cover" aria-hidden="true">🎮</div>
         <div class="game-body">
           <h3>14 款小游戏</h3>
           <p>贪吃蛇、2048、五子棋、象棋（Pikafish 引擎）、零号竞技场 FPS、星际战机、霓虹俄罗斯方块等，全部浏览器直跑。</p>
-          <div class="row"><button class="btn" data-go="games">去看看 →</button></div>
+          <div class="row"><button type="button" class="btn" data-go="games">去看看 →</button></div>
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">🤖</div>
+        <div class="game-cover" aria-hidden="true">🤖</div>
         <div class="game-body">
           <h3>AI 网关 · Cloudflare Worker</h3>
           <p>自建 OpenAI 兼容网关，绑定自有域名保证可达，被法考 App 与本站 AI 助手共用。</p>
@@ -374,7 +381,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">📄</div>
+        <div class="game-cover" aria-hidden="true">📄</div>
         <div class="game-body">
           <h3>本科毕业论文 · 人工智能生成内容的著作权归属研究</h3>
           <p>以“人的创作”认定为中心｜宜宾学院 法学与公共管理学院 知识产权专业 2024 级 · 熊帅。正文约 1.47 万字、参考文献 30 条，含中英文摘要与法条判例原文核验。</p>
@@ -391,7 +398,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">📚</div>
+        <div class="game-cover" aria-hidden="true">📚</div>
         <div class="game-body">
           <h3>GitHub 学习全集</h3>
           <p>10 篇每日精讲 + 2 篇周合辑：逐期拆解 GitHub 热门 AI / 编程项目（是什么 / 原理 / 能做什么 / 怎么用 / 值不值得学），附 40 页 PDF 合集。</p>
@@ -399,7 +406,7 @@
         </div>
       </div>
       <div class="game-card">
-        <div class="game-cover">⚖️</div>
+        <div class="game-cover" aria-hidden="true">⚖️</div>
         <div class="game-body">
           <h3>知产通 · IP 智练</h3>
           <p>知识产权刷题 App：503 道真题（著作权/专利/商标）、AI 三段式解析、错题本与学习报告，还有「职业能力自测」12 题测出你适合的知产职业方向。支持安卓安装。</p>
@@ -413,8 +420,8 @@
   </section>
 
   <!-- 关于我 -->
-  <section class="view" id="view-me">
-    <h2 class="sec">👤 关于我</h2>
+  <section class="view" id="view-me" aria-labelledby="meTitle">
+    <h2 class="sec" id="meTitle"><span aria-hidden="true">👤</span> 关于我</h2>
     <div class="card">
       <h3 style="margin:0 0 6px">熊帅 · Xiong Shuai</h3>
       <p class="dim small" style="margin:0 0 12px">宜宾学院 · 法学与公共管理学院 · 知识产权专业 · 2024 级</p>
@@ -432,11 +439,11 @@
         <span class="chip">Serverless</span>
         <span class="chip">AI 应用</span>
       </div>
-      <p class="small dim" style="margin:14px 0 0">想聊项目、合作或者只是想打个招呼，下面任意一个都行 👇</p>
+      <p class="small dim" style="margin:14px 0 0">想聊项目、合作或者只是想打个招呼，下面任意一个都行 <span aria-hidden="true">👇</span></p>
       <div class="row" style="margin-top:10px">
-        <a class="btn" href="mailto:3325893369@qq.com">✉️ 邮箱</a>
+        <a class="btn" href="mailto:3325893369@qq.com"><span aria-hidden="true">✉️</span> 邮箱</a>
         <a class="btn ghost" href="https://github.com/DADA-dcc" target="_blank" rel="noopener">GitHub</a>
-        <button class="btn ghost" data-go="board">站内留言板</button>
+        <button type="button" class="btn ghost" data-go="board">站内留言板</button>
         <a class="btn ghost" href="https://xs06.de5.net/" target="_blank" rel="noopener">我的作品</a>
       </div>
       <p class="small dim" style="margin:10px 0 0">邮箱：<a href="mailto:3325893369@qq.com">3325893369@qq.com</a></p>
@@ -445,8 +452,8 @@
 
   <!-- 关于 -->
 
-  <section class="view" id="view-about">
-    <h2 class="sec">✨ 关于空间站</h2>
+  <section class="view" id="view-about" aria-labelledby="aboutTitle">
+    <h2 class="sec" id="aboutTitle"><span aria-hidden="true">✨</span> 关于空间站</h2>
     <div class="card">
       <p>这是我（<b>DADA-dcc</b>）的个人空间站，用来收纳我开发的小游戏、技术资料，并内置一个 AI 助手。</p>
       <p class="dim small">纯前端单页应用 · 数据本地存储 · 部署于 GitHub Pages · 域名 xs06.is-a.dev</p>
@@ -458,20 +465,20 @@
       <p style="margin:16px 0 0"><a class="btn ghost" href="https://github.com/DADA-dcc" target="_blank" rel="noopener">我的 GitHub →</a></p>
     </div>
   </section>
+  </main>
 
   <footer>XS 空间站 · 由 <a href="https://github.com/DADA-dcc" target="_blank" rel="noopener">DADA-dcc</a> 打造 · <span id="year"></span> · <a href="https://xs06.de5.net/" target="_blank" rel="noopener">法考智练</a> · 仅供个人学习娱乐</footer>
 </div>
 
 <!-- game overlay -->
-<div class="overlay" id="overlay">
-  <div class="modal">
-    <div class="modal-head"><h3 id="gameTitle">游戏</h3><button class="x" id="closeOverlay" aria-label="关闭">✕</button></div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="gameTitle" aria-hidden="true">
+  <div class="modal" tabindex="-1">
+    <div class="modal-head"><h3 id="gameTitle">游戏</h3><button type="button" class="x" id="closeOverlay" aria-label="关闭游戏弹窗">✕</button></div>
     <div id="gameMount"></div>
     <div class="game-bar" id="gameBar"></div>
   </div>
 </div>
 <script src="./assets/shim.85ec272b.js" defer></script>
-<script src="./vendor/xiangqi.js" defer></script>
 <script src="./assets/app.264e016b.js" defer></script>
 
 </body>
