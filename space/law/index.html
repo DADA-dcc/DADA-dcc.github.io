@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>法律智能体 · 法条检索 / 文书起草 / 引用核验 / 脱敏</title>
+<meta name="description" content="纯前端离线法律智能体：民法典法条检索、民事起诉状生成、法条引用核验、敏感信息可逆脱敏。零构建、零第三方依赖。">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0b3d6b">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='6'%20fill='%230b3d6b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='18'%20text-anchor='middle'%20fill='%23ffffff'%20font-family='serif'%3E%E6%B3%95%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主内容</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <p class="brand">XS 空间站 · 法律智能体</p>
+    <h1>法条检索 · 文书起草 · 引用核验 · 脱敏</h1>
+    <p class="lede">全部在浏览器本地运行：零构建、零第三方依赖；法条正文取自静态快照，不联网、不编造。</p>
+  </div>
+</header>
+
+<nav class="tabs wrap" role="tablist" aria-label="功能导航">
+  <button type="button" role="tab" id="tab-search" aria-controls="panel-search" aria-selected="true" tabindex="0" data-tab="search">法条检索</button>
+  <button type="button" role="tab" id="tab-draft" aria-controls="panel-draft" aria-selected="false" tabindex="-1" data-tab="draft">文书起草</button>
+  <button type="button" role="tab" id="tab-cite" aria-controls="panel-cite" aria-selected="false" tabindex="-1" data-tab="cite">引用核验</button>
+  <button type="button" role="tab" id="tab-redact" aria-controls="panel-redact" aria-selected="false" tabindex="-1" data-tab="redact">脱敏还原</button>
+  <button type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1" data-tab="ai">AI 互检</button>
+  <button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1" data-tab="about">关于与数据</button>
+</nav>
+
+<p id="live-region" class="sr-only" role="status" aria-live="polite"></p>
+
+<main id="main" class="wrap" tabindex="-1">
+
+  <!-- ===================== 法条检索 ===================== -->
+  <section role="tabpanel" id="panel-search" aria-labelledby="tab-search" tabindex="0">
+    <h2>法条检索</h2>
+    <form id="search-form" role="search" novalidate>
+      <div class="field">
+        <label for="q">输入条号或关键词</label>
+        <div class="row">
+          <input id="q" name="q" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="例如：民法典 第五百七十七条 / 违约金 / 善意取得"
+                 aria-describedby="search-hint">
+          <button id="search-btn" type="submit" class="btn btn-primary">检索</button>
+        </div>
+        <p id="search-hint" class="hint">条号精确命中优先，其次按中文二元组召回关键词。库中不存在的条号会明确提示「未收录」，并且不渲染任何正文。</p>
+      </div>
+    </form>
+    <p id="search-status" class="status" role="status" aria-live="polite"></p>
+    <ol id="search-results" class="results" aria-label="检索结果"></ol>
+  </section>
+
+  <!-- ===================== 文书起草 ===================== -->
+  <section role="tabpanel" id="panel-draft" aria-labelledby="tab-draft" tabindex="0" hidden>
+    <h2>文书起草</h2>
+    <div class="field">
+      <label for="template-select">文书模板</label>
+      <select id="template-select"></select>
+      <p id="template-summary" class="hint"></p>
+    </div>
+    <form id="draft-form" novalidate>
+      <div id="draft-fields" class="fields"></div>
+      <div class="row row-actions">
+        <button id="draft-generate" type="submit" class="btn btn-primary">生成文书</button>
+        <button id="draft-copy" type="button" class="btn" disabled>复制全文</button>
+        <button id="draft-download" type="button" class="btn" disabled>下载 .txt</button>
+      </div>
+    </form>
+    <p id="draft-status" class="status" role="status" aria-live="polite"></p>
+    <pre id="draft-output" class="output" tabindex="0" aria-label="生成的文书内容" hidden></pre>
+    <p class="hint">生成文本末尾固定包含「本文由人工智能辅助生成」，该标识不可关闭，复制与下载的产物同样包含。</p>
+  </section>
+
+  <!-- ===================== 引用核验 ===================== -->
+  <section role="tabpanel" id="panel-cite" aria-labelledby="tab-cite" tabindex="0" hidden>
+    <h2>引用核验</h2>
+    <div class="field">
+      <label for="cite-text">待核验文本</label>
+      <textarea id="cite-text" rows="7" spellcheck="false"
+                placeholder="粘贴一段含有法条引用的文字，例如：《中华人民共和国民法典》第五百七十七条 ……"></textarea>
+      <p class="hint">识别《法名》第N条、法名第N条、以及继承上文法名的「第N条」；逐条判定「存在 / 不存在 / 未收录」并给出统计。</p>
+    </div>
+    <div class="row row-actions">
+      <button id="cite-run" type="button" class="btn btn-primary">开始核验</button>
+      <button id="cite-sample" type="button" class="btn">填入示例（2 真 1 假）</button>
+    </div>
+    <p id="cite-stats" class="status" role="status" aria-live="polite"></p>
+    <ol id="cite-results" class="results" aria-label="核验结果"></ol>
+  </section>
+
+  <!-- ===================== 脱敏还原 ===================== -->
+  <section role="tabpanel" id="panel-redact" aria-labelledby="tab-redact" tabindex="0" hidden>
+    <h2>脱敏与还原</h2>
+    <div class="field">
+      <label for="redact-text">待脱敏文本</label>
+      <textarea id="redact-text" rows="7" spellcheck="false"
+                placeholder="粘贴含身份证号、手机号、案号、邮箱或银行卡号的文本"></textarea>
+      <p class="hint">识别身份证（18 位含校验位）、手机号、案号、邮箱、银行卡（16–19 位且通过 Luhn 校验），替换为【类型N】标记；映射只存在本机，可一键还原。</p>
+    </div>
+    <div class="row row-actions">
+      <button id="redact-run" type="button" class="btn btn-primary">脱敏</button>
+      <button id="redact-restore" type="button" class="btn">一键还原</button>
+      <button id="redact-sample" type="button" class="btn">填入示例</button>
+    </div>
+    <p id="redact-status" class="status" role="status" aria-live="polite"></p>
+    <pre id="redact-output" class="output" tabindex="0" aria-label="脱敏后的文本" hidden></pre>
+    <h3>审计日志</h3>
+    <p id="audit-summary" class="hint">审计日志：暂无记录</p>
+    <ol id="audit-list" class="audit-list" aria-label="脱敏审计日志"></ol>
+  </section>
+
+  <!-- ===================== AI 互检 ===================== -->
+  <section role="tabpanel" id="panel-ai" aria-labelledby="tab-ai" tabindex="0" hidden>
+    <h2>AI 双模型互检（BYOK）</h2>
+    <p id="ai-gate" class="status" role="status" aria-live="polite">未配置模型</p>
+    <p class="hint">填两组 OpenAI 兼容端点（<code>/chat/completions</code>）与 Key，全部只存在本机 localStorage；Key 只放进请求头，不写日志、不进 URL。未配置 Key 时本页不会发出任何外网请求。</p>
+
+    <form id="settings-form" novalidate>
+      <fieldset class="settings-group">
+        <legend>模型 A</legend>
+        <div class="field">
+          <label for="set-a-endpoint">端点 A</label>
+          <input id="set-a-endpoint" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1">
+        </div>
+        <div class="field">
+          <label for="set-a-model">模型名 A</label>
+          <input id="set-a-model" type="text" autocomplete="off" spellcheck="false" placeholder="gpt-4o-mini">
+        </div>
+        <div class="field">
+          <label for="set-a-key">API Key A</label>
+          <input id="set-a-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+        </div>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend>模型 B</legend>
+        <div class="field">
+          <label for="set-b-endpoint">端点 B</label>
+          <input id="set-b-endpoint" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1">
+        </div>
+        <div class="field">
+          <label for="set-b-model">模型名 B</label>
+          <input id="set-b-model" type="text" autocomplete="off" spellcheck="false" placeholder="deepseek-chat">
+        </div>
+        <div class="field">
+          <label for="set-b-key">API Key B</label>
+          <input id="set-b-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+        </div>
+      </fieldset>
+
+      <div class="row row-actions">
+        <button id="settings-save" type="submit" class="btn btn-primary">保存设置（仅本机）</button>
+        <button id="settings-clear" type="button" class="btn">清除设置</button>
+      </div>
+    </form>
+
+    <div class="field">
+      <label for="ai-prompt">互检文本</label>
+      <textarea id="ai-prompt" rows="5" spellcheck="false"
+                placeholder="粘贴需要两个模型独立审校的文本，例如一份起诉状草稿"></textarea>
+    </div>
+    <div class="row row-actions">
+      <button id="ai-run" type="button" class="btn btn-primary" disabled>双模型互检</button>
+    </div>
+    <p id="ai-status" class="status" role="status" aria-live="polite"></p>
+    <div class="ai-grid">
+      <article id="ai-a" class="ai-card" aria-label="模型 A 结果"></article>
+      <article id="ai-b" class="ai-card" aria-label="模型 B 结果"></article>
+    </div>
+    <p id="ai-diff" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ===================== 关于与数据 ===================== -->
+  <section role="tabpanel" id="panel-about" aria-labelledby="tab-about" tabindex="0" hidden>
+    <h2>关于与数据来源</h2>
+    <dl class="about-grid">
+      <div><dt>法条条数</dt><dd id="about-count">加载中…</dd></div>
+      <div><dt>抓取日期</dt><dd id="about-date">加载中…</dd></div>
+      <div><dt>收录法律</dt><dd id="about-laws">加载中…</dd></div>
+      <div><dt>官方核对</dt><dd id="about-flk">—</dd></div>
+    </dl>
+    <h3>来源清单</h3>
+    <ul id="about-sources" class="source-list"></ul>
+    <h3>重要提示</h3>
+    <ul class="notes">
+      <li><strong>静态快照可能已修订</strong>：条文正文取自公开网页的一次性快照，正式引用前请以国家法律法规数据库（flk.npc.gov.cn）核对现行文本。</li>
+      <li>库中不存在的条号只会显示「未收录」，本页不会生成任何条文正文。</li>
+      <li>当前快照仅收录可稳定溯源的现行法律；版本敏感（多次修正）的法律未收录，宁缺毋滥。</li>
+    </ul>
+    <h3>能力边界</h3>
+    <p class="boundary">本工具提供条文检索、文书草稿生成、引用比对与脱敏，<strong>不替代律师的法律判断</strong>，<strong>不保证结果无误</strong>。AI 互检结果由你自带的模型生成，仅供参考，不构成法律意见；文书中固定的「本文由人工智能辅助生成」标识用于提示读者该文本由机器辅助起草。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <h2>数据与边界</h2>
+    <ul class="footer-list">
+      <li>法条条数：<strong id="meta-count">加载中…</strong>（收录：<span id="meta-laws">加载中…</span>）</li>
+      <li>抓取日期：<strong id="meta-date">加载中…</strong></li>
+      <li>来源清单：
+        <ul id="meta-sources" class="source-list"></ul>
+      </li>
+      <li id="meta-flk">官方核对信息加载中…</li>
+      <li><strong>静态快照可能已修订</strong>，正式引用前请以 flk.npc.gov.cn 核对。</li>
+    </ul>
+    <p class="boundary">能力边界：<strong>不替代法律判断</strong>、<strong>不保证无误</strong>；文书由模板 + 你的输入生成，AI 互检为可选的 BYOK 功能。</p>
+    <p class="footer-meta">零构建 · 原生 ESM · 无第三方依赖 · <span id="sw-status">离线缓存：初始化中</span></p>
+  </div>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

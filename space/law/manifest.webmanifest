@@ -1,0 +1,15 @@
+{
+  "name": "法律智能体 · 法条检索与文书助手",
+  "short_name": "法律智能体",
+  "description": "纯前端离线法律智能体：民法典法条检索、文书起草、法条引用核验、敏感信息可逆脱敏。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f7f9",
+  "theme_color": "#0b3d6b",
+  "categories": ["productivity", "utilities"],
+  "icons": []
+}
