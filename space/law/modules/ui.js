@@ -153,6 +153,13 @@ export function formatDate(value) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/** 编者主旨小标题（独立于正文展示，避免与法定正文混排）。无 heading 返回 null。 */
+function headingEl(heading) {
+  const text = String(heading === null || heading === undefined ? '' : heading).trim();
+  if (!text) return null;
+  return el('p', { class: 'result-heading', text: `【${text}】` });
+}
+
 /** 检索结果列表。 */
 export function renderSearchResults(listEl, result) {
   if (!listEl) return;
@@ -185,6 +192,8 @@ export function renderSearchResults(listEl, result) {
 
     const body = el('p', { class: 'result-text' });
     body.innerHTML = keyword ? highlight(item.text, keyword) : escapeHtml(item.text);
+    const itemHeading = headingEl(item.heading);
+    if (itemHeading) li.appendChild(itemHeading);
     li.appendChild(body);
 
     const meta = el('dl', { class: 'result-meta' });
@@ -233,6 +242,8 @@ export function renderCitations(container, verifyResult, statsEl) {
     reason.textContent = c.reason;
     li.appendChild(reason);
     if (pass && c.record) {
+      const recordHeading = headingEl(c.record.heading);
+      if (recordHeading) li.appendChild(recordHeading);
       const body = el('p', { class: 'result-text' });
       body.textContent = c.record.text;
       li.appendChild(body);

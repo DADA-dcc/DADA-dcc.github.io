@@ -408,6 +408,14 @@ textarea::placeholder {
   background: var(--c-surface);
 }
 
+.result-heading {
+  margin: 8px 0 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--c-muted, #8a6d3b);
+  letter-spacing: 0.02em;
+}
+
 .result-text {
   margin: 0;
   white-space: pre-wrap;
