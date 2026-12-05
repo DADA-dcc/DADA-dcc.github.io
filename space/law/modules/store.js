@@ -13,7 +13,8 @@ export const KEYS = {
   settings: `${PREFIX}settings`,
   redactTokens: `${PREFIX}redactTokens`,
   redactAudit: `${PREFIX}redactAudit`,
-  draftValues: `${PREFIX}draftValues`
+  draftValues: `${PREFIX}draftValues`,
+  draftOptIn: `${PREFIX}draftOptIn`
 };
 
 const memory = new Map();
@@ -80,4 +81,47 @@ export function clearAll() {
   const keys = Object.keys(KEYS).map((k) => KEYS[k]);
   keys.forEach(removeKey);
   return keys;
+}
+
+/* ============================ 草稿落盘门控（D4）============================ */
+
+/**
+ * 设置「在本机保存草稿」opt-in 开关。
+ * 关闭时一并删除已存草稿（隐私优先：关闭即清除明文）。
+ */
+export function setDraftOptIn(enabled) {
+  if (enabled) {
+    writeJSON(KEYS.draftOptIn, true);
+  } else {
+    removeKey(KEYS.draftOptIn);
+    removeKey(KEYS.draftValues);
+  }
+  return Boolean(enabled);
+}
+
+/** 是否已开启「在本机保存草稿」。 */
+export function isDraftOptIn() {
+  return readJSON(KEYS.draftOptIn, false) === true;
+}
+
+/**
+ * 保存草稿：未开启 opt-in 时删除已有草稿并返回 false；开启时写入并返回写入结果。
+ * @returns {boolean}
+ */
+export function saveDraft(values) {
+  if (!isDraftOptIn()) {
+    removeKey(KEYS.draftValues);
+    return false;
+  }
+  return writeJSON(KEYS.draftValues, values);
+}
+
+/** 读取草稿：未开启 opt-in 时返回 null。 */
+export function loadDraft() {
+  return isDraftOptIn() ? readJSON(KEYS.draftValues, null) : null;
+}
+
+/** 清除已保存草稿（不动 opt-in 标记）。 */
+export function clearDraft() {
+  removeKey(KEYS.draftValues);
 }

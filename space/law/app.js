@@ -12,7 +12,7 @@ import {
   loadSettings, saveSettings, normalizeSettings, hasAnyKey, hasPair,
   crossCheck, buildMessages, NOT_CONFIGURED, insecureEndpointWarning
 } from './modules/ai.js';
-import { KEYS, readJSON, writeJSON, removeKey, storageAvailable } from './modules/store.js';
+import { KEYS, readJSON, writeJSON, removeKey, storageAvailable, saveDraft, loadDraft, setDraftOptIn, isDraftOptIn, clearDraft, clearAll } from './modules/store.js';
 import * as ui from './modules/ui.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -132,7 +132,8 @@ function collectDraftValues() {
 function persistDraftValues() {
   const tpl = $('#template-select');
   if (!tpl) return;
-  writeJSON(KEYS.draftValues, { templateId: tpl.value, values: collectDraftValues() });
+  // 受 opt-in 门控：未开启「在本机保存草稿」时 store.saveDraft 不落盘（并清除旧草稿）
+  saveDraft({ templateId: tpl.value, values: collectDraftValues() });
 }
 
 function renderDraftFields(templateId) {
@@ -141,7 +142,7 @@ function renderDraftFields(templateId) {
   const tpl = getTemplate(templateId);
   if (!holder || !tpl) return;
   ui.clear(holder);
-  const saved = readJSON(KEYS.draftValues, null);
+  const saved = isDraftOptIn() ? loadDraft() : null;
   const savedValues = saved && saved.templateId === templateId && saved.values ? saved.values : {};
   for (const field of tpl.fields) {
     holder.appendChild(draftFieldElement(field, savedValues[field.key]));
@@ -178,6 +179,25 @@ function initDraft() {
   }
   select.addEventListener('change', () => renderDraftFields(select.value));
   renderDraftFields(select.value);
+
+  // 草稿落盘 opt-in 勾选框：默认不保存；关闭时清除本机草稿
+  const persistCheckbox = $('#draft-persist');
+  if (persistCheckbox) {
+    persistCheckbox.checked = isDraftOptIn();
+    persistCheckbox.addEventListener('change', () => {
+      const on = persistCheckbox.checked;
+      setDraftOptIn(on);
+      if (!on) {
+        clearDraft();
+        if (status) status.textContent = '已关闭「在本机保存草稿」，并删除本机已保存草稿。';
+        ui.announce('已关闭草稿保存并清除本机草稿');
+      } else {
+        persistDraftValues();
+        if (status) status.textContent = '已开启「在本机保存草稿」：起草内容将以明文保存在本机。';
+        ui.announce('已开启草稿保存');
+      }
+    });
+  }
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -468,6 +488,51 @@ function initAi() {
       ui.clear(cardB);
       diffEl.textContent = '';
       ui.announce('已清除模型设置');
+    });
+  }
+
+  // 「清除本机全部数据」：删除全部应用键（含草稿、审计、opt-in），并重置内存态与 DOM，确保不残留任何明文
+  const clearAllBtn = $('#settings-clear-all');
+  if (clearAllBtn) {
+    clearAllBtn.addEventListener('click', () => {
+      const removed = clearAll();
+      // 兜底删除历史明文映射键（已含于 clearAll，这里显式再删一次）
+      removeKey(KEYS.redactTokens);
+      state.settings = normalizeSettings(loadSettings());
+      fillSettingsInputs(state.settings);
+      updateAiGate();
+      if (promptInput) promptInput.value = '';
+      document.querySelectorAll('#draft-fields [data-key]').forEach((node) => { node.value = ''; });
+      const persistCheckbox = $('#draft-persist');
+      if (persistCheckbox) persistCheckbox.checked = isDraftOptIn();
+      // —— 重置起草区：内存态、输出正文、复制/下载按钮、状态文案 ——
+      state.lastDraft = null;
+      const draftOut = $('#draft-output');
+      if (draftOut) { draftOut.textContent = ''; draftOut.hidden = true; }
+      const draftCopy = $('#draft-copy');
+      if (draftCopy) draftCopy.disabled = true;
+      const draftDownload = $('#draft-download');
+      if (draftDownload) draftDownload.disabled = true;
+      const draftStatus = $('#draft-status');
+      if (draftStatus) draftStatus.textContent = '';
+      // —— 重置脱敏区：内存态、原文/输出文本、还原按钮、状态文案、审计列表 ——
+      state.lastRedact = null;
+      const redactText = $('#redact-text');
+      if (redactText) redactText.value = '';
+      const redactOut = $('#redact-output');
+      if (redactOut) { redactOut.textContent = ''; redactOut.hidden = true; }
+      const redactRestore = $('#redact-restore');
+      if (redactRestore) redactRestore.disabled = true;
+      const redactStatus = $('#redact-status');
+      if (redactStatus) redactStatus.textContent = '';
+      const auditList = $('#audit-list');
+      const auditSummary = $('#audit-summary');
+      ui.renderAudit(auditList, auditSummary, []);
+      ui.clear(cardA);
+      ui.clear(cardB);
+      diffEl.textContent = '';
+      status.textContent = `已清除本机全部数据（删除 ${removed.length} 个应用键）。`;
+      ui.announce('已清除本机全部数据');
     });
   }
 

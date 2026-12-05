@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- CSP 纵深防御：脚本/样式/资源只允许同源；BYOK 需向用户自填端点发请求，故 connect-src 放开 https:。
-     注意：托管在 Cloudflare 后，边缘会自动注入 Web Analytics（static.cloudflareinsights.com）与
-     challenge-platform 内联脚本；若用严格 script-src 'self' 会把它们拦成 console 报错。
-     这里允许 'unsafe-inline' 与 CF 域名，避免“安全策略反而制造错误”，同时仍禁止任意第三方脚本源。 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://xs06.is-a.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'">
+<!-- CSP 纵深防御：脚本仅允许同源与本应用脚本（script-src 不含 'unsafe-inline'，页面无内联脚本体，只加载 ./app.js）；
+     style-src 保留 'unsafe-inline' 以放行内联样式；BYOK 需向用户自填任意 https 端点发请求，故 connect-src 保留 'self' https:。
+     已移除 script-src 的 'unsafe-inline' 与 https://xs06.is-a.dev；保留 static.cloudflareinsights.com 供 Cloudflare Web Analytics。
+     已知风险：若 Cloudflare 边缘注入内联挑战脚本，会被此策略拦截（记录在案，必要时改为按 nonce/hash 放行）。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'">
 <title>法律智能体 · 法条检索 / 文书起草 / 引用核验 / 脱敏</title>
 <meta name="description" content="纯前端离线法律智能体：民法典法条检索、民事起诉状生成、法条引用核验、敏感信息可逆脱敏。零构建、零第三方依赖。">
 <meta name="color-scheme" content="light">
@@ -66,6 +66,10 @@
       <label for="template-select">文书模板</label>
       <select id="template-select"></select>
       <p id="template-summary" class="hint"></p>
+    </div>
+    <div class="field">
+      <label for="draft-persist"><input type="checkbox" id="draft-persist"> 在本机保存草稿（明文）</label>
+      <p class="hint">默认<b>不保存</b>：未勾选时起草内容不会写入本机。勾选后草稿以明文保存在本机 localStorage（刷新后自动回填）；取消勾选将立即删除已保存草稿。请勿在公用电脑上启用。</p>
     </div>
     <form id="draft-form" novalidate>
       <div id="draft-fields" class="fields"></div>
@@ -161,6 +165,7 @@
       <div class="row row-actions">
         <button id="settings-save" type="submit" class="btn btn-primary">保存设置（仅本机）</button>
         <button id="settings-clear" type="button" class="btn">清除设置</button>
+        <button id="settings-clear-all" type="button" class="btn">清除本机全部数据</button>
       </div>
     </form>
 
