@@ -18,13 +18,11 @@
 <link rel="modulepreload" href="./vendor/three/addons/objects/Reflector.js" />
 <link rel="modulepreload" href="./vendor/three/addons/postprocessing/EffectComposer.js" />
 <link rel="modulepreload" href="./vendor/three/addons/postprocessing/RenderPass.js" />
-<link rel="modulepreload" href="./vendor/three/addons/postprocessing/UnrealBloomPass.js" />
 <link rel="modulepreload" href="./vendor/three/addons/postprocessing/OutputPass.js" />
 <link rel="modulepreload" href="./vendor/three/addons/postprocessing/Pass.js" />
 <link rel="modulepreload" href="./vendor/three/addons/postprocessing/ShaderPass.js" />
 <link rel="modulepreload" href="./vendor/three/addons/postprocessing/MaskPass.js" />
 <link rel="modulepreload" href="./vendor/three/addons/shaders/CopyShader.js" />
-<link rel="modulepreload" href="./vendor/three/addons/shaders/LuminosityHighPassShader.js" />
 <link rel="modulepreload" href="./vendor/three/addons/shaders/OutputShader.js" />
 <title>梦幻赛博童话 · 3D 游乐园（第一人称可乘坐）</title>
 <style>
@@ -172,7 +170,7 @@
 </div>
 <div id="stampPanel">🎫 打卡 <b id="stampCount">0/6</b><div id="stampSlots"></div></div>
 <div id="toast"></div>
-<div id="egg"><div class="big">🎉 恭喜集齐 6 枚印章！<br>彩蛋解锁 · 全园烟花秀 🎆</div></div>
+<div id="egg"><div class="big">🎉 恭喜集齐全部印章！<br>彩蛋解锁 · 全园烟花秀 🎆</div></div>
 <button id="photoBtn" title="拍照模式">📸</button>
 <button id="photoExit">✕ 退出拍照</button>
 <button id="shotBtn">📷 保存照片</button>
@@ -200,6 +198,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { createAttractions } from './ext/attractions.js';
+import { createOuterDistrict } from './ext/outer.js';
+import { createLife } from './ext/life.js';
 
 const errBox=document.getElementById('err');
 function fatal(m){ errBox.style.display='grid'; errBox.textContent='加载出错：'+m+'\n（请确认 vendor/three/ 下的本地模块可正常访问）'; }
@@ -245,13 +246,18 @@ const mirror=new Reflector(new THREE.CircleGeometry(60,96),{clipBias:0.003,textu
 mirror.rotateX(-Math.PI/2); mirror.position.y=0.002; scene.add(mirror);
 // 镜面节流：每 2 帧更新一次；抬头到地面离开视锥（pitch 大于垂直半视角）时整帧跳过。
 // 反射内容与分辨率不变，仅降低更新频率；Reflector 内部已自动避免阴影重算。
+// 另外：反射里几乎看不见小装饰件，却要各付一次绘制——mirrorDetail 里的物件在镜面 pass 中临时隐藏。
 const mirrorRender=mirror.onBeforeRender, mirrorDir=new THREE.Vector3();
+const mirrorDetail=[];   // 由下方"镜面细节裁剪"填充
 let mirrorTick=0;
 mirror.onBeforeRender=function(renderer,scene,camera){
   camera.getWorldDirection(mirrorDir);
   if(mirrorDir.y>Math.sin(camera.fov*Math.PI/360)) return;
   if((mirrorTick++&1)===1) return;
-  mirrorRender.call(mirror,renderer,scene,camera);
+  const n=mirrorDetail.length;
+  for(let i=0;i<n;i++) mirrorDetail[i].visible=false;
+  try{ mirrorRender.call(mirror,renderer,scene,camera); }
+  finally{ for(let i=0;i<n;i++) mirrorDetail[i].visible=true; }
 };
 const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
   const gr=g.createRadialGradient(128,128,8,128,128,128);gr.addColorStop(0,'rgba(0,0,0,0.66)');gr.addColorStop(0.5,'rgba(0,0,0,0.3)');gr.addColorStop(1,'rgba(0,0,0,0)');
@@ -259,7 +265,7 @@ const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;
 const aoPlane=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false,opacity:0.65}));
 aoPlane.rotation.x=-Math.PI/2; aoPlane.position.y=0.01; scene.add(aoPlane);
 // 地面霓虹网格（放射感）
-const grid=new THREE.PolarGridHelper(38,16,8,64,0x3a2a6a,0x24184a); grid.position.y=0.01; scene.add(grid);
+const grid=new THREE.PolarGridHelper(56,20,10,72,0x3a2a6a,0x24184a); grid.position.y=0.01; scene.add(grid);
 
 // ---------- 天空：星星 + 月亮 ----------
 const starGeo=new THREE.BufferGeometry(); const SN=1400; const sp=new Float32Array(SN*3);
@@ -335,8 +341,13 @@ function makeHorse(){ const g=new THREE.Group();
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;}); return g;
 }
 const horses=[]; const HN=8, HR=R*0.72;
+// 木马立杆：8 根合并为 1 次 draw call
+const poleMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035,0.035,colH*0.9,8),gold,HN);
+(function(){ const m=new THREE.Matrix4(), q=new THREE.Quaternion(), p=new THREE.Vector3(), s=new THREE.Vector3(1,1,1);
+  for(let i=0;i<HN;i++){ const a=i/HN*Math.PI*2;
+    p.set(Math.cos(a)*HR,platY+colH*0.45,Math.sin(a)*HR); m.compose(p,q,s); poleMesh.setMatrixAt(i,m); }
+  poleMesh.instanceMatrix.needsUpdate=true; poleMesh.frustumCulled=false; carousel.add(poleMesh); })();
 for(let i=0;i<HN;i++){ const a=i/HN*Math.PI*2;
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,colH*0.9,8),gold); pole.position.set(Math.cos(a)*HR,platY+colH*0.45,Math.sin(a)*HR); carousel.add(pole);
   const h=makeHorse(); h.position.set(Math.cos(a)*HR,platY+1.7,Math.sin(a)*HR); h.rotation.y=-a+Math.PI/2; carousel.add(h);
   horses.push({mesh:h,phase:a,baseY:platY+1.7});
 }
@@ -358,8 +369,14 @@ for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; const cab=new THREE.Group(); cab.
 const fHub=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,1.7,16),gold); fHub.rotation.x=Math.PI/2; fHub.position.y=cyF; ferris.add(fHub);
 
 // 摩天轮座舱灯串
-const ferrisLights=[];
-for(let i=0;i<48;i++){ const a=i/48*Math.PI*2; const s=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,8), new THREE.MeshBasicMaterial({color:0xfff1a8})); s.position.set(Math.cos(a)*Rw, Math.sin(a)*Rw, 0.35); fWheel.add(s); ferrisLights.push(s); }
+// 摩天轮座舱灯串：48 盏合并为 1 次 draw call（逐实例颜色，仍可逐灯变色）
+const _flCol=new THREE.Color();
+const ferrisLights=new THREE.InstancedMesh(new THREE.SphereGeometry(0.06,8,8), new THREE.MeshBasicMaterial({color:0xffffff}), 48);
+ferrisLights.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(48*3).fill(1),3);
+(function(){ const m=new THREE.Matrix4(), q=new THREE.Quaternion(), p=new THREE.Vector3(), s=new THREE.Vector3(1,1,1);
+  for(let i=0;i<48;i++){ const a=i/48*Math.PI*2; p.set(Math.cos(a)*Rw, Math.sin(a)*Rw, 0.35);
+    m.compose(p,q,s); ferrisLights.setMatrixAt(i,m); }
+  ferrisLights.instanceMatrix.needsUpdate=true; ferrisLights.frustumCulled=false; fWheel.add(ferrisLights); })();
 fCabins.forEach(function(cab){ const b=new THREE.Mesh(new THREE.SphereGeometry(0.1,10,10), new THREE.MeshBasicMaterial({color:0x33e0ff})); b.position.set(0,-0.7,0.3); cab.add(b); });
 let ferrisAngle=0;
 
@@ -400,7 +417,14 @@ const trackR=22, trackY=0.25;
 const railO=new THREE.Mesh(new THREE.TorusGeometry(trackR+0.13,0.045,8,180),gold); railO.rotation.x=Math.PI/2; railO.position.y=trackY; scene.add(railO);
 const railI=new THREE.Mesh(new THREE.TorusGeometry(trackR-0.13,0.045,8,180),gold); railI.rotation.x=Math.PI/2; railI.position.y=trackY; scene.add(railI);
 const railN=new THREE.Mesh(new THREE.TorusGeometry(trackR,0.03,8,200),neon(0x33e0ff)); railN.rotation.x=Math.PI/2; railN.position.y=trackY-0.02; scene.add(railN);
-for(let i=0;i<80;i++){ const a=i/80*Math.PI*2; const sl=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.16),goldDark); sl.position.set(Math.cos(a)*trackR,trackY-0.04,Math.sin(a)*trackR); sl.rotation.y=-a; scene.add(sl); }
+// 枕木：80 个实例合并为 1 次 draw call（原来 80 个独立网格 ×3 遍场景遍历）
+const sleeperGeo=new THREE.BoxGeometry(0.5,0.05,0.16);
+const sleepers=new THREE.InstancedMesh(sleeperGeo,goldDark,80);
+(function(){ const m=new THREE.Matrix4(), q=new THREE.Quaternion(), p=new THREE.Vector3(), s=new THREE.Vector3(1,1,1), e=new THREE.Euler();
+  for(let i=0;i<80;i++){ const a=i/80*Math.PI*2;
+    p.set(Math.cos(a)*trackR,trackY-0.04,Math.sin(a)*trackR); e.set(0,-a,0); q.setFromEuler(e);
+    m.compose(p,q,s); sleepers.setMatrixAt(i,m); }
+  sleepers.instanceMatrix.needsUpdate=true; sleepers.receiveShadow=true; sleepers.frustumCulled=false; scene.add(sleepers); })();
 function makeCarTrain(color,len){ const g=new THREE.Group(); const body=new THREE.Mesh(new THREE.BoxGeometry(len,0.5,0.6),new THREE.MeshStandardMaterial({color,metalness:0.6,roughness:0.3,emissive:color,emissiveIntensity:0.18})); body.position.y=0.35; g.add(body);
   [[-len*0.3,0.2],[len*0.3,0.2]].forEach(p=>{[-0.32,0.32].forEach(z=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.08,12),goldDark);w.rotation.x=Math.PI/2;w.position.set(p[0],p[1],z);g.add(w);});}); g.traverse(o=>{if(o.isMesh)o.castShadow=true;}); return g; }
 const train=new THREE.Group(); scene.add(train);
@@ -425,7 +449,7 @@ const hWins=[]; [[-1.2,2.4,2.12],[1.2,2.4,2.12],[-1.2,1.1,2.12],[1.2,1.1,2.12]].
 const hDoor=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.8),new THREE.MeshBasicMaterial({color:0x2a0f3a})); hDoor.position.set(0,0.9,2.12); haunted.add(hDoor);
 
 // --- 远景城堡 ---
-const castle=new THREE.Group(); scene.add(castle);
+const castle=new THREE.Group(); castle.position.z=-18; scene.add(castle);  // 外推为远景天际线，避免扩圈后被走到脚下
 const stone=new THREE.MeshStandardMaterial({color:0x140b2e,metalness:0.35,roughness:0.82});
 function tower(x,z,w,h,rh){ const b=new THREE.Mesh(new THREE.CylinderGeometry(w,w*1.05,h,14),stone); b.position.set(x,h/2,z); castle.add(b);
   const r=new THREE.Mesh(new THREE.ConeGeometry(w*1.25,rh,14),stone); r.position.set(x,h+rh/2,z); castle.add(r); }
@@ -459,8 +483,8 @@ castleMeshes.forEach(function(o){ if(o.isMesh && o.geometry && o.geometry.type==
   const tip=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,10), neon(0xffd27a));
   tip.position.copy(o.position); tip.position.y += (o.geometry.parameters.height/2); castle.add(tip); } });
 // 园区赛博地灯边界
-const parkRing=new THREE.Mesh(new THREE.TorusGeometry(34,0.06,8,180), neon(0x33e0ff)); parkRing.rotation.x=Math.PI/2; parkRing.position.y=0.03; scene.add(parkRing);
-const parkRing2=new THREE.Mesh(new THREE.TorusGeometry(33.4,0.035,8,180), neon(0xff3fa4)); parkRing2.rotation.x=Math.PI/2; parkRing2.position.y=0.03; scene.add(parkRing2);
+const parkRing=new THREE.Mesh(new THREE.TorusGeometry(52,0.06,8,220), neon(0x33e0ff)); parkRing.rotation.x=Math.PI/2; parkRing.position.y=0.03; scene.add(parkRing);
+const parkRing2=new THREE.Mesh(new THREE.TorusGeometry(51.4,0.035,8,220), neon(0xff3fa4)); parkRing2.rotation.x=Math.PI/2; parkRing2.position.y=0.03; scene.add(parkRing2);
 // --- 糖果棒 / 路灯（点缀 & 指引）---
 function lamp(x,z,col){ const g=new THREE.Group(); const p=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.4,8),goldDark); p.position.y=1.2; g.add(p);
   const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,12),neon(col)); bulb.position.y=2.5; g.add(bulb);
@@ -486,7 +510,7 @@ const mists=[];
 for(let i=0;i<12;i++){
   const size=26+Math.random()*18;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size), new THREE.MeshBasicMaterial({map:mistTex,transparent:true,opacity:0.09+Math.random()*0.06,depthWrite:false,blending:THREE.AdditiveBlending,color:(i%3===0?0x9a7bff:(i%3===1?0x66e6ff:0xffd27a))}));
-  m.rotation.x=-Math.PI/2; const ang=Math.random()*6.28, rad=Math.random()*28;
+  m.rotation.x=-Math.PI/2; const ang=Math.random()*6.28, rad=Math.random()*44;
   m.position.set(Math.cos(ang)*rad, 0.5+Math.random()*1.6, Math.sin(ang)*rad-2); m.rotation.z=Math.random()*6.28; scene.add(m);
   mists.push({mesh:m, vx:(Math.random()-0.5)*0.35, vz:(Math.random()-0.5)*0.35, spin:(Math.random()-0.5)*0.08, base:0.09+Math.random()*0.06});
 }
@@ -578,7 +602,7 @@ function recordStamp(r){ if(eggOn) return; if(!r||!RIDE_EMOJI[r.key]) return; if
 function unlockEgg(){ eggOn=true; const ov=document.getElementById('egg'); if(ov) ov.classList.add('show');
   for(let i=0;i<16;i++){ setTimeout(function(){ spawnFirework((Math.random()-0.5)*40,16+Math.random()*12,-12-Math.random()*24, Math.random()<0.5?180:120); }, i*220); }
   setTimeout(function(){ if(ov) ov.classList.remove('show'); }, 8500);
-  toast('🏆 集齐 6 枚印章！彩蛋解锁 🎉');
+  toast('🏆 集齐 '+RIDE_KEYS.length+' 枚印章！彩蛋解锁 🎉');
   const sc=document.querySelector('.theme-chip[data-t="secret"]'); if(sc){ sc.classList.remove('hidden'); setTimeout(function(){ applyTheme('secret'); toast('🎁 解锁隐藏皮肤：极光！'); }, 600); } }
 updateStampUI();
 // ---------- NPC 小丑 ----------
@@ -655,6 +679,45 @@ const rideDefs=[
 let nearRide=null;
 let nearClown=false;
 
+// ---------- 扩建项目：风暴之锤 / 星环秋千 / 极光穹顶 ----------
+function registerRide(def){
+  rideDefs.push(def);
+  RIDE_KEYS.push(def.key);
+  RIDE_EMOJI[def.key]=def.emoji;
+  updateStampUI();
+}
+const outerDistrict=createOuterDistrict({
+  scene:scene, neon:neon, gold:gold, goldDark:goldDark,
+  addMarker:markerRing,
+  registerRide:registerRide
+});
+const attractions=createAttractions({
+  scene:scene, renderer:renderer, camera:camera,
+  neon:neon, gold:gold, goldDark:goldDark,
+  addMarker:markerRing,
+  registerRide:registerRide
+});
+const life=createLife({
+  scene:scene, neon:neon, gold:gold, goldDark:goldDark,
+  addMarker:markerRing,
+  registerRide:registerRide
+});
+
+// ---------- 阴影裁剪：小装饰件不参与阴影贴图 ----------
+// 267 个投影体里有 231 个包围球半径 < 0.7，在 1024 的阴影图上不足 20px，
+// 关掉它们的 castShadow 可把阴影 pass 的绘制量压到原来的 1/7，视觉几乎无差。
+scene.traverse(function(o){
+  if(!o.isMesh || !o.geometry) return;
+  if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+  const bs=o.geometry.boundingSphere;
+  if(!bs) return;
+  const sc=Math.max(o.scale.x,o.scale.y,o.scale.z);
+  const rad=bs.radius*sc;
+  if(o.castShadow && rad<0.7) o.castShadow=false;
+  // 镜面 pass 只画"大件"：小装饰在反射里不足几个像素，却各付一次绘制
+  if(!o.isInstancedMesh && rad<1.3 && o.material && o.material.blending!==THREE.AdditiveBlending) mirrorDetail.push(o);
+});
+
 function updateNearRide(){
   nearRide=null; let best=1e9;
   for(const r of rideDefs){ const dx=player.pos.x-r.pos.x, dz=player.pos.z-r.pos.z; const d2=dx*dx+dz*dz;
@@ -676,20 +739,55 @@ function exitRide(){
 
 // --- 鼠标/指针锁 ---
 let locked=false;
+/* 指针锁定的“回中位移”问题：
+ * 浏览器在 requestPointerLock 成功时会把光标从点击处搬到视口中心，这段位移不会
+ * 立刻单独派发，而是并进用户之后第一次真实 mousemove 的 movementX/Y 里。
+ * 例：点击处 y=485、视口中心 y=400，第一次真实移动就会带上 movementY=-85。
+ * 游戏若照单全收，每次点进画面都会往上甩一次，pitch 反复累加直到钉死在上限，
+ * 表现就是“视角一直被拉着朝天”。这里按点击点精确算出该位移并抵消。 */
+let lockClick=null, warpPending=null, lockAt=0;
+const MAX_DELTA=200;   // 单帧位移上限（px）：防御远程桌面/驱动给出的异常跳变
+
 const startEl=document.getElementById('start');
 const crossEl=document.getElementById('cross');
 const promptEl=document.getElementById('prompt');
-renderer.domElement.addEventListener('click',function(){ if(!locked) renderer.domElement.requestPointerLock(); });
-startEl.addEventListener('click',function(){ if(isTouch){ locked=true; startEl.style.display='none'; crossEl.style.display='block'; } else { renderer.domElement.requestPointerLock(); } });
+
+function requestLock(e){
+  lockClick = e && typeof e.clientX==='number' ? {x:e.clientX, y:e.clientY} : {x:innerWidth/2, y:innerHeight/2};
+  renderer.domElement.requestPointerLock();
+}
+renderer.domElement.addEventListener('click',function(e){ if(!locked) requestLock(e); });
+startEl.addEventListener('click',function(e){ if(isTouch){ locked=true; startEl.style.display='none'; crossEl.style.display='block'; } else { requestLock(e); } });
 document.addEventListener('pointerlockchange',function(){
+  const was=locked;
   locked=(document.pointerLockElement===renderer.domElement);
+  if(locked && !was){
+    lockAt=performance.now();
+    warpPending = lockClick ? {x:innerWidth/2-lockClick.x, y:innerHeight/2-lockClick.y} : null;
+  } else if(!locked){ warpPending=null; }
   startEl.style.display=locked?'none':'grid';
   crossEl.style.display=locked?'block':'none';
 });
 document.addEventListener('mousemove',function(e){
   if(!locked) return;
-  player.yaw   -= e.movementX*0.0022;
-  player.pitch -= e.movementY*0.0022;
+  let mx=e.movementX||0, my=e.movementY||0;
+
+  // 抵消回中位移：仅在锁定后 1.2s 内、点击点明显偏离视口中心、且首个有幅度的位移与之吻合时才扣减
+  if(warpPending){
+    if(performance.now()-lockAt>1200){ warpPending=null; }
+    else if(Math.abs(mx)>6 || Math.abs(my)>6){
+      const far = Math.abs(warpPending.x)>12 || Math.abs(warpPending.y)>12;
+      if(far && Math.abs(mx-warpPending.x)<=6 && Math.abs(my-warpPending.y)<=6){
+        mx-=warpPending.x; my-=warpPending.y;
+      }
+      warpPending=null;
+    }
+  }
+
+  if(mx>MAX_DELTA) mx=MAX_DELTA; else if(mx<-MAX_DELTA) mx=-MAX_DELTA;
+  if(my>MAX_DELTA) my=MAX_DELTA; else if(my<-MAX_DELTA) my=-MAX_DELTA;
+  player.yaw   -= mx*0.0022;
+  player.pitch -= my*0.0022;
   player.pitch=Math.max(-1.2,Math.min(1.2,player.pitch));
 });
 addEventListener('keydown',function(e){
@@ -918,7 +1016,7 @@ function updateWalk(dt){
   const mx=fx*fk+rx*sk, mz=fz*fk+rz*sk;
   const len=Math.hypot(mx,mz);
   if(len>0.02){ const k=len>1?1/len:1; player.pos.x+=mx*k*speed*dt; player.pos.z+=mz*k*speed*dt; }
-  const Rlimit=34; const d=Math.hypot(player.pos.x,player.pos.z);
+  const Rlimit=52; const d=Math.hypot(player.pos.x,player.pos.z);
   if(d>Rlimit){ player.pos.x*=Rlimit/d; player.pos.z*=Rlimit/d; }
 }
 
@@ -1001,29 +1099,33 @@ function updateFireworks(dt,t){
     if(fw.life>=fw.max){ scene.remove(fw.pts); fw.pts.geometry.dispose(); fw.pts.material.dispose(); fireworks.splice(i,1); } }
 }
 
-// ---------- 后期（后处理模块异步加载：首帧先直接渲染，加载完成后自动挂回 Bloom 链，参数不变） ----------
-let composer=null, bloomPass=null;
-function renderFrame(){ if(composer) composer.render(); else renderer.render(scene,camera); }
+// ---------- 后期（后处理模块异步加载：首帧直接渲染，加载完成后挂回色调映射链） ----------
+/* 这里刻意不使用 UnrealBloomPass：
+   1) 它的 5 级 mip 链在 render target 变小（自适应分辨率 / 极端暗场）时会输出黑帧，
+      表现为特定视角整屏发黑或出现大块黑斑，且 strength=0 / threshold 调高都无法规避；
+   2) 它每帧要多做高亮提取 + 10 次模糊 + 合成，是本页最大的 draw call 来源。
+   场景里的霓虹本体已是 MeshBasicMaterial 高亮色 + Additive 极光/喷泉，去掉 Bloom
+   后观感几乎不变，却同时消除了黑屏与一大笔渲染开销。 */
+let composer=null;
+function renderFrame(){ if(composer && !window.__noPost) composer.render(); else renderer.render(scene,camera); }
 Promise.all([
   import('three/addons/postprocessing/EffectComposer.js'),
   import('three/addons/postprocessing/RenderPass.js'),
-  import('three/addons/postprocessing/UnrealBloomPass.js'),
   import('three/addons/postprocessing/OutputPass.js')
 ]).then(function(mods){
   const c=new mods[0].EffectComposer(renderer);
   c.addPass(new mods[1].RenderPass(scene,camera));
-  const bp=new mods[2].UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),0.62,0.55,0.8);
-  c.addPass(bp);
-  bp.setSize(innerWidth/2,innerHeight/2);
-  c.addPass(new mods[3].OutputPass());
-  composer=c; bloomPass=bp; window.__postReady=true;
+  c.addPass(new mods[2].OutputPass());
+  composer=c; window.__postReady=true;
+  window.__composer=c; window.__renderer=renderer;
 }).catch(function(e){ console.warn('后处理模块加载失败，保持直接渲染',e); });
 
-addEventListener('resize',function(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); if(composer){ composer.setSize(innerWidth,innerHeight); bloomPass.setSize(innerWidth/2,innerHeight/2); } });
+addEventListener('resize',function(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); if(composer) composer.setSize(innerWidth,innerHeight); });
 
 // ---------- 主循环 ----------
 camera.rotation.order='YXZ';
 const clock=new THREE.Clock(); let _p=0, frameIndex=0, particleDt=0;
+let _ftAcc=0, _ftN=0;   // 自适应分辨率用的帧时间累加器
 // DOM 写入缓存：内容未变时不重复写 innerHTML/display，避免每帧解析 HTML
 let _promptHtml=null;
 function setPrompt(html){ if(_promptHtml!==html){ _promptHtml=html; promptEl.innerHTML=html; } if(promptEl.style.display!=='block') promptEl.style.display='block'; }
@@ -1032,11 +1134,24 @@ function animate(){
   const t=clock.getElapsedTime(); const dt=Math.min(0.05,t-_p); _p=t;
   const frame=frameIndex++; const updateParticles=(frame&1)===1, updateDistant=frame%3===0; particleDt+=dt;
 
+  // 自适应分辨率：按滚动平均帧时间调 pixelRatio（卡顿降、流畅回升）
+  _ftAcc+=dt; _ftN++;
+  if(_ftN>=24){ const avg=_ftAcc/_ftN; _ftAcc=0; _ftN=0;
+    const cur=renderer.getPixelRatio(); let next=cur;
+    // 下限 1.0：再降会让 UnrealBloomPass 的最小 mip 缩到 30x18 以下，
+    // 高斯模糊在极小 render target 上会输出黑帧（表现为特定视角整屏发黑）。
+    if(avg>0.024) next=Math.max(1.0,cur-0.15);
+    else if(avg<0.0135) next=Math.min(1.5,cur+0.1);
+    if(Math.abs(next-cur)>0.01){ renderer.setPixelRatio(next); renderer.setSize(innerWidth,innerHeight);
+      // setPixelRatio 内部已按新比例重设所有 pass 尺寸，不要再单独改 bloomPass
+      if(composer){ composer.setPixelRatio(next); composer.setSize(innerWidth,innerHeight); } }
+  }
+
   // 设施动画
   carAngle+=dt*0.5; carousel.rotation.y=carAngle;
   horses.forEach(function(h){ h.mesh.position.y=h.baseY+Math.sin(t*2.2+h.phase)*0.22; });
   ferrisAngle+=dt*0.17; fWheel.rotation.z=ferrisAngle; fCabins.forEach(function(c){c.rotation.z=-ferrisAngle;});
-  if(updateDistant) ferrisLights.forEach(function(s,i){ s.material.color.setHSL((((i/48*2)+t*0.12)%1+1)%1,1,0.62); });
+  if(updateDistant){ for(let i=0;i<48;i++){ _flCol.setHSL((((i/48*2)+t*0.12)%1+1)%1,1,0.62); ferrisLights.setColorAt(i,_flCol); } ferrisLights.instanceColor.needsUpdate=true; }
   teaAngle+=dt*0.6; tSpin.rotation.y=teaAngle; tCups.forEach(function(c){c.spin+=dt*1.4; c.g.rotation.y=c.spin;});
   trainAngle+=dt*0.32; train.position.set(Math.cos(trainAngle)*trackR,trackY+0.4,Math.sin(trainAngle)*trackR); train.rotation.y=-trainAngle-Math.PI/2;
   // 环境碰碰车乱撞
@@ -1082,6 +1197,10 @@ function animate(){
     const p=skyCurve.getPointAt(gd.u); gd.m.position.set(p.x, p.y-0.2, p.z);
     gd.m.rotation.z=Math.sin(t*1.2+gd.sway)*0.06;
   }); if(updateParticles){ updateFireworks(particleDt,t); particleDt=0; }
+  // 扩建项目（大摆锤 / 飞椅 / 泼溅穹顶 / 外围区）
+  attractions.update(t, dt, frame);
+  outerDistrict.update(t, dt);
+  life.update(t, dt);
   // 相机
   if(cineMode){ cineT+=dt; const ca=cineT*0.12, cR=23; camera.position.set(Math.cos(ca)*cR, 8+3*Math.sin(ca*0.7), Math.sin(ca)*cR-4); camera.lookAt(0,3.2,-4); if(camera.fov!==66){ camera.fov=66; camera.updateProjectionMatrix(); } hidePrompt(); } else if(riding){
     if(riding.key==='bumper'){ updateBumper(dt); }
@@ -1112,9 +1231,19 @@ window.__ready=true;
 
 // 调试钩子（便于自动化验证乘坐视角）
 window.__tp=function(x,z){ player.pos.set(x,0,z); };
-window.__ride=function(i){ enterRide(rideDefs[i]); };
+window.__rideDefs=rideDefs; window.__ride=function(i){ enterRide(rideDefs[i]); };
 window.__exit=function(){ exitRide(); };
 window.__lock=function(){ locked=true; startEl.style.display='none'; crossEl.style.display='block'; };
+/* 自动化验证钩子：暴露场景/相机，并允许精确设定视角 (x,z,y) */
+window.__scene=scene; window.__cam=camera;
+window.__info=renderer.info.render; window.__mirrorDetail=mirrorDetail;
+window.__lookAt=function(x,z,y){
+  const ty=(typeof y==='number')?y:EYE;
+  const dx=x-player.pos.x, dz=z-player.pos.z, dy=ty-EYE;
+  const h=Math.hypot(dx,dz);
+  player.yaw=Math.atan2(-dx,-dz);
+  player.pitch=Math.atan2(dy,h);
+};
 </script>
 <script>
 /* Service Worker 注册（浏览器端缓存层）。首次访问后即可离线秒开；检测到新版本

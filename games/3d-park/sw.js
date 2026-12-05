@@ -9,11 +9,11 @@
  * 更新规则：每次部署改 3d-park/index.html 时，必须同步把下面的 VERSION 递增，
  * activate 阶段会清掉旧版本缓存，保证不会长期停在旧代码上。
  */
-const VERSION = 'v3-20261203';
+const VERSION = 'v8-20261205';
 const CORE_CACHE = 'park-core-' + VERSION;
 const VENDOR_CACHE = 'park-vendor-' + VERSION;
 
-const CORE_ASSETS = ['./', './index.html'];
+const CORE_ASSETS = ['./', './index.html', './ext/attractions.js', './ext/splat.js', './ext/outer.js', './ext/life.js'];
 
 const VENDOR_ASSETS = [
   './vendor/three/three.module.js',

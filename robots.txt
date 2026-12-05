@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xs06.is-a.dev/sitemap.xml
+Sitemap: /sitemap.xml
