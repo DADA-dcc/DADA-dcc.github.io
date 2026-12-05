@@ -739,14 +739,16 @@ function exitRide(){
 
 // --- 鼠标/指针锁 ---
 let locked=false;
-/* 指针锁定的“回中位移”问题：
+/* 指针锁定的“回中位移”问题（本次修复）：
  * 浏览器在 requestPointerLock 成功时会把光标从点击处搬到视口中心，这段位移不会
- * 立刻单独派发，而是并进用户之后第一次真实 mousemove 的 movementX/Y 里。
- * 例：点击处 y=485、视口中心 y=400，第一次真实移动就会带上 movementY=-85。
- * 游戏若照单全收，每次点进画面都会往上甩一次，pitch 反复累加直到钉死在上限，
- * 表现就是“视角一直被拉着朝天”。这里按点击点精确算出该位移并抵消。 */
-let lockClick=null, warpPending=null, lockAt=0;
-const MAX_DELTA=200;   // 单帧位移上限（px）：防御远程桌面/驱动给出的异常跳变
+ * 单独派发，而是并进用户之后第一个 mousemove 的 movementX/Y 里。
+ * 旧方案按“点击点距中心”去猜测并做 ±6px 容差抵消——一旦用户锁定的同时正好在移动
+ * 鼠标，合成位移与猜测值对不上就无法抵消，pitch 被一次性甩高（实测单帧可达 +24°），
+ * 连续几次就钉死在上限，表现为“向前走一段，视角被拉到天上 / 画面猛地闪现”。
+ * 新方案最稳妥：锁定成功后的第一个 mousemove 整帧丢弃（回中位移必然并在这里），
+ * 之后才正常响应环视；无论点击在哪个位置、哪种浏览器，都不会被回中位移带偏。 */
+let lockClick=null, firstMoveAfterLock=false, lockAt=0;
+const MAX_DELTA=120;   // 单帧位移上限（px）：防御异常跳变（旧值 200 过大，单帧即可甩 25°）
 
 const startEl=document.getElementById('start');
 const crossEl=document.getElementById('cross');
@@ -763,27 +765,16 @@ document.addEventListener('pointerlockchange',function(){
   locked=(document.pointerLockElement===renderer.domElement);
   if(locked && !was){
     lockAt=performance.now();
-    warpPending = lockClick ? {x:innerWidth/2-lockClick.x, y:innerHeight/2-lockClick.y} : null;
-  } else if(!locked){ warpPending=null; }
+    firstMoveAfterLock=true;   // 锁定后首个 mousemove 携带着“光标回中”位移，整帧丢弃
+  }
   startEl.style.display=locked?'none':'grid';
   crossEl.style.display=locked?'block':'none';
 });
 document.addEventListener('mousemove',function(e){
   if(!locked) return;
+  // 锁定后第一个事件：浏览器把“光标回中”的位移并进了这里，整帧丢弃，避免视角被甩飞
+  if(firstMoveAfterLock){ firstMoveAfterLock=false; return; }
   let mx=e.movementX||0, my=e.movementY||0;
-
-  // 抵消回中位移：仅在锁定后 1.2s 内、点击点明显偏离视口中心、且首个有幅度的位移与之吻合时才扣减
-  if(warpPending){
-    if(performance.now()-lockAt>1200){ warpPending=null; }
-    else if(Math.abs(mx)>6 || Math.abs(my)>6){
-      const far = Math.abs(warpPending.x)>12 || Math.abs(warpPending.y)>12;
-      if(far && Math.abs(mx-warpPending.x)<=6 && Math.abs(my-warpPending.y)<=6){
-        mx-=warpPending.x; my-=warpPending.y;
-      }
-      warpPending=null;
-    }
-  }
-
   if(mx>MAX_DELTA) mx=MAX_DELTA; else if(mx<-MAX_DELTA) mx=-MAX_DELTA;
   if(my>MAX_DELTA) my=MAX_DELTA; else if(my<-MAX_DELTA) my=-MAX_DELTA;
   player.yaw   -= mx*0.0022;
@@ -1233,7 +1224,7 @@ window.__ready=true;
 window.__tp=function(x,z){ player.pos.set(x,0,z); };
 window.__rideDefs=rideDefs; window.__ride=function(i){ enterRide(rideDefs[i]); };
 window.__exit=function(){ exitRide(); };
-window.__lock=function(){ locked=true; startEl.style.display='none'; crossEl.style.display='block'; };
+window.__lock=function(){ locked=true; firstMoveAfterLock=true; lockAt=performance.now(); startEl.style.display='none'; crossEl.style.display='block'; };
 /* 自动化验证钩子：暴露场景/相机，并允许精确设定视角 (x,z,y) */
 window.__scene=scene; window.__cam=camera;
 window.__info=renderer.info.render; window.__mirrorDetail=mirrorDetail;
@@ -1244,6 +1235,9 @@ window.__lookAt=function(x,z,y){
   player.yaw=Math.atan2(-dx,-dz);
   player.pitch=Math.atan2(dy,h);
 };
+/* 自动化验证：同步读取/重置视线状态（不改变任何逻辑） */
+window.__state=function(){ return JSON.stringify({pitch:+player.pitch.toFixed(4), yaw:+player.yaw.toFixed(4), x:+player.pos.x.toFixed(3), z:+player.pos.z.toFixed(3), locked:!!locked}); };
+window.__reset=function(){ player.pitch=0; player.yaw=0; player.pos.set(0,0,30); };
 </script>
 <script>
 /* Service Worker 注册（浏览器端缓存层）。首次访问后即可离线秒开；检测到新版本

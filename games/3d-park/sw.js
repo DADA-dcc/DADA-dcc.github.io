@@ -3,13 +3,13 @@
  * 背景：xs06.is-a.dev 的 DNS 由 is-a.dev 团队托管，CF-Cache-Status 恒为 DYNAMIC，
  * 边缘不缓存任何东西；又因为 is-a.dev 不接受 NS 委派，无法把该 zone 接管到自己
  * 的 Cloudflare，所以 Cache Rule 这条路不通。退而求其次，在浏览器这一侧把
- * "缓存全部" 做掉：首屏 HTML 用 stale-while-revalidate（秒开 + 后台更新），
+ * "缓存全部" 做掉：首屏 HTML 用 network-first（优先拿最新代码，离线才回退缓存），
  * vendor 下的 three.js 模块（内容固定）用 cache-first。
  *
  * 更新规则：每次部署改 3d-park/index.html 时，必须同步把下面的 VERSION 递增，
  * activate 阶段会清掉旧版本缓存，保证不会长期停在旧代码上。
  */
-const VERSION = 'v8-20261205';
+const VERSION = 'v9-20261206';
 const CORE_CACHE = 'park-core-' + VERSION;
 const VENDOR_CACHE = 'park-vendor-' + VERSION;
 
@@ -93,26 +93,22 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // 2) 导航 / HTML：stale-while-revalidate
+  // 2) 导航 / HTML：network-first（保证部署后立刻拿到最新代码，离线才回退缓存）
   const isNav = req.mode === 'navigate'
     || url.pathname === '/games/3d-park/'
     || url.pathname === '/games/3d-park/index.html';
   if (isNav) {
     e.respondWith((async function () {
       const cache = await caches.open(CORE_CACHE);
-      const cached = await cache.match(req, { ignoreSearch: true });
-      const network = fetch(req).then(function (res) {
-        if (res && res.ok) cache.put(req, res.clone());
-        return res;
-      }).catch(function () { return null; });
-      if (cached) {
-        // 命中缓存立刻返回，同时后台更新
-        e.waitUntil(network.catch(function () {}));
-        return cached;
+      try {
+        const fresh = await fetch(req, { cache: 'no-store' });
+        if (fresh && fresh.ok) cache.put(req, fresh.clone());
+        return fresh;
+      } catch (err) {
+        const fallback = await cache.match(req, { ignoreSearch: true });
+        if (fallback) return fallback;
+        return new Response('离线且无缓存', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       }
-      const fresh = await network;
-      if (fresh) return fresh;
-      return new Response('离线且无缓存', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     })());
     return;
   }
