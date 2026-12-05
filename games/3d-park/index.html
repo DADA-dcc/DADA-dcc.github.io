@@ -745,8 +745,10 @@ let locked=false;
  * 旧方案按“点击点距中心”去猜测并做 ±6px 容差抵消——一旦用户锁定的同时正好在移动
  * 鼠标，合成位移与猜测值对不上就无法抵消，pitch 被一次性甩高（实测单帧可达 +24°），
  * 连续几次就钉死在上限，表现为“向前走一段，视角被拉到天上 / 画面猛地闪现”。
- * 新方案最稳妥：锁定成功后的第一个 mousemove 整帧丢弃（回中位移必然并在这里），
- * 之后才正常响应环视；无论点击在哪个位置、哪种浏览器，都不会被回中位移带偏。 */
+ * 新方案：① 锁定成功后的第一个 mousemove 整帧丢弃；② 关键——部分浏览器会把这段
+ * 回中位移拆成连续多帧、每帧位移仍很大，只丢首帧会漏掉第 2、3 帧并逐帧把视角抬到天上，
+ * 故在锁定后 1.2s 内凡单帧位移超过阈值(140px)的一律丢弃。这样无论点击在哪里、哪种浏览器、
+ * 回中是单帧还是一串，都不会被回中位移带偏。 */
 let lockClick=null, firstMoveAfterLock=false, lockAt=0;
 const MAX_DELTA=120;   // 单帧位移上限（px）：防御异常跳变（旧值 200 过大，单帧即可甩 25°）
 
@@ -774,7 +776,12 @@ document.addEventListener('mousemove',function(e){
   if(!locked) return;
   // 锁定后第一个事件：浏览器把“光标回中”的位移并进了这里，整帧丢弃，避免视角被甩飞
   if(firstMoveAfterLock){ firstMoveAfterLock=false; return; }
+  const now=performance.now();
   let mx=e.movementX||0, my=e.movementY||0;
+  // 关键加固：部分浏览器会把“光标回中”拆成连续多帧，且每帧仍是很大的位移（旧逻辑只丢首帧，
+  // 第 2、3 帧的大位移仍会漏进来，逐帧把视角抬到天上）。锁定后 1.2 秒内，只要单帧位移超过
+  // 阈值（正常环视远达不到），一律判为回中余波直接丢弃，这样即便回中被拆成几帧也不会甩飞视角。
+  if(now-lockAt<1200 && (Math.abs(mx)>140 || Math.abs(my)>140)) return;
   if(mx>MAX_DELTA) mx=MAX_DELTA; else if(mx<-MAX_DELTA) mx=-MAX_DELTA;
   if(my>MAX_DELTA) my=MAX_DELTA; else if(my<-MAX_DELTA) my=-MAX_DELTA;
   player.yaw   -= mx*0.0022;
@@ -1218,7 +1225,7 @@ function animate(){
   requestAnimationFrame(animate);
 }
 animate();
-window.__ready=true;
+window.__ready=true; window.__build='v10-20261206'; console.info('[3d-park] build v10-20261206 pointer-lock warp guard');
 
 // 调试钩子（便于自动化验证乘坐视角）
 window.__tp=function(x,z){ player.pos.set(x,0,z); };
