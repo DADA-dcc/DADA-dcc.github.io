@@ -60,7 +60,7 @@
   <div class="btn" id="btnHead">特写</div>
   <div class="btn" id="btnReset">重置视角</div>
 </div>
-<div id="tip">左键拖拽旋转 · 滚轮缩放 · 右键平移<br><b>真实 Blender 建模 · mecha_hero.glb</b></div>
+<div id="tip">左键拖拽旋转 · 滚轮缩放 · 右键平移<br><b>真实 Blender 建模 · 实时 GLB（1.6 MB 轻量版）</b></div>
 
 <script src="./libs/three.min.js"></script>
 <script src="./libs/OrbitControls.js"></script>
@@ -200,7 +200,7 @@ const MT=(function makeMetalTex(){
 })();
 
 const loader=new THREE.GLTFLoader();
-loader.load('./mecha_hero.glb',
+loader.load('./mecha_hero_opt.glb',
   gltf=>{
     model=gltf.scene;
     // 抛光重钢材质升级 + 收集自发光
@@ -280,8 +280,8 @@ loader.load('./mecha_hero.glb',
     const isFile = location.protocol==='file:';
     const hint = isFile
       ? '你正在用 file:// 直接打开（浏览器禁止页面读取本地 GLB）。<br>请运行同目录的 <b>“打开演示.bat”</b>（会自动起本地服务并打开页面），<br>或访问 <b>http://127.0.0.1:8781/viewer.html</b>'
-      : '请确认 mecha_hero.glb 与 viewer.html 在同一目录，且文件未损坏。';
-    $('load').innerHTML='<div class="lt" style="color:#ff5a3c">资产载入失败</div><div class="ls">mecha_hero.glb 未找到或损坏</div><div class="ls" style="margin-top:14px;color:#7d8794;max-width:460px;text-align:center">'+hint+'<br><span style="color:#5f6d80">详情: '+String(err&&err.message||err)+'</span></div>';
+      : '请确认 mecha_hero_opt.glb 与 viewer.html 在同一目录，且文件未损坏。';
+    $('load').innerHTML='<div class="lt" style="color:#ff5a3c">资产载入失败</div><div class="ls">mecha_hero_opt.glb 未找到或损坏</div><div class="ls" style="margin-top:14px;color:#7d8794;max-width:460px;text-align:center">'+hint+'<br><span style="color:#5f6d80">详情: '+String(err&&err.message||err)+'</span></div>';
   }
 );
 

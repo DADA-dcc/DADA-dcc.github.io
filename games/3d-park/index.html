@@ -52,6 +52,8 @@
   #start .keys{margin:16px 0;font-size:13px;color:#ffe9b0;}
   #start .go{margin-top:16px;display:inline-block;padding:12px 34px;border-radius:30px;font-weight:700;font-size:16px;
     color:#1a0b2e;background:linear-gradient(90deg,#ffd27a,#ff8ad0,#8a9bff);box-shadow:0 0 30px rgba(255,150,220,.6);}
+  /* 场景尚未构建完成时，按钮明确显示为「进行中」，避免用户点了没反应却以为页面坏了 */
+  #start:not(.ready) .go{opacity:.6;cursor:progress;filter:saturate(.4);box-shadow:none;}
   #err{position:fixed;inset:0;display:none;place-items:center;z-index:30;color:#ffd0e6;background:rgba(10,0,20,.94);
     font-size:14px;line-height:1.7;padding:24px;text-align:center;white-space:pre-wrap;}
 
@@ -156,7 +158,7 @@
   <p>梦幻赛博童话夜场 · 第一人称沉浸体验</p>
   <p>你可以<strong>亲自走进去、坐上去</strong>玩每个项目。</p>
   <div class="keys">W A S D 行走　·　鼠标 环视　·　走进设施按 <b>E</b> 乘坐 / 离开</div>
-  <div class="go">点击进入游乐园</div>
+  <div class="go" id="goBtn">⏳ 正在构建场景…</div>
 </div></div>
 <div id="joy"><div id="joyKnob"></div></div>
 <button id="rideBtn">乘坐</button>
@@ -1230,7 +1232,10 @@ function animate(){
   requestAnimationFrame(animate);
 }
 animate();
-window.__ready=true; window.__build='v10-20261206'; console.info('[3d-park] build v10-20261206 pointer-lock warp guard');
+window.__ready=true; window.__build='v13-20261208'; console.info('[3d-park] build v13-20261208 loading-state + warp guard');
+/* 场景已就绪：把「正在构建」换成可点击的入口 */
+(function(){ const g=document.getElementById('goBtn'); if(g) g.textContent='点击进入游乐园';
+  const s=document.getElementById('start'); if(s) s.classList.add('ready'); })();
 
 // 调试钩子（便于自动化验证乘坐视角）
 window.__tp=function(x,z){ player.pos.set(x,0,z); };
