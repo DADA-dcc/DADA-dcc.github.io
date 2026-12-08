@@ -936,7 +936,7 @@ function makeShareCard(){
     g.textAlign='center'; g.fillStyle='#ffe9b0'; g.font='600 32px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
     g.fillText('主题：'+THEMES[currentTheme].name+'　·　'+new Date().toLocaleDateString('zh-CN'), W/2, H-150);
     g.fillStyle='#9a8fd0'; g.font='500 26px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
-    g.fillText('space.xs06.de5.net/games/3d-park', W/2, H-100);
+    g.fillText('xs06.is-a.dev/games/3d-park', W/2, H-100);
     const a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download='游乐园成绩卡_'+Date.now()+'.png'; document.body.appendChild(a); a.click(); a.remove();
     toast('🏅 成绩卡已生成并下载');
   }catch(e){ toast('成绩卡生成失败'); }
