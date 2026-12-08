@@ -25,6 +25,7 @@
 <link rel="modulepreload" href="./vendor/three/addons/shaders/CopyShader.js" />
 <link rel="modulepreload" href="./vendor/three/addons/shaders/OutputShader.js" />
 <title>梦幻赛博童话 · 3D 游乐园（第一人称可乘坐）</title>
+<link rel="canonical" href="https://xs06.is-a.dev/games/3d-park/" />
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#05010f;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
   #app{position:fixed;inset:0;}
@@ -184,10 +185,10 @@
   <h3>🎂 生日彩蛋设置</h3>
   <div class="row"><label><input type="radio" name="btype" value="lunar" checked> 农历</label>
     <label style="margin-left:14px"><input type="radio" name="btype" value="solar"> 公历</label></div>
-  <div class="row" id="btypeLunar">农历 <input id="bMonth" type="number" min="1" max="12" value="4"> 月
-    <input id="bDay" type="number" min="1" max="30" value="1"> 日
+  <div class="row" id="btypeLunar">农历 <input id="bMonth" type="number" min="1" max="12" value="4" aria-label="农历月份"> 月
+    <input id="bDay" type="number" min="1" max="30" value="1" aria-label="农历日期"> 日
     <label style="margin-left:8px"><input id="bLeap" type="checkbox"> 闰月</label></div>
-  <div class="row" id="btypeSolar" style="display:none">公历 <input id="bSolar" type="date"></div>
+  <div class="row" id="btypeSolar" style="display:none">公历 <input id="bSolar" type="date" aria-label="公历生日"></div>
   <div class="btns"><button id="bSave">保存</button><button id="bPreview">立即预览蛋糕</button><button id="bClose">关闭</button></div>
   <div class="hint" id="bHint">到生日当天打开页面会自动触发蛋糕彩蛋。默认农历四月初一。</div>
 </div>
@@ -215,8 +216,12 @@ scene.fog=new THREE.FogExp2(0x0a0620,0.008);
 
 const camera=new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.05, 400);
 
-const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+/* 触屏设备（手机/平板）：关闭 MSAA、像素比上限降到 1.25、阴影贴图减半。
+   手机屏幕小，这些差异肉眼几乎不可见，但像素填充量可降约 30%，避免中低端机掉帧。 */
+const isTouch = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window);
+
+const renderer=new THREE.WebGLRenderer({antialias:!isTouch, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch?1.25:1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.95;
@@ -231,7 +236,8 @@ scene.environmentIntensity=0.78;
 const hemi=new THREE.HemisphereLight(0x6a3cff,0x140020,0.7); scene.add(hemi);
 const ambient=new THREE.AmbientLight(0x40306a,0.7); scene.add(ambient);
 const key=new THREE.DirectionalLight(0xffe9c0,1.0); key.position.set(10,20,10); key.castShadow=true;
-key.shadow.mapSize.set(1024,1024); key.shadow.camera.near=1; key.shadow.camera.far=80;
+const SHADOW_SIZE=isTouch?512:1024;
+key.shadow.mapSize.set(SHADOW_SIZE,SHADOW_SIZE); key.shadow.camera.near=1; key.shadow.camera.far=80;
 key.shadow.camera.left=-36; key.shadow.camera.right=36; key.shadow.camera.top=36; key.shadow.camera.bottom=-36;
 key.shadow.bias=-0.0004; scene.add(key);
 
@@ -663,7 +669,6 @@ const EYE=1.65;
 const player={pos:new THREE.Vector3(0,0,30), yaw:0, pitch:0};
 const keys={};
 const joy={x:0,y:0,active:false};
-const isTouch = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window);
 if(isTouch) document.body.classList.add('touch');
 let riding=null, returnPos=new THREE.Vector3();
 
