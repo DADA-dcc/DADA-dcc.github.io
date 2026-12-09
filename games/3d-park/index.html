@@ -1232,10 +1232,85 @@ function animate(){
   requestAnimationFrame(animate);
 }
 animate();
-window.__ready=true; window.__build='v13-20261208'; console.info('[3d-park] build v13-20261208 loading-state + warp guard');
-/* 场景已就绪：把「正在构建」换成可点击的入口 */
-(function(){ const g=document.getElementById('goBtn'); if(g) g.textContent='点击进入游乐园';
-  const s=document.getElementById('start'); if(s) s.classList.add('ready'); })();
+
+/* ---------- 静态几何自动合批（降低 draw call） ----------
+ * 依据：CPU 4x 节流下帧率 179→28，说明提交绘制命令（draw call）才是主要瓶颈，
+ * GPU 填充不是。合批是唯一能同时减少主 pass 与 transmission pass 的手段。
+ * 做法：只合并「连续 3 帧世界矩阵不变」的不透明静态 mesh，按材质参数分组。
+ * 关键：缺法线的几何体必须先克隆再 computeVertexNormals —— 直接合并会让整组
+ * 光照失效，这正是第一次尝试出现大片黑区的根因。透明/加法混合、以及镜面裁剪
+ * 列表中的对象一律跳过，保证反射 pass 的裁剪仍然有效。 */
+(function staticMerge(){
+  scene.updateMatrixWorld(true);
+  const snap=new Map();
+  scene.traverse(function(o){ if(o.isMesh&&!o.isInstancedMesh) snap.set(o,o.matrixWorld.clone()); });
+
+  let f=0;
+  (function wait(){
+    if(++f<3){ requestAnimationFrame(wait); return; }
+    try{
+      scene.updateMatrixWorld(true);
+      const eq=function(a,b){ for(let i=0;i<16;i++) if(Math.abs(a.elements[i]-b.elements[i])>1e-6) return false; return true; };
+      const mirrorSet=new Set(mirrorDetail||[]);
+      const sig=function(m){ return [m.type,m.color?m.color.getHexString():'-',m.blending,m.side,m.opacity,m.map?m.map.uuid:'no',m.metalness,m.roughness,m.emissive?m.emissive.getHexString():'-',m.emissiveIntensity].join('|'); };
+      const groups=new Map();
+      scene.traverse(function(o){
+        if(!o.isMesh||o.isInstancedMesh) return;
+        const m=o.material; if(!m||Array.isArray(m)) return;
+        if(m.transparent||m.blending!==1) return;      // 只处理不透明
+        if(mirrorSet.has(o)) return;                   // 保留镜面裁剪
+        const p=snap.get(o); if(!p||!eq(p,o.matrixWorld)) return;  // 动态对象跳过
+        const k=sig(m); if(!groups.has(k)) groups.set(k,{mat:m,list:[]});
+        groups.get(k).list.push(o);
+      });
+
+      let mergedCount=0, groupsMerged=0;
+      groups.forEach(function(g){
+        if(g.list.length<2) return;
+        const geos=g.list.map(function(o){
+          let geo=o.geometry;
+          if(!geo.attributes.normal){ geo=geo.clone(); geo.computeVertexNormals(); }
+          return {geo:geo, mat4:o.matrixWorld};
+        });
+        let total=0, hasU=true;
+        geos.forEach(function(x){ total+=x.geo.attributes.position.count; if(!x.geo.attributes.uv) hasU=false; });
+        const pos=new Float32Array(total*3), nor=new Float32Array(total*3);
+        const uv=hasU?new Float32Array(total*2):null;
+        const idx=[]; let vo=0;
+        const v3=new THREE.Vector3(), nm=new THREE.Matrix3();
+        geos.forEach(function(x){
+          const p=x.geo.attributes.position, n=x.geo.attributes.normal, u=x.geo.attributes.uv;
+          nm.getNormalMatrix(x.mat4);
+          for(let i=0;i<p.count;i++){ v3.set(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(x.mat4); const b=(vo+i)*3; pos[b]=v3.x; pos[b+1]=v3.y; pos[b+2]=v3.z; }
+          for(let i=0;i<n.count;i++){ v3.set(n.getX(i),n.getY(i),n.getZ(i)).applyMatrix3(nm).normalize(); const b=(vo+i)*3; nor[b]=v3.x; nor[b+1]=v3.y; nor[b+2]=v3.z; }
+          if(hasU) for(let i=0;i<u.count;i++){ const b=(vo+i)*2; uv[b]=u.getX(i); uv[b+1]=u.getY(i); }
+          if(x.geo.index){ for(let i=0;i<x.geo.index.count;i++) idx.push(x.geo.index.getX(i)+vo); }
+          else { for(let i=0;i<p.count;i++) idx.push(vo+i); }
+          vo+=p.count;
+        });
+        const geo=new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+        geo.setAttribute('normal', new THREE.BufferAttribute(nor,3));
+        if(uv) geo.setAttribute('uv', new THREE.BufferAttribute(uv,2));
+        geo.setIndex(idx); geo.computeBoundingSphere(); geo.computeBoundingBox();
+        const mesh=new THREE.Mesh(geo, g.mat);
+        mesh.name='merged-static';
+        mesh.castShadow=g.list.some(function(o){return o.castShadow;});
+        mesh.receiveShadow=g.list.some(function(o){return o.receiveShadow;});
+        mesh.matrixAutoUpdate=false;
+        scene.add(mesh);
+        g.list.forEach(function(o){ if(o.parent) o.parent.remove(o); });
+        mergedCount+=g.list.length; groupsMerged++;
+      });
+      window.__mergeInfo={merged:mergedCount, groups:groupsMerged};
+    }catch(e){ console.warn('静态合批跳过', e); }
+
+    window.__ready=true; window.__build='v14-20261208'; console.info('[3d-park] build v14-20261208 static-merge');
+    /* 场景已就绪：把「正在构建」换成可点击的入口 */
+    const g=document.getElementById('goBtn'); if(g) g.textContent='点击进入游乐园';
+    const s=document.getElementById('start'); if(s) s.classList.add('ready');
+  })();
+})();
 
 // 调试钩子（便于自动化验证乘坐视角）
 window.__tp=function(x,z){ player.pos.set(x,0,z); };
