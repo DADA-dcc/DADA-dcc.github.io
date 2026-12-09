@@ -1265,6 +1265,7 @@ animate();
       });
 
       let mergedCount=0, groupsMerged=0;
+      const removedGeos=[];
       groups.forEach(function(g){
         if(g.list.length<2) return;
         const geos=g.list.map(function(o){
@@ -1299,13 +1300,22 @@ animate();
         mesh.receiveShadow=g.list.some(function(o){return o.receiveShadow;});
         mesh.matrixAutoUpdate=false;
         scene.add(mesh);
-        g.list.forEach(function(o){ if(o.parent) o.parent.remove(o); });
+        g.list.forEach(function(o){ if(o.parent) o.parent.remove(o); removedGeos.push(o.geometry); });
         mergedCount+=g.list.length; groupsMerged++;
       });
+
+      /* 释放被移除的旧几何体：先确认场景里已无任何对象引用它，
+         避免误删仍被共享的几何体（例如未被合并的同批对象）。 */
+      try{
+        const stillUsed=new Set();
+        scene.traverse(function(o){ if(o.geometry) stillUsed.add(o.geometry); });
+        removedGeos.forEach(function(geo){ if(geo && !stillUsed.has(geo)) geo.dispose(); });
+      }catch(e){}
+
       window.__mergeInfo={merged:mergedCount, groups:groupsMerged};
     }catch(e){ console.warn('静态合批跳过', e); }
 
-    window.__ready=true; window.__build='v14-20261208'; console.info('[3d-park] build v14-20261208 static-merge');
+    window.__ready=true; window.__build='v15-20261208'; console.info('[3d-park] build v15-20261208 merge-dispose');
     /* 场景已就绪：把「正在构建」换成可点击的入口 */
     const g=document.getElementById('goBtn'); if(g) g.textContent='点击进入游乐园';
     const s=document.getElementById('start'); if(s) s.classList.add('ready');
