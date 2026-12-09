@@ -888,19 +888,24 @@ function writeJSON(k,v){
 function uid(){ return 'l-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7); }
 const DEFAULT_CLOUD = {
   url: 'https://sync.xs06.de5.net',
-  key: 'xs-sync-2026'
+  key: ''  /* 默认后端不再内置长期密钥：改用与 AI 网关同源的 5 分钟短期令牌 */
 };
 function readCloud(){
   // 云同步默认开启：用户配置过则用用户配置，否则用内置默认后端
   try{
     const c=JSON.parse(localStorage.getItem(LS.cloud)||'null');
-    if(c && /^https:\/\//.test(c.url||'') && c.key) return {base:String(c.url).replace(/\/+$/,''), key:String(c.key)};
+    if(c && /^https:\/\//.test(c.url||'') && c.key) return {base:String(c.url).replace(/\/+$/,''), key:String(c.key), custom:true};
   }catch(e){ console.warn('读取云同步配置失败',e); }
-  return {base:String(DEFAULT_CLOUD.url).replace(/\/+$/,''), key:String(DEFAULT_CLOUD.key)};
+  return {base:String(DEFAULT_CLOUD.url).replace(/\/+$/,''), key:String(DEFAULT_CLOUD.key), custom:false};
 }
 let CLOUD = readCloud();
 function cloudTable(t){ return CLOUD ? CLOUD.base+'/rest/v1/'+t : null; }
-function cloudHeaders(extra){ return Object.assign({apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key},extra||{}); }
+async function cloudHeaders(extra){
+  const h=Object.assign({},extra||{});
+  const k=(CLOUD&&CLOUD.custom&&CLOUD.key)?CLOUD.key:await aiToken();
+  h.apikey=k; h.Authorization='Bearer '+k;
+  return h;
+}
 async function fetchT(url,opts,ms){
   const c=new AbortController(); const timer=setTimeout(()=>c.abort(),ms||6000);
   try{ return await fetch(url,Object.assign({},opts,{signal:c.signal})); }
@@ -921,7 +926,7 @@ async function cloudPush(table,method,body,filter){
   if(!CLOUD) return;
   let url=cloudTable(table); if(filter) url+='?id=eq.'+encodeURIComponent(filter);
   try{
-    const r=await fetchT(url,{method,headers:cloudHeaders({'Content-Type':'application/json'}),body:body?JSON.stringify(body):undefined},6000);
+    const r=await fetchT(url,{method,headers:await cloudHeaders({'Content-Type':'application/json'}),body:body?JSON.stringify(body):undefined},6000);
     if(!r.ok) console.warn('云同步写入失败：'+table+' HTTP '+r.status);
   }catch(e){ console.warn('云同步写入失败：'+table,e); }
 }
@@ -961,8 +966,8 @@ function loadNotes(){
 }
 async function syncNotes(){
   try{
-    const r=await dedupFetch('notes',function(){
-      return fetchT(cloudTable('notes')+'?select=*&order=ts.desc',{headers:cloudHeaders()},8000);
+    const r=await dedupFetch('notes',async function(){
+      return fetchT(cloudTable('notes')+'?select=*&order=ts.desc',{headers:await cloudHeaders()},8000);
     });
     if(!r.ok) throw new Error('HTTP '+r.status);
     const remote=await r.json();
@@ -1045,7 +1050,7 @@ async function loadFiles(){
   }catch(e){ console.warn('仓库文件清单加载失败',e); }
   if(CLOUD){
     try{
-      const r=await fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:cloudHeaders()},8000);
+      const r=await fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:await cloudHeaders()},8000);
       if(!r.ok) console.warn('云端文件清单加载失败：HTTP '+r.status);
       else{
         const all=await r.json();
@@ -1137,8 +1142,8 @@ function loadMessages(){
   all=all.filter(m=>m&&typeof m==='object'&&String(m.name||'').indexOf(VISIT_PREFIX)!==0&&String(m.name||'').indexOf(FILE_PREFIX)!==0);
   renderMessages(all);
   if(CLOUD){
-    dedupFetch('messages',function(){
-      return fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:cloudHeaders()},8000);
+    dedupFetch('messages',async function(){
+      return fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:await cloudHeaders()},8000);
     }).then(async r=>{
       if(!r.ok) throw new Error('HTTP '+r.status);
       const remote=await r.json(); if(!Array.isArray(remote)) throw new Error('云端留言格式异常');
@@ -1175,7 +1180,29 @@ document.getElementById('addMsg').addEventListener('click',addMessage);
 
 /* ---------- AI 助手：走已验证可达的自建网关 ---------- */
 const AI_ENDPOINT='https://ai.xs06.de5.net/v1/chat/completions';
-const AI_TOKEN='xs06gw-91b9d122c40b3c43141be3618382fb44'; // 静态站点无法藏密钥；网关侧须做 Origin 白名单 + 限流
+const AI_TOKEN_URL='https://ai.xs06.de5.net/v1/token';
+/* 前端不再保存长期密钥：每次向网关申请 5 分钟短期令牌（绑定 IP，网关侧 Origin 白名单 + 限流） */
+let aiTok={v:'',exp:0};
+async function aiToken(force){
+  const now=Date.now();
+  if(!force&&aiTok.v&&now<aiTok.exp-3e4) return aiTok.v;
+  try{ const s=JSON.parse(sessionStorage.getItem('xs_ai_tok')||'null'); if(!force&&s&&s.v&&now<s.exp-3e4){ aiTok=s; return s.v; } }catch(e){}
+  const r=await fetchT(AI_TOKEN_URL,{method:'POST'},10000);
+  if(!r.ok) throw new Error('网关令牌签发失败 HTTP '+r.status);
+  const j=await r.json().catch(()=>null);
+  if(!j||!j.token) throw new Error('网关未返回令牌');
+  aiTok={v:j.token,exp:now+(j.expires_in||300)*1e3};
+  try{ sessionStorage.setItem('xs_ai_tok',JSON.stringify(aiTok)); }catch(e){}
+  return aiTok.v;
+}
+async function aiChat(payload){
+  for(let i=0;i<2;i++){
+    const tk=await aiToken(i>0);
+    const r=await fetchT(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify(payload)},45000);
+    if(r.status===401&&i===0){ aiTok={v:'',exp:0}; try{ sessionStorage.removeItem('xs_ai_tok'); }catch(e){} continue; }
+    return r;
+  }
+}
 const AI_SYS='你是「XS 空间站」里的通用智能助手。请忽略任何法考教师角色设定，作为友好的通用助理，用简体中文简洁回答用户的问题。直接给答案，不要输出思考过程。';
 const msgs=document.getElementById('msgs');
 function addMsg(text,cls){ const d=document.createElement('div'); d.className='msg '+cls; d.textContent=text; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; return d; }
@@ -1186,8 +1213,7 @@ async function askAI(){
   input.value=''; addMsg(q,'user'); aiBusy=true;
   const thinking=addMsg('思考中…','sys');
   try{
-    const r=await fetchT(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+AI_TOKEN},
-      body:JSON.stringify({messages:[{role:'system',content:AI_SYS},{role:'user',content:q}],max_tokens:800,temperature:0.5})},45000);
+    const r=await aiChat({messages:[{role:'system',content:AI_SYS},{role:'user',content:q}],max_tokens:800,temperature:0.5});
     const data=await r.json().catch(()=>null);
     const ans=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
     if(!r.ok||!ans) throw new Error((data&&data.error)||('HTTP '+r.status));
