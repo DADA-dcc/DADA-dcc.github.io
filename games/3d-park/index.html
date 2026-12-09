@@ -80,7 +80,7 @@
   #stampPanel{position:fixed;left:12px;top:56px;z-index:13;background:rgba(20,10,40,.5);border:1px solid rgba(255,210,120,.42);
     border-radius:14px;padding:7px 11px;color:#ffe9b0;font-size:13px;backdrop-filter:blur(6px);}
   #stampPanel b{color:#ffd27a;}
-  #stampSlots{margin-top:4px;display:flex;gap:3px;}
+  #stampSlots{margin-top:4px;display:flex;gap:3px;flex-wrap:wrap;max-width:198px;}
   #stampSlots .slot{font-size:17px;opacity:.25;filter:grayscale(1);}
   #stampSlots .slot.done{opacity:1;filter:none;text-shadow:0 0 8px rgba(255,200,120,.9);}
   #toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:15;background:rgba(30,15,50,.88);
@@ -204,6 +204,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { createAttractions } from './ext/attractions.js';
 import { createOuterDistrict } from './ext/outer.js';
 import { createLife } from './ext/life.js';
+import { createCableCar } from './ext/cablecar.js';
 
 const errBox=document.getElementById('err');
 function fatal(m){ errBox.style.display='grid'; errBox.textContent='加载出错：'+m+'\n（请确认 vendor/three/ 下的本地模块可正常访问）'; }
@@ -596,8 +597,12 @@ document.querySelectorAll('.theme-chip').forEach(function(b){ b.addEventListener
 applyTheme('cyber');
 
 // ---------- 集章打卡 ----------
+/* 核心 6 项在此声明，其余项目由 registerRide() 自动登记（key / emoji / 中文名一并补齐）。
+   原实现只自动补 emoji、不补名称，导致成绩卡上云霄塔等 5 项显示成英文 key；
+   同时 RIDE_KEYS.push 无去重，若手工预置 key 会重复计数。两处一并修正。 */
 const RIDE_KEYS=['carousel','ferris','tea','bumper','train','coaster'];
 const RIDE_EMOJI={carousel:'🎠',ferris:'🎡',tea:'🍵',bumper:'🚗',train:'🚂',coaster:'🎢'};
+const RIDE_NAME={carousel:'旋转木马',ferris:'摩天轮',tea:'旋转茶杯',bumper:'碰碰车',train:'小火车',coaster:'过山车'};
 const stamped=new Set(); let eggOn=false;
 function updateStampUI(){ const el=document.getElementById('stampSlots'); if(!el) return;
   el.innerHTML=RIDE_KEYS.map(function(k){ return '<span class="slot'+(stamped.has(k)?' done':'')+'">'+RIDE_EMOJI[k]+'</span>'; }).join('');
@@ -689,8 +694,9 @@ let nearClown=false;
 // ---------- 扩建项目：风暴之锤 / 星环秋千 / 极光穹顶 ----------
 function registerRide(def){
   rideDefs.push(def);
-  RIDE_KEYS.push(def.key);
-  RIDE_EMOJI[def.key]=def.emoji;
+  if(RIDE_KEYS.indexOf(def.key)<0) RIDE_KEYS.push(def.key);   // 去重，避免重复计数
+  RIDE_EMOJI[def.key]=def.emoji||'🎫';
+  if(!RIDE_NAME[def.key]) RIDE_NAME[def.key]=def.name||def.key;  // 名称一并登记，成绩卡不再显示英文 key
   updateStampUI();
 }
 const outerDistrict=createOuterDistrict({
@@ -706,6 +712,11 @@ const attractions=createAttractions({
 });
 const life=createLife({
   scene:scene, neon:neon, gold:gold, goldDark:goldDark,
+  addMarker:markerRing,
+  registerRide:registerRide
+});
+const cableCar=createCableCar({
+  scene:scene, gold:gold, goldDark:goldDark,
   addMarker:markerRing,
   registerRide:registerRide
 });
@@ -739,6 +750,7 @@ function enterRide(r){
 }
 function exitRide(){
   if(riding && riding.key==='bumper'){ myCar.visible=false; }
+  if(riding && riding.key==='cablecar'){ try{ cableCar.restore(); }catch(e){} }
   riding=null; player.pos.copy(returnPos);
   camera.fov=70; camera.updateProjectionMatrix();
   if(windGain && audioCtx){ try{ windGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.2); }catch(e){} }
@@ -916,7 +928,6 @@ addEventListener('keydown',function(e){ if(e.code==='KeyP'){ togglePhoto(); } el
 window.__photo=togglePhoto; window.__savePhoto=savePhoto; window.__sfx=playRideSfx;
 
 // ---------- 分享成绩卡 ----------
-const RIDE_NAME={carousel:'旋转木马',ferris:'摩天轮',tea:'旋转茶杯',bumper:'碰碰车',train:'小火车',coaster:'过山车'};
 function makeShareCard(){
   try{
     renderFrame();
@@ -932,9 +943,10 @@ function makeShareCard(){
     g.shadowBlur=0; g.fillStyle='#ffffff'; g.font='700 42px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
     g.fillText('我玩遍了全园 '+stamped.size+'/'+RIDE_KEYS.length+' 个项目！', W/2, 270);
     g.font='64px sans-serif'; g.fillText(RIDE_KEYS.map(function(k){return RIDE_EMOJI[k];}).join('  '), W/2, 400);
-    g.font='600 30px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif'; let y=480;
+    /* 11 个项目，行距与字号相应收紧，避免超出卡片下边界 */
+    g.font='600 26px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif'; let y=470;
     RIDE_KEYS.forEach(function(k){ const done=stamped.has(k); g.textAlign='left'; g.fillStyle=done?'#8affc0':'#8a80b0';
-      g.fillText((done?'✅ ':'⬜ ')+RIDE_EMOJI[k]+' '+(RIDE_NAME[k]||k), 210, y); y+=52; });
+      g.fillText((done?'✅ ':'⬜ ')+RIDE_EMOJI[k]+' '+(RIDE_NAME[k]||k), 210, y); y+=42; });
     g.textAlign='center'; g.fillStyle='#ffe9b0'; g.font='600 32px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
     g.fillText('主题：'+THEMES[currentTheme].name+'　·　'+new Date().toLocaleDateString('zh-CN'), W/2, H-150);
     g.fillStyle='#9a8fd0'; g.font='500 26px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
@@ -1206,6 +1218,7 @@ function animate(){
   attractions.update(t, dt, frame);
   outerDistrict.update(t, dt);
   life.update(t, dt);
+  cableCar.update(t, dt);
   // 相机
   if(cineMode){ cineT+=dt; const ca=cineT*0.12, cR=23; camera.position.set(Math.cos(ca)*cR, 8+3*Math.sin(ca*0.7), Math.sin(ca)*cR-4); camera.lookAt(0,3.2,-4); if(camera.fov!==66){ camera.fov=66; camera.updateProjectionMatrix(); } hidePrompt(); } else if(riding){
     if(riding.key==='bumper'){ updateBumper(dt); }
@@ -1315,7 +1328,7 @@ animate();
       window.__mergeInfo={merged:mergedCount, groups:groupsMerged};
     }catch(e){ console.warn('静态合批跳过', e); }
 
-    window.__ready=true; window.__build='v15-20261208'; console.info('[3d-park] build v15-20261208 merge-dispose');
+    window.__ready=true; window.__build='v16-20261209'; console.info('[3d-park] build v16-20261209 cablecar');
     /* 场景已就绪：把「正在构建」换成可点击的入口 */
     const g=document.getElementById('goBtn'); if(g) g.textContent='点击进入游乐园';
     const s=document.getElementById('start'); if(s) s.classList.add('ready');
