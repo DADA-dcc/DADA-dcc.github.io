@@ -53,18 +53,25 @@
   .shot .tag{position:absolute;left:14px;top:14px;font-size:10px;letter-spacing:2px;color:#0b0e13;background:linear-gradient(90deg,var(--yellow),var(--gold));padding:4px 10px;border-radius:5px;font-weight:900}
   section.gallery{position:relative;z-index:2;padding:40px 0 10px}
   .sec-h{display:flex;align-items:baseline;gap:16px;margin-bottom:18px}
-  .sec-h h2{font-size:22px;letter-spacing:2px;font-weight:800}
-  .sec-h span{font-size:12px;color:#5f6d80;letter-spacing:3px}
+  .sec-h h2{font-size:22px;letter-spacing:2px;font-weight:800;flex:none;white-space:nowrap}
+  .sec-h span{font-size:12px;color:#5f6d80;letter-spacing:3px;min-width:0}
   .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .card{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(120,160,200,.16);background:#080d13;cursor:zoom-in;transition:.2s}
   .card:hover{border-color:rgba(255,122,26,.55);transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,0,0,.55)}
   .card img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover}
   .card .lb{position:absolute;left:12px;bottom:10px;font-size:12px;color:#e6ecf3;text-shadow:0 2px 10px #000}
   .videos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .vcard{border:1px solid rgba(120,160,200,.16);border-radius:14px;overflow:hidden;background:#080d13}
-  .vcard video{width:100%;display:block;background:#000}
+  .vcard{position:relative;border:1px solid rgba(120,160,200,.16);border-radius:14px;overflow:hidden;background:#080d13}
+  .vcard video{width:100%;display:block;background:#000;aspect-ratio:16/9;object-fit:cover}
+  .vcard video.sq{aspect-ratio:1/1}
   .vcard .vt{padding:10px 12px;font-size:13px;color:#c7d2df}
   .vcard .vt b{color:var(--orange)}
+  /* 未播放时叠一层播放提示，提示「点了才会加载视频」 */
+  .vcard:not(.playing)::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(4,7,11,.5))}
+  .vcard:not(.playing)::after{content:"▶";position:absolute;left:50%;top:calc(50% - 22px);transform:translate(-50%,-50%);
+    width:58px;height:58px;border-radius:50%;display:grid;place-items:center;padding-left:4px;
+    font-size:17px;color:#fff;background:rgba(255,122,26,.9);box-shadow:0 10px 30px rgba(255,122,26,.45);pointer-events:none}
   section.specs{position:relative;z-index:2;padding:34px 0 60px}
   .sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
   .sbox{border:1px solid rgba(120,160,200,.14);background:rgba(10,16,23,.7);border-radius:12px;padding:16px}
@@ -76,7 +83,8 @@
   #lb{position:fixed;inset:0;z-index:99;background:rgba(3,5,9,.94);display:none;align-items:center;justify-content:center;padding:40px}
   #lb.on{display:flex}#lb img{max-width:96vw;max-height:88vh;border-radius:12px}
   #lb .x{position:absolute;top:22px;right:30px;font-size:30px;color:#8b96a6;cursor:pointer}
-  @media(max-width:900px){.hero{grid-template-columns:1fr;gap:28px}.g3,.videos{grid-template-columns:1fr}.sgrid{grid-template-columns:repeat(2,1fr)}.nav .links{display:none}}
+  @media(max-width:900px){.hero{grid-template-columns:1fr;gap:28px}.g3,.videos{grid-template-columns:1fr}.sgrid{grid-template-columns:repeat(2,1fr)}.nav .links{display:none}
+    .sec-h{flex-direction:column;align-items:flex-start;gap:6px}.sec-h span{letter-spacing:2px}}
   .poster-wrap{max-width:820px;margin:0 auto}
   .poster-wrap img{width:100%;display:block;border-radius:16px;border:1px solid rgba(255,122,26,.28);box-shadow:0 30px 80px rgba(0,0,0,.6);cursor:zoom-in}
 </style>
@@ -152,9 +160,9 @@
   <section class="gallery" id="video">
     <div class="sec-h"><h2>动态展示</h2><span>MOTION · 360° / 运镜 / 多镜头</span></div>
     <div class="videos">
-      <div class="vcard"><video src="./turntable.mp4" controls muted loop playsinline></video><div class="vt"><b>360° 转盘</b> · 48帧</div></div>
-      <div class="vcard"><video src="./dolly.mp4" controls muted loop playsinline></video><div class="vt"><b>电影运镜</b> · 推近环绕 96帧</div></div>
-      <div class="vcard"><video src="./multishot.mp4" controls muted loop playsinline></video><div class="vt"><b>多镜头剪辑</b> · 环绕+推近+特写</div></div>
+      <div class="vcard"><video class="sq" src="./turntable.mp4" poster="./vt_turntable.webp" preload="none" controls muted loop playsinline></video><div class="vt"><b>360° 转盘</b> · 48帧</div></div>
+      <div class="vcard"><video src="./dolly.mp4" poster="./vt_dolly.webp" preload="none" controls muted loop playsinline></video><div class="vt"><b>电影运镜</b> · 推近环绕 96帧</div></div>
+      <div class="vcard"><video src="./multishot.mp4" poster="./vt_multishot.webp" preload="none" controls muted loop playsinline></video><div class="vt"><b>多镜头剪辑</b> · 环绕+推近+特写</div></div>
     </div>
   </section>
 
@@ -181,6 +189,14 @@
 function openLB(src){const im=document.getElementById('lbimg');im.src=src;document.getElementById('lb').classList.add('on');}
 function closeLB(){document.getElementById('lb').classList.remove('on');}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB();});
+/* 视频默认 preload="none"：不点不下载。首次播放时移除播放提示，并暂停其它视频避免同时解码。 */
+document.querySelectorAll('.vcard video').forEach(function(v){
+  v.addEventListener('play', function(){
+    v.closest('.vcard').classList.add('playing');
+    document.querySelectorAll('.vcard video').forEach(function(o){ if(o!==v) o.pause(); });
+  });
+  v.addEventListener('ended', function(){ v.closest('.vcard').classList.remove('playing'); });
+});
 </script>
 </body>
 </html>
