@@ -1,0 +1,21 @@
+name: 静态页 SEO 闸门
+
+# 目的：文章页由外部 Markdown 渲染器生成、games 页是独立构建产物，
+# 两者都容易在重新生成后丢掉 description / canonical / og。
+# 这个检查在每次 push 与 PR 时跑一遍，缺失即标红，避免问题随新文章复发。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check-meta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 检查 description / canonical / og
+        run: node .github/scripts/check-meta.cjs
