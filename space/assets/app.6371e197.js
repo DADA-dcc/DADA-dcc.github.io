@@ -1957,7 +1957,7 @@ function startChess(){
   // 气泡台词
   const LINES=['主人～今天也要加油哦♪','咕噜咕噜…鱼鱼在吐泡泡','写代码累了吧，摸摸头～','要不要休息一下下？','大肥鱼今天也在吃白饭呢','Ciallo～(∠・ω< )⌒★','主人又在摸鱼吗？带我一个～','这里好安静…适合发呆','有鱼吃就满足啦','嘿嘿，被主人发现我在偷懒了'];
   let sayTimer=null;
-  function say(text,ms){ if(!text){ text=LINES[Math.floor(Math.random()*LINES.length)]; } bubble.textContent=text; bubble.classList.add('show'); clearTimeout(sayTimer); sayTimer=setTimeout(()=>{ bubble.classList.remove('show'); sayTimer=null; },ms||3200); }
+  function say(text,ms){ if(!text){ text=LINES[Math.floor(Math.random()*LINES.length)]; } bubble.textContent=text; bubble.classList.add('show'); try{var _pr=document.querySelector('.pet-root');if(_pr)_pr.setAttribute('aria-label','大肥鱼桌宠，按 Enter 互动，按 M 打开菜单。'+text);}catch(e){} clearTimeout(sayTimer); sayTimer=setTimeout(()=>{ bubble.classList.remove('show'); sayTimer=null; },ms||3200); }
   startPetTimers();
 
   // 拖拽 / 点击
