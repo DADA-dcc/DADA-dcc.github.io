@@ -149,6 +149,31 @@
     </div>
   </div>
 
-<script>(function(){try{if(matchMedia("(pointer:coarse)").matches){var t=document.createElement("div");t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#ff7a1a;color:#14100a;font:700 13px/1.5 system-ui,-apple-system,sans-serif;padding:9px 16px;border-radius:8px;text-align:center;box-shadow:0 3px 16px #000a";t.textContent="\u26a0\ufe0f 本游戏为第一人称射击，需键盘鼠标操作，建议在电脑上游玩";document.body.appendChild(t);setTimeout(function(){t.style.transition="opacity .6s";t.style.opacity="0";setTimeout(function(){t.remove()},700)},7000)}}catch(e){}})();</script>
+<script>(function(){
+if(!matchMedia('(pointer:coarse)').matches) return;
+var cv=null;function game(){return cv||(cv=document.getElementById('game'));}
+function fk(code,type){try{globalThis.dispatchEvent(new KeyboardEvent(type,{code:code,bubbles:true,cancelable:true}));}catch(e){}}
+function fa(x,y){var g=game();if(g)g.dispatchEvent(new MouseEvent('mousemove',{clientX:x,clientY:y,bubbles:true}));}
+function fd(){var g=game();if(g)g.dispatchEvent(new MouseEvent('mousedown',{button:0,clientX:innerWidth/2,clientY:innerHeight/2,bubbles:true}));}
+function fu(){try{globalThis.dispatchEvent(new MouseEvent('mouseup',{button:0,bubbles:true}));}catch(e){}}
+var CSS='#az-joy{position:fixed;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:rgba(53,208,186,.10);border:2px solid rgba(53,208,186,.45);z-index:99998;touch-action:none;user-select:none;-webkit-user-select:none}#az-knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(53,208,186,.55);border:2px solid #35d0ba;pointer-events:none}#az-shoot{position:fixed;right:22px;bottom:calc(28px + env(safe-area-inset-bottom));width:80px;height:80px;border-radius:50%;background:rgba(227,93,93,.30);border:2px solid #e35d5d;color:#fff;font:700 15px system-ui;z-index:99998;touch-action:none;user-select:none;-webkit-user-select:none}#az-hint{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99997;background:rgba(0,0,0,.55);color:#cfe;font:600 12px system-ui;padding:5px 12px;border-radius:8px;pointer-events:none}';
+var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+var joy=document.createElement('div');joy.id='az-joy';var knob=document.createElement('div');knob.id='az-knob';joy.appendChild(knob);
+var shoot=document.createElement('button');shoot.id='az-shoot';shoot.textContent='\u5f00\u706b';
+var hint=document.createElement('div');hint.id='az-hint';hint.textContent='\u5de6\u6447\u6746\u79fb\u52a8 \u00b7 \u53f3\u4fa7\u62d6\u52a8\u7784\u51c6 \u00b7 \u5f00\u706b\u5c04\u51fb';
+document.body.appendChild(joy);document.body.appendChild(shoot);document.body.appendChild(hint);
+setTimeout(function(){if(hint.parentNode)hint.parentNode.removeChild(hint);},6000);
+var pressed={},center={x:0,y:0},R=54,KEYS={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'};
+function apply(dx,dy){var w={up:dy<-0.35,down:dy>0.35,left:dx<-0.35,right:dx>0.35};for(var k in KEYS){if(w[k]&&!pressed[k]){pressed[k]=1;fk(KEYS[k],'keydown');}else if(!w[k]&&pressed[k]){delete pressed[k];fk(KEYS[k],'keyup');}}}
+function reset(){center={x:0,y:0};knob.style.transform='';for(var k in KEYS){if(pressed[k]){delete pressed[k];fk(KEYS[k],'keyup');}}}
+function track(e){var dx=e.clientX-center.x,dy=e.clientY-center.y,d=Math.hypot(dx,dy);if(d>R){dx=dx/d*R;dy=dy/d*R;}knob.style.transform='translate('+dx+'px,'+dy+'px)';apply(dx/R,dy/R);}
+joy.addEventListener('pointerdown',function(e){e.preventDefault();var r=joy.getBoundingClientRect();center={x:r.left+r.width/2,y:r.top+r.height/2};try{joy.setPointerCapture(e.pointerId);}catch(_){}track(e);});
+joy.addEventListener('pointermove',function(e){if(center.x||center.y)track(e);});
+joy.addEventListener('pointerup',reset);joy.addEventListener('pointercancel',reset);joy.addEventListener('lostpointercapture',reset);
+document.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;if(joy.contains(e.target)||e.target===shoot)return;if(e.clientX>innerWidth*0.38)fa(e.clientX,e.clientY);},true);
+document.addEventListener('pointermove',function(e){if(e.pointerType==='mouse')return;if(joy.contains(e.target)||e.target===shoot)return;if(e.clientX>innerWidth*0.38)fa(e.clientX,e.clientY);},true);
+shoot.addEventListener('pointerdown',function(e){e.preventDefault();try{shoot.setPointerCapture(e.pointerId);}catch(_){}fd();});
+shoot.addEventListener('pointerup',fu);shoot.addEventListener('pointercancel',fu);shoot.addEventListener('lostpointercapture',fu);
+})();</script>
 </body>
 </html>
