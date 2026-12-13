@@ -1,0 +1,279 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>C:\Users\Krilenxs\Documents\默认项目\GitHub每日精讲\2026-12-06_free-claude-code.md</title><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#64748b;font-size:.85em;margin-bottom:1em}</style></head><body><article><div class="meta">来源：C:\Users\Krilenxs\Documents\默认项目\GitHub每日精讲\2026-12-06_free-claude-code.md · 生成视图</div><h1>2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code</h1>
+<blockquote>
+<p><strong>日期</strong>：2026-12-06
+<strong>仓库</strong>：https://github.com/Alishahryar1/free-claude-code
+<strong>Star</strong>：约 77,000（shields.io 实测）
+<strong>语言</strong>：Python 95.4%
+<strong>许可</strong>：AGPL-3.0
+<strong>最新版本</strong>：6.19.71（jsdelivr 实测，共 178 个版本）
+<strong>今天在日榜</strong>：2026-12-06 的 github.com/trending 日榜在列</p>
+</blockquote>
+<p><strong>它怎么优化你的 DSH 工作（一句话）</strong>：DSH 现在只能连你配好的那一个路由（magpie）；<strong>FCC 是一个本地"模型总台"，把 12 种编程 agent（明确包含 DeepSeek Harness）接到 61 家模型供应商</strong>（含免费池，宣称 1.3B+ 免费 token/月），还带重试/降级/多 key 轮换，并用 RTK+Headroom 把 token 用量再压最多 90%——它<strong>直接命中 ★★★★ 里的"模型路由与免费额度"+"上下文压缩"两条</strong>，而且它自带 <code>fcc-dsh</code> 命令，是真正为 DSH 写的集成。</p>
+<hr />
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<h3>说白了就是……</h3>
+<p><strong>它像你家门口的一个"万能插座"：墙上有 61 个不同的电源（各家 AI 模型），你手上的电器（各种 AI 编程工具）只要插进来，就能用任何一个电源的电。</strong></p>
+<h3>展开说</h3>
+<p>你用的 AI 编程工具（Claude Code、Codex、Cursor……还有你的 DSH），默认只认<strong>自家那一家</strong>模型。想换模型、想用免费的、想在某家挂了时自动换一家——<strong>都得改工具本身的代码，很麻烦</strong>。</p>
+<p>FCC 的做法是：<strong>在你自己电脑上开一个"中转站"（本地代理，端口 8082）</strong>。所有编程工具都改成连这个中转站；中转站再根据你的设置，把请求转发给 61 家模型供应商里的任意一家。</p>
+<p>这样一来：</p>
+<ul>
+<li><strong>换模型</strong>：在中转站的网页界面点一下就行，工具本身不用动</li>
+<li><strong>用免费的</strong>：它整理了 61 家供应商里的免费额度</li>
+<li><strong>一家挂了自动换</strong>：重试、换供应商、换 API key，全自动</li>
+<li><strong>省 token</strong>：内置 RTK + Headroom 两个"瘦身器"</li>
+</ul>
+<h3>为什么选它</h3>
+<ul>
+<li><strong>★★★★ 最高优先级</strong>：它就是"模型路由 + 免费额度 + 上下文压缩"三件事的合体</li>
+<li><strong>明确支持 DSH</strong>：README 的 12 个 agent 列表里直接写了 DeepSeek Harness，还专门给了 <code>fcc-dsh</code> 命令</li>
+<li><strong>今天在日榜</strong>，77k 星，不是小项目</li>
+<li><strong>工程很硬</strong>：Python 3.14 + uv + pytest + pyrefly 类型检查 + ruff 格式化，还有一大套 tests</li>
+</ul>
+<hr />
+<h2>2) 整体架构与模块划分</h2>
+<h3>说白了就是……</h3>
+<p><strong>它像一个"海关中转站"：左边进来的是各种工具说的话（协议不同），中间统一翻译、按你的规则分流，右边再翻译成各家模型听得懂的话送出去。</strong></p>
+<h3>文字架构图（据官方 <code>how-it-works.mmd</code> 重绘）</h3>
+<pre><code>  各种编程工具（客户端）
+  ┌──────────────┬──────────────┐
+  │ Claude Code  │  Codex CLI   │  …（共 12 种，含 DSH）
+  └──────┬───────┴──────┬───────┘
+         │ Anthropic 协议│ OpenAI Responses 协议
+         ▼              ▼
+  ┌─────────────────────────────────────────────┐
+  │        FCC 本地代理（端口 8082）              │
+  │                                             │
+  │  ① Admin UI    网页后台：配 key、选模型       │
+  │  ② Managed Config  ~/.fcc/.env 配置          │
+  │  ③ Responses Converter  OpenAI → Anthropic   │
+  │  ④ Model Router  &quot;Opus/Sonnet/Haiku&quot; 分流    │
+  │  ⑤ Protocol Normalizer  流式/工具/思考归一化 │
+  │  ⑥ Provider Adapters  各家适配器             │
+  └───────────────────┬─────────────────────────┘
+                      │
+        ┌─────────────┴─────────────┐
+        ▼                           ▼
+   云端供应商（NVIDIA NIM /       本地供应商（LM Studio /
+   Kimi / OpenRouter / DeepSeek…） llama.cpp / Ollama）
+</code></pre>
+<h3>模块怎么分工（对应真实目录 <code>src/free_claude_code/</code>）</h3>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>大白话职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>api/</code></td>
+<td>网站后台 + 各种接口入口</td>
+</tr>
+<tr>
+<td><code>core/</code></td>
+<td>协议翻译核心，按协议分目录：<code>anthropic</code>、<code>chat_completions</code>、<code>gemini</code>、<code>openai_responses</code></td>
+</tr>
+<tr>
+<td><code>providers/</code></td>
+<td>61 家供应商适配器，还带 <code>attempt_loop</code>（重试循环）、<code>failure_classification</code>（失败归类）</td>
+</tr>
+<tr>
+<td><code>harnesses/</code></td>
+<td>12 种工具各自的接入，<strong>含 <code>dsh_config.py</code> / <code>dsh_files.py</code>（专给 DSH）</strong></td>
+</tr>
+<tr>
+<td><code>runtime/</code></td>
+<td>运行时：启动、SQLite 存储、ASGI 服务</td>
+</tr>
+<tr>
+<td><code>config/</code> / <code>cli/</code> / <code>messaging/</code></td>
+<td>配置、命令行、Discord/Telegram 消息接入</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3) 核心机制与关键代码</h2>
+<h3>说白了就是……</h3>
+<p><strong>三招：① 用"适配器"把 61 家模型包装成统一接口；② 用"协议归一化"让不同工具的话互相听懂；③ 用"隔离覆盖"把配置写进各个工具而不弄乱你原来的设置。</strong></p>
+<h3>机制一：一个路由，两种协议，四套 API</h3>
+<p>它对外同时提供 4 种 API：Anthropic Messages、OpenAI Chat Completions、OpenAI Responses、Gemini。<strong>工具说哪种话都行，它负责翻译。</strong> 官方架构图里那个 <code>Responses Converter</code>（OpenAI→Anthropic）就是干这个的。</p>
+<h3>机制二：协议归一化（Normalizer）</h3>
+<p>不同模型的"流式输出、工具调用、思考过程"格式都不一样。它有一层 <code>Protocol Normalizer</code> 专门把这些抹平，<strong>让上层工具感觉不到背后换了模型</strong>。</p>
+<h3>机制三（最关键）：怎么接进 DSH——写"隔离覆盖"，不碰你的主配置</h3>
+<p>这是它最聪明的地方。<code>harnesses/dsh_config.py</code> 里有一段，直接把 FCC 的模型目录翻译成一份 <strong>DSH 覆盖配置</strong>：</p>
+<pre><code class="language-python">_configured_row(&quot;llm-pi-ai&quot;, &quot;@deepseek-ai/dsh-llm-pi-ai&quot;,
+                {&quot;providers&quot;: {DSH_PROVIDER_ID: provider}})
+</code></pre>
+<blockquote>
+<p>这行在干嘛：在 DSH 的 <code>llm-pi-ai</code> 插件下注册一个叫 <code>free-claude-code</code> 的 provider，指向 FCC 代理。</p>
+</blockquote>
+<p>它还会用 <code>dsh-agent-default-model</code> 把默认模型设过去，并<strong>临时关掉 DSH 原生的 deepseek 连接</strong>。而 <code>dsh_files.py</code> 用 <code>ruamel.yaml</code> 做"往返读写"——<strong>你配置文件里的注释、顺序都原样保留</strong>，还加了文件锁、拒绝符号链接，防止写坏。</p>
+<h3>机制四：可靠性——重试 / 降级 / 多 key</h3>
+<p><code>providers/attempt_loop</code> + <code>failure_classification</code> 负责：请求失败自动重试、这家不行换下一家（Fallback Models）、这个 key 没额度换下一个 key、还能配速率限制和并发上限。<strong>目标是"供应商抽风你也别停工"。</strong></p>
+<hr />
+<h2>4) 数据流 / 调用时序</h2>
+<h3>说白了就是……</h3>
+<p><strong>你敲一句"帮我改代码"，这句话要经过"进站→翻译→分流→出站→回程翻译"五道关，才变成某个模型的回答回到你屏幕。</strong></p>
+<p>以 <code>fcc-dsh</code> 启动 DSH 后，你在 DSH 里说一句话为例：</p>
+<ol>
+<li><strong>DSH 发出请求</strong>：DSH 以为自己在连一个普通 provider，实际连的是 <code>free-claude-code</code> → 本地 <code>127.0.0.1:8082</code>。</li>
+<li><strong>进站</strong>：代理收到 Anthropic/OpenAI 格式的请求。</li>
+<li><strong>翻译/分流</strong>：<code>Model Router</code> 看你选的是哪个模型（比如 Opus 档），<code>Normalizer</code> 把流式/工具/思考格式统一。</li>
+<li><strong>出站</strong>：<code>Provider Adapter</code> 把请求转成目标供应商（比如 NVIDIA NIM）的格式，带上你的 key 发出去。</li>
+<li><strong>回程</strong>：模型流式吐字，代理再"翻译回来"，转成 DSH 认识的格式。</li>
+<li><strong>出错时</strong>：<code>attempt_loop</code> 自动重试 / 换供应商 / 换 key，<strong>DSH 那边基本无感</strong>。</li>
+</ol>
+<blockquote>
+<p>一句话：<strong>工具 → 本地代理（翻译+分流）→ 真模型 → 翻译回来 → 工具</strong>。DSH 只是"换了个供电口"，其余一切照旧。</p>
+</blockquote>
+<hr />
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<h3>说白了就是……</h3>
+<p><strong>别人做"换模型"要改工具代码；它做"换模型"只改一个配置文件——而且保证不弄坏你原来的配置。</strong></p>
+<h3>巧思一：改配置不改代码</h3>
+<p>所有工具都只认"一个地址 + 一个 key"，FCC 把地址指向自己。<strong>工具零改动</strong>，这是它能同时接 12 种工具的根本原因。</p>
+<h3>巧思二：给 DSH 写"隔离覆盖"，还保留注释</h3>
+<p>大多数"自动改配置"的工具，会把你精心写的 YAML 注释和顺序冲掉。FCC 用 <code>ruamel.yaml</code> 做往返读写 + 文件锁 + 拒绝符号链接——<strong>这是"尊重用户配置"的工程细节</strong>，很少见。</p>
+<h3>巧思三：省 token 是"外挂"不是"重写"</h3>
+<p>它没有自己重写 agent，而是外挂 RTK（Rust Token Killer）和 Headroom 两个瘦身器，<strong>宣称最多降 90% token</strong>。你之前（2026-12-01）已经研究过 RTK，这条正好呼应。</p>
+<h3>巧思四：把"供应商抽风"当一等公民</h3>
+<p><code>attempt_loop</code> + <code>failure_classification</code> + 多 key 轮换 + Fallback Models——<strong>它默认"供应商一定会挂"，并为此设计</strong>。这对免费额度尤其重要（免费池最容易限流）。</p>
+<hr />
+<h2>6) 如何自己复现 / 上手</h2>
+<h3>说白了就是……</h3>
+<p><strong>装它是一条命令；真正要花心思的是"去拿一个免费 key"和"决定要不要动 DSH 配置"。</strong></p>
+<h3>前提</h3>
+<ul>
+<li>Python 3.14 + uv（安装脚本会处理）</li>
+<li>至少一家的 API key（README 用 NVIDIA NIM 举例，免费注册）</li>
+</ul>
+<h3>安装（Windows）</h3>
+<pre><code class="language-powershell">&amp; ([scriptblock]::Create((irm &quot;https://raw.githubusercontent.com/Alishahryar1/free-claude-code/main/scripts/install.ps1&quot;)))
+</code></pre>
+<blockquote>
+<p>这行在干嘛：从官方仓库拉安装脚本并执行，装好后开始菜单会出现 "Free Claude Code"。</p>
+</blockquote>
+<h3>启动 + 配 key</h3>
+<ol>
+<li>开始菜单打开 <strong>Free Claude Code</strong>（会启动本地代理 8082 并弹出网页后台）</li>
+<li>后台里 <strong>Providers → 加 key</strong>（如 NVIDIA NIM），<strong>Model Config → 选模型 → Apply</strong></li>
+<li>想给代理加把锁：开 <strong>Proxy Authentication</strong>（bearer token）</li>
+</ol>
+<h3>用 DSH 跑</h3>
+<pre><code class="language-bash">fcc-dsh
+</code></pre>
+<blockquote>
+<p>这行在干嘛：用 FCC 的覆盖配置启动 DSH，DSH 的模型就走 FCC 了。</p>
+</blockquote>
+<h3>注意</h3>
+<ul>
+<li>它会给 DSH 写一份<strong>隔离的覆盖配置</strong>（在它选的 DSH home 里），<strong>不动你主 profile</strong>；但仍建议先备份。</li>
+<li>免费额度和限制由各家供应商控制，会变。</li>
+</ul>
+<hr />
+<h2>7) 一句话总结</h2>
+<p><strong>free-claude-code 是一个装在本机的"模型总台"：把 12 种编程 agent（含 DSH）接到 61 家模型供应商，靠一个本地代理做翻译、分流、重试、降级和 token 瘦身，换模型只需改配置不改代码——是 ★★★★ 里"模型路由 + 免费额度 + 省 token"的集大成者。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH 的具体用法</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>能直接接进 DSH 吗？</strong></td>
+<td>✅ <strong>能，而且是官方支持的</strong>。它有专门的 <code>fcc-dsh</code> 命令；源码 <code>harnesses/dsh_config.py</code> 会通过 <strong><code>@deepseek-ai/dsh-llm-pi-ai</code></strong>（正是你 magpie 用的同一个插件）注册 provider <code>free-claude-code</code>，再用 <code>dsh-agent-default-model</code> 设默认模型。</td>
+</tr>
+<tr>
+<td><strong>装什么</strong></td>
+<td>一个本地 Python 服务（代理 8082）+ 一份 DSH 隔离覆盖配置；外加至少一家供应商的 key。</td>
+</tr>
+<tr>
+<td><strong>能替代你现在哪一步手动操作</strong></td>
+<td>你现在<strong>手动</strong>维护 magpie 的免费池与路由；FCC 提供一个<strong>第二条免费池</strong>（61 家、1.3B+/月），并自动做重试/降级/多 key 轮换。</td>
+</tr>
+<tr>
+<td><strong>和你的 magpie 是什么关系</strong></td>
+<td><strong>同类、可互补</strong>。magpie 是本地聚合网关（:3425，provider <code>magpie</code>）；FCC 是另一套聚合（:8082，provider <code>free-claude-code</code>）。两者都挂在 <code>llm-pi-ai</code> 下，<strong>可以并存但别同时抢默认模型</strong>。真正值得抄的是它"隔离覆盖 + 保留注释 + 重试降级"的写法。</td>
+</tr>
+<tr>
+<td><strong>要注意的一点</strong></td>
+<td>它会<strong>临时关掉 DSH 原生的 deepseek 连接</strong>（在它的隔离覆盖里）；如果你要用回 magpie，切回原配置即可。</td>
+</tr>
+</tbody>
+</table>
+<h3>适配度：<strong>高</strong></h3>
+<p><strong>理由</strong>：它是少数<strong>明确、且真的写了代码</strong>支持 DSH 的项目（<code>dsh_config.py</code>/<code>dsh_files.py</code> 可查），主业正是 ★★★★ 最硬的"模型路由 + 免费额度 + 省 token"；唯一减分项是它与你的 magpie 功能重叠。</p>
+<h3>上手成本：<strong>中</strong></h3>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只读参考（读 <code>dsh_config.py</code> + <code>dsh_files.py</code>）</td>
+<td><strong>约 30 分钟</strong>，纯看代码</td>
+</tr>
+<tr>
+<td>装起来试跑（隔离环境，不动主 profile）</td>
+<td><strong>约 1 小时</strong>：跑安装脚本 + 拿一个免费 key + 配模型</td>
+</tr>
+<tr>
+<td>深度整合（和 magpie 做 fallback 编排）</td>
+<td><strong>半天起</strong>，要自己设计两套路由的关系</td>
+</tr>
+</tbody>
+</table>
+<h3>建议动作：<strong>clone（读 DSH 覆盖写法）或 只读参考</strong></h3>
+<p>不建议直接覆盖现有 magpie 配置。推荐：clone 下来重点读 <code>harnesses/dsh_config.py</code>、<code>harnesses/dsh_files.py</code>、<code>providers/attempt_loop/</code> 三处——<strong>这三处是"怎么优雅地给别人的工具接路由"的最佳范本</strong>。</p>
+<h3>clone 命令（<strong>不要自动执行</strong>）</h3>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/Alishahryar1/free-claude-code.git
+</code></pre>
+<p>要我帮你装到本机吗？回"装"我就 clone 到 <code>_repos</code>。</p>
+<hr />
+<h2>你可以怎么玩 / 试一下</h2>
+<p><strong>先不装，花 3 分钟看一个文件</strong>：打开仓库里的 <code>src/free_claude_code/harnesses/dsh_config.py</code>，看它怎么用十几行把一个 provider 塞进 DSH。你会发现——<strong>"接一个模型到 DSH"其实没那么玄</strong>，它就是在 <code>llm-pi-ai</code> 下面加个 provider 条目。</p>
+<p><strong>想更直观</strong>：想想你现在 magpie 里那一堆 provider——FCC 干的是同一件事，只是它把"重试、降级、多 key、省 token"都做成了现成的。<strong>这正好是你 magpie 可以对照补强的清单。</strong></p>
+<hr />
+<h2>附：本文的事实与推断分界</h2>
+<p><strong>看到的事实</strong>（可验证）：</p>
+<ul>
+<li>仓库 <code>Alishahryar1/free-claude-code</code>，Python 95.4%，AGPL-3.0，最新版 6.19.71（jsdelivr 实测，共 178 个版本）</li>
+<li>Star 约 <strong>77k</strong>（shields.io 实测，取整）</li>
+<li><strong>在 2026-12-06 的 github.com/trending 日榜上</strong>（trending 页实测）</li>
+<li>README 原文：12 种 harness（含 DeepSeek Harness）、61 家 provider、1.3B+ 免费 token/月、4 套 API、RTK+Headroom 最多降 90% token、重试/降级/多 key/并发控制</li>
+<li>官方架构图 <code>assets/how-it-works.mmd</code>：代理 :8082、Admin UI、Managed Config <code>~/.fcc/.env</code>、Responses Converter、Model Router、Protocol Normalizer、Provider Adapters</li>
+<li>源码结构 <code>src/free_claude_code/{api,application,cli,config,core,harnesses,messaging,providers,runtime}</code>；<code>core/</code> 按协议分 <code>anthropic/chat_completions/gemini/openai_responses</code>；<code>providers/</code> 含 <code>attempt_loop</code>、<code>failure_classification</code></li>
+<li><strong><code>harnesses/dsh_config.py</code> 用 <code>@deepseek-ai/dsh-llm-pi-ai</code> 注册 provider <code>free-claude-code</code>、<code>dsh-agent-default-model</code> 设默认模型、关闭原生 deepseek 行</strong>（源码原文）</li>
+<li><strong><code>harnesses/dsh_files.py</code> 用 <code>ruamel.yaml</code> 做往返读写、文件锁、拒绝符号链接</strong>（源码原文）</li>
+<li><code>fcc-dsh</code> 启动命令、Windows PowerShell 安装一行式（README 原文）</li>
+</ul>
+<p><strong>我的推断</strong>（标注为推断）：</p>
+<ul>
+<li>"和 magpie 可互补/重叠"——基于两者都挂 <code>llm-pi-ai</code>、都是本地聚合代理的事实推断，未做联合实测</li>
+<li>"上手约 1 小时"——按安装脚本 + 拿免费 key 的常规耗时估算，未实测本次安装</li>
+<li>"读三处代码是最佳范本"——我的取舍判断，非作者原话</li>
+</ul></article></body></html>

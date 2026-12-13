@@ -1,0 +1,487 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>C:\Users\Krilenxs\Documents\默认项目\GitHub每日精讲\2026-12-03_TokenEconomizer.md</title><style>
+:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#64748b;font-size:.85em;margin-bottom:1em}
+</style></head><body><article><div class="meta">来源：C:\Users\Krilenxs\Documents\默认项目\GitHub每日精讲\2026-12-03_TokenEconomizer.md · 生成视图</div><h1>2026-12-03 GitHub 精讲：microsoft/TokenEconomizer</h1>
+<blockquote>
+<p><strong>日期</strong>：2026-12-03
+<strong>仓库</strong>：https://github.com/microsoft/TokenEconomizer
+<strong>Star</strong>：8,332（600 fork，36 open issues）
+<strong>语言</strong>：Python（标准库，无第三方依赖）
+<strong>许可</strong>：MIT
+<strong>创建</strong>：2026-10-13｜<strong>最近推送</strong>：2026-12-01
+<strong>团队</strong>：UC Berkeley + Microsoft Research + Microsoft Security（含 Ion Stoica、Jianfeng Gao 等）
+<strong>论文</strong>：arXiv 2610.22732</p>
+</blockquote>
+<p><strong>它怎么优化你的 DSH 工作（一句话）</strong>：DSH 每轮对话都要重发系统提示、所有工具定义和历史，<strong>你重复在同一个项目上干活时，这些开销反复付费</strong>；TokenEconomizer 用"记住这个仓库怎么跑 + 砍掉从来不用的工具 + 卡住时打断"三招，在<strong>不改动 agent 本身</strong>的前提下，实测把编码任务成本降 <strong>18.4%–30.9%</strong>——正是 DSH ★★★★ 清单里"上下文与记忆 + 降 token 成本"两条。</p>
+<hr />
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<h3>说白了就是……</h3>
+<p><strong>它是一个"帮 AI 编程助手省钱的插件"，而且不用改 AI 本身。</strong></p>
+<h3>展开说</h3>
+<p>你用 Claude Code、Codex、GitHub Copilot CLI 这类 AI 编程工具时，每问一句话，工具都会把下面这些东西<strong>重新发一遍</strong>给模型：</p>
+<ol>
+<li>它的系统提示（"你是个编程助手……"那一大段）</li>
+<li><strong>所有工具的说明书</strong>（读文件、改文件、搜代码、跑命令……每个都有详细 JSON 描述）</li>
+<li>之前的整段对话</li>
+</ol>
+<p>问题来了：你在<strong>同一个项目</strong>上反复干活，这些内容几乎不变，但<strong>每次都按原价重新付费</strong>。作者把浪费归成三类：</p>
+<table>
+<thead>
+<tr>
+<th>浪费类型</th>
+<th>大白话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>重新学习仓库</strong></td>
+<td>每次都要重新发现"这项目得先跑 <code>python -m pytest</code> 而不是 <code>pytest</code>"</td>
+</tr>
+<tr>
+<td><strong>加载从不用的工具</strong></td>
+<td>你只用读写文件，但它每轮都把"浏览器工具""笔记本工具"的说明书也发过去</td>
+</tr>
+<tr>
+<td><strong>陷进死循环</strong></td>
+<td>同一个报错试了三次还在试，模型在原地打转，token 哗哗烧</td>
+</tr>
+</tbody>
+</table>
+<h3>为什么选它</h3>
+<ul>
+<li><strong>★★★★ 直接命中 DSH 最高优先级</strong>：上下文/记忆 + 成本控制，这是你每天都在付的钱</li>
+<li><strong>微软官方 + UC Berkeley</strong>，有 arXiv 论文、有 SWE-Bench 实测数字，不是 PPT 项目</li>
+<li><strong>今天还在涨</strong>（12-01 推送，今天 8,332★）</li>
+<li><strong>纯标准库</strong>，Python 3.10+ 就能跑，不装一堆依赖</li>
+<li><strong>"黑盒"设计</strong>：不改 agent 的模型、权重、代码，所以对你现在用的任何 agent 都能套</li>
+</ul>
+<hr />
+<h2>2) 整体架构与模块划分</h2>
+<h3>说白了就是……</h3>
+<p><strong>它像贴在 AI 助手身上的三个"小抄本"，每个管一件事，干完活就更新。</strong></p>
+<h3>文字架构图</h3>
+<pre><code>                    ┌─────────────────────────────────────┐
+                    │   你的 AI 编程助手（不改动它）        │
+                    │   Claude Code / Codex / Copilot...  │
+                    └──────────────┬──────────────────────┘
+                                   │ 每轮对话的钩子（hook）
+                                   ▼
+        ┌──────────────────────────────────────────────────┐
+        │        TokenEconomizer 插件（贴在旁边）            │
+        │                                                  │
+        │  ┌────────────┐ ┌────────────┐ ┌──────────────┐ │
+        │  │ microskills│ │ toolprune  │ │  loopguard   │ │
+        │  │ 记住仓库   │ │ 砍掉没用的 │ │ 卡住就提醒   │ │
+        │  │ 怎么跑     │ │ 工具       │ │              │ │
+        │  └─────┬──────┘ └─────┬──────┘ └──────┬───────┘ │
+        │        │              │                │         │
+        │        └──────────────┼────────────────┘         │
+        │                       ▼                          │
+        │              ┌─────────────────┐                 │
+        │              │   trace 读日志   │  ← 读每个 agent │
+        │              │  （统一成一种形状）│     自己的会话日志│
+        │              └─────────────────┘                 │
+        └───────────────────────┬──────────────────────────┘
+                                ▼
+                    ┌───────────────────────┐
+                    │  ~/.tokeneconomizer   │
+                    │  学到的东西存在本机    │
+                    └───────────────────────┘
+</code></pre>
+<h3>代码里的真实模块划分</h3>
+<p>仓库 <code>tokeneconomizer/</code> 下有 <strong>5 个核心子包</strong>（实测结构）：</p>
+<table>
+<thead>
+<tr>
+<th>子包</th>
+<th>干什么</th>
+<th>关键文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>microskills/</code></td>
+<td>从过去的会话里<strong>提炼"这个仓库怎么跑"的事实</strong></td>
+<td><code>distiller.py</code>、<code>envfacts.py</code>、<code>observe.py</code>、<code>stage.py</code>、<code>lifecycle.py</code></td>
+</tr>
+<tr>
+<td><code>toolprune/</code></td>
+<td><strong>判断哪些工具从来没被用过</strong>，下次不加载</td>
+<td><code>tools.py</code>、<code>codex.py</code>、<code>stage.py</code></td>
+</tr>
+<tr>
+<td><code>loopguard/</code></td>
+<td><strong>识别"在原地打转"</strong>，给一句提醒</td>
+<td><code>rules.py</code>、<code>judge.py</code>、<code>envelope.py</code>、<code>turn.py</code>、<code>state.py</code></td>
+</tr>
+<tr>
+<td><code>trace/</code></td>
+<td><strong>把 11 种 agent 的日志读成同一种格式</strong></td>
+<td><code>claude.py</code>、<code>codex.py</code>、<code>copilot.py</code>、<code>cursor.py</code>、<code>pi.py</code>…</td>
+</tr>
+<tr>
+<td><code>plugin/</code></td>
+<td>运行时：钩子、CLI、配置、denylist 写入</td>
+<td><code>hook.py</code>、<code>controller.py</code>、<code>denylist.py</code>、<code>cli.py</code>、<code>accounting.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>外层还有：
+- <code>plugin/</code>（根目录那个）= <strong>可安装的插件包</strong>（各 agent 的 manifest、hook 文件、启动器）
+- <code>experiments/</code> = 论文实验用的 harness（跑 SWE-Bench / Web-Bench）
+- <code>tests/</code> = 离线测试</p>
+<p>全仓 <strong>298 个文件</strong>，<code>tokeneconomizer/</code> 里 <strong>61 个 .py</strong>。</p>
+<hr />
+<h2>3) 核心机制与关键代码</h2>
+<h3>说白了就是……</h3>
+<p><strong>三招：记小抄、扔工具、拉一把。</strong></p>
+<h3>第 1 招：microskills（记小抄）——"这项目该怎么跑"</h3>
+<p><strong>它怎么学</strong>：从<strong>两类证据</strong>里提炼事实
+1. <strong>跨会话重复出现的失败</strong>（同一个错在不同会话里出现多次）
+2. <strong>每 3 个会话让一个模型复盘一次</strong>（<code>microskills_propose_every = 3</code>），提出候选事实</p>
+<p><strong>什么时候用</strong>：一条事实要<strong>被 3 个会话确认过</strong>，才会在下次会话开头注入；<strong>后来的会话要是推翻了它，就丢掉</strong>。</p>
+<p>代码里能看到它是"免费层 + 付费层"叠起来的（<code>microskills/stage.py</code>）：</p>
+<pre><code class="language-python">def render(self, task=None):
+    a = self.env.render(task)      # 免费层：环境事实（不调模型）
+    b = self.dist.render(task)     # 付费层：模型提炼的
+    return (a + (&quot;\n&quot; if a and b else &quot;&quot;) + b) if (a or b) else &quot;&quot;
+</code></pre>
+<blockquote>
+<p><strong>这两行在干嘛</strong>：<code>a</code> 是<strong>完全不花模型钱</strong>从失败里扒出来的事实；<code>b</code> 是花钱让模型总结的。两个拼一起注入给 agent，免费的在前面。</p>
+</blockquote>
+<p><strong>为什么这么设计</strong>：<code>envfacts</code>（免费）<strong>按构造就不调模型</strong>，所以开销只来自付费的 proposer。默认 <code>microskills</code> 是 <strong>off</strong>——因为它的收益取决于仓库和你的用法，得你自己判断开不开。</p>
+<h3>第 2 招：toolprune（扔工具）——"从来不用的就别发了"</h3>
+<p><strong>核心思路</strong>：每个工具的说明书<strong>每轮都重发</strong>。一个工具如果连续 <strong>10 个 prompt、跨至少 2 个会话</strong>都没用过（或者 <strong>5 个任意长度会话</strong>都没用过），下次就不加载它。</p>
+<p>代码里最关键的是两张清单（<code>toolprune/tools.py</code>）：</p>
+<pre><code class="language-python">PROTECTED_TOOLS = frozenset({&quot;bash&quot;, &quot;view&quot;, &quot;grep&quot;, &quot;glob&quot;, &quot;edit&quot;, &quot;create&quot;, ...})
+</code></pre>
+<blockquote>
+<p><strong>这行在干嘛</strong>：这是<strong>绝对不许砍的工具</strong>——干活必需的那几样（跑命令、看文件、搜代码、改文件）。无论用得多不多，永远留着。</p>
+</blockquote>
+<pre><code class="language-python">INAPPLICABLE_TOOLS = (&quot;task&quot;, &quot;list_agents&quot;, &quot;manage_schedule&quot;, &quot;skill&quot;, &quot;ask_user&quot;, ...)
+</code></pre>
+<blockquote>
+<p><strong>这行在干嘛</strong>：这些工具<strong>按定义就用不上</strong>（派子任务、排日程、问用户——在"无人值守跑一个任务"的场景里根本没意义），可以直接排除。</p>
+</blockquote>
+<p><strong>最贴心的设计</strong>：它<strong>只写自己的条目</strong>，绝不动你手写的 deny 规则；而且<strong>只在你的会话空闲 60 分钟后</strong>才写配置（<code>toolprune_quiet_minutes = 60</code>）——因为一旦工具变了，对话历史就得重新写进缓存，白花钱。</p>
+<h3>第 3 招：loopguard（拉一把）——"你是不是卡住了"</h3>
+<p><strong>三级判定，从便宜到贵</strong>：</p>
+<ol>
+<li><strong>免费闸门</strong>（每次都跑）：最近这段轨迹<strong>值不值得花钱看一眼</strong>？</li>
+<li><strong>付费裁判</strong>（可选）：只在闸门打开时才问模型"它卡住了吗"，且要 <strong>≥0.7 的信心</strong>才动手</li>
+<li><strong>严格启发式</strong>（没接裁判时用）：必须<strong>同时满足</strong>"反复改同一个文件"+"错误持续出现"+"失败在重复"</li>
+</ol>
+<p>代码里的阈值写得非常具体（<code>loopguard/rules.py</code>）：</p>
+<pre><code class="language-python">DEFAULT_THRESHOLDS = {
+    &quot;min_turns&quot;: 20,          # 少于 20 轮不判定
+    &quot;edit_churn&quot;: 4,          # 同一个文件改了 ≥4 次
+    &quot;error_outputs&quot;: 6,       # 错误输出持续出现
+    &quot;stagnation&quot;: 0.20,       # ≥20% 的失败是之前失败的重演
+    &quot;backstop_mult&quot;: 2.5,     # 超过&quot;正常长度&quot;2.5 倍，强制干预
+}
+</code></pre>
+<blockquote>
+<p><strong>这些数字在干嘛</strong>：作者说这些是<strong>实测校准</strong>出来的——卡死的轨迹"前 40 轮改动数约 6，正常约 1.5；涉及文件数 2.5 vs 1；错误输出 9 vs 3"。所以阈值卡在中间。</p>
+</blockquote>
+<p><strong>最讲究的一点</strong>：它用的是<strong>"必须同时满足"（AND）</strong>而不是"任一满足"，理由是——<strong>难但有效的任务活动量也很大，只是错误在变化</strong>，不该被误杀。</p>
+<p><strong>它只提醒，不强杀</strong>：最多给 1 次提醒（<code>loopguard_nudges = 1</code>），而且提醒内容<strong>只把 agent 自己的动作反射回去，不带任何外部知识，也不叫它停</strong>。真还卡着，就告诉你"按 Esc 中断"——<strong>停不停由你决定</strong>。</p>
+<hr />
+<h2>4) 数据流 / 调用时序</h2>
+<h3>说白了就是……</h3>
+<p><strong>干活前贴小抄 → 干完活记笔记 → 卡住了拍一下。</strong></p>
+<h3>一个完整会话走一遍</h3>
+<pre><code>【会话开始】
+   │
+   ├─► microskills 读出&quot;这个仓库学到的事实&quot;
+   │     → 拼成一小段文字，塞进 agent 的上下文开头
+   │     （例：&quot;这个项目跑测试要用 python -m pytest&quot;）
+   │
+   ├─► toolprune 读出&quot;哪些工具该排除&quot;
+   │     → 通过 agent 自己的设置文件生效
+   │     （例：写进 .claude/settings.local.json 的 deny 列表）
+   │
+【会话进行中，每一轮】
+   │
+   ├─► loopguard 的免费闸门检查
+   │     轮数 ≥18？错误 ≥8？→ 值得看一眼 → 叫裁判
+   │     否则 → 什么都不做（不花钱）
+   │
+   ├─► 如果裁判说&quot;卡住了&quot;且信心 ≥0.7
+   │     → 注入 1 次提醒（&quot;你已经用同样方式失败三次，换个思路？&quot;）
+   │
+【会话结束】
+   │
+   ├─► trace 读这个 agent 的会话日志（11 种格式统一成一种）
+   │
+   ├─► microskills 把这次会话&quot;折叠&quot;进去
+   │     → 新的失败模式？记下来
+   │     → 和已有事实矛盾？丢掉旧的
+   │     → 累计 3 个会话确认？下次开始注入
+   │
+   ├─► toolprune 统计工具使用
+   │     → 某工具 10 个 prompt / 2 个会话没用？记进候选
+   │     → 会话空闲 60 分钟后？写进设置
+   │
+   └─► 记录本次成本（含插件自己花的模型调用）
+</code></pre>
+<h3>一个真实的成本数字</h3>
+<p>论文在 <strong>SWE-Bench 的 277 个任务、6 个仓库、5 种 agent-模型组合</strong>上测：</p>
+<table>
+<thead>
+<tr>
+<th>组合</th>
+<th>成本变化</th>
+<th>成功率变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code + Sonnet 5</td>
+<td><strong>−23.6%</strong></td>
+<td><strong>+1.3</strong></td>
+</tr>
+<tr>
+<td>Claude Code + Opus 4.8</td>
+<td><strong>−30.9%</strong></td>
+<td>−1.0</td>
+</tr>
+<tr>
+<td>Codex + GPT-5.6 Terra</td>
+<td><strong>−24.7%</strong></td>
+<td>+0.9</td>
+</tr>
+<tr>
+<td>Codex + GPT-5.6 Sol</td>
+<td><strong>−26.1%</strong></td>
+<td>+1.6</td>
+</tr>
+<tr>
+<td>Copilot CLI + Sonnet 5</td>
+<td><strong>−18.4%</strong></td>
+<td><strong>+2.6</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>30 个"仓库×组合"格子全部更便宜</strong>，<strong>5 个组合里 4 个成功率还升了</strong>。</p>
+<hr />
+<h2>5) 关键难点与巧思</h2>
+<h3>说白了就是……</h3>
+<p><strong>它做了三件别人容易做砸的事。</strong></p>
+<h3>巧思 1：只"看"不改，所以对谁都管用</h3>
+<p>它不碰 agent 的模型、权重、代码，<strong>只通过 agent 自己提供的钩子（hook）和设置文件</strong>工作。所以：
+- 换 agent 不用改代码（已支持 11 种）
+- agent 升级不会崩（它读的是公开契约）
+- <strong>任何一步失败，会话照常进行</strong>，就像没装一样</p>
+<p><strong>难在哪</strong>：11 种 agent 的日志格式、钩子协议、设置文件位置<strong>全不一样</strong>。它专门写了 <code>trace/</code> 包，11 个文件各管一种，统一成一种内部格式。光这一块就是苦工。</p>
+<h3>巧思 2：成本按"实际计费"算，包括它自己</h3>
+<p>大多数 token 是<strong>缓存重读</strong>，价格和首次输入不同。它用<strong>缓存价格</strong>算成本，而且<strong>把插件自己花的模型调用也算进去</strong>——所以那个"省 23.6%"是<strong>净省</strong>，不是虚报。</p>
+<p><strong>难在哪</strong>：很多工具只算"我帮你省了多少"，不扣自己花的。它是扣完再报。</p>
+<h3>巧思 3：一切可撤销</h3>
+<ul>
+<li>事实被后来的会话推翻 → <strong>丢掉</strong></li>
+<li>砍掉的工具 → 一条命令 <code>toolprune restore</code> <strong>还回来</strong>，而且<strong>不会再被砍</strong></li>
+<li>卡住 → <strong>只提醒，不杀</strong>，停不停你决定</li>
+</ul>
+<p><strong>难在哪</strong>："自动优化"最容易变成"自动搞坏"。它把每个动作都设计成<strong>可逆</strong>，这是能放心装的前提。</p>
+<h3>一个特别细的设计</h3>
+<p><code>toolprune</code> <strong>只在会话空闲 60 分钟后才写配置</strong>。原因很硬核：<strong>工具列表一变，整个对话历史就得重新写进 prompt 缓存</strong>（因为缓存前缀变了），而缓存本来一小时就过期——所以<strong>等一小时再改，等于免费</strong>。</p>
+<blockquote>
+<p>这个细节说明作者是真在生产环境跑过、踩过坑的。</p>
+</blockquote>
+<hr />
+<h2>6) 如何自己复现 / 上手</h2>
+<h3>说白了就是……</h3>
+<p><strong>装一个插件，然后照常干活。</strong></p>
+<h3>前提</h3>
+<ul>
+<li>一个支持的 agent（Claude Code / Codex / Copilot CLI / Pi 最稳）</li>
+<li><strong>Python 3.10+</strong> 在 PATH 里</li>
+<li><strong>不需要任何 API key</strong>（它借你 agent 自己的登录/套餐）</li>
+</ul>
+<h3>最小上手（以 Claude Code 为例）</h3>
+<pre><code class="language-sh">git clone https://github.com/microsoft/TokenEconomizer.git
+claude plugin marketplace add &quot;$PWD/TokenEconomizer&quot;
+claude plugin install tokeneconomizer@tokeneconomizer
+</code></pre>
+<p>然后启动 <code>claude</code>，信任文件夹，运行 <code>/tokeneconomizer:status</code> 看状态。</p>
+<p><strong>每台机器一次</strong>（以及 Claude Code 升级后）还要跑：</p>
+<pre><code>/tokeneconomizer:toolprune refresh-catalog
+</code></pre>
+<h3>日常命令（装完就不需要管它）</h3>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/tokeneconomizer:status</code></td>
+<td>它学到了什么、这里花了多少钱</td>
+</tr>
+<tr>
+<td><code>/tokeneconomizer:microskills</code></td>
+<td>看它注入的事实、还在形成中的</td>
+</tr>
+<tr>
+<td><code>/tokeneconomizer:toolprune</code></td>
+<td>看它砍了哪些工具、证据是什么</td>
+</tr>
+<tr>
+<td><code>/tokeneconomizer:toolprune restore</code></td>
+<td>还回来</td>
+</tr>
+<tr>
+<td><code>/tokeneconomizer:config</code></td>
+<td>所有设置</td>
+</tr>
+</tbody>
+</table>
+<h3>关键设置（默认值）</h3>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th>默认</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>microskills</code></td>
+<td><strong>off</strong></td>
+<td>记小抄（开它会花钱调模型）</td>
+</tr>
+<tr>
+<td><code>toolprune</code></td>
+<td>on</td>
+<td>砍工具</td>
+</tr>
+<tr>
+<td><code>loopguard</code></td>
+<td>on</td>
+<td>卡住提醒</td>
+</tr>
+<tr>
+<td><code>microskills_propose_every</code></td>
+<td>3</td>
+<td>每 3 个会话复盘一次</td>
+</tr>
+<tr>
+<td><code>toolprune_evidence</code></td>
+<td>10</td>
+<td>10 个 prompt 没用才砍</td>
+</tr>
+<tr>
+<td><code>loopguard.judge_confidence</code></td>
+<td>0.7</td>
+<td>裁判 70% 确信才动手</td>
+</tr>
+</tbody>
+</table>
+<p>想省钱最直接的一步：<strong>先只开 toolprune（默认已开），microskills 观察几周再决定</strong>。</p>
+<h3>跑测试验证</h3>
+<pre><code class="language-sh">python -m pytest tests
+</code></pre>
+<hr />
+<h2>7) 一句话总结</h2>
+<p><strong>TokenEconomizer 是一个"贴在 AI 编程助手旁边的省钱插件"——它记住你的项目怎么跑、扔掉从来不用的工具、在你原地打转时拍你一下，不动 agent 一行代码，实测把编码任务成本降了 18%–31%，还顺手把成功率提高了。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH 的具体用法</h3>
+<p><strong>这里必须说清一个事实</strong>（区分"看到的"与"推断的"）：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>它能直接接进 DSH 吗？</strong></td>
+<td>❌ <strong>不能直接</strong>。README 列出的宿主是 Claude Code / Codex / Copilot CLI / Pi / opencode / Cursor / Grok / Hermes / Antigravity / Droid——<strong>没有 DSH</strong>。DSH 不是它的支持目标。</td>
+</tr>
+<tr>
+<td><strong>那对 DSH 有什么用？</strong></td>
+<td>✅ <strong>两件事</strong>：<br>① <strong>直接可用</strong>：你有 <strong>Antigravity CLI（agy）</strong>，它支持！你本来就配了 <code>agy-run.ps1</code>，可以给它挂上；<br>② <strong>移植参考</strong>：它的三个机制<strong>正好是 DSH 缺的三块</strong>——而你已经有 <code>compaction-basic</code>（上下文压缩）、<code>mem.py</code>（记忆）、<code>tool-result-pruner</code>（剪枝），<strong>可以照它的思路给 DSH 补</strong>。</td>
+</tr>
+<tr>
+<td><strong>最值得抄的一点</strong></td>
+<td><strong>"工具定义每轮重发"这个成本模型</strong>。DSH 现在 259 个插件行、几十个工具，每轮都在重发 schema。它证明了"砍掉不用的工具"能省 18%+。</td>
+</tr>
+<tr>
+<td><strong>第二值得抄的</strong></td>
+<td><strong>loopguard 的"只提醒不强杀"</strong>。DSH 任务卡住时目前没有干预，只能你自己看出来。</td>
+</tr>
+<tr>
+<td><strong>能替代你现在哪一步手动操作</strong></td>
+<td>你现在<strong>手动</strong>判断"这个任务是不是在打转"、<strong>手动</strong>清理上下文。它把这两件自动化了。</td>
+</tr>
+</tbody>
+</table>
+<h3>适配度：<strong>中</strong></h3>
+<p><strong>理由</strong>：思想极其契合 DSH ★★★★（成本控制是核心痛点），但<strong>不能直接装到 DSH 上</strong>——要么通过你已有的 Antigravity CLI 间接用，要么把机制移植进 DSH。不是"装上就爽"，是"看懂后自己造"。</p>
+<h3>上手成本：<strong>低（作为参考）/ 中（通过 agy）</strong></h3>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只读参考（读代码学思路）</td>
+<td><strong>~30 分钟</strong>，纯标准库，无依赖</td>
+</tr>
+<tr>
+<td>通过 Antigravity CLI 用</td>
+<td><strong>~1 小时</strong>，需 agy 1.5.1/1.5.2（你已有），但<strong>只能用到 microskills 的免费部分</strong>——<code>agy</code> 没有"关闭所有工具跑 prompt"的选项，所以付费 proposer 和 loopguard 裁判都不可用</td>
+</tr>
+<tr>
+<td>移植进 DSH</td>
+<td><strong>数天</strong>，得自己写 Cordis 插件，不是小活</td>
+</tr>
+</tbody>
+</table>
+<h3>建议动作：<strong>只读参考</strong>（重点读 <code>loopguard/rules.py</code> 和 <code>toolprune/tools.py</code>）</h3>
+<p><strong>不建议整装</strong>，理由：
+1. DSH 不在支持列表，装了也用不上
+2. 你已经用 <code>compaction-basic</code> + <code>tool-result-pruner</code> + <code>mem.py</code> 覆盖了部分场景
+3. 但<strong>它的成本模型和阈值校准方法</strong>值得抄——尤其是"哪些工具必然用不上"那份清单，可以直接映射到 DSH 的工具集</p>
+<h3>clone 命令（<strong>不要自动执行</strong>）</h3>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/microsoft/TokenEconomizer.git
+</code></pre>
+<hr />
+<h2>你可以怎么玩 / 试一下</h2>
+<p><strong>不用装，先花 2 分钟看一个文件</strong>：打开它仓库里的 <code>tokeneconomizer/toolprune/tools.py</code>，看那两份清单（<code>PROTECTED_TOOLS</code> / <code>INAPPLICABLE_TOOLS</code>）。然后<strong>对照你自己的 DSH 工具列表</strong>想一想：你现在这一堆工具里，哪几个是"按定义就用不上"的？——这就是它能帮你省钱的第一个抓手。</p>
+<p><strong>想更直观</strong>：跑一次 <code>python -m pytest tests</code>，看它 61 个 Python 文件写得多克制（纯标准库，没有 numpy/pandas 那些），这是"生产级小工具"的好范本。</p>
+<hr />
+<h2>附：本文的事实与推断分界</h2>
+<p><strong>看到的事实</strong>（可验证）：
+- star 8,332、fork 600、MIT、Python、创建 2026-10-13、推送 2026-12-01、36 open issues（GitHub API 实测）
+- 298 个文件、<code>tokeneconomizer/</code> 下 61 个 .py（浅克隆实测，HEAD <code>7993da5</code>）
+- 5 个子包名称与职责（目录实测）
+- 三机制的阈值与代码片段（读 <code>rules.py</code> / <code>tools.py</code> / <code>stage.py</code> 原文）
+- 支持 11 种 agent 的清单、默认开关状态（README 原文）
+- 18.4%–30.9% 成本降幅、30/30 格子更便宜、4/5 组合成功率上升（README 引论文数据）</p>
+<p><strong>我的推断</strong>（标注为推断）：
+- "对 DSH 适配度中"——这是我的判断，依据是 DSH 不在支持列表
+- "移植需数天"——估算，未实测
+- "最值得抄的是工具成本模型"——我的取舍，非作者原话</p></article></body></html>

@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>2026-11-29_Claude-BugHunter.md</title><style>
+:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#64748b;font-size:.85em;margin-bottom:1em}
+</style></head><body><article><div class="meta">来源：2026-11-29_Claude-BugHunter.md · 生成视图</div><h1>2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter</h1>
+<ul>
+<li>日期：2026-11-29</li>
+<li>链接：https://github.com/elementalsouls/Claude-BugHunter</li>
+<li>Star：约 <strong>27,000</strong>（2026-11-28 仍在更新；今日 GitHub Trending 在榜）</li>
+<li>语言：<strong>Python（engine/eval 引擎）+ Shell（安装脚本）+ Markdown（85 个技能）</strong></li>
+<li>许可证：MIT</li>
+<li>收录：85 个技能（skills）、16 个斜杠命令（commands）、681 条已披露漏洞报告模式、Burp MCP 集成、自带评估台（eval）</li>
+<li>为什么选它：它是把"<strong>一大堆技能（skills）怎么组织、怎么自动按场景加载、怎么评估到底有没有用</strong>"做到工程化的一份现成范本——这正是 DSH 写 skills/插件、做技能评估器要抄的骨架。</li>
+<li>一句话怎么优化你的 DSH 工作：<strong>它教你"技能库工程化"的四个零件——①SKILL.md 渐进披露格式（DSH 同款）②"症状→技能"自动路由表（skill_map）③A/B 消融评估台（eval：带技能 vs 关技能，差多少=技能的价值）④插件清单+多 harness 通用。把 DSK 的技能从"一锅乱炖"变成"可路由、可评估、可跨端复用"。</strong></li>
+</ul>
+<blockquote>
+<p>说明：本项目是<strong>网络安全/红队</strong>主题。本篇只讲它的<strong>软件架构与工程方法</strong>（技能如何组织、路由、评估），不涉及任何攻击操作。你完全可以把它当成"技能库架构教科书"来读。</p>
+</blockquote>
+<hr />
+<blockquote>
+<p>导读：每段先给一句「说白了就是……」，再展开。完全不懂编程也能读。</p>
+</blockquote>
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<p><strong>说白了就是：</strong> 一个 AI 助手默认是"啥都懂一点的通才"。这个项目给 AI 装了一大箱<strong>"专家锦囊"</strong>——每个锦囊是一张卡片，写着"我这招什么时候用、怎么用"。装完之后，你只要说一句"我在测 acme.com"，AI 就<strong>自动翻出对口的锦囊</strong>开始干活，不用你喊"请使用第 23 号技能"。</p>
+<ul>
+<li>它是什么：一个<strong>技能包（skill bundle）</strong>——85 个技能 + 16 个快捷命令，专做"网络安全找漏洞"这一件事。</li>
+<li>解决的痛点：<strong>技能一多就乱</strong>。100 个技能堆一起，AI 不知道该用哪个、你也不想记名字。它用一套"自动按话题加载"的机制把乱摊子收拾整齐。</li>
+<li>关键卖点（README 原话）：<em>"Skills auto-load by topic — describe what you're testing in plain English and the relevant skill loads. No invocation by name."</em>（你用大白话说在测什么，相关技能自动加载，不用按名字点名。）</li>
+</ul>
+<h2>2) 整体架构与模块划分（文字架构图）</h2>
+<p><strong>说白了就是：</strong> 一个"书架（skills）+ 前台（engine 路由器）+ 考卷（eval 评估）+ 说明书（清单）"的组合。</p>
+<pre><code>Claude-BugHunter/
+├── skills/                ← 【书架】85 个技能，每个一个文件夹，内有 SKILL.md
+│   ├── bb-methodology/    ←   总调度技能（&quot;现在该干嘛&quot;）
+│   ├── hunt-idor/ hunt-sqli/ hunt-xss/ … ← 58 个&quot;按漏洞类型&quot;的技能
+│   └── evidence-hygiene/  ←   证据规范（别泄露隐私）
+├── commands/              ← 【快捷命令】16 个 /xxx 斜杠命令（手动触发）
+├── engine/                ← 【前台/大脑】把&quot;场景&quot;翻译成&quot;该加载哪个技能&quot;
+│   ├── skill_map.py       ←   &quot;症状→科室&quot;对照表（攻击类型→hunt-* 技能）
+│   ├── scope.py memory.py state.py agent.py …  ← 范围、记忆、状态、调度
+│   └── test_*.py          ←   一堆单测（连&quot;记忆写入门&quot;都有测试）
+├── eval/                  ← 【考卷】技能到底有没有用？带技能 vs 关技能 对比
+│   ├── run_eval.py        ←   消融评估台（ablation）
+│   ├── challenges.json    ←   题库（每道题标注该用哪个技能）
+│   └── oracle_*.py fp_*.json ← 判分器 + 假阳性用例
+├── mcp/hackerone/         ← 【外接工具】通过 MCP 协议连外部服务
+├── .claude-plugin/        ← 【说明书】plugin.json / marketplace.json（安装清单）
+└── scripts/ install.sh install.ps1 ← 【安装】一键装到各 harness 的技能目录
+</code></pre>
+<p><strong>看到的事实</strong>：<code>SKILL.md</code> 是<strong>通用标准格式</strong>——README 明确说同一份 SKILL.md 能被 <strong>Claude Code、OpenCode、OpenAI Codex CLI、Hermes、Google AntiGravity 五家</strong>加载。→ 说明"技能只是 Markdown 卡片"，不绑定某一家。</p>
+<h2>3) 核心机制与关键代码</h2>
+<p><strong>说白了就是：</strong> 三个巧思——①卡片的开头写"什么时候用我"；②一张"症状→科室"对照表自动分诊；③一套"开卷考/闭卷考"来验证技能真的有用。</p>
+<h3>机制 A：SKILL.md 的"渐进披露"（每张卡片开头先写"何时用我"）</h3>
+<p>每张技能卡片最上面有一段"头信息"（frontmatter），<code>description</code> 就是<strong>触发条件</strong>。真实代码（<code>skills/bb-methodology/SKILL.md</code> 开头）：</p>
+<pre><code>---
+name: bb-methodology
+description: Use at the START of any bug bounty hunting session, when switching targets, or when feeling lost…
+---
+</code></pre>
+<p><strong>这行在干嘛</strong>：告诉 AI"<strong>只要你在刚开始/换目标/不知道下一步时，就自动想到我</strong>"。AI 先只读这一行决定"要不要展开这张卡"，需要才读全文（这张卡全文 3 万字符）——这就叫<strong>渐进披露</strong>：先看目录，再翻正文，省 token。</p>
+<h3>机制 B：<code>skill_map.py</code>——"症状→科室"自动分诊表</h3>
+<p><code>engine/</code> 的核心是一张对照表，把"发现的攻击面类型"映射到"该用哪个技能"。真实代码：</p>
+<pre><code class="language-python">CLASS_SKILL = {&quot;sqli&quot;: [&quot;hunt-sqli&quot;], &quot;idor&quot;: [&quot;hunt-idor&quot;], &quot;xss&quot;: [&quot;hunt-xss&quot;, &quot;hunt-dom&quot;], …}
+</code></pre>
+<p><strong>这行在干嘛</strong>：一张字典——"看到 SQL 注入风险 → 调 hunt-sqli 技能；看到越权（IDOR）→ 调 hunt-idor"。<strong>就像医院分诊台：你说头疼，护士就叫你挂神经内科</strong>。而且它会先扫描"你实际装了哪些技能"，只指向真实存在的（<code>_resolve_skills_dir</code>），避免指到不存在的技能。</p>
+<h3>机制 C：<code>eval/run_eval.py</code>——"开卷 vs 闭卷"消融评估</h3>
+<p>这是最值钱的一块：<strong>怎么证明"技能真的有用"，而不是自我感觉良好</strong>。真实代码（<code>eval/run_eval.py</code> 说明）：</p>
+<pre><code># 同一道题，跑两遍：--conditions skills（带技能） vs 关掉技能（ablation）
+python3 eval/run_eval.py --limit 2
+</code></pre>
+<p><strong>这行在干嘛</strong>：让"带技能锦囊的 AI"和"不带技能锦囊的 AI"各答同一套题（题库 <code>challenges.json</code>，每题标注该用哪个技能），用目标自带的判分器（oracle）打分，<strong>两者分差 = 技能到底贡献了多少</strong>。作者还很诚实地写了"Juice Shop 这题太出名，会被模型背过，只能证明流程、不能证明技能增量"——<strong>这种"自己戳穿自己的评估局限"的态度，就是好工程</strong>。</p>
+<h3>机制 D：<code>plugin.json</code> 插件清单（可安装、可配参数）</h3>
+<p><code>description</code> 里一句话说清"装了什么、怎么用"，还带 <code>userConfig</code>（可选填 API key）。→ 这就是"打包成别人能一键安装的插件"的标配。</p>
+<h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
+<p><strong>说白了就是：</strong> 你说一句人话 → 前台分诊 → 翻出对口技能 → 按技能里的套路一步步干。</p>
+<pre><code>① 你说：&quot;Testing acme.com — 帮我摸一遍它的攻击面&quot;
+        │
+        ▼
+② 前台(engine)：理解&quot;这是要侦察 + 找洞&quot; → 查 skill_map 表
+        │   （bb-methodology 总调度技能先上场，决定当前阶段）
+        ▼
+③ 加载对口技能：recon/OSINT 技能 → 跑子域枚举(47个域名) → 存活主机(12个) → 指纹
+        │
+        ▼
+④ 分诊结果：api.acme.com 是 GraphQL 且 introspection 开着 ← 建议先从这下手
+        │        auth.acme.com 是 OAuth ← 用 hunt-oauth
+        ▼
+⑤ 每个技能内部：按&quot;检测模式 + payload 表 + 绕过表 + 链条模板&quot;一步步验证
+        │
+        ▼
+⑥ 产出：带证据的结论（还要求&quot;证据卫生&quot;：隐去隐私信息）
+</code></pre>
+<p><strong>关键</strong>：真正在"干活"的是<strong>技能卡片里的经验</strong>；<code>engine</code> 只负责"<strong>把话听懂、把技能找对、把第一步命令给你</strong>"。README 原话："引擎不自己测一切，它把面映射出来，然后告诉你哪个技能用在哪、第一条 curl 怎么发。"</p>
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<p><strong>说白了就是：</strong> 难点不在"会不会用 AI"，而在"<strong>技能一多，怎么不乱、怎么证明有用、怎么跨平台复用</strong>"。</p>
+<table>
+<thead>
+<tr>
+<th>难点</th>
+<th>它的巧解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>85 个技能，AI 怎么知道用哪个？</td>
+<td><strong>description 写触发条件 + skill_map 症状→技能对照表</strong>，自动分诊</td>
+</tr>
+<tr>
+<td>技能太长，全塞进去撑爆窗口？</td>
+<td><strong>渐进披露</strong>：只读卡片开头的"何时用我"，需要才读全文（正文可 3 万字符）</td>
+</tr>
+<tr>
+<td>怎么证明"技能真的有用"而非自我感动？</td>
+<td><strong>消融评估（带技能 vs 关技能 A/B）+ 自带 oracle 判分</strong>，还诚实标注局限</td>
+</tr>
+<tr>
+<td>只绑一家 AI 怎么办？</td>
+<td><strong>SKILL.md 通用格式</strong>，一键装到 5 家 harness 的技能目录</td>
+</tr>
+<tr>
+<td>一键安装、可配置？</td>
+<td><strong>plugin.json / marketplace.json 清单 + userConfig</strong></td>
+</tr>
+<tr>
+<td>引擎会不会瞎指不存在的技能？</td>
+<td><code>_resolve_skills_dir</code> <strong>只指向真实装了的技能</strong></td>
+</tr>
+<tr>
+<td>记忆乱写、状态乱掉？</td>
+<td><code>memory.py</code> + <strong>专门的"记忆写入门"单测</strong>，状态机把关</td>
+</tr>
+</tbody>
+</table>
+<p><strong>最妙的两个"软性设计"</strong>（都能直接学）：
+1. <strong>技能=卡片，不是代码</strong>：技能是给人读的 Markdown，AI 按需加载——所以非程序员也能写、也能改、也能跨平台用。
+2. <strong>给"技能的价值"造了一把尺子</strong>：不是"我觉得有用"，而是"开卷比闭卷多考几分"。<strong>这是评估 AI 能力最朴素也最靠谱的方法。</strong></p>
+<h2>6) 如何自己复现 / 上手</h2>
+<p><strong>说白了就是：</strong> 三种装法，最快的一种是"插件市场两条命令"。</p>
+<p><strong>① 作为 Claude Code 插件（推荐，最省事）</strong></p>
+<pre><code class="language-text">/plugin marketplace add elementalsouls/Claude-BugHunter
+/plugin install claude-bughunter@elementalsouls
+</code></pre>
+<p>（技能会以 <code>claude-bughunter:</code> 前缀命名空间加载，升级插件就跟着更新。）</p>
+<p><strong>② 复制安装（克隆后本地装）</strong></p>
+<pre><code class="language-bash">git clone https://github.com/elementalsouls/Claude-BugHunter.git
+cd Claude-BugHunter
+bash scripts/install.sh          # macOS/Linux；Windows 用 pwsh ./scripts/install.ps1
+</code></pre>
+<p><strong>③ 只想要技能知识层、装到多家 harness</strong></p>
+<pre><code class="language-bash">bash scripts/install.sh --all --burp-mcp   # 自动检测已装的 harness，各拷一份
+</code></pre>
+<p><strong>依赖/门槛</strong>：要一个支持 Agent Skills 的 harness（Claude Code 等）+ Python（跑 engine/eval）；HackerOne API key <strong>可选</strong>（不填也能用公开技能）。</p>
+<h2>7) 一句话总结</h2>
+<p><strong>Claude-BugHunter 表面是"网络安全技能包"，本质是一本"</strong>大型技能库工程化<strong>"的教科书——用渐进披露的 SKILL.md、症状→技能的自动分诊表、和"开卷 vs 闭卷"的消融评估，把一堆散装技能收拾成一套可路由、可评估、可跨平台复用的系统。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH 的具体用法（这几条都能直接抄）</h3>
+<ol>
+<li><strong>SKILL.md 渐进披露格式</strong>：DSH 的技能也是 SKILL.md。它示范了"<code>description</code> 只写<strong>触发条件</strong>、正文放详细套路"，让技能多也不炸窗口——直接改进你 <code>~/.dsh/skills/</code> 里 50 多个技能的写法（触发词写清楚、正文分节）。</li>
+<li><strong><code>skill_map</code> 式的"场景→技能"路由</strong>：DSH 有很多技能，可以做一个类似的"任务类型 → 该加载哪个技能"的对照表，让 Agent 少靠猜。</li>
+<li><strong>技能评估台（最值钱）</strong>：抄它的"<strong>带技能 vs 关技能 A/B + oracle 判分</strong>"，给 DSH 的 skills 建一个 <code>eval/</code>——回答"这个技能到底有没有让我更强"。这正是你之前做的 SkillEvaluator 那类活儿的工程化版本。</li>
+<li><strong>插件清单 + 多 harness 通用</strong>：你写 DSH 插件/技能包时，学它的 <code>plugin.json</code>（description 说清用途 + userConfig 可选参数）与"一份技能多端复用"思路。</li>
+<li><strong>"记忆写入门 + 单测"</strong>：它连 <code>memory.py</code> 的写入都写单测把关——对应你 DSH 的 <code>mem.py</code> 三重闸门，思路一致。</li>
+</ol>
+<h3>适配度：<strong>高</strong></h3>
+<p>理由：它命中的正是 DSH 的 ★★★★ 方向（Agent skills 组织、技能评估器、MCP 集成、插件打包），而且是<strong>可读的现实代码</strong>（Python + Markdown），不是营销 PPT。</p>
+<h3>上手成本：<strong>中</strong></h3>
+<ul>
+<li>装：两条插件命令或 clone + 安装脚本，约 <strong>10–20 分钟</strong>能装上</li>
+<li>跑 eval：需要 Docker（Juice Shop）或 PortSwigger 靶场 + 一个能跑的 harness，约 <strong>半天</strong></li>
+<li>只读参考：1–2 小时就能把 skills/engine/eval 三块看完</li>
+</ul>
+<h3>建议动作：<strong>clone（只读参考为主）</strong></h3>
+<p>理由：你真想要的是它的<strong>技能组织方式 + 评估台</strong>，不是它的攻击技能内容；clone 下来 <code>grep</code> <code>skills/*/SKILL.md</code> 的 frontmatter、看 <code>engine/skill_map.py</code> 和 <code>eval/run_eval.py</code> 最划算。（注意：内容偏红队，别拿去做未授权测试。）</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/elementalsouls/Claude-BugHunter
+</code></pre>
+<p>（<strong>这条我不会自动执行</strong>，等你回话。）</p>
+<hr />
+<h2>你可以怎么玩 / 试一下</h2>
+<p><strong>最简单的一步（不用装任何东西）</strong>：打开仓库里任意一个 <code>skills/xxx/SKILL.md</code>，只看<strong>最上面那几行 <code>--- … ---</code></strong>——你会发现"原来 AI 的专家知识，就是一张写着'我叫什么、什么时候该用我'的卡片"。看懂这个，你就懂了<strong>为什么 AI 能'自动想起该用哪招'</strong>：不是它聪明，是有人在卡片开头替它写好了"适用场景"。这就是你以后给 DSH 写技能时，最该先写好的那一行。</p>
+<hr />
+<p><strong>要我帮你装到本机吗？回"装"我就 clone 到 <code>_repos</code>。</strong></p></article></body></html>

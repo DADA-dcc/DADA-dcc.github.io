@@ -1,0 +1,262 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>2026-12-02_ruflo.md</title><style>
+:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#64748b;font-size:.85em;margin-bottom:1em}
+</style></head><body><article><div class="meta">来源：2026-12-02_ruflo.md · 生成视图</div><h1>2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）</h1>
+<ul>
+<li>日期：2026-12-02</li>
+<li>链接：https://github.com/ruvnet/ruflo ｜ 官网：https://cognitum.one/</li>
+<li>Star：<strong>82,760</strong>（★82.7k）｜ Fork：9,751 ｜ 语言：<strong>TypeScript</strong>（+ Rust crates）｜ 许可证：<strong>MIT</strong></li>
+<li>仓库创建：2025-06-02 ｜ 最近推送：2026-12-01（非常活跃）｜ 未归档</li>
+<li>Topics：<code>agent-memory</code> <code>agent-orchestration</code> <code>agentic-ai</code> <code>mcp</code> <code>mcp-server</code> <code>multi-agent</code> <code>plugins</code> <code>swarm</code> <code>vector-search</code> <code>claude</code> <code>codex</code> <code>typescript</code></li>
+<li>一句话定位（官方）：<strong>"An agent meta-harness for Claude Code and Codex."</strong>（面向 Claude Code / Codex 的「智能体元基座」。）</li>
+<li><strong>为什么选它（★★★★）</strong>：它正好命中你的 DSH 优先级清单里最多项——<strong>记忆层 / 多智能体编排 / MCP server / 插件体系 / 观测控制台（Mission Control）/ 成本与 token 追踪</strong>，而且还带一个 <code>ruflo-deepseek-harness</code> 插件（把 DeepSeek 模型包成技能）。</li>
+<li><strong>一句话怎么优化你的 DSH 工作</strong>：把「<strong>Agent = 模型 + 基座（harness）</strong>」这套工程化范式（专门化的 agent 群 + 自学习记忆 + MCP 工具面 + 可视化观测/回放）拿过来，能直接补上 DSH 现在最缺的两块——<strong>跨会话记忆</strong>与<strong>任务可观测/可回放</strong>。</li>
+</ul>
+<blockquote>
+<p><strong>数据口径（重要）</strong>：本篇事实来自<strong>仓库元数据（GitHub API）+ README 原文 + 实际浅克隆得到的目录树</strong>（<code>git clone --filter=blob:none</code>，9195 个文件）。凡属我的推断，都标了「推断」。</p>
+</blockquote>
+<hr />
+<blockquote>
+<p>导读：每段先给一句「说白了就是……」，再展开。不懂编程也能读。</p>
+</blockquote>
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<p><strong>说白了就是：</strong> 现在的大模型（比如 Claude、GPT）本身只会"写字"，不会干活。要让它真干活，得有人在它外面搭一套"<strong>工具 + 记忆 + 循环 + 沙箱 + 权限</strong>"的架子——这套架子英文叫 <strong>harness（基座/挽具）</strong>。ruflo 就是<strong>给 Claude Code 和 Codex 用的现成架子</strong>，装上之后你的 AI 不是一个在聊天，而是<strong>一队会分工、会记事、会互相传活的工人</strong>。</p>
+<ul>
+<li>官方原话（看到的事实）：<blockquote>
+<p><strong>Agent = Model + Harness.</strong> The model writes; the harness gives it tools, memory, loops, sandboxes, and controls so it can actually work. <strong>Ruflo is the harness</strong> — the execution layer around Claude Code and Codex that adds 100+ specialized agents, coordinated swarms, self-learning memory, federated comms across machines, and enterprise security guardrails.
+  （<strong>智能体 = 模型 + 基座</strong>。模型负责写，基座给它工具、记忆、循环、沙箱和控制，它才真能干活。ruflo 就是这个基座：100+ 专用 agent、协同蜂群、自学习记忆、跨机器联邦通信、企业级安全护栏。）</p>
+</blockquote>
+</li>
+<li>它解决的问题（推断 + 官方口径）：单个 AI 会话<strong>没有记忆、不会分工、出错没法查</strong>。ruflo 把这三件事都补上。</li>
+<li>装机量（看到的事实，官方 badge 自述）：npm 生态 <strong>1.2 亿+</strong> 下载事件（2025-10 起 429 个包，官方标注为"下限，非独立用户数"）；14 天 <strong>10.6 万</strong> git clone。</li>
+</ul>
+<h2>2) 整体架构与模块划分（文字架构图）</h2>
+<p><strong>说白了就是：</strong> 一个"总控 + 一堆专门工位 + 一个记事本 + 一堆插头（MCP）"。</p>
+<p><strong>看到的事实（浅克隆实测的顶层目录，9195 个文件）</strong>：</p>
+<pre><code>ruflo/
+├── v3/                          ← 核心（TypeScript 单体仓库）
+│   ├── @claude-flow/            ← 25 个功能包（见下）
+│   ├── mcp/                     ← MCP 服务器实现
+│   │     server.ts / tool-registry.ts / session-manager.ts
+│   │     connection-pool.ts / transport/ / tools/
+│   ├── agents/  plugins/  crates/  helpers/  docs/
+│   └── index.ts
+├── plugins/                     ← 48 个插件（生态面）
+│   ├── ruflo-core / ruflo-swarm / ruflo-workflows
+│   ├── ruflo-memory 相关：ruflo-agentdb / ruflo-rag-memory / ruflo-ruvector / ruflo-rvf
+│   ├── ruflo-observability / ruflo-console / ruflo-cost-tracker
+│   ├── ruflo-federation / ruflo-chatgpt-federation
+│   └── ruflo-deepseek-harness   ← 把 DeepSeek 模型包成技能
+├── crates/                      ← Rust 侧（性能/向量）
+├── agentdb.rvf                  ← 本地向量库文件（HNSW 索引载体）
+├── .claude/  .agents/  .harness/  skills.sh.json
+├── bin/  scripts/  tests/  verification/  docs/
+└── phone-host/  chatgpt-plugin/  ruflo/
+</code></pre>
+<p><strong><code>v3/@claude-flow/</code> 的 25 个包（看到的事实）</strong>：<code>agents</code>、<code>aidefence</code>、<code>browser</code>、<code>claims</code>、<code>cli</code>、<code>cli-core</code>、<code>codex</code>、<code>deployment</code>、<code>embeddings</code>、<code>guidance</code>、<code>hooks</code>、<code>integration</code>、<code>mcp</code>、<code>memory</code>、<code>neural</code>、<code>performance</code>、<code>plugin-agent-federation</code>、<code>plugin-iot-cognitum</code>、<code>plugins</code>、<code>providers</code>、<code>security</code>、<code>shared</code>、<code>swarm</code>、<code>testing</code>、<code>watermark</code>。</p>
+<blockquote>
+<p><strong>推断（按包名）</strong>：<code>swarm</code>=蜂群调度、<code>memory</code>+<code>embeddings</code>=记忆与向量、<code>mcp</code>=对外工具面、<code>hooks</code>=生命周期钩子、<code>providers</code>=多模型适配、<code>security</code>/<code>aidefence</code>=护栏、<code>performance</code>=性能、<code>testing</code>=测试脚手架。</p>
+</blockquote>
+<p><strong>它跟你的 DSH 的关系（架构层面）</strong>：</p>
+<pre><code>你的 DSH（DeepSeek Harness）
+   │  已具备：工具调用、子代理、任务板、上下文压缩、记忆库(mem.py)
+   │  相对缺：跨会话长期记忆的&quot;自动学习&quot;、任务级 trace/回放、成本面板
+   ▼
+ruflo 的对应件（可直接借鉴/对接）
+   memory + embeddings + agentdb.rvf(HNSW)  ← 记忆
+   observability + console + cost-tracker    ← 观测/成本/回放
+   mcp/server.ts + tool-registry             ← 工具面（MCP）
+   swarm + hooks                             ← 编排
+</code></pre>
+<h2>3) 核心机制与关键代码</h2>
+<p><strong>说白了就是：</strong> 四招——<strong>装架子（init）</strong>、<strong>分活（swarm）</strong>、<strong>记事（memory）</strong>、<strong>看账（Mission Control）</strong>。</p>
+<h3>机制 A：一条命令把"架子"装进项目</h3>
+<p>官方快速开始（看到的事实）：</p>
+<pre><code class="language-bash">npx ruflo@latest init
+</code></pre>
+<p><strong>这行在干嘛</strong>：在你项目目录里铺开 <code>.claude/</code>、<code>.claude-flow/</code>、<code>CLAUDE.md</code>、hooks 和 <strong>MCP 服务器注册</strong>——之后 Claude Code 下次启动就自动认领这些 agent/钩子/记忆。Codex 等其它 MCP 客户端也能用：<code>npx -y ruflo@latest mcp start</code>。</p>
+<p><strong>两条安装路径（官方表格，看到的事实）</strong>：
+| | Claude Code 插件 | CLI 安装（<code>npx ruflo init</code>） |
+|---|---|---|
+| 给什么 | 斜杠命令 + 少量 skills + agent 定义 | <strong>完整循环：98 agents / 60+ 命令 / 30 skills / MCP server / hooks / daemon</strong> |
+| 往你工作区写文件 | <strong>零</strong> | <code>.claude/</code>、<code>.claude-flow/</code>、<code>CLAUDE.md</code>、helpers、settings |</p>
+<h3>机制 B：蜂群（swarm）——把任务分给多个专门 agent</h3>
+<p>官方示例（看到的事实）：</p>
+<pre><code class="language-text">Use a ruflo swarm to review this repo: find the riskiest module, write tests for it, and summarise what you changed.
+</code></pre>
+<p><strong>这句在干嘛</strong>：不是让一个 AI 从头做到尾，而是<strong>拆成"找最危险模块 / 写测试 / 写总结"几个工位</strong>，由不同 agent 分工，最后汇总。</p>
+<h3>机制 C：自学习记忆——"下一次能复用这次的轨迹"</h3>
+<p>官方原话（看到的事实）：</p>
+<blockquote>
+<p>Useful trajectories and task feedback can inform future work. Results depend on the configured memory, learning components and quality of feedback.
+（有用的<strong>轨迹</strong>和任务反馈可以影响后续工作；效果取决于配置的记忆、学习组件和反馈质量。）</p>
+</blockquote>
+<p>官方还特别标注（看到的事实）：<strong>"本地向量检索与对比式更新可以不用 LLM 就跑"</strong>——即记忆层的检索/更新是<strong>确定性的本地计算</strong>（HNSW 向量库 + 对比学习），不必每次都烧模型 token。相关实现文件（官方给出路径）：<code>v3/@claude-flow/cli/src/services/ruvector-training.ts</code>、<code>v3/@claude-flow/neural/src/modes/balanced.ts</code>。</p>
+<blockquote>
+<p>对你的意义：这跟你 mem.py 的"向量 + 关键词混合检索"是同一族思路，但 ruflo 多了<strong>"从任务轨迹自动提炼经验"</strong>这一层。</p>
+</blockquote>
+<h3>机制 D：Mission Control（观测/回放/成本）</h3>
+<p>官方表格（看到的事实）：在 Claude Code 里开 <code>/ruflo</code> 即可：
+| 能干什么 | 具体 |
+|---|---|
+| 监控工作 | 跟踪 workflow、agents、models、<strong>token 用量、成本</strong> |
+| 检视一次运行 | 搜日志与结果、<strong>分诊失败</strong>、<strong>回放一次运行</strong>、对比结果 |
+| 控制 Claude 权限 | 设置权限级别与审批模式，逐条看动作日志 |</p>
+<h3>机制 E：联邦（Federation）——跨机器的 agent 互相干活</h3>
+<p>官方原话（看到的事实）：给 agent 的"Slack 频道"——<strong>跨信任边界的共享工作区</strong>；<code>mTLS + ed25519</code> 验证身份、<strong>PII 14 类检测</strong>（BLOCK/REDACT/HASH/PASS）、<strong>行为信任分</strong>公式 <code>0.4×success + 0.2×uptime + 0.2×threat + 0.2×integrity</code>（升级要历史、降级立即）。</p>
+<blockquote>
+<p><strong>推断</strong>：这块对你当前单人开发场景用不上，但"<strong>信任分级 + 行为评分</strong>"的思路可以借鉴到 DSH 的<strong>工具权限分级</strong>。</p>
+</blockquote>
+<h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
+<p><strong>说白了就是：</strong> 你给一句话 → 总控拆活 → 工人干活（查记忆/调工具）→ 结果写回记忆 → 你在控制台看账。</p>
+<pre><code>① 你在项目目录执行： npx ruflo@latest init
+        │  铺 .claude/ .claude-flow/ CLAUDE.md hooks + 注册 MCP server
+        ▼
+② 打开 Claude Code，给任务：
+   &quot;用 ruflo 蜂群审查这个仓库：找最危险模块、写测试、总结改动&quot;
+        │
+        ▼
+③ 总控（harness）解析任务 → 拆成子任务 → 分派给专门 agents（swarm）
+        │
+        ├─► 查记忆：从 agentdb.rvf（HNSW 向量库）召回相关历史经验
+        ├─► 调工具：经 MCP server（tool-registry / session-manager）执行
+        └─► 跑循环：写代码 → 跑测试 → 失败则修 → 再跑
+        ▼
+④ 产出：改了哪些文件、加了什么测试、测试命令与结果
+        │
+        ├─► 轨迹/反馈写入记忆（下次可复用）
+        └─► 全程 trace 进 Mission Control（/ruflo）
+        ▼
+⑤ 你验收：让 agent 报&quot;选了哪个模块 / 贴出测试 / 报测试命令与结果&quot;，再看 diff
+</code></pre>
+<p><strong>验证建议（官方给的，看到的事实）</strong>：别只看它说"做完了"，要让它<strong>报出模块名、贴出新增的测试、报测试命令与结果</strong>，然后自己 review diff。</p>
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<p><strong>说白了就是：</strong> 难点不是"多开几个 AI"，而是<strong>让一群 AI 不打架、记得住、出错能查、还不把密钥漏出去</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>难点</th>
+<th>它的巧解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>多 agent 会互相踩</td>
+<td>蜂群调度 + <strong>claims</strong>（认领）包，避免重复劳动</td>
+</tr>
+<tr>
+<td>AI 记不住上次</td>
+<td><strong>自学习记忆</strong>：轨迹 + 反馈 → 本地向量库（HNSW），<strong>可不用 LLM 跑</strong></td>
+</tr>
+<tr>
+<td>出错了没法查</td>
+<td><strong>Mission Control</strong>：日志/结果搜索、失败分诊、<strong>运行回放</strong>、结果对比</td>
+</tr>
+<tr>
+<td>成本失控</td>
+<td><strong>cost-tracker</strong> 插件 + 控制台里直接看 token/成本</td>
+</tr>
+<tr>
+<td>跨机器协作不敢开</td>
+<td><strong>联邦</strong>：mTLS + ed25519、PII 14 类分级、行为信任分（可升可降）</td>
+</tr>
+<tr>
+<td>插件会把主程序拖死</td>
+<td><strong>ADR-150 可移除契约</strong>：插件缺 key/断网时<strong>优雅降级</strong>（<code>{status:'degraded'}</code>）而不是崩</td>
+</tr>
+<tr>
+<td>插件偷传密钥</td>
+<td><code>ruflo-deepseek-harness</code> 带 <strong>Guard</strong>：拦截"带密钥/口令去调 API"的 Bash 命令，<strong>只说密钥类型、不说值</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>两个最妙的</strong>：
+1. <strong>"Agent = Model + Harness" 的定位</strong>——它不跟你抢模型，只做"模型外面的那层工程"，所以能同时服务 Claude Code、Codex、ChatGPT。
+2. <strong>ADR-150「可移除 / 无硬依赖 / 优雅降级」</strong>——<code>rm -rf plugins/xxx</code> 之后主程序照常工作。这是插件生态能长期活下来的关键工程纪律。</p>
+<h2>6) 如何自己复现 / 上手</h2>
+<p><strong>说白了就是：</strong> 一行 <code>npx</code> 装进项目，开 Claude Code 给个真任务就能看到效果。</p>
+<pre><code class="language-bash"># ① 在任意项目目录（Node 18+）
+npx ruflo@latest init
+
+# ② 只想要 MCP 工具面（Codex / 其它 MCP 客户端）
+npx -y ruflo@latest mcp start
+
+# ③ 想在 Claude Code 里开可视化控制台
+#    （需 Claude Code 2.1.287+）
+/plugin marketplace add ruvnet/ruflo
+/plugin install ruflo-console@ruflo
+/plugin install ruflo-mods@ruflo
+/reload-plugins
+/ruflo
+</code></pre>
+<p><strong>依赖/门槛（看到的事实）</strong>：Node 18+（插件脚本只用 Node 内置 + <code>fetch</code>）；Claude Code 2.1.287+（控制台）；TypeScript 主仓 + Rust crates。<strong>上手约 10–20 分钟</strong>能跑通第一个任务。</p>
+<h2>7) 一句话总结</h2>
+<p><strong>ruflo 是"模型外面的那层工程架子"：它把 Claude Code / Codex 升级成一支会分工、会记事、出错能回放、成本看得见、还能跨机器协作的 agent 队伍——你只写一句话，它负责把活干完并把账记清楚。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH 的具体用法</h3>
+<p><strong>先说清一件事（重要，避免误解）</strong>：仓库里的 <code>plugins/ruflo-deepseek-harness</code> <strong>不是 DSH 插件</strong>——它是把 <strong>DeepSeek 官方 API（<code>api.deepseek.com/v1/chat/completions</code>）包成 ruflo 的两个技能</strong>（<code>deepseek-chat</code> / <code>deepseek-reason</code>，用 <code>DEEPSEEK_API_KEY</code>）。<strong>别指望直接 <code>plugin install</code> 进 DSH</strong>。</p>
+<p>真正能帮到 DSH 的是<strong>三块可直接借鉴/对接的能力</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>怎么用在你身上</th>
+<th>替代你现在哪一步手动操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>记忆 + 向量（agentdb.rvf / memory / embeddings / ruvector / rvf 插件）</strong></td>
+<td>你已有 <code>mem.py</code>（Chroma + 混合检索）。可借鉴它<strong>"轨迹→经验"自动提炼</strong>这一层：把每次任务的成功路径写成一条 L2 策略（正好用上你刚做的 <code>promote</code>）</td>
+<td>现在靠我手动 <code>mem.py add/promote</code> 写记忆 → 可变成"任务结束自动沉淀"</td>
+</tr>
+<tr>
+<td><strong>Mission Control（observability / console / cost-tracker）</strong></td>
+<td>你要的"任务 trace / 回放 / token 成本"面板，它这套 UI 与数据结构可直接参考</td>
+<td>现在靠日志文件 + 我口头汇报 → 可变成可视化面板</td>
+</tr>
+<tr>
+<td><strong>MCP server（v3/mcp: server / tool-registry / session-manager / connection-pool）</strong></td>
+<td>若你想把 DSH 能力暴露给别的客户端（或反过来接别人），这套 MCP 服务器结构是现成范本</td>
+<td>现在是 DSH 单机自用 → 可对外提供工具面</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不建议照搬的</strong>：Federation（跨机器信任/加密）——你单人开发用不上，成本高；swarm 的 98 agents——DSH 已有 subagent/team_task，重复建设。</p>
+<h3>适配度：<strong>中偏高</strong></h3>
+<p>理由：<strong>理念与三块能力高度契合</strong>（记忆/观测/MCP 正是 DSH 的短板），但它是 <strong>Claude Code / Codex 生态的 meta-harness</strong>，不是 DSH 插件；要落地得"<strong>读它的设计与实现、挑模块移植</strong>"，而不是装上就用。</p>
+<h3>上手成本：<strong>中</strong></h3>
+<ul>
+<li>装来玩：Node 18+，<code>npx ruflo@latest init</code>，<strong>10–20 分钟</strong>跑通第一个任务；</li>
+<li>但要<strong>真正用到 DSH 上</strong>：需要读 <code>v3/@claude-flow/{memory,neural,swarm}</code> + <code>v3/mcp/</code> 的实现，属于<strong>参考移植</strong>级别（按天算，不是按分钟）。</li>
+<li>仓库不小（<strong>9195 个文件</strong>），建议 <code>--depth 1 --filter=blob:none</code> 浅克隆。</li>
+</ul>
+<h3>建议动作：<strong>只读参考</strong>（重点看 3 个目录）</h3>
+<p>重点看：<code>v3/@claude-flow/memory</code>、<code>v3/@claude-flow/neural</code>（轨迹学习）、<code>v3/mcp/</code>（MCP 工具面）、<code>plugins/ruflo-observability</code> + <code>ruflo-cost-tracker</code>（观测与成本）。</p>
+<blockquote>
+<p>不建议整仓 clone 到 <code>_repos</code> 长期占盘（9195 文件），要看就浅克隆。</p>
+</blockquote>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/ruvnet/ruflo
+</code></pre>
+<p>（<strong>这条我不会自动执行</strong>，等你回话。）</p>
+<hr />
+<h2>你可以怎么玩 / 试一下</h2>
+<p><strong>最直观的一步（不用装任何东西）</strong>：打开它官网的演示，看那个 <strong>Mission Control 控制台</strong>——左边一队 agent 在干活，右边实时滚 token 和成本。你就明白"<strong>AI 不是一个聊天框，而是一支队伍 + 一本账</strong>"。</p>
+<p>生活比喻：<strong>现在的 AI 像一个很聪明但没上过班的实习生</strong>（会写，但不知道去哪拿资料、做完不归档、出错没人知道）。<strong>ruflo 就是给他配了工位、档案柜、打卡机和主管</strong>。你要做的不是"再找个更聪明的实习生"，而是<strong>把这套"上班的规矩"建起来</strong>——这正是它对你的价值。</p>
+<hr />
+<p><strong>要我帮你装到本机吗？回"装"我就 clone 到 <code>_repos</code>（建议浅克隆，9195 文件）。</strong></p></article></body></html>

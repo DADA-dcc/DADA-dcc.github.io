@@ -1,0 +1,471 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>2026-11-27_cursor-plugins.md</title><style>
+:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#64748b;font-size:.85em;margin-bottom:1em}
+</style></head><body><article><div class="meta">来源：2026-11-27_cursor-plugins.md · 生成视图</div><h1>2026-11-27 GitHub 精讲：cursor/plugins</h1>
+<ul>
+<li>日期：2026-11-27</li>
+<li>链接：https://github.com/cursor/plugins</li>
+<li>Star：约 <strong>20,000</strong>（GitHub Trending 日榜在榜；最近提交 2026-11-26，昨天还在更新）</li>
+<li>语言：JSON / Markdown / TypeScript 为主（配置与文档驱动，几乎没有"重代码"）</li>
+<li>许可证：MIT</li>
+<li>规模：<strong>160 个插件</strong>（<code>marketplace.json</code> 实测 160 条），README 表格列了 150 行</li>
+<li>为什么选它：它不是一个"插件"，而是<strong>一整套"插件该怎么写"的官方规范 + 160 个照着规范写出来的样板</strong>。DSH 自己就有插件体系（Cordis），而这份仓库把"插件清单怎么写、目录怎么摆、质量怎么卡、钩子怎么挂"全部公开了——等于把答案摊开给你抄。</li>
+<li>一句话怎么优化你的 DSH 工作：<strong>它给了你一套"照着填就能写出合格 DSH 插件"的模板与质检清单</strong>——你以后想让 DSH 多一个能力（比如自动更新记忆、多 agent 并行干活、把 CLI 改造成 agent 能跑的样子），不用从零设计，直接抄它的 <code>plugin.json</code> 结构 + <code>SKILL.md</code> 写法 + <code>hooks.json</code> 挂法。</li>
+</ul>
+<hr />
+<blockquote>
+<p>导读：下面每一段都先用一句「说白了就是……」把结论讲清楚，再慢慢展开。你完全不懂编程也能看懂。</p>
+</blockquote>
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<p><strong>说白了就是：</strong> 这是一个"<strong>给 AI 装能力</strong>"的官方应用商店，而且连"怎么造一个新商品"的说明书一起给了你。</p>
+<ul>
+<li>平时我们说"给 AI 加功能"，方式五花八门：有人写提示词、有人写脚本、有人接接口。结果就是——<strong>每个人造出来的东西长得都不一样</strong>，装起来麻烦，质量也参差不齐。</li>
+<li>这个仓库干的事，就是<strong>先把"规矩"定死</strong>：一个插件必须放在一个文件夹里、必须有一个叫 <code>plugin.json</code> 的"身份证"、说明书必须叫 <code>SKILL.md</code>、规则必须叫 <code>.mdc</code>……定完规矩，再<strong>按规矩造 160 个插件</strong>给你看样例。</li>
+<li><strong>看到的事实</strong>：README 第一句原话是 <em>"Official Cursor plugins for popular developer tools, frameworks, and SaaS products. Each plugin is a standalone directory at the repository root with its own <code>.cursor-plugin/plugin.json</code> manifest."</em>（每个插件都是根目录下一个独立文件夹，各自带一份 <code>plugin.json</code> 清单）。</li>
+<li>它解决的真问题：<strong>"AI 的能力"没法像手机 App 那样被规范地分发。</strong> 有了统一清单格式，才能做到"一键安装、自动发现、质量可审"。这跟手机应用商店把"随便下载的 exe"变成"上架审核的 App"是同一件事。</li>
+</ul>
+<h3>它里面都装了什么（挑几个跟我们有关的）</h3>
+<p><strong>说白了就是：</strong> 160 个插件里，大部分是"接第三方服务"（Gmail、Google 表格、Slack、Salesforce、特斯拉、八爪鱼睡眠床……），但真正值钱的是那十几个<strong>"管 AI 自己怎么干活"</strong>的元插件。</p>
+<table>
+<thead>
+<tr>
+<th>插件</th>
+<th>干什么（大白话）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create-plugin</code></td>
+<td><strong>造插件的插件</strong>：帮你把新插件的文件夹、身份证、说明书全部生成好，再帮你质检</td>
+</tr>
+<tr>
+<td><code>orchestrate</code></td>
+<td><strong>把一个大任务拆给一群 AI 并行干</strong>：规划者发任务、工人各自干活、验收者打分，结果靠文件交接</td>
+</tr>
+<tr>
+<td><code>continual-learning</code></td>
+<td><strong>让 AI 自己记笔记</strong>：干完活自动把"这次学到的东西"写进 <code>AGENTS.md</code>，下次不用重新教</td>
+</tr>
+<tr>
+<td><code>cli-for-agent</code></td>
+<td><strong>教你怎么写命令行工具</strong>，让 AI 能可靠地跑（不弹交互、出错就给例子、能预演）</td>
+</tr>
+<tr>
+<td><code>advisor</code></td>
+<td><strong>遇到大事先问更强的模型</strong>：卡住了、要拍板了，先请教一次再动手</td>
+</tr>
+<tr>
+<td><code>ralph-loop</code></td>
+<td><strong>让 AI 自己循环打磨</strong>：反复自我批评、自我修改，直到满意</td>
+</tr>
+<tr>
+<td><code>thermos</code></td>
+<td><strong>深挖式代码审查</strong>：安全与正确性双重体检，多个子 agent 并行查</td>
+</tr>
+</tbody>
+</table>
+<p><strong>推断</strong>（不是 README 明说的）：这十几个"元插件"其实是 Cursor 团队在<strong>用自家插件体系教用户"我们内部是怎么干活的"</strong>——把内部工作流当成公开模板放出来了。这也解释了为什么它们的文档写得比功能插件细得多。</p>
+<h2>2) 整体架构与模块划分（文字架构图）</h2>
+<p><strong>说白了就是：</strong> 一个大抽屉（仓库），抽屉里放着 160 个小盒子（插件），每个小盒子都有自己的标签（<code>plugin.json</code>）；抽屉门口还贴了一张总目录（<code>marketplace.json</code>）。</p>
+<pre><code>cursor/plugins/                          ← 整个&quot;应用商店&quot;
+├── .cursor-plugin/
+│   └── marketplace.json                 ← 【总目录】160 个插件全登记在这
+│
+├── create-plugin/                       ← 【样板插件 1】造插件的插件
+│   ├── .cursor-plugin/plugin.json       ← 【身份证】名字、版本、作者、许可证
+│   ├── skills/                          ← 【说明书区】每个子文件夹一个技能
+│   │   ├── create-plugin-scaffold/SKILL.md    ← 怎么生成新插件
+│   │   └── review-plugin-submission/SKILL.md  ← 怎么质检
+│   ├── rules/plugin-quality-gates.mdc   ← 【铁律】必须遵守的 6 条
+│   ├── agents/plugin-architect.md       ← 【专家】专门设计插件结构
+│   └── README.md / CHANGELOG.md / LICENSE
+│
+├── orchestrate/                         ← 【样板插件 2】多 agent 并行
+│   ├── .cursor-plugin/plugin.json
+│   ├── skills/orchestrate/
+│   │   ├── SKILL.md                     ← 主手册
+│   │   ├── references/planner.md        ← 规划者操作手册
+│   │   ├── references/dispatcher.md     ← 派单员操作手册
+│   │   └── scripts/cli.ts               ← 【真代码】生成/等待/交接的循环
+│   └── ...
+│
+├── continual-learning/                  ← 【样板插件 3】自动记笔记
+│   ├── .cursor-plugin/plugin.json
+│   ├── hooks/hooks.json                 ← 【钩子】挂在&quot;对话结束&quot;事件上
+│   ├── hooks/continual-learning-stop.ts ← 钩子的具体实现
+│   ├── skills/continual-learning/SKILL.md
+│   └── agents/agents-memory-updater.md  ← 【子 agent】专门去挖对话记录
+│
+├── cli-for-agent/                       ← 【样板插件 4】教写 CLI
+├── thermos/  ralph-loop/  advisor/  ...
+│
+└── third_party/                         ← 【第三方区】Gmail/Google/Slack/Salesforce…
+    ├── gmail/  google-drive/  github/  playwright/
+    └── ...（一百多个）
+</code></pre>
+<p><strong>看到的事实</strong>：
+- 根目录有 <code>.cursor-plugin/marketplace.json</code>，里面 <code>"plugins"</code> 数组实测 <strong>160 条</strong>，每条只有三个字段：<code>name</code>、<code>source</code>、<code>description</code>。
+- 每个插件目录里都有 <code>.cursor-plugin/plugin.json</code>；<code>create-plugin</code> 那份实测字段为：<code>name</code>（必填）、<code>displayName</code>、<code>version</code>、<code>description</code>、<code>author{name,email}</code>、<code>homepage</code>、<code>repository</code>、<code>license</code>、<code>logo</code>、<code>keywords</code>、<code>category</code>、<code>tags</code>，外加<strong>组件路径</strong>：<code>skills</code>、<code>rules</code>、<code>agents</code>。
+- 组件一共六种，各有固定文件名：<code>rules</code>（<code>.mdc</code>）、<code>skills</code>（<code>skills/&lt;名&gt;/SKILL.md</code>）、<code>agents</code>（<code>agents/*.md</code>）、<code>commands</code>（<code>commands/*.md</code>）、<code>hooks</code>（<code>hooks/hooks.json</code>）、<code>mcpServers</code>（<code>mcp.json</code>）。</p>
+<p><strong>巧在哪</strong>：<strong>"靠文件夹名字自动发现"</strong>。你在 <code>skills/</code> 下建个文件夹、放个 <code>SKILL.md</code>，不用在任何地方登记，插件就认得它。这就像你往"调料架"上放一瓶新调料，不用写进清单，做饭的人自己会看到——<strong>少一层登记，就少一处出错</strong>。</p>
+<h2>3) 核心机制与关键代码</h2>
+<p><strong>说白了就是：</strong> 这套东西能成立，靠三根柱子——<strong>① 一张身份证（清单）② 一个固定布局（文件夹）③ 一道质检闸门（规则）</strong>。</p>
+<h3>柱子一：身份证（<code>plugin.json</code>）</h3>
+<p><strong>说白了就是：</strong> 每个插件必须有张"身份证"，写清我是谁、谁做的、我的说明书在哪。</p>
+<p>真实内容（<code>create-plugin</code> 的身份证，节选）：</p>
+<pre><code class="language-json">&quot;name&quot;: &quot;create-plugin&quot;,
+&quot;skills&quot;: &quot;./skills/&quot;,
+&quot;rules&quot;: &quot;./rules/&quot;,
+&quot;agents&quot;: &quot;./agents/&quot;
+</code></pre>
+<p><strong>这行在干嘛</strong>：最后三行是<strong>指路牌</strong>——告诉 AI"我的技能在 <code>skills/</code> 文件夹、规则在 <code>rules/</code>、专家在 <code>agents/</code>"。路径必须是<strong>相对路径</strong>，绝不能写 <code>C:\...</code> 这种绝对路径，也不能用 <code>../</code> 往外跳（规则里明令禁止）。</p>
+<p><strong>为什么重要</strong>：有了这张身份证，安装器才知道"去哪儿找说明书"；没有它，一堆文件就是散沙。</p>
+<h3>柱子二：固定布局 + 说明书格式</h3>
+<p><strong>说白了就是：</strong> 说明书（<code>SKILL.md</code>）开头必须先填一张"小卡片"（frontmatter），写明<strong>我叫什么、什么情况下该用我</strong>。</p>
+<p>真实内容（<code>cli-for-agents</code> 技能的开头）：</p>
+<pre><code class="language-yaml">name: cli-for-agents
+description: Designs or reviews CLIs so coding agents can run them reliably...
+</code></pre>
+<p><strong>这行在干嘛</strong>：<code>name</code> 是技能名，<code>description</code> 是"触发条件"——AI 就是<strong>靠这句话判断"现在该不该用这个技能"</strong>。所以描述写得准不准，直接决定这个技能会不会被想起来用。</p>
+<p><strong>看到的事实</strong>：<code>orchestrate</code> 的 SKILL.md 里还有一行 <code>disable-model-invocation: true</code>，意思是"<strong>别自己乱调用我，只有用户亲手打 <code>/orchestrate</code> 才准用</strong>"。这是个很聪明的开关——防止 AI 自作主张拉起一堆云端 agent 烧钱。</p>
+<h3>柱子三：质检闸门（<code>plugin-quality-gates.mdc</code>）</h3>
+<p><strong>说白了就是：</strong> 一张 6 条的"出厂检查表"，写完插件必须过。</p>
+<p>真实内容（全文 6 条，逐条翻译）：</p>
+<table>
+<thead>
+<tr>
+<th>原文（节选）</th>
+<th>大白话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ensure .cursor-plugin/plugin.json exists and includes a valid name</code></td>
+<td>身份证必须在，名字必须合法</td>
+</tr>
+<tr>
+<td><code>Keep paths relative and within the plugin directory (no absolute paths, no .. traversal)</code></td>
+<td>路径只能用相对路径，不许跳出插件文件夹</td>
+</tr>
+<tr>
+<td><code>Match declared component paths to real files and folders</code></td>
+<td>身份证上写的路径必须真有东西，不能吹牛</td>
+</tr>
+<tr>
+<td><code>Include YAML frontmatter for rules, skills, agents, and commands</code></td>
+<td>每种文件都得有开头小卡片</td>
+</tr>
+<tr>
+<td><code>Keep plugin scope focused and document installation and usage in README.md</code></td>
+<td>一个插件只干一件事，README 要写清怎么装怎么用</td>
+</tr>
+<tr>
+<td><code>Save new plugins to ~/.cursor/plugins/local/&lt;plugin-name&gt;/ by default</code></td>
+<td>新插件默认存到"本地插件目录"，存完立刻能用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>巧在哪</strong>：第 3 条和第 6 条最狠。<strong>第 3 条治"吹牛"</strong>（清单说有、实际没有）；<strong>第 6 条治"装不上"</strong>（存对位置，立刻生效，不需要安装步骤）。这两条正好是"插件生态"最容易烂掉的地方。</p>
+<h3>额外柱子：钩子（hooks）—— 让插件能"自己醒过来"</h3>
+<p><strong>说白了就是：</strong> 钩子 = 在"某个时刻"自动触发一段程序。<code>continual-learning</code> 挂的是"对话结束"这个时刻。</p>
+<p>真实内容（<code>continual-learning/hooks/hooks.json</code> 全文）：</p>
+<pre><code class="language-json">{&quot;version&quot;:1,&quot;hooks&quot;:{&quot;stop&quot;:[{&quot;command&quot;:&quot;bun run ${CURSOR_PLUGIN_ROOT}/hooks/continual-learning-stop.ts&quot;}]}}
+</code></pre>
+<p><strong>这行在干嘛</strong>：<code>"stop"</code> 表示"对话一结束就跑"；<code>${CURSOR_PLUGIN_ROOT}</code> 是个占位符，会自动替换成"这个插件自己的文件夹路径"，这样插件搬到哪都能跑。</p>
+<p><strong>它靠什么决定"该不该记笔记"</strong>（README 实测的节奏控制）：</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>默认值</th>
+<th>试运行模式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>至少聊完几轮</td>
+<td>10 轮</td>
+<td>3 轮</td>
+</tr>
+<tr>
+<td>距上次记录至少多久</td>
+<td>120 分钟</td>
+<td>15 分钟</td>
+</tr>
+<tr>
+<td>对话记录文件必须有新变化</td>
+<td>必须</td>
+<td>必须</td>
+</tr>
+</tbody>
+</table>
+<p><strong>推断</strong>：这三个条件是为了<strong>防止"记太勤"</strong>——每聊一句就往 <code>AGENTS.md</code> 里塞一行，文件很快就变成垃圾场。这套"轮数 + 时间 + 文件确实变了"的三重闸门，是可以直接搬到自己项目里的经验。</p>
+<h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
+<p><strong>说白了就是：</strong> 拿 <code>orchestrate</code>（多 agent 并行）当例子走一遍，因为它最能说明"这套东西怎么转起来"。</p>
+<h3>第一幕：你打了一句 <code>/orchestrate 把暗色模式做完整</code></h3>
+<ol>
+<li><strong>派单员（dispatcher）</strong> 在本地接到这句命令。它<strong>不干活</strong>，只干一件事：把"根规划者"叫起来，然后把地址给你。</li>
+<li><strong>根规划者（root planner）</strong> 醒了，它拿到的是你的原话（<code>goal</code>）。它<strong>也不写代码</strong>。</li>
+</ol>
+<h3>第二幕：规划者写"任务清单"</h3>
+<ol start="3">
+<li>规划者写一个 <strong><code>plan.json</code></strong>，长这样（README 里的真实示例，节选）：</li>
+</ol>
+<pre><code class="language-json">{&quot;name&quot;:&quot;frontend-toggle&quot;,&quot;type&quot;:&quot;worker&quot;,&quot;scopedGoal&quot;:&quot;Add a Settings UI toggle that flips useDarkMode in localStorage.&quot;,&quot;pathsAllowed&quot;:[&quot;packages/ui/src/settings/**&quot;],&quot;acceptance&quot;:[&quot;Toggle renders in Settings &gt; Appearance&quot;]}
+</code></pre>
+<p><strong>这行在干嘛</strong>：一条任务，写清四件事——<strong>任务名、类型（工人）、具体目标、只准改哪个文件夹</strong>（<code>pathsAllowed</code>）、<strong>怎么算做完</strong>（<code>acceptance</code>）。那个"只准改哪个文件夹"是防冲突的关键。</p>
+<ol start="4">
+<li><strong>脚本（<code>scripts/cli.ts</code>）</strong> 读 <code>plan.json</code>，按图索骥去<strong>叫云端的 AI 工人</strong>。</li>
+</ol>
+<h3>第三幕：工人各干各的，谁也不许串门</h3>
+<ol start="5">
+<li>每个工人拿到<strong>自己一份代码副本</strong>（独立克隆），<strong>看不到别的工人在干嘛</strong>，也不许互相喊话。</li>
+<li>干完，工人写一份 <strong><code>handoffs/&lt;任务名&gt;.md</code></strong>（交接单），放在磁盘上，然后消失。</li>
+<li><strong>验收者（verifier）</strong> 按 <code>acceptance</code> 那几条去核对，也写一份交接单（结论：过/不过）。</li>
+</ol>
+<h3>第四幕：规划者读交接单，决定下一步</h3>
+<ol start="8">
+<li>规划者<strong>读磁盘上的交接单</strong>（不是听工人汇报，工人已经没了），看哪些成了、哪些崩了，再决定：继续发新任务？还是收工？</li>
+<li>如果某个任务其实是个大坑，规划者可以发一个"<strong>再规划一下这块</strong>"的任务，于是长出一个<strong>子规划者</strong>——递归下去。</li>
+<li>全程状态记在 <strong><code>state.json</code></strong>（谁在跑、跑成什么样、分支叫什么），失败记在 <strong><code>attention.log</code></strong>（给人看的）。</li>
+</ol>
+<h3>一句话点破它的设计哲学</h3>
+<p><strong>README 原话（我认为是全文最值钱的一句）</strong>：</p>
+<blockquote>
+<p><em>"Long-running agent loops drift; a script with a JSON state file keeps its footing."</em>
+（长时间运行的 AI 循环会"漂移"；一个配着 JSON 状态文件的脚本才站得稳。）</p>
+</blockquote>
+<p><strong>说白了就是：</strong> 别指望 AI 自己记着"我干到第几步了"——它会忘、会绕圈。<strong>把进度写在磁盘文件里，让脚本去推进</strong>，AI 只负责"想"和"写交接单"。这就是它和"让一个大模型硬扛到底"的根本区别。</p>
+<h3>它的六条"铁律"（README 原文的六条原则，逐条大白话）</h3>
+<table>
+<thead>
+<tr>
+<th>原则</th>
+<th>大白话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>规划者只管范围和发任务，<strong>不写代码</strong></td>
+<td>当工头就别抢工人的活，否则就乱</td>
+</tr>
+<tr>
+<td>规划者<strong>不知道</strong>谁接了他的活</td>
+<td>只管发单，别操心谁干，心智负担小</td>
+</tr>
+<tr>
+<td>工人<strong>互相隔离</strong></td>
+<td>一人一份代码，谁也不许串门，天然没冲突</td>
+</tr>
+<tr>
+<td>子规划者 = 递归的规划者</td>
+<td>大坑就再包一层，同样的规则往下套</td>
+</tr>
+<tr>
+<td><strong>靠交接单保持连续</strong></td>
+<td>以为收工了，结果又来一份交接单，那就接着规划</td>
+</tr>
+<tr>
+<td><strong>传播，而不是同步</strong></td>
+<td>不许横向对齐，只许纵向汇报——省掉最难的那部分协调</td>
+</tr>
+</tbody>
+</table>
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<p><strong>说白了就是：</strong> 它解决的真正难题不是"让 AI 写代码"，而是"<strong>让一群 AI 不打架、不跑偏、还能收得住</strong>"。</p>
+<h3>难点一：一群 AI 同时干活，怎么不互相踩脚？</h3>
+<p><strong>普通做法</strong>：大家共用一个文件夹，谁改了什么全凭运气，最后合并冲突一团糟。</p>
+<p><strong>它的做法</strong>：给每个工人<strong>一份独立副本</strong>，并且任务里写死 <code>pathsAllowed</code>（只准动这个文件夹）。两个人不可能改到同一个文件，因为<strong>从物理上就不在一块</strong>。</p>
+<p><strong>生活比喻</strong>：不是让十个人围着一张桌子改同一份稿子，而是<strong>每人复印一份回家改，改完把"我改了哪几处"的便条交回来</strong>，最后由一个人按便条合稿。</p>
+<h3>难点二：AI 干到一半会"忘事、绕圈"，怎么办？</h3>
+<p><strong>普通做法</strong>：靠对话历史记着。聊到第 50 轮，前面早被截断了，AI 开始重复劳动。</p>
+<p><strong>它的做法</strong>：<strong>进度不放在 AI 脑子里，放在 <code>state.json</code> 里。</strong> 脚本每一步都去读文件、看下一步该干嘛。</p>
+<p><strong>这就是那句"循环会漂移，脚本才站得稳"的意思。</strong> 我认为这是整个仓库最值得抄的一条工程经验——<strong>凡是超过 10 步的 AI 任务，都应该有一个磁盘上的状态文件</strong>。</p>
+<h3>难点三：怎么防止 AI"自作主张"乱花钱？</h3>
+<p><strong>它的做法</strong>：<code>disable-model-invocation: true</code>。这个开关让技能<strong>只在用户亲手打命令时才加载</strong>，AI 不能自己想起来用。</p>
+<p><strong>生活比喻</strong>：这不是"把车钥匙放桌上谁都能开"，而是"<strong>钥匙锁在柜子里，只有你说'开'才拿出来</strong>"。因为拉起一堆云端 agent 是真花钱的。</p>
+<h3>难点四：怎么防止"插件越装越烂"？</h3>
+<p><strong>它的做法</strong>：6 条质检闸门，其中最狠的两条——<strong>路径不许吹牛</strong>、<strong>一个插件只干一件事</strong>。</p>
+<p><strong>对比同类</strong>：大多数"技能库/插件库"只给代码，不给规范；或者给了规范但不给"检查表"。<strong>它把"规范 + 样板 + 检查表"三件套凑齐了</strong>，这是它 2 万 star 的真正原因。</p>
+<h3>难点五：怎么让"记笔记"不变成"记垃圾"？</h3>
+<p><strong>它的做法</strong>（<code>continual-learning</code>）：
+- <strong>先读</strong>现有 <code>AGENTS.md</code>，<strong>就地改</strong>匹配的那一条，而不是追加一堆重复条目；
+- <strong>只处理新变的</strong>对话记录（有增量索引 <code>continual-learning-index.json</code>）；
+- <strong>只写纯要点</strong>，不许写"证据/置信度"这种元数据。</p>
+<p><strong>巧在哪</strong>：这三条正好对应"AI 记笔记"的三种失败方式——<strong>重复、重读、注水</strong>。它一条一个补丁，全部堵死。</p>
+<h2>6) 如何自己复现 / 上手</h2>
+<p><strong>说白了就是：</strong> 你不需要"运行"它（它是给 Cursor 用的），你需要的是<strong>把它的文件结构抄到自己项目里</strong>。</p>
+<h3>第一步：看一眼它长什么样（只读，不改任何东西）</h3>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/cursor/plugins
+</code></pre>
+<p>（<strong>这条我不会自动执行</strong>，等你确认。）</p>
+<h3>第二步：只想抄规范？看这 5 个文件就够了</h3>
+<table>
+<thead>
+<tr>
+<th>想看什么</th>
+<th>看哪个文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>身份证怎么写</td>
+<td><code>create-plugin/.cursor-plugin/plugin.json</code></td>
+</tr>
+<tr>
+<td>质检清单</td>
+<td><code>create-plugin/rules/plugin-quality-gates.mdc</code></td>
+</tr>
+<tr>
+<td>技能说明书怎么写</td>
+<td><code>cli-for-agent/skills/cli-for-agents/SKILL.md</code></td>
+</tr>
+<tr>
+<td>钩子怎么挂</td>
+<td><code>continual-learning/hooks/hooks.json</code></td>
+</tr>
+<tr>
+<td>多 agent 编排怎么设计</td>
+<td><code>orchestrate/skills/orchestrate/SKILL.md</code> + <code>references/planner.md</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>这 5 个文件加起来不到 20 KB，半小时能读完</strong>——这是投入产出比最高的读法。</p>
+<h3>第三步：最小可跑的"自己的插件"（纯手写，5 分钟）</h3>
+<p><strong>说白了就是：</strong> 建个文件夹、放两行字的说明书，就算一个插件了。</p>
+<pre><code>my-plugin/
+├── .cursor-plugin/plugin.json     ← 身份证
+└── skills/my-skill/SKILL.md       ← 说明书
+</code></pre>
+<p><code>SKILL.md</code> 里只写两行开头小卡片：</p>
+<pre><code class="language-yaml">name: my-skill
+description: 当我需要XXX的时候用我
+</code></pre>
+<p><strong>完事。</strong> 不用注册、不用编译、不用装依赖——这就是"文件夹即插件"的威力。</p>
+<h3>第四步：依赖与环境</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>操作系统</td>
+<td>任意（纯文本 + JSON）</td>
+</tr>
+<tr>
+<td>运行环境</td>
+<td>无（只读参考不需要任何东西）</td>
+</tr>
+<tr>
+<td>若真要跑 <code>orchestrate</code></td>
+<td>需要 <code>bun</code> + <code>CURSOR_API_KEY</code>（要花钱，不建议）</td>
+</tr>
+<tr>
+<td>预计跑通时间</td>
+<td><strong>只读参考：30 分钟</strong>；真跑 orchestrate：半天以上且要付费</td>
+</tr>
+</tbody>
+</table>
+<h2>7) 一句话总结</h2>
+<p><strong>它不是一个插件，而是一本"插件该长什么样"的官方教科书，还附了 160 个照着教科书做出来的样品。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH 的具体用法</h3>
+<p><strong>说白了就是：</strong> DSH 有插件体系（Cordis），但"插件该怎么写"一直是你自己摸索；这个仓库把答案摊开了，<strong>四条能直接抄</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>抄什么</th>
+<th>抄到哪</th>
+<th>能替代你现在哪一步手动操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>身份证格式</strong>（<code>plugin.json</code> 字段表）</td>
+<td>DSH 插件的 manifest</td>
+<td>以后写插件不用每次想"该填哪些字段"</td>
+</tr>
+<tr>
+<td><strong>文件夹即发现</strong>（放对位置自动识别）</td>
+<td>DSH 的 skills/plugins 目录约定</td>
+<td>省掉"注册/声明"这一步</td>
+</tr>
+<tr>
+<td><strong>6 条质检闸门</strong></td>
+<td>做成你自己的 <code>writing-skills</code> 检查表</td>
+<td>写完插件/技能自己过一遍，不用返工</td>
+</tr>
+<tr>
+<td><strong><code>state.json</code> 推进长任务</strong></td>
+<td>DSH 的长任务（&gt;10 步）编排</td>
+<td>替代"靠对话历史记进度"，防跑偏</td>
+</tr>
+</tbody>
+</table>
+<p><strong>另外三个现成思路可以直接搬</strong>：</p>
+<ol>
+<li><strong><code>continual-learning</code> 的"三重闸门记笔记"</strong> → 你已经有 <code>mem.py</code> + ChromaDB 记忆库，但<strong>没有"什么时候该写记忆"的节奏控制</strong>。它的"轮数 + 时间 + 文件确实变了"三条件，正好补上这个缺口，防止记忆库被灌水。</li>
+<li><strong><code>cli-for-agents</code> 的 CLI 设计清单</strong> → 你手上有一堆自建脚本（<code>mem.py</code>、<code>build_github_pdf.py</code>、<code>clone_repo.ps1</code>）。按它那 8 条改造一遍（非交互优先、<code>--help</code> 带例子、出错给正确调用、幂等、<code>--dry-run</code>），DSH 调用这些脚本的失败率会明显下降。</li>
+<li><strong><code>orchestrate</code> 的"传播不横向同步"</strong> → 你的 Agent Teams 已经有 <code>team_task</code> 任务板，但可以借鉴"工人拿独立副本 + 只准改 <code>pathsAllowed</code>"来降低写冲突（现在靠"advisory 写范围"，是软约束）。</li>
+</ol>
+<h3>适配度：<strong>高</strong></h3>
+<p><strong>一句话理由</strong>：DSH 本身就有插件/技能/任务板/记忆库这四套东西，而这份仓库<strong>恰好把这四套的"写法规范"全公开了</strong>——不是"能参考"，是"能直接照抄结构"。</p>
+<h3>上手成本：<strong>低</strong></h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>依赖</td>
+<td>无（纯文本 + JSON）</td>
+</tr>
+<tr>
+<td>运行环境</td>
+<td>无（只读参考不需要任何运行时）</td>
+</tr>
+<tr>
+<td>只读参考</td>
+<td><strong>约 30 分钟</strong>（读那 5 个关键文件）</td>
+</tr>
+<tr>
+<td>真跑 <code>orchestrate</code></td>
+<td>半天以上，且需要 Cursor 付费 key（<strong>不建议</strong>，我们要的是设计思路不是跑它）</td>
+</tr>
+</tbody>
+</table>
+<h3>建议动作：<strong>clone（只读参考）</strong></h3>
+<p>理由：这仓库 160 个插件、体量不小，但<strong>你真正需要的只有 5 个文件</strong>。clone 下来本地 grep 比在线翻页面快得多，而且以后想抄哪个样板随时能查。<strong>不建议安装</strong>（它是 Cursor 专用格式，DSH 用不了原版，只能借结构）。</p>
+<h3>clone 命令（<strong>我不会自动执行</strong>，等你回话）</h3>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/cursor/plugins
+</code></pre>
+<hr />
+<h2>你可以怎么玩 / 试一下</h2>
+<p><strong>最简单的一步（5 分钟，不用装任何东西）</strong>：在你任意一个项目文件夹里，建 <code>my-plugin/skills/hello/SKILL.md</code>，里面写两行——</p>
+<pre><code class="language-yaml">name: hello
+description: 当我需要跟人打招呼时用我
+</code></pre>
+<p>然后在下面写一句"要说的话"。<strong>这就是一个插件了</strong>。你会发现"给 AI 加能力"这件事，门槛比想象的低得多——难的不是写，是<strong>定规矩</strong>，而这个仓库把规矩给你了。</p>
+<hr />
+<p><strong>要我帮你装到本机吗？回"装"我就 clone 到 <code>_repos</code>。</strong></p></article></body></html>

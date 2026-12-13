@@ -1,0 +1,211 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>2026-11-28_opensre.md</title><style>
+:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#64748b;font-size:.85em;margin-bottom:1em}
+</style></head><body><article><div class="meta">来源：2026-11-28_opensre.md · 生成视图</div><h1>2026-11-28 GitHub 精讲：Tracer-Cloud/opensre</h1>
+<ul>
+<li>日期：2026-11-28</li>
+<li>链接：https://github.com/Tracer-Cloud/opensre</li>
+<li>Star：约 <strong>16,000</strong>（今日 GitHub Trending 在榜）</li>
+<li>语言：<strong>Python</strong>（<code>main.py</code> + <code>core/</code> + <code>integrations/</code> + <code>surfaces/</code>，工程量大）</li>
+<li>许可证：<strong>Apache-2.0</strong></li>
+<li>最近提交：2026-11-26（活跃，公开 alpha）</li>
+<li>为什么选它：它是一个<strong>会自己"查案"的 AI Agent</strong>——CI 构建挂了，它自动读日志、找根因、分离"是 CI 环境问题还是代码问题"，然后推一个修复给你审。这正好是 DSH 每天<strong>手动在做</strong>的事（我们有 build-error-resolver / systematic-debugging 技能，但那是靠话术，不是一个真跑的 agent）。</li>
+<li>一句话怎么优化你的 DSH 工作：<strong>它给了一套"生产级 Agent 框架"的现成样板</strong>——①能当外部 CLI 工具让 DSH 直接调来查 CI 失败；②它 <code>core/context_budget.py</code> 的"按模型窗口裁上下文"可直接抄进 DSH 的记忆/上下文层；③<code>@tool</code> 装饰器（带 side_effect_level / requires_approval）就是 DSH 工具设计的范本。</li>
+</ul>
+<hr />
+<blockquote>
+<p>导读：下面每段都先用一句「说白了就是……」讲结论，再慢慢展开。你完全不懂编程也能看懂。</p>
+</blockquote>
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<p><strong>说白了就是：</strong> 你团队的代码提交后，系统会自动"跑一遍检查"（叫 CI）。一旦某个检查挂了，它只会告诉你"挂了"，但<strong>不说为什么、也不说怎么修</strong>。OpenSRE 就是一个"自动查案机器人"：检查一挂，它立刻去看日志、翻最近改动、连上监控和告警，推断出到底哪出错，<strong>顺手把修复改好推到你的代码分支上</strong>，最后还把结论发到 Slack/钉钉类群里。</p>
+<ul>
+<li>一句话定位（README 原话）：<em>"Your CI tells you it broke, but not why or how to fix it. OpenSRE is a CLI agent that reads the failed run, traces the cause and pushes a fix for you to review."</em></li>
+<li>它要解决的痛点：<strong>"红灯恐惧"</strong>——CI 红了，大家只会点"重跑"，问题越积越多，主分支长期红着，真正的原因等哪位资深工程师有空才查。</li>
+<li>它强调三点（README）：①更快从红构建里恢复；②<strong>修复根因</strong>而不是重跑；③人人都有"资深工程师级别"的分析。</li>
+<li>它还是个"<strong>自己也在用 AI 开发</strong>"的项目：仓库根目录有 <code>AGENTS.md</code>、<code>CLAUDE.md</code>，写给 AI 编码助手的规则（很值得抄，后面第 5 节讲）。</li>
+</ul>
+<h2>2) 整体架构与模块划分（文字架构图）</h2>
+<p><strong>说白了就是：</strong> 一个"总调度（main）+ 大脑（core）+ 一堆接线头（integrations 接各种云服务）+ 几个外壳（surfaces：命令行/网页/网关）"。</p>
+<pre><code>opensre/
+├── main.py                  ← 入口：`opensre` 启动交互壳 / 一次性命令 / 网关
+├── core/                    ← 【大脑】不依赖外壳，纯逻辑
+│   ├── agent_harness/       ← 【Agent 骨架】一次会话怎么跑
+│   │   ├── turns/           ←   一个&quot;回合&quot;（turn）怎么执行
+│   │   ├── task_plan/       ←   任务计划
+│   │   ├── session_goal/    ←   会话目标（可&quot;跑到完成&quot;）
+│   │   ├── grounding/       ←   &quot;证据落地&quot;（回答要有出处）
+│   │   ├── accounting/      ←   记账（token/成本）
+│   │   ├── prompts/         ←   系统提示词（含 opensre_system_prompt.md）
+│   │   ├── session/         ←   会话生命周期
+│   │   ├── harness.py       ←   AgentSession.start(cfg).chat(&quot;…&quot;) 的门面
+│   │   ├── agent_builder.py ←   组装 agent
+│   │   ├── llm_resolution.py←   选哪个模型
+│   │   └── ports.py         ←   对外接口（输出/工具/回合绑定）
+│   ├── context_budget.py    ← 【上下文预算】聊天太长时怎么&quot;裁剪&quot;（重点！）
+│   ├── provider.py / llm/   ←   各家大模型适配（Anthropic/OpenAI/Gemini/Ollama…）
+│   ├── tool/ tool_framework/← 【工具框架】@tool 装饰器、工具契约、副作用等级
+│   ├── messages/ state/ events/ telemetry/  ← 消息、状态、事件、遥测
+│   └── domain/              ← 领域类型（证据、检索、工具角色…）
+├── integrations/            ← 【接线头】60+ 外部系统（EKS/EC2/CloudWatch/K8s/Grafana/Datadog/Slack/GitHub…）
+├── gateway/                 ← 【网关】常驻服务的入口（web app/生产）
+├── surfaces/                ← 【外壳】CLI 命令、交互式 shell、嵌入脚本、网关入口
+├── config/ infrastructure/  ← 配置、进程启动顺序（boot）、常量
+└── tests/e2e/              ← 端到端测试（真跑云场景）
+</code></pre>
+<p><strong>看到的事实（架构边界硬规则，写在 <code>AGENTS.md</code>）</strong>：
+- 「<code>core/</code> 和 <code>integrations/</code> <strong>永远不许</strong> import <code>surfaces/</code>」——大脑不许反过来依赖外壳，防止打死结。
+- 「一个模块一个职责」「别把 provider 专属的分支塞进服务多家的文件里，要拆到独立模块」。
+- 「自然语言意图归 <strong>action agent</strong> 处理，<strong>禁止用正则/关键词/模糊匹配去硬路由</strong>，也不许有确定性旁路」。</p>
+<p><strong>巧在哪</strong>：把"大脑"和"接线头""外壳"彻底分开——所以它能同时挂在命令行、网页、Slack、告警系统上，而核心推理逻辑只写一份。这跟 DSH 把 Host 插件、Client UI、工具分开是一个思路。</p>
+<h2>3) 核心机制与关键代码</h2>
+<p><strong>说白了就是：</strong> 它干活就 6 步，核心是"<strong>在工具之间反复试错的循环</strong>"，外加两个关键零件——「上下文预算」和「工具装饰器」。</p>
+<h3>机制 A：查案的 6 步（README 原文）</h3>
+<ol>
+<li><strong>抓取（Fetch）</strong>：失败的检查、CI 日志、最近的提交与部署、相关的日志/指标/链路。</li>
+<li><strong>脱敏（Mask）</strong>：调外部大模型前，先把敏感标识盖掉（可选）。</li>
+<li><strong>推理（Reason）</strong>：<strong>在"调工具"的循环里</strong>反复验证假设，<strong>把"CI 环境导致的失败"和"代码导致的失败"分开</strong>。</li>
+<li><strong>回答（Answer）</strong>：给出<strong>带证据链接</strong>的结论。</li>
+<li><strong>修复（Fix）</strong>：把根因改好，推到 PR 分支给你审；或给下一步、甚至直接执行补救动作。</li>
+<li><strong>上报（Post）</strong>：把总结直接发到 Slack / PagerDuty / Telegram。</li>
+</ol>
+<h3>机制 B：上下文预算（最值得 DSH 抄的一段）</h3>
+<p><strong>说白了就是：</strong> 聊天记录越来越长会"撑爆"模型的记忆上限。它的办法是——<strong>先知道每个模型能装多少，再按重要程度丢旧的、留新的</strong>。</p>
+<p>真实代码（<code>core/context_budget.py</code>）：</p>
+<pre><code class="language-python">_MODEL_CONTEXT_WINDOWS = {&quot;claude&quot;: 200_000, &quot;gemini&quot;: 1_000_000, &quot;gpt-4o&quot;: 128_000, ...}
+</code></pre>
+<p><strong>这行在干嘛</strong>：给每个模型记一个"记忆容量"（能装多少 token）。<code>claude</code> 20 万、<code>gemini</code> 100 万、<code>gpt-4o</code> 12.8 万——<strong>按模型名去匹配，匹配不到就用保守默认 12.8 万，宁可早裁也不撑爆</strong>。</p>
+<pre><code class="language-python">EVICTED_TOOL_RESULT_TEXT = &quot;[This tool call's output was removed to fit the context window. Call the tool again if you still need it.]&quot;
+</code></pre>
+<p><strong>这行在干嘛</strong>：聊天太长时，它把<strong>旧的工具结果</strong>替换成这句"这段已移除，还需要就再调一次"。等于<strong>把"查过的旧资料"从桌上收走，腾地方，但留张便条说"要的话我再查"</strong>。它还会"钉住"最重要的开场消息（<code>_opensre_seed</code>）、给重复结果去重——这就是一套完整的"上下文压缩"。</p>
+<blockquote>
+<p>这对 DSH 意义很大：我们的记忆/长会话正需要这种"按模型窗口 + 驱逐旧工具结果 + 截断留便条"的确定性策略，而不是一味靠模型自己忘。</p>
+</blockquote>
+<h3>机制 C：工具装饰器（怎么把普通函数变成 AI 能调的工具）</h3>
+<p><strong>说白了就是：</strong> 写个普通函数，头上盖个 <code>@tool</code> 章，它就变成 agent 能"点按钮"的工具了；而且这个章还能标注"这个工具有没有危险动作、要不要人工批准"。</p>
+<p>真实代码（<code>core/tool_framework/tool_decorator.py</code> 的签名）：</p>
+<pre><code class="language-python">@tool(name=..., description=..., side_effect_level=..., requires_approval=...)
+</code></pre>
+<p><strong>这行在干嘛</strong>：<code>side_effect_level</code>（副作用等级）标明这工具会不会改东西；<code>requires_approval</code>（要不要批准）控制危险操作前先问人。<strong>这正是"给 AI 工具加安全闸门"的标准做法</strong>——DSH 设计工具时可直接照抄这套字段。</p>
+<h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
+<p><strong>说白了就是：</strong> 红灯一亮 → 它像侦探一样跑一遍 → 给你一份"结案报告+改好的代码"。</p>
+<pre><code>① CI 失败/告警/你在终端提问
+        │
+        ▼
+② 入口：main.py → surfaces（CLI/shell/gateway）把请求交给 core/agent_harness
+        │   AgentSession.start(config).chat(&quot;…&quot;)   ← 建会话、跑一个 turn
+        ▼
+③ 抓上下文：integrations 去拉 CI 日志、提交、部署、监控指标、链路
+        │
+        ▼
+④ 脱敏（可选）→ 进大模型前把敏感信息盖掉
+        │
+        ▼
+⑤ 推理循环（tool-calling loop）：
+        │   模型说&quot;我要看 X 日志&quot; → 调工具拿 X → 看结果 → 再决定下一步 …
+        │   每轮都过 context_budget：太长就裁旧工具结果、留便条
+        ▼
+⑥ 产出结论（带证据 source 链接）→ 分离 CI 因 vs 代码因
+        │
+        ▼
+⑦ 修复：改代码 → 推到 PR 分支给你审 / 或执行补救动作
+        │
+        ▼
+⑧ 上报：Slack / PagerDuty / Telegram 一条总结
+</code></pre>
+<p><strong>关键点</strong>：真正让它"不跑偏"的是 <strong><code>task_plan</code>（任务计划）+ <code>session_goal</code>（跑到目标达成为止）+ <code>grounding</code>（每句结论要有证据）</strong> 这几个部件——不是让模型一路自由发挥，而是"有计划、有目标、有出处"地跑。</p>
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<p><strong>说白了就是：</strong> 难点不在"调大模型"，而在"<strong>怎么让 AI 在又长又乱的日志里不迷失、还能分清责任、最后给出可信结论</strong>"。</p>
+<table>
+<thead>
+<tr>
+<th>难点</th>
+<th>它的巧解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日志又长又乱，撑爆上下文</td>
+<td><code>context_budget.py</code>：按模型窗口 + 驱逐旧工具结果 + 截断留便条 + 钉住开场</td>
+</tr>
+<tr>
+<td>分不清"是 CI 环境坏了还是代码写坏了"</td>
+<td>明确把两类失败<strong>分开归因</strong>（README 反复强调"fix the cause, not the rerun"）</td>
+</tr>
+<tr>
+<td>AI 结论容易"一本正经胡说"</td>
+<td><code>grounding/</code> 强制<strong>证据落地</strong>，回答要带 source 链接</td>
+</tr>
+<tr>
+<td>工具可能很危险（改生产）</td>
+<td><code>@tool</code> 的 <code>side_effect_level</code> + <code>requires_approval</code>，危险动作先问人</td>
+</tr>
+<tr>
+<td>支持 60+ 系统还不乱</td>
+<td>严格架构边界：<code>core</code>/<code>integrations</code> 不许反向依赖 <code>surfaces</code>；一个 provider 一个模块</td>
+</tr>
+<tr>
+<td>AI 自己乱改代码</td>
+<td><code>AGENTS.md</code> 规定：<strong><code>SKILL.md</code> 归人类所有，AI 永不许改</strong>；只能建议、不能擅动</td>
+</tr>
+</tbody>
+</table>
+<p><strong>最妙的两个软性设计</strong>（都能直接学）：
+1. <strong>人类掌握"最高指令文件"</strong>：<code>AGENTS.md</code> 里白纸黑字——<code>SKILL.md</code> 和系统提示词是"人类专属文件"，AI 只能提议不能改。这是"给 AI 上缰绳"的极简做法。
+2. <strong>拒绝"假路由"</strong>：明令"自然语言意图交给 action agent，禁止正则/关键词硬匹配"。也就是说——<strong>别用 if-else 猜用户想干嘛，让模型自己判断</strong>，这跟很多"伪智能"产品正相反。</p>
+<h2>6) 如何自己复现 / 上手</h2>
+<p><strong>说白了就是：</strong> 它是个命令行工具，一条安装命令装上，进到你的代码仓库里敲 <code>opensre</code> 就能用。</p>
+<p><strong>安装（官方，二选一）</strong></p>
+<pre><code class="language-powershell"># Windows（PowerShell）
+&amp; ([scriptblock]::Create((irm https://install.opensre.com/install.ps1))) -gh
+</code></pre>
+<p>macOS/Linux 用：<code>curl -fsSL https://install.opensre.com | bash -s -- -gh</code></p>
+<p><strong>启动</strong>：终端里敲 <code>opensre</code>（打开交互壳）；或 <code>opensre &lt;命令&gt;</code> 跑一次性命令。</p>
+<p><strong>开发者从源码跑</strong>（仓库根目录）：</p>
+<pre><code class="language-bash">make install          # 装环境 + push hook
+uv run opensre …      # 用 uv 跑这个 checkout
+</code></pre>
+<p><strong>最小试玩</strong>：在你的一个 Git 仓库里打开终端 → <code>opensre</code> → 让它"看看最近一次 CI 为什么挂"（前提是配好模型和一个可访问的 CI/日志源）。模型可接 Anthropic / OpenAI / Gemini / Ollama（本地）/ OpenRouter 等。</p>
+<p><strong>依赖/门槛</strong>：Python 环境（用 <code>uv</code>）、一个能用的模型 key、以及要查的 CI/云账号权限。<strong>注意：公开 alpha，接口会变；Windows 有专门说明。</strong></p>
+<h2>7) 一句话总结</h2>
+<p><strong>OpenSRE 是一个"会自己查 CI 故障、分清责任、并把修复推给你"的开源 AI Agent——它最值钱的不是功能，而是那套"计划 + 目标 + 证据落地 + 上下文预算 + 工具安全闸门"的生产级 Agent 骨架。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH 的具体用法（三档，从轻到重）</h3>
+<ol>
+<li><strong>当外部 CLI 工具直接调（最快）</strong>：DSH 跑测试/构建失败时，可以让 DSH 直接 <code>opensre</code> 去调查，把它的结论拿回来——<strong>替代你现在"人肉看报错、翻日志"这一步</strong>，本质上给 <code>build-error-resolver</code> 配了个真引擎。</li>
+<li><strong>抄它的「上下文预算」进 DSH 记忆层（最值钱）</strong>：把 <code>context_budget.py</code> 的"按模型窗口 + 驱逐旧工具结果 + 截断留便条 + 钉住开场"这套确定性策略，做成 DSH 长会话/记忆的裁剪器——<strong>直接让 DSH 少烧 token、长会话不失忆</strong>。</li>
+<li><strong>抄它的「工具装饰器 + 安全闸门」</strong>：<code>@tool(side_effect_level=…, requires_approval=…)</code> 这套字段，就是 DSH 定义工具时"危险动作先问人"的范本。</li>
+<li><strong>抄它的「人类专属文件」纪律</strong>：<code>AGENTS.md</code> 里"<code>SKILL.md</code> 只许人类改"——DSH 里也一样该有"哪些文件 AI 碰不得"的红线。</li>
+</ol>
+<h3>适配度：<strong>高</strong></h3>
+<p>理由：它同时命中 DSH 的三条 ★★★★ 方向（观测与调试、CLI 工具包装、上下文压缩/模型路由），而且实现是<strong>可直接读、可抄</strong>的 Python，不是营销 PPT。</p>
+<h3>上手成本：<strong>中</strong></h3>
+<ul>
+<li>依赖：Python（uv 管理）、模型 API key、可访问的 CI/日志源</li>
+<li>真跑：装 + 配模型 + 接一个仓库，<strong>约半天</strong>能跑通一次调查；只读研读代码约 1–2 小时</li>
+<li>注意：<strong>public alpha</strong>，别指望它现在就能无人值守接管生产</li>
+</ul>
+<h3>建议动作：<strong>clone（只读参考）</strong></h3>
+<p>理由：它是独立 CLI 产品（不是 DSH 插件），直接"装进 DSH"要自己做包装；但你真正想要的是它那套 <strong>context_budget + tool 安全 + agent 骨架</strong>，<strong>clone 下来 grep 这几个文件最划算</strong>，不建议现在就把 alpha 版接进生产流程。</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/Tracer-Cloud/opensre
+</code></pre>
+<p>（<strong>这条我不会自动执行</strong>，等你回话。）</p>
+<hr />
+<h2>你可以怎么玩 / 试一下</h2>
+<p><strong>最简单的一步（不用装东西）</strong>：打开它的仓库，点进 <code>core/context_budget.py</code> 文件——看那几十行"模型容量表 + 驱逐旧结果"的代码，你会发现<strong>"AI 聊天太长会忘事"这个玄学问题，答案其实就是一个朴素的"桌面收纳法"</strong>：常用的留着、旧的收走但留张便条。看懂这一招，你就懂了所有 AI 长对话工具的省钱秘诀。</p>
+<hr />
+<p><strong>要我帮你装到本机吗？回"装"我就 clone 到 <code>_repos</code>。</strong></p></article></body></html>

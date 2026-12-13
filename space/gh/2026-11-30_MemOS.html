@@ -1,0 +1,197 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>2026-11-30_MemOS.md</title><style>
+:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#64748b;font-size:.85em;margin-bottom:1em}
+</style></head><body><article><div class="meta">来源：2026-11-30_MemOS.md · 生成视图</div><h1>2026-11-30 GitHub 精讲：MemTensor/MemOS</h1>
+<ul>
+<li>日期：2026-11-30</li>
+<li>链接：https://github.com/MemTensor/MemOS</li>
+<li>Star：约 <strong>13,000</strong>（Trendshift 在榜；最近提交 2026-11-09）</li>
+<li>语言：<strong>Python（<code>src/memos</code> 核心）+ TypeScript（各 Agent 插件）</strong></li>
+<li>许可证：见仓库 LICENSE；有 arXiv 论文 2507.03724</li>
+<li>为什么选它：它是给 AI Agent 用的<strong>"记忆操作系统"</strong>，而且<strong>官方直接提供 DeepSeek Harness（dsh）插件</strong>——请求前自动"回忆"、成功后自动"存回"，<strong>不改 DSH 核心</strong>。这正好补上你 <code>mem.py</code>（简易向量记忆）的短板。</li>
+<li>一句话怎么优化你的 DSH 工作：<strong>给 DSH 装"长期记忆"——每个任务开始前按需召回相关旧经验、结束后把新经验存回去，还能分层（痕迹→策略→世界观→技能）+ 混合检索 + 反馈纠错；你今天 <code>mem.py</code> 手动 add/recall 的那一步，它能自动完成，还有本地 Memory Viewer 能看能改。</strong></li>
+</ul>
+<blockquote>
+<p>说明：本文只讲它的<strong>架构与记忆机制</strong>，偏工程原理，不涉及任何敏感内容；star/榜单为其公开数据。</p>
+</blockquote>
+<hr />
+<blockquote>
+<p>导读：每段先给一句「说白了就是……」，再展开。不懂编程也能读。</p>
+</blockquote>
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<p><strong>说白了就是：</strong> 现在的 AI 助手有个大毛病——<strong>聊完就忘</strong>。你昨天教它的偏好、上次踩过的坑，今天它全不记得。MemOS 就是给 AI 装一个"<strong>记忆管家</strong>"：把该记的记下来、该翻的时候翻出来、记错了还能改。</p>
+<ul>
+<li>定位（README 原话）：<em>"Memory Operating System for LLMs and AI agents"</em>（面向大模型和 AI Agent 的<strong>记忆操作系统</strong>）。</li>
+<li>解决的痛点：把"<strong>存 / 取 / 管</strong>"长期记忆统一起来，让对话"记得住、能个性化、越来越懂你"。</li>
+<li>关键卖点：<strong>官方已接入 DeepSeek Harness</strong>——"Add automatic recall, background capture, hybrid retrieval, and a local Memory Viewer to DeepSeek Harness, without modifying its core."（给 DSH 加自动召回/后台捕获/混合检索/本地记忆查看器，<strong>不改 DSH 核心</strong>。）</li>
+</ul>
+<h2>2) 整体架构与模块划分（文字架构图）</h2>
+<p><strong>说白了就是：</strong> 一个"大脑记忆系统"——外层是接口和插件，里层分好多"小科室"分别管记忆的存取、整理、纠错、检索。</p>
+<pre><code>MemOS/
+├── src/memos/                 ← 【记忆核心，Python】一堆专职科室
+│   ├── mem_cube/              ← 记忆立方体：按&quot;谁/哪个项目&quot;隔离的记忆抽屉
+│   ├── mem_scheduler/         ← 异步摄取：记忆整理排队慢慢做（毫秒级不卡）
+│   ├── mem_feedback/          ← 反馈纠错：用大白话让 AI 改记忆
+│   ├── search/ reranker/      ← 混合检索 + 重排序：找得准
+│   ├── graph_dbs/ embedders/  ← 图数据库 + 向量（存关系、算相似）
+│   ├── parsers/ chunkers/     ← 把文档/对话切成能记的小块
+│   ├── dream/ mem_agent/      ← &quot;做梦&quot;整理 + 记忆智能体（后台巩固）
+│   └── mem_os/ api/ ...       ← 总调度 + 对外的 API
+├── packages/                  ← 打包：memos-core / memos-schema / adapter-base
+├── apps/                      ← 【插件】memos-local-plugin、MemOS-Cloud-Plugin（给 OpenClaw/Hermes/DSH 用）
+├── evaluation/                ← 跑分台（OmniMemEval 等基准）
+└── docker/                    ← 一键自建（Neo4j 图库 + Qdrant 向量库）
+</code></pre>
+<p><strong>两种跑法</strong>：
+- <strong>自建服务</strong>：<code>docker compose up</code> 起"API + Neo4j（图库）+ Qdrant（向量库）"；
+- <strong>本地插件</strong>：100% 在本机，用 <strong>SQLite + FTS5（全文）+ 向量</strong>，不联网、不上传。</p>
+<h2>3) 核心机制与关键代码</h2>
+<p><strong>说白了就是：</strong> 三个巧思——①记忆放在"分抽屉的立方体"里；②记忆是<strong>能查能改的图</strong>不是黑盒；③分四层越记越"高级"。</p>
+<h3>机制 A：记忆立方体（Memory Cube）——按人/项目分抽屉</h3>
+<p>每个"立方体"是一个隔离的记忆容器（可以按用户、项目、Agent 分开），互不串味，又能按需共享。真实接口（README 自建 API 示例）：</p>
+<pre><code>POST /create_cube  {&quot;cube_name&quot;:&quot;Alice's memory&quot;,&quot;owner_id&quot;:&quot;alice&quot;}
+</code></pre>
+<p><strong>这行在干嘛</strong>：给 Alice 建一个"专属记忆抽屉"，以后再往里存/取都只动这个抽屉。</p>
+<pre><code>POST /add  {&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;I like strawberry&quot;}]}
+POST /search {&quot;query&quot;:&quot;What do I like?&quot;}
+</code></pre>
+<p><strong>这两行在干嘛</strong>：第一条往抽屉里塞一句"我喜欢草莓"；第二条问抽屉"我喜欢啥"——它能把"草莓"这条找回来。<strong>就像手机备忘录：先记，后搜。</strong></p>
+<h3>机制 B：记忆分四层，越用越"高级"</h3>
+<p>它把记忆分成等级，不是一股脑全塞（会撑爆）：
+- <strong>L1 痕迹</strong>：原始对话碎片（今天聊了啥）；
+- <strong>L2 策略</strong>：从多次经历里总结出的做法（"这类任务该这么干"）；
+- <strong>L3 世界观</strong>：更稳的长期认知；
+- <strong>结晶技能（Skills）</strong>：把成熟经验固化成一个能复用的"技能"。
+→ 说白了：<strong>从"记流水账"升级到"长记性、长本事"</strong>。</p>
+<h3>机制 C：混合检索（不会"意思像但字不对"就搜不到）</h3>
+<p>它同时用<strong>关键词全文（FTS5）+ 向量语义</strong>两路找，再"重排序"。这样你问"我喜欢啥"，即使记的时候写的是"草莓"，也能命中；纯向量库经常搜偏。</p>
+<h3>机制 D：DSH 插件怎么挂（重点）</h3>
+<p>官方插件的行为：<strong>每个用户请求、第一次调模型之前，先召回相关记忆</strong>；<strong>这一轮成功结束后，把新的用户/助手消息存回</strong>。<strong>fail-open</strong>——MemOS 临时挂了也不打断 DSH 当前任务。</p>
+<h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
+<p><strong>说白了就是：</strong> 你提问 → 它先去"记忆抽屉"翻相关旧账 → 连同旧账一起交给 AI 想 → 答完再把这次的新内容存回抽屉 → 后台慢慢整理。</p>
+<pre><code>① 你问：&quot;帮我把上次那个法考题库的解析再改改&quot;
+        │
+        ▼
+② DSH 插件在&quot;第一次调模型前&quot;介入 → 去 MemOS 检索&quot;用户 + 这个项目&quot;相关记忆
+        │   （混合检索：关键词 + 语义；重排序挑最相关的几条）
+        ▼
+③ 把召回到的旧记忆&quot;注入&quot;这次请求 → 模型带着上下文作答
+        │
+        ▼
+④ 这一轮&quot;成功结束&quot;后 → 插件把新的 user/assistant 消息写回 MemOS
+        │
+        ▼
+⑤ 后台 MemScheduler 异步整理：去重、抽取 L2 策略、必要时&quot;做梦&quot;巩固、结晶成技能
+        │
+        ▼
+⑥ 下次再问 → 召回更准、更懂你
+</code></pre>
+<p><strong>关键</strong>：<strong>"召回"在调模型之前（省得重复问）、"存回"在一轮成功之后（只存有用的）</strong>——这条时序正是 DSH 插件该挂的点。</p>
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<p><strong>说白了就是：</strong> 难点不在"存东西"，而在"<strong>记得准、分得清、能改、不拖慢</strong>"。</p>
+<table>
+<thead>
+<tr>
+<th>难点</th>
+<th>它的巧解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>记忆是黑盒向量库，搜出来没法解释</td>
+<td><strong>图结构、可查可改</strong>，不是黑盒 embedding</td>
+</tr>
+<tr>
+<td>不同人/项目的记忆互相污染</td>
+<td><strong>记忆立方体</strong>：隔离 + 可控共享</td>
+</tr>
+<tr>
+<td>一边聊一边整理会卡</td>
+<td><strong>MemScheduler 异步</strong>摄取，毫秒级延迟</td>
+</tr>
+<tr>
+<td>记错了改不掉</td>
+<td><strong>反馈纠错</strong>：用大白话就能改/补/替换记忆</td>
+</tr>
+<tr>
+<td>"语义像、字不同"搜不到</td>
+<td><strong>混合检索（FTS5 + 向量）+ 重排序</strong></td>
+</tr>
+<tr>
+<td>全塞一起会撑爆</td>
+<td><strong>分层 L1/L2/L3/技能</strong>，越往上越精炼</td>
+</tr>
+<tr>
+<td>接进 DSH 会不会拖累它</td>
+<td><strong>插件化、不改核心、fail-open</strong>（挂了不阻塞）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>最妙的两个设计</strong>：
+1. <strong>"记忆=可编辑的图"</strong>——不像大多数方案把记忆做成黑盒，它让你能<strong>看见、能改</strong>（还有本地 Memory Viewer 看板）。
+2. <strong>"从痕迹到技能"的进化链</strong>——记忆不只是"记住事实"，还能<strong>沉淀成可复用的技能</strong>，让 Agent 越用越强。</p>
+<h2>6) 如何自己复现 / 上手</h2>
+<p><strong>说白了就是：</strong> 想给 DSH 加记忆——装官方云插件最省事（要个 API key）；想全本地就装本地插件；想自己搭服务就用 Docker。</p>
+<p><strong>A. 给 DeepSeek Harness 装"云插件"（最省事）</strong></p>
+<pre><code class="language-bash"># 1) 先到 MemOS 控制台拿 API Key（mpg- 开头）
+# 2) 装进 DSH 的 profile（README 写的是 web profile）
+npx @deepseek-ai/dsh plugin --profile web add @memtensor/memos-cloud-dsh-plugin@latest
+# 3) ~/.dsh/.credentials.yaml 写 MEMOS_API_KEY: mpg-你的key
+# 4) ~/.dsh/settings.yaml 写  memos-cloud:  apiKeyEnv: MEMOS_API_KEY
+# 5) 重启：npx @deepseek-ai/dsh web
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>本机注意</strong>：本机 DSH 用的是 <strong>desktop profile</strong>（不是 web），真要装得把 <code>--profile web</code> 换成 <code>--profile desktop</code>，并确认该插件版本兼容；不确定就先别装，只读参考更稳。</p>
+</blockquote>
+<p><strong>B. 本地插件（100% 本机、SQLite）</strong></p>
+<pre><code>npm 包：@memtensor/memos-local-plugin（apps/memos-local-plugin）
+</code></pre>
+<p><strong>C. 自建服务（重，适合团队）</strong></p>
+<pre><code class="language-bash">git clone https://github.com/MemTensor/MemOS.git &amp;&amp; cd MemOS
+cp docker/.env.example .env      # 填 API keys
+cd docker &amp;&amp; docker compose up   # 起 API + Neo4j + Qdrant，端口 8000
+</code></pre>
+<p><strong>依赖/门槛</strong>：云插件只要 API key + 4 条命令；本地插件零云依赖；自建要 Neo4j + Qdrant。</p>
+<h2>7) 一句话总结</h2>
+<p><strong>MemOS 就是给 AI 装的"记忆操作系统"——用"分抽屉的记忆立方体"存东西、用"混合检索"找得准、用"分层+反馈纠错"越记越聪明，而且官方直接给你一个 DSH 插件：请求前自动回忆、成功后自动存回，不改核心、挂了也不拖累。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH 的具体用法（这才是重点）</h3>
+<ol>
+<li><strong>直接升级你的 <code>mem.py</code></strong>：你现在是"手动 <code>mem.py add / recall</code> + ChromaDB 向量库"；MemOS 能把它换成"<strong>自动召回 + 后台捕获 + 混合检索 + 记忆看板</strong>"——同样的活，全自动、更准。</li>
+<li><strong>装官方 DSH 插件</strong>（云版最省事）：装上后 DSH <strong>每个任务前自动翻旧经验、成功后自动存新经验</strong>，你什么都不用做。</li>
+<li><strong>抄它的"记忆分层 L1/L2/L3/技能"</strong>：给你的记忆库加"精炼层"——不只存原始条目，还能沉淀成"策略/技能"。</li>
+<li><strong>抄"记忆立方体"隔离</strong>：法考项目、工作项目、个人偏好分开存、互不污染。</li>
+</ol>
+<h3>适配度：<strong>高</strong></h3>
+<p>理由：它<strong>官方点名支持 DeepSeek Harness</strong>（有专门的 DSH 插件），插件化、不改核心、fail-open，且正好补你 <code>mem.py</code> 的短板（自动召回、混合检索、纠错、可视化）。</p>
+<h3>上手成本：<strong>中</strong></h3>
+<ul>
+<li><strong>云插件</strong>：1 个 API key + 4 条命令，约 <strong>10–20 分钟</strong>（但要先把 <code>--profile</code> 换成本机的 <code>desktop</code>、确认兼容）</li>
+<li><strong>本地插件</strong>：npm 装，零云依赖，约 <strong>20–30 分钟</strong></li>
+<li><strong>自建服务</strong>：要 Neo4j + Qdrant，约半天</li>
+</ul>
+<h3>建议动作：<strong>clone（只读参考）</strong></h3>
+<p>理由：你真正想学的是它<strong>记忆怎么分层、混合检索怎么拼、DSH 插件挂在哪</strong>——clone 下来重点看 <code>apps/memos-local-plugin</code>（DSH/OpenClaw 插件）、<code>src/memos/mem_cube</code>（记忆立方体）、<code>src/memos/mem_scheduler</code>（异步）最划算。<strong>先别急着把 beta 插件接到你的主 DSH</strong>，确认兼容再说。</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/MemTensor/MemOS
+</code></pre>
+<p>（<strong>这条我不会自动执行</strong>，等你回话。）</p>
+<hr />
+<h2>你可以怎么玩 / 试一下</h2>
+<p><strong>最简单的一步（不用装任何东西）</strong>：打开仓库 <code>apps/memos-local-plugin</code> 目录，看看它 README 里怎么"<strong>在任何模型调用前先翻记忆、答完再存</strong>"——你会发现"让 AI 记住你"的秘密不玄乎：<strong>就是每次干活前先查一本"你的私人小本本"，干完再把新的一页补上</strong>。看懂这个"先查小本本、再干活、再补记"的循环，你就懂了所有"有记忆的 AI"的底层套路。</p>
+<hr />
+<p><strong>要我帮你装到本机吗？回"装"我就 clone 到 <code>_repos</code>。</strong></p></article></body></html>

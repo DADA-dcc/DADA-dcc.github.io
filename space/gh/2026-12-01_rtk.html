@@ -1,0 +1,201 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>2026-12-01_rtk.md</title><style>
+:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#64748b;font-size:.85em;margin-bottom:1em}
+</style></head><body><article><div class="meta">来源：2026-12-01_rtk.md · 生成视图</div><h1>2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）</h1>
+<ul>
+<li>日期：2026-12-01</li>
+<li>链接：https://github.com/rtk-ai/rtk ｜ 官网/文档：https://www.rtk-ai.app/docs/</li>
+<li>Star：约 <strong>88,000</strong>（近期高星新项目，Trendshift/在榜）</li>
+<li>语言：<strong>Rust</strong>（单二进制、零依赖）｜许可证：<strong>Apache-2.0 + BUSL-1.1</strong></li>
+<li>一句话定位（官方）：<em>"A CLI proxy that reduces LLM token consumption by 60–90% on common dev commands."</em>（一个把你命令行输出"瘦身"后再喂给 AI 的代理，常见开发命令省 60–90% token。）</li>
+<li>为什么选它：<strong>AI 编程最烧钱的是"工具输出"</strong>——<code>git diff</code>、<code>cat</code> 一个大文件、<code>npm test</code> 刷一堆日志，全塞进上下文按 token 收费。RTK 专门在"命令输出进模型之前"把它压到只留有用信息。这正是 DSH 的"上下文/成本"痛点，和我们本周做的 token 预算一脉相承。</li>
+<li>一句话怎么优化你的 DSH 工作：<strong>把"每条命令的输出先按命令类型定制瘦身、并保证失败能回退、原始可查、退出码不坏"这套做法，搬到 DSH 的 shell 工具层</strong>——让 DSH 跑 <code>git status</code>/<code>grep</code>/测试时，进上下文的字节直接少一大半。</li>
+</ul>
+<blockquote>
+<p><strong>数据口径（重要）</strong>：抓取时本机代理上游节点间歇性不可用，<strong>仓库源码/原始文件未能直接拉取</strong>。本文机制、省 token 数据、安装方式来自 <strong>RTK 官方文档（rtk-ai.app/docs）与仓库 ARCHITECTURE.md 的公开摘要</strong>；目录结构来自仓库顶层文件树。文中已标"<strong>看到的事实</strong>"与"<strong>推断</strong>"。</p>
+</blockquote>
+<hr />
+<blockquote>
+<p>导读：每段先给一句「说白了就是……」，再展开。完全不懂编程也能读。</p>
+</blockquote>
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<p><strong>说白了就是：</strong> 你跟 AI 一起写代码时，AI 会不停让你"跑个命令看看"，比如 <code>git status</code>、<code>git diff</code>、看某个文件。这些命令一跑就是<strong>几十上百行</strong>，全被塞进 AI 的"记忆"里，而"记忆"是<strong>按字数收费</strong>的。RTK 就是夹在"命令"和"AI"中间的一个<strong>瘦身闸门</strong>：命令照跑，但输出先被<strong>掐头去尾、去掉废话</strong>，AI 只看到精简版。</p>
+<ul>
+<li>官方原话（看到的事实）：<em>"RTK filters command output before it reaches the LLM, keeping only what matters and discarding boilerplate, progress bars, and noise. Result: fewer bash output bytes reaching the LLM per command, without changing how you work."</em></li>
+<li>典型场景（官方示例）：你跑 <code>git status</code>，正常 <strong>40 行</strong>；经过 RTK 过滤，AI 只看到 <strong>3 行</strong>精简摘要。</li>
+<li>省多少（官方 30 分钟 Claude Code 会话实测，看到的事实）：<code>ls</code> −80%、<code>cat/read</code> −70%、<code>grep/rg</code> −80%、<code>git status</code> −80%、<code>git diff</code> −75%、<code>git log</code> −80%、<code>git add/commit/push</code> −92%、<code>cargo test/npm test</code> −90%、<code>ruff</code> −80%。</li>
+</ul>
+<h2>2) 整体架构与模块划分（文字架构图）</h2>
+<p><strong>说白了就是：</strong> 一个"钩子（hook）"在 AI 每次要执行命令时<strong>悄悄把命令改道经过 RTK</strong>，RTK 里为每种命令配了专门的"过滤器"，过滤完再交回去。</p>
+<pre><code>你的 AI 助手
+   │  想跑： Bash &quot;ls -la&quot;        ← 你照常工作
+   ▼
+[Hook 钩子 · PreToolUse]         ← 装一次，之后自动拦截
+   │  透明改写： &quot;ls -la&quot; → &quot;rtk ls -la&quot;
+   ▼
+rtk（单个 Rust 二进制）
+   ├─ 执行原命令，拿到&quot;原始输出&quot;（几十行）
+   ├─ 调对应过滤器（每个命令一个）：
+   │     git status→紧凑stat   git log→哈希+作者+标题
+   │     grep→按文件分组       cat→只留签名与结构
+   │     去掉 ANSI色码/进度条/重复行/超长行截断
+   └─ fail-safe：过滤失败就退回原始输出
+   ▼
+AI 只看到&quot;精简输出&quot;（如 40 行→3 行）
+</code></pre>
+<p><strong>看到的事实（仓库顶层目录）</strong>：<code>.cargo</code>、<code>engine/</code>、<code>proxy/</code>、<code>hooks/</code>、<code>plugin/</code>、<code>src/</code>、<code>docs/</code>、<code>tests/</code>、<code>Formula/</code>（Homebrew 配方）、<code>text/</code>、<code>.claude/</code>、<code>CLAUDE.md</code>、<code>Cargo.toml</code>。
+<strong>推断（按目录名）</strong>：<code>src/</code>＝Rust 源码（含各命令过滤器），<code>proxy/</code>＝代理/转发层，<code>hooks/</code>＝钩子集成，<code>engine/</code>＝过滤引擎，<code>plugin/</code>＝对各家 AI 工具的插件适配，<code>Formula/</code>＝brew 安装、<code>tests/</code>＝测试。</p>
+<p><strong>官方 ARCHITECTURE.md 的 5 条设计原则（看到的事实）</strong>：①<strong>单一职责</strong>：每种命令一个模块；②<strong>低开销</strong>：每条命令约 <strong>5–15ms</strong>；③<strong>退出码保留</strong>：不影响 CI/CD；④<strong>fail-safe</strong>：过滤失败就回退原始输出；⑤<strong>透明</strong>：加 <code>-v</code> 随时看原始输出。</p>
+<h2>3) 核心机制与关键代码</h2>
+<p><strong>说白了就是：</strong> 四招——透明改写、每命令定制过滤、失败能退、原始可查。</p>
+<h3>机制 A：透明改写（你不用改任何习惯）</h3>
+<p>官方 pipeline 文档（看到的事实）描述的改写流：</p>
+<pre><code>Bash &quot;ls -la&quot;   →   hook.before_tool.shell 命中   →   rtk-rewrite   →   rtk ls -la
+</code></pre>
+<p><strong>这行在干嘛</strong>：AI 以为自己在跑 <code>ls -la</code>，其实被钩子悄悄改成了 <code>rtk ls -la</code>——多套了一层"瘦身过滤器"，你完全无感。</p>
+<h3>机制 B：每个命令配一个"专属过滤器"（不是粗暴截断）</h3>
+<p>官方"RTK 优化什么"（看到的事实）：
+| 命令 | 它怎么瘦 |
+|---|---|
+| <code>git status</code> | 变紧凑 stat，按状态分组 |
+| <code>git log</code> | 只留 哈希 + 作者 + 标题 |
+| <code>git diff</code> | 砍上下文、去表头 |
+| <code>grep/rg</code> | 截断超长行、按文件分组 |
+| <code>cat/read</code> | 不贴全文，只给"签名与结构" |
+| <code>git add/commit/push</code> | 一堆进度 → 1 行确认 |
+| <code>cargo test/npm test</code> | 只留结果摘要 |</p>
+<blockquote>
+<p>关键点：<strong>按命令"懂语义"地瘦</strong>（<code>git log</code> 该留哪三样它知道），而不是"一刀切砍一半"。</p>
+</blockquote>
+<h3>机制 C：失败能退 + 退出码不坏 + 原始可查</h3>
+<ul>
+<li><strong>fail-safe</strong>：过滤器出错 → 原样返回，绝不比不用更糟；</li>
+<li><strong>退出码保留</strong>：<code>rtk</code> 跑完仍返回原命令的退出码，CI 不会误判；</li>
+<li><strong><code>-v</code> 看原始</strong>：任何时候能看没瘦身的原版，方便排错。</li>
+</ul>
+<h3>机制 D：pipeline 文件（v1.0，agent 无关的"行动说明书"）</h3>
+<p>官方 Pipeline 文档（看到的事实）：RTK 的行为写在一份 <strong>agent-agnostic（与具体 AI 工具无关）</strong> 的 pipeline 文件里——"<strong>何时 / 对什么 / 做什么</strong>"。用 <code>rtk pipeline show rtk:default</code> 能看默认全貌，改一行就能改行为；<code>rtk init</code> 会把它翻译成 <strong>Claude Code / Cursor / Gemini CLI</strong> 各自认的钩子。</p>
+<blockquote>
+<p>巧思：它把"过滤"写成<strong>纯函数</strong>（同样输入永远同样输出），且<strong>请求前缀字节保持稳定</strong>，所以<strong>上游的 prompt cache 还能继续命中</strong>（缓存命中=省钱）。这点很专业。</p>
+</blockquote>
+<h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
+<p><strong>说白了就是：</strong> AI 一说要跑命令 → 钩子改道 → 跑出原始输出 → 瘦身 → AI 只看精华。</p>
+<pre><code>① AI：Bash &quot;git status&quot;
+        │
+        ▼
+② Hook(before_tool.shell) 命中 → 改写为 `rtk git status`
+        │
+        ▼
+③ rtk 执行真正的 `git status`，拿到原始输出（≈40 行）
+        │
+        ▼
+④ 过滤器：去掉 ANSI 色码 / 进度条 / 重复行；截断超长行；按语义精简
+        │   git status → 紧凑 stat，按状态分组（≈3 行）
+        ▼
+⑤ 把精简输出交回给 AI（原始输出仍可 -v 查看；退出码原样保留）
+        │
+        ▼
+⑥ 进上下文的字节大减 → 省钱、省窗口、还能给&quot;思考&quot;留出空间
+</code></pre>
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<p><strong>说白了就是：</strong> 难点不是"砍字"，而是"<strong>砍得懂、砍得稳、砍完 AI 还看得懂、还省钱</strong>"。</p>
+<table>
+<thead>
+<tr>
+<th>难点</th>
+<th>它的巧解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>粗暴截断会丢关键信息</td>
+<td><strong>每命令定制过滤器</strong>（懂 <code>git log</code> 该留什么）</td>
+</tr>
+<tr>
+<td>改了过滤会不会改坏命令/CI</td>
+<td><strong>退出码保留 + fail-safe 回退</strong></td>
+</tr>
+<tr>
+<td>会不会让 AI 反而看不懂</td>
+<td>只去"没人看的噪音"（色码/进度条/重复行/超长行）</td>
+</tr>
+<tr>
+<td>加了钩子会不会拖慢</td>
+<td><strong>约 5–15ms</strong>，单二进制零依赖</td>
+</tr>
+<tr>
+<td>省钱却把 prompt 缓存打坏</td>
+<td><strong>纯函数 + 请求前缀字节稳定</strong>，缓存继续命中</td>
+</tr>
+<tr>
+<td>不知道到底省了多少</td>
+<td><code>rtk gain</code> 省 token 看板；<code>rtk discover</code> 找"漏掉的命令"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>最妙的两个设计</strong>：
+1. <strong>"透明代理"</strong>——用户零配置、零改习惯，这是它能在各种 AI 编程工具里铺开的关键。
+2. <strong>"按命令懂语义地瘦"</strong>——不是通用文本压缩，而是"<code>git diff</code> 该去表头、<code>git log</code> 该只留三样"这种<strong>领域知识</strong>，同类工具很少做到这么细。</p>
+<h2>6) 如何自己复现 / 上手</h2>
+<p><strong>说白了就是：</strong> 一条安装命令装个单文件小工具，初始化一次装好钩子，之后正常用 AI 写代码就行。</p>
+<p><strong>安装（看到的事实，官方提供多种）</strong></p>
+<pre><code class="language-bash">brew install rtk                                  # macOS/Linux（推荐）
+curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh   # 一键脚本
+cargo install --git https://github.com/rtk-ai/rtk rtk                                       # 用 cargo 装
+</code></pre>
+<p><strong>验证装对了（重要，有两个同名 rtk！）</strong></p>
+<pre><code class="language-bash">rtk --version    # 打印 rtk x.y.z
+rtk gain         # 显示&quot;省 token 看板&quot; —— 能显示就是对的 Rust Token Killer
+</code></pre>
+<blockquote>
+<p>⚠️ 名字冲突：<code>rtk-ai/rtk</code>（本项目，Token Killer）≠ <code>reachingforthejack/rtk</code>（Rust Type Kit，生成类型）。用 <code>rtk gain</code> 能不能出看板来区分。</p>
+</blockquote>
+<p><strong>初始化钩子 + 最小体验</strong></p>
+<pre><code class="language-bash">rtk init            # 把钩子装进你的 AI 工具（Claude Code / Cursor / Gemini CLI 等）
+rtk git status      # 手动包一条命令，直接看&quot;瘦身后&quot;的输出
+rtk gain            # 看至今省了多少 token / 钱
+rtk discover        # 找出&quot;你常跑但还没用 rtk 包&quot;的命令
+</code></pre>
+<p><strong>依赖/门槛</strong>：预编译单二进制，零依赖；Windows 也有预编译包。装+初始化约 <strong>5 分钟</strong>。</p>
+<h2>7) 一句话总结</h2>
+<p><strong>RTK 是一个"夹在命令和 AI 之间的透明瘦身闸门"——它按命令懂语义地把输出砍到只留精华（常见命令省 60–90% token），还做到失败能退、退出码不坏、原始可查、连 prompt 缓存都不打坏；你不用改任何习惯，装上钩子就省钱。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH 的具体用法</h3>
+<ol>
+<li><strong>当外部 CLI 工具包在 DSH 的 bash 层</strong>：让 DSH 执行 shell 命令时加 <code>rtk</code> 前缀（或包一层 wrapper），<strong>把 shell 工具输出在进上下文前先瘦身</strong>——最直接地降 DSH 的 token/成本。</li>
+<li><strong>抄它的"每命令定制过滤器 + fail-safe + <code>-v</code> 原始可查 + 退出码保留"四件套</strong>，补进 DSH 的工具结果处理：
+   - 我们<strong>本周已启用 <code>tool-result-pruner</code>（8192/4096/1024 头中尾剪枝）+ <code>compaction-basic</code></strong>，那是"通用剪枝/摘要"；<strong>RTK 是"按命令语义定制"</strong>，两者互补——可以把 DSH 里高频命令（git/grep/test）也做"懂语义的瘦身"。</li>
+<li><strong>对齐"prompt 缓存友好"</strong>：它强调"前缀字节稳定"。DSH 若要省钱，工具输出裁剪也应尽量<strong>确定性、别每轮抖动</strong>，才能保住上游缓存命中。</li>
+</ol>
+<h3>适配度：<strong>中</strong>（理念高度相关，但要落地需包一层）</h3>
+<p>理由：它是给 <strong>shell / Claude Code 类工具</strong>的钩子代理，<strong>不是 DSH 插件</strong>；接进 DSH 需要"当 CLI 工具调用"或在 bash 工具里前缀化，属于可做但要适配。<strong>而且今天本机网络拉不动仓库</strong>，先以参考为主。</p>
+<h3>上手成本：<strong>低</strong></h3>
+<ul>
+<li>装：单二进制，<code>brew/curl/cargo</code> 任一，约 <strong>5 分钟</strong>；<code>rtk init</code> 装钩子再几分钟。</li>
+<li>注意：Windows 有预编译包；两个同名 <code>rtk</code> 别装错（用 <code>rtk gain</code> 验）。</li>
+</ul>
+<h3>建议动作：<strong>只读参考</strong>（当前网络受限，clone 可稍后）</h3>
+<p>理由：你想要的是它"按命令语义瘦身 + fail-safe + 缓存友好"的思路；clone 下来重点看 <code>src/</code>（各命令过滤器）、<code>engine/</code>、<code>hooks/</code>、<code>ARCHITECTURE.md</code>。<strong>今天是网络问题拉不了源码，只基于官方文档 + 架构摘要写成</strong>——这点如实标注。</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/rtk-ai/rtk
+</code></pre>
+<p>（<strong>这条我不会自动执行</strong>，等你回话；本机代理恢复后可正常 clone。）</p>
+<hr />
+<h2>你可以怎么玩 / 试一下</h2>
+<p><strong>最简单的一步（看懂"省 token"这件事）</strong>：想象你让 AI 帮你看代码，它每次都要先 <code>cat</code> 一整个 500 行文件——这 500 行全算钱。RTK 做的，就是<strong>先把文件压成"目录+函数签名"，等 AI 真需要细节某一段再展开</strong>。就好像<strong>点菜先给你菜单，而不是直接端上整桌菜</strong>。看懂"先给菜单、按需上菜"，你就懂了"AI 省钱"最朴素的一招：<strong>别让它一次读太多废话。</strong></p>
+<hr />
+<p><strong>要我帮你装到本机吗？回"装"我就 clone 到 <code>_repos</code>（若代理没恢复我会重试或改用镜像）。</strong></p></article></body></html>

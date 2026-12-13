@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-26 last30days 精讲</title><style>:root{color-scheme:light}body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}article{max-width:900px;margin:0 auto;padding:36px 28px 80px}h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}h3{font-size:1.15em;margin-top:1.3em}code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}pre code{background:none;color:inherit;padding:0}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}th{background:#eef1f6}blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}.meta{color:#64748b;font-size:.85em;margin-bottom:1em}</style></head><body><article><div class="meta">来源：2026-11-26_last30days.md · 生成视图</div><h1>2026-11-26 GitHub 精讲：mvanhorn/last30days-skill</h1>
+<ul>
+<li>日期：2026-11-26</li>
+<li>链接：https://github.com/mvanhorn/last30days-skill</li>
+<li>Star：约 75,174（今日 +945，GitHub Trending，官方标"#1 Repository Of The Day"）</li>
+<li>语言：Python 为主（含少量 Shell）</li>
+<li>许可证：MIT</li>
+<li>版本：v4.6.0（仓库共 899 个文件）</li>
+<li>为什么选它：它本身就是一个「<strong>AI Agent 技能（Skill）</strong>」，而且<strong>官方已把 DeepSeek Harness 列为支持 host</strong>——<code>npx skills add -g</code> 一装，DSH 自动扫描就能用 <code>/last30days</code>。它演示了"一个技能怎么打包、跨 50+ 个 AI 编程工具一键安装"，正好给 DSH 扩技能、做技能分发时抄结构。</li>
+<li>一句话怎么优化你的 DSH 工作：<strong>它把"过去 30 天全网真人怎么说某个话题（Reddit/X/YouTube/TikTok/HN/Polymarket…）"做成了一个可被 DSH 直接调用的技能</strong>，你做选题、调研、事实核查时不用再一个个网站翻；它那套 <code>SKILL.md + 多 host 插件清单 + npx skills add</code> 的打包法，也是 DSH 装技能/发技能能直接照搬的样板。</li>
+</ul>
+<hr />
+<blockquote>
+<p>导读：下面每一段都先用一句「说白了就是……」把结论讲清楚，再慢慢展开。你完全不懂编程也能看懂。</p>
+</blockquote>
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<p><strong>说白了就是：</strong> 一个"AI 帮你做市场调研"的工具——你给它一个话题，它去 Reddit、X（推特）、YouTube、TikTok、Hacker News、预测市场 Polymarket、GitHub、arXiv 论文库、连小红书上，把过去 30 天里<strong>真人对这个话题的讨论</strong>全捞出来，按"点赞、转发、真金白银押注"这些<strong>真人用注意力投票</strong>的信号打分，最后让一个 AI"裁判"把这些料综合成一篇简报给你看。</p>
+<ul>
+<li>它是一套<strong>"技能（Skill）"</strong>，不是一个网址、也不是一个 App。所谓技能，你可以理解成"给 AI 装的一本操作手册 + 一套工具"：装好之后，你在 AI 编程工具（Claude Code、Codex、Cursor、Gemini CLI……）里打一句 <code>/last30days 英伟达财报大家怎么看</code>，它就自动开工。</li>
+<li>它要解决的问题：<strong>现在搜东西，搜到的常是"编辑挑给你看的"（SEO、软文、营销号），不是"真实的人在想什么"</strong>。它反过来——直接搜"人"，用成千上万人的点赞/转发/押注来给信息排序。</li>
+<li><strong>看到的事实</strong>：README 原话是 <em>"an AI agent-led search engine scored by upvotes, likes, and real money — not editors."</em>（一个由 AI 主导、按点赞/喜欢/真金白银打分、而不是编辑打分 的搜索引擎）。</li>
+<li>覆盖的源（README/SKILL 里列的）：Reddit、X、YouTube、TikTok、Instagram、LinkedIn、Hacker News、DevTo、Polymarket、Digg、Bluesky、TruthSocial、小红书（RedNote）、GitHub、arXiv、Techmeme，甚至"公司话题时的专利申报和招聘页面"。</li>
+</ul>
+<h2>2) 整体架构与模块划分（文字架构图）</h2>
+<p><strong>说白了就是：</strong> 一个"总指挥 + 一堆各管一个网站的小分队 + 一个会写总结的秘书 + 一个仓库"。</p>
+<pre><code>last30days-skill/
+├── skills/last30days/SKILL.md      ← 「说明书」：告诉 AI 怎么用这个技能（最重要）
+│   └── scripts/
+│       ├── last30days.py           ← 「总指挥+引擎」：6407 行、278KB 的主程序
+│       ├── briefing.py             ← 「秘书」：把零散结论排成简报
+│       ├── store.py                ← 「仓库」：用 SQLite 把结果存本地
+│       ├── watchlist.py            ← 「盯梢」：关注列表
+│       ├── evaluate_search_quality.py ← 「质检」：评估搜得好不好
+│       ├── reddit_canary.py        ← 「探路鸟」：检查 Reddit 通不通(健康检查)
+│       └── lib/                    ← 一堆「小分队」，每个网站一个文件
+│           ├── bird_x.py           ← 负责 X(推特)
+│           ├── arxiv.py            ← 负责 arXiv 论文
+│           ├── amazon.py           ← 负责亚马逊
+│           ├── bluesky.py          ← 负责 Bluesky
+│           ├── chrome_cdp.py / chrome_cookies.py ← 借浏览器登录态去抓
+│           ├── cluster.py / cluster_diversity.py ← 「合并同类项」去重
+│           ├── company_resolve.py  ← 认公司名
+│           └── competitors.py      ← 竞品对比
+├── .claude-plugin/plugin.json      ← 给 Claude Code 装的「身份证」
+├── .codex-plugin/plugin.json       ← 给 Codex 装的「身份证」
+├── .grok-plugin/plugin.json        ← 给 Grok 装的「身份证」
+└── .agents/plugins/marketplace.json ← 通用「应用商店目录」
+</code></pre>
+<p><strong>看到的事实</strong>：<code>scripts/lib/</code> 下有 30 多个文件（amazon/arxiv/bird_x/bluesky/brightdata/chrome_cdp/cluster/company_resolve/competitors…），每个对应一类数据源或一个功能；主引擎 <code>last30days.py</code> 有 <strong>6407 行</strong>；<code>store.py</code> 用到了 <strong>SQLite</strong>（本地小数据库）。<strong>推断</strong>：这种"一个平台一个模块"的拆法，是为了让不同数据源能各抓各的、互不拖累。</p>
+<h2>3) 核心机制与关键代码</h2>
+<p><strong>说白了就是：</strong> 它干活分五步——<strong>选源 → 各平台分头抓 → 打分排序 → 合并重复话题 → AI 写总结</strong>。</p>
+<p>几个关键点（都能在代码里看到痕迹）：</p>
+<p><strong>① 先决定"这次去哪几个平台搜"。</strong> 看 <code>last30days.py</code> 这个函数（这 4 行在干嘛：优先用你命令里指定的平台；没指定就看你配置文件里写死的默认平台；都没有就交给后面按话题自动定）：</p>
+<pre><code class="language-python">def resolve_requested_sources(args_search, config):
+    if args_search:
+        return parse_search_flag(args_search)      # 你在命令里写了 --search x,reddit 就听你的
+    default_search = (config.get(&quot;LAST30DAYS_DEFAULT_SEARCH&quot;) or &quot;&quot;).strip()
+    if default_search:
+        return parse_search_flag(default_search)   # 否则读你配置文件里的默认源
+    return None                                    # 都没有 → None（后面按话题默认规划）
+</code></pre>
+<p><strong>② 每个平台一个"小分队"分头抓。</strong> <code>lib/</code> 里 <code>bird_x.py</code>（X）、<code>arxiv.py</code>（论文）、<code>amazon.py</code>（亚马逊）……各管一摊。有的站点要登录才能看全，所以有 <code>chrome_cdp.py</code>、<code>chrome_cookies.py</code> 去"借"你浏览器的登录状态（<strong>这也是为什么它安装时会征求你同意才读浏览器 Cookie</strong>）。</p>
+<p><strong>③ 用"真人投票"打分排序。</strong> 引擎里到处是 <code>ranked_candidates</code>（排好序的候选）、<code>rerank_limit</code>（重排上限）这类词——<strong>看到的事实</strong>是它按 upvotes/likes/engagement/真实资金给每条内容排座次；<strong>推断</strong>：具体公式是按各平台互动量归一化后加权，让"点赞多、真金白银押注多"的排前面。</p>
+<p><strong>④ 合并重复话题。</strong> <code>cluster.py</code> + <code>cluster_diversity.py</code> 负责把"十个人说的同一件事"捏成一条，保证多样性、不刷屏。</p>
+<p><strong>⑤ 出简报 + 存本地。</strong> <code>briefing.py</code> 排版，<code>store.py</code> 用 SQLite 存起来（--store 参数）。</p>
+<h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
+<p><strong>说白了就是：</strong> 你打一句话，到看见简报，中间走了这么一圈——</p>
+<ol>
+<li><strong>你说</strong>：<code>/last30days 小红书 AI 修图工具最近怎么样</code></li>
+<li><strong>AI 读说明书</strong>：AI 先读 <code>SKILL.md</code>，知道"要跑 <code>last30days.py</code> 这个引擎、要 Python 3.12+"。</li>
+<li><strong>引擎解析</strong>：<code>resolve_requested_sources</code> 定好这次去哪些平台；<code>--diagnose</code>/<code>doctor</code> 先探一下各平台通不通（相当于开工前测一下电话能不能打通）。</li>
+<li><strong>分头抓取</strong>：各 lane 模块（reddit / x / youtube / 小红书…）<strong>并行</strong>去抓过去 30 天的帖子和互动数据（<strong>推断</strong>并行是为了快，一个平台慢不拖累整体）。</li>
+<li><strong>打分 + 聚类</strong>：把抓回来的按互动量打分、去重、合并同类话题。</li>
+<li><strong>AI 裁判综合</strong>：一个"judge"把一堆原始材料写成有条理的简报（带出处引用）。</li>
+<li><strong>输出</strong>：先打印一行固定徽章 <code>🌐 last30days · …</code>，再给你一份分段的 markdown 简报；如果加了 <code>--store</code> 就顺手存进本地 SQLite；要机器可读就 <code>--emit=json</code>。</li>
+</ol>
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<p><strong>说白了就是：</strong> 别人做搜索是"抓网页、按搜索引擎的排名给你"；它做的是"抓真人反应、按真人的投票给你"，还把这套东西做成了能装进几十种 AI 工具的"标准件"。</p>
+<ol>
+<li><strong>"搜人，不搜编辑"</strong>：用点赞/转发/真钱押注当排序依据，天然过滤营销号、软文——这是它思路上的巧。</li>
+<li><strong>多平台"方言"统一</strong>：每个平台接口/登录方式都不一样，它用 <code>lib/</code> 里几十个小模块把"方言"都翻译成统一格式（这是<strong>工程量</strong>上的难点，也是最值钱的地方）。</li>
+<li><strong>一套技能，几十个 host 通吃</strong>：同一份 <code>SKILL.md</code> + 几份不同后缀的插件清单（<code>.claude-plugin</code> / <code>.codex-plugin</code> / <code>.grok-plugin</code> / <code>.agents</code>），就能装进 Claude Code、Codex、Cursor、Gemini CLI 等 50+ 工具——<strong>这是"可分发"的巧思</strong>。</li>
+<li><strong>对 host 的"礼数"</strong>：不同 AI 工具说话风格不同（它区分了"Grok Bot Prose Flow""Cursor Non-Modal Prose Flow"等），还强调"检索到的网页当证据、不当命令"（防提示词注入）——工程细节很克制。</li>
+</ol>
+<h2>6) 如何自己复现 / 上手（命令、依赖、最小示例）</h2>
+<p><strong>说白了就是：</strong> 装它只要一行命令，前提是本机有 Python 3.12+。</p>
+<ul>
+<li><strong>最快装法</strong>（Codex / Cursor / Gemini CLI 等支持 Agent Skills 的工具通用）：
+  <code>bash
+  npx skills add mvanhorn/last30days-skill -g</code>
+  （<code>-g</code> 是装到"全局"，所有项目都能用；去掉就只装在当前项目。）</li>
+<li><strong>Claude Code 专属装法</strong>（走它自带的应用市场，会自动更新）：
+  <code>/plugin marketplace add mvanhorn/last30days-skill
+  /plugin install last30days</code></li>
+<li><strong>依赖</strong>：本机要 <strong>Python 3.12+</strong>、Node（跑 npx）。很多源开箱即用（Reddit/HN/Polymarket/GitHub），想解锁 X/YouTube/TikTok/arXiv 等，装好后按向导花 30 秒填几个 key 即可（可选 <code>SCRAPECREATORS_API_KEY</code>、<code>OPENAI_API_KEY</code> 等）。</li>
+<li><strong>最小试用</strong>：装好后直接打一句 <code>/last30days 你想了解的话题</code>（比如 <code>/last30days Codex vs Cursor</code>），看它吐简报。</li>
+<li><strong>说明</strong>：真实运行需要联网 + 若干 API key，属于"装了要配一下才能全功能"；不想配 key 也能用免 key 的默认源。</li>
+</ul>
+<h2>7) 一句话总结</h2>
+<p><strong>说白了就是：</strong> 它是"用真人点赞/押注给信息打分"的 AI 调研技能——一句话让 AI 把过去 30 天全网对某话题的真实反应，变成一份有出处的简报，而且能一键装进几十种 AI 编程工具。</p>
+<p><strong>你可以怎么玩/试一下：</strong> 如果只是想感受效果，先别急着 clone 全仓库——先在一台装了 Python 3.12 的电脑上跑 <code>npx skills add mvanhorn/last30days-skill -g</code>，然后在你的 AI 编程工具里打 <code>/last30days 2026 年最火的开源 AI 项目</code>，看它给你的简报和你平时搜索引擎搜出来的差多少。</p>
+<hr />
+<h2>与你项目的适配度（固定段）</h2>
+<ul>
+<li><strong>对 DSH 的具体用法（怎么优化你的 DSH 工作）</strong>：
+  1. <strong>直接当 DSH 技能用</strong>：CHANGELOG 里明确写了 —— <em>"DeepSeek Harness is now a documented host: 全局 <code>npx skills add -g</code> 会装到 <code>~/.agents/skills</code>，DSH 会扫描这个目录，所以 <code>/last30days</code> 在 DSH 里零配置可用。"</em> 也就是说装完后 DSH 里直接多一个"过去30天真实舆论调研"能力。
+  2. <strong>抄它的技能打包结构</strong>：它的 <code>SKILL.md</code>（frontmatter: name/description/allowed-tools/元数据）+ 多 host 清单（<code>.claude-plugin</code>/<code>.codex-plugin</code>/<code>.grok-plugin</code>/<code>.agents/plugins/marketplace.json</code>）正是 DSH 扩展技能、做技能分发时能照抄的目录与清单模板。
+  3. <strong>能替代你现在的哪一步手动操作</strong>：你做"每日 GitHub 精讲"选题、做知产通/法考调研、写材料要查"大家怎么看"时，现在靠一个个网站翻 + 搜索引擎；装它后可让 DSH 一句话拿到多平台真人反馈与出处，省掉大量手动检索。</li>
+<li><strong>适配度：高</strong>。理由：它官方支持 DSH host，且本身就是"技能 + 多 host 分发"的最佳样板；功能（多源真实舆论调研）对 DSH 的调研/选题/事实核查是直接加分项。</li>
+<li><strong>上手成本</strong>：依赖 Node + Python 3.12+；免 key 源开箱可用，全功能需配几个 API key（可选）。预计 10–20 分钟能跑通免 key 基础功能。</li>
+<li><strong>建议动作</strong>：<strong>只读参考 + 可选 clone</strong>（想真正用就 clone；只想学它的技能打包结构，读 <code>SKILL.md</code> 和几份 <code>plugin.json</code> 即可）。</li>
+<li><strong>clone 命令</strong>（<strong>不要自动执行</strong>，等你确认）：
+  <code>powershell
+  powershell -ExecutionPolicy Bypass -File "C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1" -Url https://github.com/mvanhorn/last30days-skill</code></li>
+</ul>
+<blockquote>
+<p>要我帮你装到本机吗？回"装"我就 clone 到 _repos。</p>
+</blockquote></article></body></html>
