@@ -876,7 +876,7 @@ const LS = {
   notes: 'xs_space_notes_v1', messages: 'xs_space_messages_v1',
   visits: 'xs_space_visits_v1', files: 'xs_space_files_v1', cloud: 'xs_cloud_config'
 };
-function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function readJSON(k,fb){
   try{ const v=JSON.parse(localStorage.getItem(k)); return (v===null||v===undefined)?fb:v; }
   catch(e){ console.warn('读取本机数据失败：'+k,e); return fb; }
