@@ -1877,7 +1877,7 @@ function startChess(){
   try{ const s=JSON.parse(localStorage.getItem('pet_pos_v3')||'null'); if(s&&Number.isFinite(s.x)&&Number.isFinite(s.y)) pos=s; }catch(e){ console.warn('读取桌宠位置失败',e); }
   /* transform 定位：拖拽只走合成，不触发 layout（原先每帧写 left/top） */
   function applyPos(){ root.style.transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y)+'px)'; }
-  function clamp(){ const w=120,h=150; pos.x=Math.max(0,Math.min(innerWidth-w,pos.x)); pos.y=Math.max(0,Math.min(innerHeight-h,pos.y)); }
+  function clamp(){ const w=120,h=150; pos.x=Math.max(0,Math.min(innerWidth-w,pos.x)); pos.y=Math.max(0,Math.min(innerHeight-h,pos.y)); } addEventListener('resize',function(){clamp();applyPos();});
   clamp(); applyPos();
 
   // ---- 动画清单：运行时拉取 pet2/manifest.json（含全部 106 个动画）----
