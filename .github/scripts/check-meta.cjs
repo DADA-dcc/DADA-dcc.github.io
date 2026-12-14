@@ -1,9 +1,9 @@
 /* check-meta.cjs — 静态页 SEO 基础项闸门（本地与 CI 共用）
  *
  * 规则（硬性，缺失即失败，退出码 1）：
- *   space/gh 下每个 .html：meta description、canonical、og:title、og:description、og:image 必填；
+ *   space/gh 下每个 .html：meta description、canonical、viewport、og:title、og:description、og:image 必填；
  *                          <title> 不得以 .md 结尾
- *   games 下每个 index.html：meta description、canonical 必填
+ *   games 下每个 index.html：meta description、canonical、viewport 必填
  * 提示（不失败）：
  *   页面未出现在 sitemap.xml；og:description 与 meta description 不一致
  *
@@ -25,6 +25,7 @@ const RE = {
   ogTitle: /<meta[^>]+property=["']og:title["']/i,
   ogDesc: /<meta[^>]+property=["']og:description["']/i,
   ogImage: /<meta[^>]+property=["']og:image["']/i,
+  viewport: /<meta[^>]+name=["']viewport["']/i,
   title: /<title>([^<]*)<\/title>/i
 };
 
@@ -55,6 +56,7 @@ function check(rel, html, needOg) {
   if (!has(RE.desc, html)) miss.push('description');
   else if ((html.match(RE.desc)[1] || '').trim().length < 20) miss.push('description 过短(<20字)');
   if (!has(RE.canon, html)) miss.push('canonical');
+  if (!has(RE.viewport, html)) miss.push('viewport（移动端会按桌面宽度渲染）');
   if (needOg) {
     if (!has(RE.ogTitle, html)) miss.push('og:title');
     if (!has(RE.ogDesc, html)) miss.push('og:description');
