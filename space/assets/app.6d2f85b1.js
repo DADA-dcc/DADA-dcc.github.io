@@ -2057,7 +2057,10 @@ function startChess(){
   // 载入动画清单（全部 106 个）并启动
   (async function initAnims(){
     try{
-      const res=await fetch('pet2/manifest.json',{cache:'no-store'});
+      // 缓存策略：manifest.json 线上带 ETag + max-age=600，用默认缓存走协商（命中 304 只花几十字节）；
+      // 原来的 no-store 会让首屏每次都重下 10KB，桌宠首帧要串行多等一个请求。
+      // 内容更新后 ETag 变化，浏览器会拿到新版本，不需要靠 no-store 保证新鲜度。
+      const res=await fetch('pet2/manifest.json',{cache:'default'});
       if(!res.ok) throw new Error('HTTP '+res.status);
       const list=await res.json();
       ANIM_ARR=(Array.isArray(list)?list:[]).filter(a=>a&&a.id&&typeof a.name==='string'&&Number.isFinite(a.count)&&a.count>0);
