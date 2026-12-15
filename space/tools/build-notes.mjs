@@ -16,9 +16,19 @@ const SOURCE = path.join(SPACE, "notes.json");
 const ENTRY = path.join(SPACE, "notes.html");
 const OUTPUT_DIR = path.join(SPACE, "notes");
 const SITE = "https://xs06.is-a.dev";
+const SITE_NAME = "XS 空间站";
+const SPACE_URL = `${SITE}/space/`;
+const WEBSITE_ID = `${SPACE_URL}#website`;
+const AUTHOR_ID = `${SPACE_URL}#author`;
+const OG_IMAGE = `${SITE}/space/assets/og-cover.png`;
+const DATE_PUBLISHED = "2026-11-10T00:00:00+08:00";
+const DATE_MODIFIED = "2026-12-15T00:00:00+08:00";
+const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+  + "script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'";
+const ENTRY_NAME = "法考总纲";
 const ENTRY_DESCRIPTION =
   "法考总纲与 Gemini 法考推送对话存档，按日期整理，纯静态可分享。";
-const ENTRY_TITLE = "法考总纲 · XS 空间站";
+const ENTRY_TITLE = `${ENTRY_NAME} · ${SITE_NAME}`;
 const PAGE_LIMIT = 70 * 1024;
 const PACK_LIMIT = 64 * 1024;
 const SPLIT_TARGET = 60 * 1024;
@@ -53,6 +63,8 @@ const escapeHtml = (value) => value
   .replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;")
   .replaceAll("\"", "&quot;");
+const escAttr = (value) => escapeHtml(String(value)).replaceAll("'", "&#39;");
+const serializeJsonLd = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
 const escapedBytes = (value) => bytes(escapeHtml(value));
 const kib = (value) => `${(value / 1024).toFixed(2)} KiB`;
 
@@ -206,8 +218,140 @@ function pageDescription(page) {
   return `${page.note.title}：${page.fragments.map(fragmentTitle).join("、")}。`;
 }
 
-function renderPage(page, previous, next) {
+function pageTitle(page, pageNumber) {
+  return pageNumber > 1 ? `${page.note.title} · 第 ${pageNumber} 页` : page.note.title;
+}
+
+function metaName(name, content) {
+  return `<meta name="${escAttr(name)}" content="${escAttr(content)}">`;
+}
+
+function metaProperty(property, content) {
+  return `<meta property="${escAttr(property)}" content="${escAttr(content)}">`;
+}
+
+function siteEntities() {
+  return [
+    {
+      "@type": "WebSite",
+      "@id": WEBSITE_ID,
+      url: SPACE_URL,
+      name: SITE_NAME,
+      inLanguage: "zh-CN",
+    },
+    {
+      "@type": "Organization",
+      "@id": AUTHOR_ID,
+      url: SPACE_URL,
+      name: SITE_NAME,
+    },
+  ];
+}
+
+function articleJsonLd(title, description, canonical) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...siteEntities(),
+      {
+        "@type": "BlogPosting",
+        "@id": `${canonical}#article`,
+        url: canonical,
+        mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+        headline: title,
+        description,
+        image: OG_IMAGE,
+        datePublished: DATE_PUBLISHED,
+        dateModified: DATE_MODIFIED,
+        author: { "@id": AUTHOR_ID },
+        publisher: { "@id": AUTHOR_ID },
+        isPartOf: { "@id": WEBSITE_ID },
+        inLanguage: "zh-CN",
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonical}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SPACE_URL },
+          { "@type": "ListItem", position: 2, name: "笔记", item: `${SITE}/space/notes.html` },
+          { "@type": "ListItem", position: 3, name: title },
+        ],
+      },
+    ],
+  };
+}
+
+function entryJsonLd(pages, pagesByNote, canonical) {
+  const itemListId = `${canonical}#itemlist`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...siteEntities(),
+      {
+        "@type": "CollectionPage",
+        "@id": canonical,
+        url: canonical,
+        name: ENTRY_NAME,
+        description: ENTRY_DESCRIPTION,
+        image: OG_IMAGE,
+        isPartOf: { "@id": WEBSITE_ID },
+        inLanguage: "zh-CN",
+        mainEntity: { "@id": itemListId },
+      },
+      {
+        "@type": "ItemList",
+        "@id": itemListId,
+        name: "法考笔记列表",
+        numberOfItems: pages.length,
+        itemListElement: pages.map((page, index) => {
+          const groupPages = pagesByNote.get(page.note.id);
+          return {
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${SITE}/space/notes/${page.file}`,
+            name: pageTitle(page, groupPages.indexOf(page) + 1),
+          };
+        }),
+      },
+    ],
+  };
+}
+
+function renderSeoHead({ title, description, canonical, ogType, structuredData }) {
+  const imageAlt = `${SITE_NAME}笔记封面`;
+  return [
+    `<meta http-equiv="Content-Security-Policy" content="${escAttr(CSP)}">`,
+    metaName("robots", "index,follow,max-image-preview:large"),
+    metaName("theme-color", "#05070f"),
+    metaName("referrer", "strict-origin-when-cross-origin"),
+    metaName("color-scheme", "dark light"),
+    metaName("description", description),
+    `<link rel="canonical" href="${escAttr(canonical)}">`,
+    metaProperty("og:site_name", SITE_NAME),
+    metaProperty("og:locale", "zh_CN"),
+    metaProperty("og:type", ogType),
+    metaProperty("og:title", title),
+    metaProperty("og:description", description),
+    metaProperty("og:url", canonical),
+    metaProperty("og:image", OG_IMAGE),
+    metaProperty("og:image:width", "1200"),
+    metaProperty("og:image:height", "630"),
+    metaProperty("og:image:type", "image/png"),
+    metaProperty("og:image:alt", imageAlt),
+    metaName("twitter:card", "summary_large_image"),
+    metaName("twitter:title", title),
+    metaName("twitter:description", description),
+    metaName("twitter:image", OG_IMAGE),
+    metaName("twitter:image:alt", imageAlt),
+    `<script type="application/ld+json">${serializeJsonLd(structuredData)}</script>`,
+  ];
+}
+
+function renderPage(page, previous, next, pageNumber) {
   const { note } = page;
+  const title = pageTitle(page, pageNumber);
+  const description = pageDescription(page);
+  const canonical = `${SITE}/space/notes/${page.file}`;
   const previousLink = previous
     ? `<a rel="prev" href="${previous.file}">← 上一页</a>`
     : "<span></span>";
@@ -221,9 +365,14 @@ function renderPage(page, previous, next) {
   return [
     '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
-    `<meta name="description" content="${escapeHtml(pageDescription(page))}">`,
-    `<link rel="canonical" href="${SITE}/space/notes/${page.file}">`,
-    `<title>${escapeHtml(note.title)} · XS 空间站</title>`,
+    ...renderSeoHead({
+      title,
+      description,
+      canonical,
+      ogType: "article",
+      structuredData: articleJsonLd(title, description, canonical),
+    }),
+    `<title>${escapeHtml(`${title} · ${SITE_NAME}`)}</title>`,
     `<style>${CSS}</style></head><body><main>`,
     '<nav class="crumb" aria-label="面包屑"><a href="../notes.html">法考总纲</a>',
     '<span aria-hidden="true"> / </span>',
@@ -239,21 +388,22 @@ function renderPage(page, previous, next) {
   ].join("");
 }
 
-function renderEntry(notes, pagesByNote, anchorMap) {
+function renderEntry(notes, pagesByNote, anchorMap, pages) {
+  const canonical = `${SITE}/space/notes.html`;
   const groups = notes.map((note) => {
-    const pages = pagesByNote.get(note.id);
-    const pageItems = pages.map((page, index) => {
+    const notePages = pagesByNote.get(note.id);
+    const pageItems = notePages.map((page, index) => {
       const links = page.fragments.map((fragment) => {
         const href = `notes/${page.file}#${fragment.key}`;
         return `<li><a href="${href}">${escapeHtml(fragmentTitle(fragment))}</a>`
           + `<p>${escapeHtml(summarize(fragment))}</p></li>`;
       }).join("");
-      return `<li><span class="page">第 ${index + 1} / ${pages.length} 页</span>`
+      return `<li><span class="page">第 ${index + 1} / ${notePages.length} 页</span>`
         + `<ul>${links}</ul></li>`;
     }).join("");
     const title = escapeHtml(note.title);
     return `<section class="card" id="${note.id}"><h2>`
-      + `<a href="notes/${pages[0].file}">${title}</a></h2>`
+      + `<a href="notes/${notePages[0].file}">${title}</a></h2>`
       + `<ol class="toc">${pageItems}</ol></section>`;
   }).join("\n");
   const redirectTable = JSON.stringify(anchorMap);
@@ -264,8 +414,13 @@ function renderEntry(notes, pagesByNote, anchorMap) {
   return [
     '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
-    `<meta name="description" content="${ENTRY_DESCRIPTION}">`,
-    `<link rel="canonical" href="${SITE}/space/notes.html">`,
+    ...renderSeoHead({
+      title: ENTRY_NAME,
+      description: ENTRY_DESCRIPTION,
+      canonical,
+      ogType: "website",
+      structuredData: entryJsonLd(pages, pagesByNote, canonical),
+    }),
     `<title>${ENTRY_TITLE}</title><style>${CSS}</style>${script}</head>`,
     '<body><main><h1 class="hd">📚 法考总纲 · XS 空间站</h1>',
     '<div class="sub">按日期顺序整理 · 点击标题阅读</div>',
@@ -323,7 +478,12 @@ for (let index = 0; index < allPages.length; index++) {
   // 上一页/下一页只在同组内导航。
   const groupPages = pagesByNote.get(page.note.id);
   const groupIndex = groupPages.indexOf(page);
-  const html = renderPage(page, groupPages[groupIndex - 1], groupPages[groupIndex + 1]);
+  const html = renderPage(
+    page,
+    groupPages[groupIndex - 1],
+    groupPages[groupIndex + 1],
+    groupIndex + 1,
+  );
   const size = bytes(html);
   if (size > PAGE_LIMIT) {
     throw new Error(`${page.file} 完整页面 ${kib(size)}，超过 70 KiB`);
@@ -332,7 +492,7 @@ for (let index = 0; index < allPages.length; index++) {
   console.log(`${page.file}: ${kib(size)}，正文转义 ${kib(page.bodyBytes)}`);
 }
 
-const entry = renderEntry(notes, pagesByNote, anchorMap);
+const entry = renderEntry(notes, pagesByNote, anchorMap, allPages);
 const entrySize = bytes(entry);
 if (entrySize > ENTRY_LIMIT) throw new Error(`notes.html ${kib(entrySize)}，超过 100 KiB`);
 changed += Number(writeIfChanged(ENTRY, entry));
