@@ -14,11 +14,6 @@ const errors = [];
 const sizeCache = new Map();
 
 const HTML_EXEMPTIONS = new Map([
-  ['space/notes.html', {
-    limit: null
-    // 原因：笔记聚合页待瘦身，当前约 467 KB，暂时豁免单页上限。
-    // TODO: 拆分或按需加载笔记内容，降至 110 KiB 后移除此豁免。
-  }],
   ['games/3d-park/index.html', {
     limit: 120 * KiB
     // 原因：Three.js 3D 游乐园为单文件页面，允许最高 120 KiB。
@@ -150,4 +145,4 @@ if (errors.length) {
 }
 console.log(`✅ 字节预算检查通过：${htmlFiles.length} 个 HTML；`
   + `首页关键资源合计 ${formatBytes(criticalTotal)} / ${CRITICAL_LIMIT / KiB} KiB；`
-  + `space/notes.html 按豁免表跳过单页上限`);
+  + `单页 HTML 常规上限 ${HTML_LIMIT / KiB} KiB`);
