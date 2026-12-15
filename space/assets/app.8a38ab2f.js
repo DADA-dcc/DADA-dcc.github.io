@@ -921,6 +921,17 @@ function dedupFetch(key,fn){
   INFLIGHT.set(key,p);
   return p;
 }
+/* 留言表同时被 loadMessages（渲染留言）与 loadFiles（筛出云端文件）读取，
+   两处共用同一个在飞请求与解析结果，避免首屏把整张表下载两遍。 */
+function fetchMessagesRemote(){
+  return dedupFetch('messages',async function(){
+    const r=await fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:await cloudHeaders()},8000);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    if(!Array.isArray(data)) throw new Error('云端留言格式异常');
+    return data;
+  });
+}
 // 云端写入永远 best-effort：失败只告警，本机数据已经落盘
 async function cloudPush(table,method,body,filter){
   if(!CLOUD) return;
@@ -1050,19 +1061,14 @@ async function loadFiles(){
   }catch(e){ console.warn('仓库文件清单加载失败',e); }
   if(CLOUD){
     try{
-      const r=await fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:await cloudHeaders()},8000);
-      if(!r.ok) console.warn('云端文件清单加载失败：HTTP '+r.status);
-      else{
-        const all=await r.json();
-        if(!Array.isArray(all)) console.warn('云端文件清单格式异常');
-        else all.filter(x=>x&&typeof x==='object'&&String(x.name||'').indexOf(FILE_PREFIX)===0).forEach(c=>{
-          try{
-            const j=JSON.parse(c.body||'');
-            if(!j||!j.name||typeof j.data!=='string') throw new Error('文件元数据不完整');
-            items.push({name:j.name,data:j.data,id:c.id,source:'云端'});
-          }catch(e){ console.warn('忽略损坏的云端文件记录：'+String(c.id||''),e); }
-        });
-      }
+      const all=await fetchMessagesRemote();
+      all.filter(x=>x&&typeof x==='object'&&String(x.name||'').indexOf(FILE_PREFIX)===0).forEach(c=>{
+        try{
+          const j=JSON.parse(c.body||'');
+          if(!j||!j.name||typeof j.data!=='string') throw new Error('文件元数据不完整');
+          items.push({name:j.name,data:j.data,id:c.id,source:'云端'});
+        }catch(e){ console.warn('忽略损坏的云端文件记录：'+String(c.id||''),e); }
+      });
     }catch(e){ console.warn('云端文件清单加载失败',e); }
   }
   box.innerHTML='';
@@ -1142,11 +1148,7 @@ function loadMessages(){
   all=all.filter(m=>m&&typeof m==='object'&&String(m.name||'').indexOf(VISIT_PREFIX)!==0&&String(m.name||'').indexOf(FILE_PREFIX)!==0);
   renderMessages(all);
   if(CLOUD){
-    dedupFetch('messages',async function(){
-      return fetchT(cloudTable('messages')+'?select=*&order=ts.desc',{headers:await cloudHeaders()},8000);
-    }).then(async r=>{
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      const remote=await r.json(); if(!Array.isArray(remote)) throw new Error('云端留言格式异常');
+    fetchMessagesRemote().then(remote=>{
       const remoteMsgs=remote.filter(m=>m&&typeof m==='object'&&String(m.name||'').indexOf(VISIT_PREFIX)!==0&&String(m.name||'').indexOf(FILE_PREFIX)!==0);
       const bodies=new Set(all.map(m=>String(m.body)+'|'+String(m.name)));
       const merged=all.concat(remoteMsgs.filter(m=>!bodies.has(String(m.body)+'|'+String(m.name))));
@@ -1183,17 +1185,26 @@ const AI_ENDPOINT='https://ai.xs06.de5.net/v1/chat/completions';
 const AI_TOKEN_URL='https://ai.xs06.de5.net/v1/token';
 /* 前端不再保存长期密钥：每次向网关申请 5 分钟短期令牌（绑定 IP，网关侧 Origin 白名单 + 限流） */
 let aiTok={v:'',exp:0};
+/* 并发去重：首屏的留言/资料/文件/访问统计会同时申请令牌，若各自发请求会一次打出 4 个
+   POST /v1/token，触发网关按 IP 限流返回 429 并连带云同步失败。同一时刻只允许一个在飞请求。 */
+let aiTokInflight=null;
 async function aiToken(force){
   const now=Date.now();
   if(!force&&aiTok.v&&now<aiTok.exp-3e4) return aiTok.v;
   try{ const s=JSON.parse(sessionStorage.getItem('xs_ai_tok')||'null'); if(!force&&s&&s.v&&now<s.exp-3e4){ aiTok=s; return s.v; } }catch(e){}
-  const r=await fetchT(AI_TOKEN_URL,{method:'POST'},10000);
-  if(!r.ok) throw new Error('网关令牌签发失败 HTTP '+r.status);
-  const j=await r.json().catch(()=>null);
-  if(!j||!j.token) throw new Error('网关未返回令牌');
-  aiTok={v:j.token,exp:now+(j.expires_in||300)*1e3};
-  try{ sessionStorage.setItem('xs_ai_tok',JSON.stringify(aiTok)); }catch(e){}
-  return aiTok.v;
+  if(aiTokInflight) return aiTokInflight;
+  aiTokInflight=(async function(){
+    try{
+      const r=await fetchT(AI_TOKEN_URL,{method:'POST'},10000);
+      if(!r.ok) throw new Error('网关令牌签发失败 HTTP '+r.status);
+      const j=await r.json().catch(()=>null);
+      if(!j||!j.token) throw new Error('网关未返回令牌');
+      aiTok={v:j.token,exp:Date.now()+(j.expires_in||300)*1e3};
+      try{ sessionStorage.setItem('xs_ai_tok',JSON.stringify(aiTok)); }catch(e){}
+      return aiTok.v;
+    }finally{ aiTokInflight=null; }
+  })();
+  return aiTokInflight;
 }
 async function aiChat(payload){
   for(let i=0;i<2;i++){
