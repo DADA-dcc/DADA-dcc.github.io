@@ -1,0 +1,32 @@
+name: SW E2E
+
+on:
+  push:
+    paths:
+      - 'space/**'
+      - 'tests/e2e/**'
+      - '.github/workflows/sw-e2e.yml'
+  pull_request:
+    paths:
+      - 'space/**'
+      - 'tests/e2e/**'
+      - '.github/workflows/sw-e2e.yml'
+
+jobs:
+  sw-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests/e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 安装依赖
+        run: npm ci
+      - name: 安装 Chromium
+        run: npx playwright install --with-deps chromium
+      - name: 运行 SW 端到端测试
+        run: node sw-e2e.js

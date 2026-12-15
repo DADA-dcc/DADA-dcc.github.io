@@ -9,3 +9,8 @@
 .resultverify/
 .security/
 
+# ── E2E 测试依赖与产物（不提交）──
+tests/e2e/node_modules/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+
