@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /tests/
 
 Sitemap: https://xs06.is-a.dev/sitemap.xml
