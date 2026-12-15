@@ -1,9 +1,12 @@
-/* check-meta.cjs — 静态页 SEO 基础项闸门（本地与 CI 共用）
+/* check-meta.cjs — 静态页 SEO 与 space 资产一致性闸门（本地与 CI 共用）
  *
  * 规则（硬性，缺失即失败，退出码 1）：
  *   space/gh 下每个 .html：meta description、canonical、viewport、og:title、og:description、og:image 必填；
  *                          <title> 不得以 .md 结尾
  *   games 下每个 index.html：meta description、canonical、viewport 必填
+ *   space/assets 下 .js/.css：文件名 hash 必须为内容 MD5 前 8 位
+ *   space/index.html：所有 ./assets/ 引用必须存在
+ *   space/sw.js：PRECACHE 中所有本地文件必须存在
  * 提示（不失败）：
  *   页面未出现在 sitemap.xml；og:description 与 meta description 不一致
  *
@@ -12,6 +15,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = process.env.ROOT || path.resolve(__dirname, '../..');
 const errors = [];
@@ -86,6 +90,86 @@ if (fs.existsSync(gamesDir)) {
   }
 }
 
+function checkSpaceAssets() {
+  const spaceDir = path.resolve(ROOT, 'space');
+  if (!fs.existsSync(spaceDir)) return;
+
+  const assetsDir = path.join(spaceDir, 'assets');
+  const indexPath = path.join(spaceDir, 'index.html');
+  const swPath = path.join(spaceDir, 'sw.js');
+  const isFile = (file) => {
+    try {
+      return fs.statSync(file).isFile();
+    } catch {
+      return false;
+    }
+  };
+  const checkFile = (base, reference, label) => {
+    const target = path.resolve(base, ...reference.split('/'));
+    if (!target.startsWith(base + path.sep) || !isFile(target)) {
+      errors.push(`${label}  文件不存在或路径越界`);
+    }
+  };
+
+  if (!fs.existsSync(assetsDir)) errors.push('space/assets  目录缺失');
+  else {
+    for (const name of fs.readdirSync(assetsDir).filter(f => /\.(js|css)$/.test(f))) {
+      const file = path.join(assetsDir, name);
+      const rel = path.relative(ROOT, file).split(path.sep).join('/');
+      const parsed = name.match(/^.+\.([0-9a-f]{8})\.(js|css)$/);
+      if (!parsed) {
+        errors.push(`${rel}  文件名应为 <名称>.<MD5前8位>.js/css`);
+        continue;
+      }
+      const hash = crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
+      if (parsed[1] !== hash) errors.push(`${rel}  hash ${parsed[1]} != 内容 MD5 ${hash}`);
+    }
+  }
+
+  if (!isFile(indexPath)) errors.push('space/index.html  文件缺失');
+  else {
+    const html = fs.readFileSync(indexPath, 'utf8');
+    const refs = new Set([...html.matchAll(/\.\/assets\/([A-Za-z0-9._/-]+)/g)].map(m => m[1]));
+    for (const ref of refs) checkFile(assetsDir, ref, `space/index.html  ./assets/${ref}`);
+  }
+
+  if (!isFile(swPath)) errors.push('space/sw.js  文件缺失');
+  else {
+    const sw = fs.readFileSync(swPath, 'utf8');
+    const list = sw.match(/\bconst\s+PRECACHE\s*=\s*\[([\s\S]*?)\];/);
+    if (!list) errors.push('space/sw.js  找不到 PRECACHE 列表');
+    else {
+      const urls = new Set();
+      for (const entry of list[1].split(',').map(s => s.trim()).filter(Boolean)) {
+        const literal = entry.match(/^(['"])(\/space\/[^'"]*)\1$/);
+        if (literal) {
+          urls.add(literal[2]);
+          continue;
+        }
+        const identifier = entry.match(/^([A-Za-z_$][\w$]*)$/);
+        const declaration = identifier && sw.match(new RegExp(
+          `\\bconst\\s+${identifier[1]}\\s*=\\s*['"](/space/[^'"]*)['"]`
+        ));
+        if (declaration) urls.add(declaration[1]);
+        else errors.push(`space/sw.js  无法解析 PRECACHE 项: ${entry}`);
+      }
+      for (const url of urls) {
+        const clean = url.split(/[?#]/, 1)[0];
+        let ref;
+        try {
+          ref = decodeURIComponent(clean.slice('/space/'.length)) || 'index.html';
+        } catch {
+          errors.push(`space/sw.js  PRECACHE URL 编码无效: ${url}`);
+          continue;
+        }
+        checkFile(spaceDir, ref, `space/sw.js  PRECACHE ${url}`);
+      }
+    }
+  }
+}
+
+checkSpaceAssets();
+
 console.log(`检查 ${checked} 个静态页（root: ${ROOT}）`);
 if (warns.length) {
   console.log(`\n提示 ${warns.length} 条：`);
@@ -94,7 +178,7 @@ if (warns.length) {
 if (errors.length) {
   console.log(`\n❌ 失败 ${errors.length} 条：`);
   errors.forEach(e => console.log('  ✗ ' + e));
-  console.log('\n修复：node test/fix-meta.js（幂等，可重复执行）');
+  console.log('\n修复后重新运行：node .github/scripts/check-meta.cjs');
   process.exit(1);
 }
-console.log('\n✅ SEO 基础项全部齐备');
+console.log('\n✅ SEO 基础项与 space 资产一致性检查通过');

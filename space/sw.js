@@ -1,7 +1,7 @@
 'use strict';
 
 // 更新 PRECACHE 内容（包括 offline.html）时，必须同步递增 VERSION。
-const VERSION = 'v1-20261215';
+const VERSION = 'v1-20261215b';
 const KILL_SWITCH = false;
 const SCOPE_PATH = '/space/';
 const LAW_PATH = '/space/law/';
@@ -17,9 +17,9 @@ const HASHED_ASSET = /\.[0-9a-f]{8}\.[a-z0-9]+$/i;
 // 仅预缓存首页外壳和离线页；不预缓存笔记、模型、桌宠动画或 law 资源。
 const PRECACHE = [
   '/space/',
-  '/space/assets/app.8a38ab2f.js',
+  '/space/assets/app.4f146662.js',
   '/space/assets/app.96abb848.css',
-  '/space/assets/shim.85ec272b.js',
+  '/space/assets/shim.7d38af06.js',
   OFFLINE_URL
 ];
 

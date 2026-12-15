@@ -5,7 +5,7 @@
  * 作用：space/index.html 引用的是内容 hash 文件名（app.<hash>.js / app.<hash>.css）。
  * 你手动改过 assets/ 下的文件后，文件名不会自动变，浏览器和 CDN 会继续用旧文件。
  * 这个脚本会：
- *   1) 按当前文件内容重算 hash
+ *   1) 按当前文件内容重算 MD5 前 8 位 hash
  *   2) 文件名不一致时改名（删除旧的同名系列文件）
  *   3) 同步更新 index.html 里的引用
  *
@@ -24,7 +24,7 @@ const ASSETS = path.join(SPACE, "assets");
 const INDEX = path.join(SPACE, "index.html");
 const CHECK_ONLY = process.argv.includes("--check");
 
-const sha = (buf) => crypto.createHash("sha256").update(buf).digest("hex").slice(0, 8);
+const sha = (buf) => crypto.createHash("md5").update(buf).digest("hex").slice(0, 8);
 
 if (!fs.existsSync(INDEX)) {
   console.error("找不到 index.html:", INDEX);
@@ -59,6 +59,8 @@ for (const ref of refs) {
   if (want === ref.hash) continue;
 
   const newFile = `${ref.stem}.${want}.${ref.ext}`;
+  // preload 与 script 可能引用同一文件，改名任务只能执行一次。
+  if (changes.some((change) => change.from === ref.file)) continue;
   changes.push({ from: ref.file, to: newFile, oldRef: ref.full, newRef: `./assets/${newFile}` });
 }
 
