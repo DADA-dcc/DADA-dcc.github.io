@@ -9,7 +9,7 @@
  * 更新规则：每次部署改 3d-park/index.html 时，必须同步把下面的 VERSION 递增，
  * activate 阶段会清掉旧版本缓存，保证不会长期停在旧代码上。
  */
-const VERSION = 'v17-20261210';
+const VERSION = 'v18-20261215';
 const CORE_CACHE = 'park-core-' + VERSION;
 const VENDOR_CACHE = 'park-vendor-' + VERSION;
 
@@ -50,8 +50,10 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil((async function () {
     const keys = await caches.keys();
+    // 只清理本应用旧版本缓存，保留 space-*、law-* 等其他应用缓存
     await Promise.all(keys.map(function (k) {
-      if (k !== CORE_CACHE && k !== VENDOR_CACHE) return caches.delete(k);
+      const own = k.indexOf('park-core-') === 0 || k.indexOf('park-vendor-') === 0;
+      if (own && k !== CORE_CACHE && k !== VENDOR_CACHE) return caches.delete(k);
       return Promise.resolve();
     }));
     await self.clients.claim();

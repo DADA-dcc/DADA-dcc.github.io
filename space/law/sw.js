@@ -7,7 +7,7 @@
  *  - 只接管本站同源 GET 请求，不代理任何第三方请求
  */
 
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = `law-agent-${VERSION}`;
 
 const PRECACHE = [
@@ -37,7 +37,10 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
+    // 只清理本应用旧版本缓存，保留 space-*、park-* 等其他应用缓存
+    await Promise.all(keys
+      .filter((key) => key.startsWith('law-agent-') && key !== CACHE)
+      .map((key) => caches.delete(key)));
     await self.clients.claim();
     // 通知已打开的页面：新版本已接管，可刷新取新版
     const clients = await self.clients.matchAll({ type: 'window' });
