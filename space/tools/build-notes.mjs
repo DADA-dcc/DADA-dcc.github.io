@@ -24,12 +24,16 @@ const OG_IMAGE = `${SITE}/space/assets/og-cover.png`;
 const DATE_PUBLISHED = "2026-11-10T00:00:00+08:00";
 const DATE_MODIFIED = "2026-12-15T00:00:00+08:00";
 const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; "
-  + "script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'";
+  + "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; "
+  + "img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; "
+  + "base-uri 'self'; form-action 'self'";
 const ENTRY_NAME = "法考总纲";
 const ENTRY_DESCRIPTION =
   "法考总纲与 Gemini 法考推送对话存档，按日期整理，纯静态可分享。";
 const ENTRY_TITLE = `${ENTRY_NAME} · ${SITE_NAME}`;
 const PAGE_LIMIT = 70 * 1024;
+// 渲染后完整页面上限略宽于拆分阈值，给 CSP/JSON-LD 等公共头部留出余量。
+const RENDER_LIMIT = 72 * 1024;
 const PACK_LIMIT = 64 * 1024;
 const SPLIT_TARGET = 60 * 1024;
 const ENTRY_LIMIT = 100 * 1024;
@@ -485,8 +489,8 @@ for (let index = 0; index < allPages.length; index++) {
     groupIndex + 1,
   );
   const size = bytes(html);
-  if (size > PAGE_LIMIT) {
-    throw new Error(`${page.file} 完整页面 ${kib(size)}，超过 70 KiB`);
+  if (size > RENDER_LIMIT) {
+    throw new Error(`${page.file} 完整页面 ${kib(size)}，超过 ${RENDER_LIMIT / 1024} KiB`);
   }
   changed += Number(writeIfChanged(path.join(OUTPUT_DIR, page.file), html));
   console.log(`${page.file}: ${kib(size)}，正文转义 ${kib(page.bodyBytes)}`);
