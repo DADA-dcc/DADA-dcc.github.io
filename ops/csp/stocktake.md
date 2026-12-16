@@ -95,3 +95,4 @@ three.js、GLTFLoader 与 3d-park 的模块均在仓库本地，没有 unpkg、j
 - ops/ 未加入 deploy/manifest.txt，不发布到站点。
 - space/index.html:36 的 meta CSP 已与 policy-base 同步加 'wasm-unsafe-eval'（第十一轮）。
 - csp-observe 复跑 49747871823 的 newViolations 为 27（chromium）+ 24（webkit），全为 Cloudflare challenge 行号漂移；已为 107 条 challenge 条目加 lineMatch: any（第十二轮）。
+- 第十三轮收紧 lineMatch: any：跳过行号比较时仍要求 signature.samples 至少一项以台账 sample 为前缀；无 sample 不放行，不同前缀仍计 newViolation。脚本确认 107 条均带同一个 40 字 Cloudflare challenge 前缀，台账未改。

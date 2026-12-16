@@ -101,6 +101,7 @@ test('csp-sweep 台账：lineMatch any 容忍 Cloudflare challenge 行号漂移'
     blocked: 'inline',
     source: '/space/',
     line: 666,
+    sample: '(function(){function c(){var b=a.content',
     path: '/space/',
     browser: 'chromium',
   };
@@ -113,4 +114,9 @@ test('csp-sweep 台账：lineMatch any 容忍 Cloudflare challenge 行号漂移'
   });
   assert.equal(tolerant.ledger.newViolations.length, 0);
   assert.equal(tolerant.ledger.missingViolations.length, 0);
+
+  const differentSample = aggregateCspReport(report, {
+    ledger: { violations: [{ ...entry, lineMatch: 'any', sample: 'const ownInline = true;' }] },
+  });
+  assert.equal(differentSample.ledger.newViolations.length, 1);
 });

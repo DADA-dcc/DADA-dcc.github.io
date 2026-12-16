@@ -61,6 +61,10 @@ function ledgerMatches(entry, signature) {
     actual.push(signature.line ?? null);
   }
   if (fields.some((value, index) => value !== actual[index])) return false;
+  if (entry.lineMatch === 'any') {
+    // 无 sample 不放行：any 仅容忍同一脚本前缀的行号漂移，避免吸收同页新增 inline。
+    if (!entry.sample || !signature.samples.some((sample) => sample.startsWith(entry.sample))) return false;
+  }
   return signature.runs.some((run) => (
     (!entry.path || entry.path === run.path) && (!entry.browser || entry.browser === run.browser)
   ));
