@@ -78,6 +78,9 @@ jobs:
       - name: Service Worker e2e
         working-directory: tests/e2e
         run: npx playwright test --grep @sw --grep-invert @quarantine --project=chromium --workers=1 --retries=1
+      - name: CSP report-only sweep (local artifact)
+        working-directory: tests/e2e
+        run: CSP_MODE=local npx playwright test specs/csp-sweep.spec.mjs --project=chromium --retries=0
 
   deploy:
     needs: [build, e2e-gate]
