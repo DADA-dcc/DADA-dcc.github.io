@@ -64,7 +64,7 @@ class PageParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
-        for name in ("href", "src", "poster", "action"):
+        for name in ("href", "src", "poster", "action", "data-glb-src"):
             value = values.get(name)
             if value:
                 self.refs.append(value)

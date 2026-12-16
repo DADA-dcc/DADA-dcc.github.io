@@ -69,6 +69,9 @@ export function createBoot(root, opts) {
   const q = r => root.querySelector(`[data-role="${r}"]`);
   const el = { load: q('load'), canvas: q('canvas'), status: q('status'), fallback: q('fallback'), restore: q('restore'),
                progress: q('progress'), pct: q('pct'), fill: q('fill'), loading: q('loading') };
+  // ---- P0-3：data-glb-src / data-glb-bytes 是唯一来源（不再从 options 传 glbUrl）----
+  const glbBytes = Math.max(0, Math.floor(Number(root.dataset.glbBytes) || 0));   // 0 = 没有分母
+  if (root.dataset.glbSrc) o.glbUrl = new URL(root.dataset.glbSrc, document.baseURI).href;
   const label = q('load-label') || el.load;            // [E4] 只改按钮里的文字 span，不清掉图标
   const loadText = label.textContent;
   const M = {
@@ -160,7 +163,8 @@ export function createBoot(root, opts) {
         if (!live() || state !== 'rendering') return;
         booted = true;
         failStreak = 0;
-        set('ready');
+        if (!set('ready')) return;
+        setProgress(100);                     // P0-3：100 只在首帧后（ready）这一下
         if (document.activeElement === document.body) el.canvas.focus({ preventScroll: true });   // [O9] 按钮隐藏后焦点不丢
       },
       fail(reason) { if (live()) enterError(reason); },   // P0-2 接管：走统一终态出口
@@ -212,6 +216,7 @@ export function createBoot(root, opts) {
 
   async function boot() {
     const my = ++gen;
+    resetProgress();                          // P0-3：新一轮从 0 开始（含 error→重试）
     set('engine');
     try { engine = await o.loadEngine(); }
     catch {
@@ -229,6 +234,7 @@ export function createBoot(root, opts) {
     }
     watchContext(el.canvas, my);
     set('downloading');
+    setProgress(5);                           // P0-3：engine 段收尾 → downloading 段起点 5
     const ctx = makeCtx(my);
     let h = null;
     try { h = await o.run(ctx); }
@@ -281,6 +287,15 @@ export function createBoot(root, opts) {
     return gltf;
   }
 
+  function pickDenominator(res) {                       // P0-3 ②：分母的选取顺序
+    if (glbBytes > 0) return glbBytes;                 // ① HTML 的 data-glb-bytes，唯一权威来源
+    if (!res.headers.get('content-encoding')) {         // ② 只在没有 Content-Encoding 时才信 Content-Length
+      const n = Number(res.headers.get('content-length')) || 0;
+      if (n > 0) return n;
+    }
+    return 0;                                           // ③ 0 = 不定进度（setIndeterminate）
+  }
+
   // 一次尝试：{ ok:true, buffer } | { ok:false, reason, retryAfter?, stale?:true }
   async function fetchOnce(url, my) {
     const ac = new AbortController();
@@ -303,7 +318,7 @@ export function createBoot(root, opts) {
 
       const reader = res.body.getReader();
       const chunks = []; let loaded = 0;
-      const total = Number(res.headers.get('content-length')) || 0;
+      const total = pickDenominator(res);               // P0-3 ②：attr → 无 Content-Encoding 的 CL → 0
       for (;;) {
         const { done, value } = await reader.read();
         if (my !== attempt) { try { reader.cancel(); } catch {} return { ok: false, stale: true }; }
@@ -421,16 +436,51 @@ export function createBoot(root, opts) {
     }
   }
 
-  function setProgress(n) {        // n: 0..100；写 aria-valuenow + #fill/#pct（data-role 找）
-    const v = Math.max(0, Math.min(100, Math.round(n)));
-    const pb = el.progress, pct = el.pct;
-    if (pb) { pb.setAttribute('aria-valuenow', String(v)); }
-    if (pct) pct.textContent = v + '%';
-    const fill = el.fill; if (fill) fill.style.width = v + '%';
+  // ===== P0-3：进度（唯一写点）=====
+  let pShown = 0, pNext = 0, pRaf = 0, pIndet = false, pWarned = false;
+
+  function resetProgress() {               // boot() 开头调用：新一轮从 0 开始，清掉上一轮
+    if (pRaf) cancelAnimationFrame(pRaf);
+    pRaf = 0; pShown = 0; pNext = 0; pIndet = false; pWarned = false;
+    if (el.progress) { el.progress.setAttribute('aria-valuenow', '0'); el.progress.removeAttribute('aria-valuetext'); }
+    if (el.pct) el.pct.textContent = '0%';
+    if (el.fill) el.fill.style.width = '0%';
   }
-  function progressBytes(loaded, total) {   // P0-2 只做粗映射；P0-3 换掉这整个函数
-    if (total) setProgress(5 + Math.floor(Math.min(1, loaded / total) * 85));
-    else if (el.progress) el.progress.setAttribute('aria-valuetext', '已加载 ' + Math.round(loaded / 1024) + ' KB');
+
+  function flushProgress() {               // rAF 回调：一帧最多写一次 DOM
+    pRaf = 0;
+    if (pNext <= pShown) return;
+    pShown = pNext;
+    pIndet = false;
+    if (el.progress) { el.progress.setAttribute('aria-valuenow', String(pShown)); el.progress.removeAttribute('aria-valuetext'); }
+    if (el.pct) el.pct.textContent = pShown + '%';
+    if (el.fill) el.fill.style.width = pShown + '%';
+  }
+
+  function setProgress(n) {                // 唯一数字写点：floor + 只增不减 + rAF 节流
+    const v = Math.floor(Math.max(0, Math.min(100, n)));
+    if (v <= pShown) return;               // 只增不减：比已显示的还小 → 丢掉
+    pNext = Math.max(pNext, v);
+    if (!pRaf) pRaf = requestAnimationFrame(flushProgress);
+  }
+
+  function setIndeterminate(loaded) {       // total===0：remove aria-valuenow，只报「已加载 N KB」
+    if (!pIndet) { pIndet = true; if (el.progress) el.progress.removeAttribute('aria-valuenow'); }
+    const kb = Math.round(loaded / 1024);
+    if (el.progress) el.progress.setAttribute('aria-valuetext', '已加载 ' + kb + ' KB');
+    if (el.pct) el.pct.textContent = '已加载 ' + kb + ' KB';
+  }
+
+  function progressBytes(loaded, total) {   // P0-3 整段换掉（T206 §4③）
+    if (total > 0) {
+      if (loaded > total && !pWarned) {     // HTML 的 data-glb-bytes 过期
+        pWarned = true;
+        try { console.warn('xs:mecha:denominator-mismatch', loaded, total); } catch {}
+      }
+      setProgress(5 + 85 * Math.min(loaded / total, 1));   // 5 → 90；loaded>D 时 Math.min 钳在 90
+    } else {
+      setIndeterminate(loaded);
+    }
   }
 
 

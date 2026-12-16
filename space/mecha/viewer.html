@@ -107,7 +107,7 @@
 </style>
 </head>
 <body>
-<div id="mecha" data-state="idle">
+<div id="mecha" data-state="idle" data-glb-src="./mecha_hero_opt.glb" data-glb-bytes="1475188">
 <div id="cover">
   <div class="mecha-poster-wrap">
     <img class="mecha-poster"
@@ -378,15 +378,10 @@ function applyModel(gltf){
   // 地面/雨按模型尺度缩放
   groundGroup.scale.setScalar(Math.max(0.55, modelH/70));
   // 收尾
-  finishLoad();
 }
 
 function fitDistance(h){ // 竖直角 38° / 2 = 19°, tan19≈0.3443
   return (h*0.5)/Math.tan((38*Math.PI/180)/2) * 1.55;
-}
-function finishLoad(){
-  $('fill').style.width='100%'; $('pct').textContent='100%';
-  setTimeout(()=>{ const L=$('load'); L.style.opacity='0'; setTimeout(()=>L.style.display='none',800); },350);
 }
 
 // ---- 视角控制 ----
@@ -521,7 +516,6 @@ return { dispose, mountModel: applyModel, unmountModel };
         if(THREE.ACESFilmicToneMapping!==undefined){ r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.02; }
         return r;
       },
-      glbUrl: here('./mecha_hero_opt.glb'),
       run: startMecha
     });
   },function(){

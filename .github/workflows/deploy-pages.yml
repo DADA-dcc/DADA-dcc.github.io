@@ -28,6 +28,8 @@ jobs:
         run: python3 scripts/deploy/check_refs.py _site deploy/refs-allow.txt
       - name: three-lock
         run: python3 scripts/deploy/check_three_lock.py _site
+      - name: mecha-gate
+        run: python3 scripts/deploy/check_mecha.py _site
       - name: SEO gate on artifact
         run: ROOT=_site node .github/scripts/check-meta.cjs
       - name: sitemap gate on artifact

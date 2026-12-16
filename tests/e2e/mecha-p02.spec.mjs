@@ -286,6 +286,10 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
   // ---- v2 补丁 B6：进度钳制 + aria-valuetext ----
 
   test('P2-17 进度钳制：Content-Length 偏小也不超过 100', async ({ page }) => {
+    await page.route(`**${VIEWER}`, async route => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace('data-glb-bytes="1475188"', 'data-glb-bytes="0"') });
+    });
     await page.addInitScript(() => {
       window.__ariaNow = [];
       const origSet = Element.prototype.setAttribute;
@@ -309,27 +313,50 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     const vals = await page.evaluate(() => window.__ariaNow);
     expect(vals.length).toBeGreaterThan(0);
     expect(Math.max(...vals)).toBeLessThanOrEqual(100);
+    // P0-3：data-glb-bytes 优先 → 先把 HTML 的 data-glb-bytes 改 0 才会走无 Content-Encoding 的 Content-Length 路径；
+    // 权重表的 parsing 92 / rendering 98 是阶段点，钳制上界 90 的断言要先把它们排除。
+    expect(Math.max(...vals.filter(v => v < 100 && v !== 92 && v !== 98))).toBeLessThanOrEqual(90);
     expect(Math.min(...vals)).toBeGreaterThanOrEqual(0);
   });
 
   test('P2-17b 无 Content-Length 时 aria-valuetext 写 KB', async ({ page }) => {
+    await page.route(`**${VIEWER}`, async route => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace('data-glb-bytes="1475188"', 'data-glb-bytes="0"') });
+    });
+    await page.route(RE_GLB, async route => { await new Promise(r => setTimeout(r, 400)); await route.continue(); });
     await page.addInitScript(() => {
       const origFetch = window.fetch.bind(window);
       window.fetch = async function (input, init) {
         const url = typeof input === 'string' ? input : (input && input.url) || '';
         if (/\.glb(\?|$)/.test(url)) {
           const res = await origFetch(input, init);
-          const buf = await res.arrayBuffer();
+          const bytes = new Uint8Array(await res.arrayBuffer());
+          const stream = new ReadableStream({
+            start(controller) {
+              let at = 0;
+              const pump = () => {
+                if (at >= bytes.length) { controller.close(); return; }
+                const end = Math.min(at + 65536, bytes.length);
+                controller.enqueue(bytes.slice(at, end));
+                at = end;
+                setTimeout(pump, 40);
+              };
+              pump();
+            },
+          });
           const headers = { 'content-type': 'application/octet-stream' };
-          return new Response(buf, { status: 200, headers });
+          return new Response(stream, { status: 200, headers });
         }
         return origFetch(input, init);
       };
     });
     await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'downloading', 15_000);
+    const progress = page.locator('[data-role=progress]');
+    await expect(progress).toHaveAttribute('aria-valuetext', /^已加载 \d+ KB$/);
+    expect(await progress.getAttribute('aria-valuenow')).toBeNull();
     await waitState(page, 'ready', 15_000);
-    const text = await page.locator('[data-role=progress]').getAttribute('aria-valuetext');
-    expect(text).toMatch(/^已加载 \d+ KB$/);
   });
 
   // ---- v2 补丁 B1–B4 验收 ----
