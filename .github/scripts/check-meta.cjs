@@ -4,11 +4,12 @@
  *   space/gh 下每个 .html：meta description、canonical、viewport、og:title、og:description、og:image 必填；
  *                          <title> 不得以 .md 结尾
  *   games 下每个 index.html：meta description、canonical、viewport 必填
+ *   已检查页面必须出现在 sitemap.xml；og:description 必须与 meta description 一致
+ *   所有 HTML：theme-color 必填，颜色为 #RGB 或 #RRGGBB；无 media 的声明不得重复
+ *   404.html：href/src/srcset/action 与内联脚本 URL 不得使用相对路径
  *   space/assets 下 .js/.css：文件名 hash 必须为内容 MD5 前 8 位
  *   space/index.html：所有 ./assets/ 引用必须存在
  *   space/sw.js：PRECACHE 中所有本地文件必须存在
- * 提示（不失败）：
- *   页面未出现在 sitemap.xml；og:description 与 meta description 不一致
  *
  * 用法：node .github/scripts/check-meta.cjs
  *       ROOT=/path/to/site node .github/scripts/check-meta.cjs   （CI 或临时目录用）
@@ -19,8 +20,8 @@ const crypto = require('crypto');
 
 const ROOT = process.env.ROOT || path.resolve(__dirname, '../..');
 const errors = [];
-const warns = [];
 let checked = 0;
+let themeChecked = 0;
 
 const has = (re, html) => re.test(html);
 const RE = {
@@ -70,9 +71,14 @@ function check(rel, html, needOg) {
   if (needOg && /\.md$/i.test(t.trim())) miss.push('title 为 .md 文件名');
   if (miss.length) errors.push(`${rel}  缺失: ${miss.join(', ')}`);
 
-  if (smap && !smap.has(url) && !smap.has(url.replace(/\/$/, ''))) warns.push(`${rel}  未出现在 sitemap.xml`);
-  const d = html.match(RE.desc), od = html.match(/<meta[^>]+property=["']og:description["'][^>]*content=["']([^"']*)["']/i);
-  if (d && od && d[1].trim() !== od[1].trim()) warns.push(`${rel}  og:description 与 meta description 不一致`);
+  if (smap && !smap.has(url) && !smap.has(url.replace(/\/$/, ''))) {
+    errors.push(`${rel}  未出现在 sitemap.xml`);
+  }
+  const d = html.match(RE.desc);
+  const od = html.match(/<meta[^>]+property=["']og:description["'][^>]*content=["']([^"']*)["']/i);
+  if (d && od && d[1].trim() !== od[1].trim()) {
+    errors.push(`${rel}  og:description 与 meta description 不一致`);
+  }
 }
 
 const ghDir = path.join(ROOT, 'space/gh');
@@ -89,6 +95,93 @@ if (fs.existsSync(gamesDir)) {
     if (fs.existsSync(p)) check(path.join('games', d, 'index.html'), fs.readFileSync(p, 'utf8'), false);
   }
 }
+
+function readAttribute(tag, name) {
+  const match = tag.match(new RegExp(
+    `(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'
+  ));
+  if (!match) return null;
+  return (match[1] ?? match[2] ?? match[3]).trim();
+}
+
+function walkHtml(dir) {
+  const files = [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    const absolute = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...walkHtml(absolute));
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) files.push(absolute);
+  }
+  return files;
+}
+
+function checkThemeColor(rel, html) {
+  const withoutComments = html.replace(/<!--[\s\S]*?-->/g, '');
+  const tags = [...withoutComments.matchAll(/<meta\b[^>]*>/gi)]
+    .map(match => match[0])
+    .filter(tag => readAttribute(tag, 'name')?.toLowerCase() === 'theme-color');
+  if (!tags.length) {
+    errors.push(`${rel}  缺失: theme-color`);
+    return;
+  }
+  if (tags.filter(tag => readAttribute(tag, 'media') === null).length > 1) {
+    errors.push(`${rel}  theme-color/duplicate: 存在多个无 media 的 theme-color`);
+  }
+  for (const tag of tags) {
+    const content = readAttribute(tag, 'content');
+    if (!content || !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(content)) {
+      errors.push(`${rel}  theme-color/invalid: 非法颜色值 ${content || '(空)'}；应为 #RGB 或 #RRGGBB`);
+    }
+  }
+}
+
+function checkAllHtml() {
+  for (const absolute of walkHtml(ROOT)) {
+    const rel = path.relative(ROOT, absolute).split(path.sep).join('/');
+    themeChecked++;
+    checkThemeColor(rel, fs.readFileSync(absolute, 'utf8'));
+  }
+}
+
+function check404NotFound() {
+  const file = path.join(ROOT, '404.html');
+  if (!fs.existsSync(file)) return;
+  const html = fs.readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const refs = [];
+  for (const match of html.matchAll(/<[^>]+>/g)) {
+    const tag = match[0];
+    for (const name of ['href', 'src', 'action', 'srcset']) {
+      const value = readAttribute(tag, name);
+      if (value === null) continue;
+      if (name === 'srcset') {
+        for (const candidate of value.split(',')) {
+          const url = candidate.trim().split(/\s+/, 1)[0];
+          if (url) refs.push({ source: name, url });
+        }
+      } else {
+        refs.push({ source: name, url: value });
+      }
+    }
+  }
+  for (const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+    const scriptUrl = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\bfetch\s*\(\s*|\bnew\s+URL\s*\(\s*)(["'])([^"']+)\1/gi;
+    for (const ref of match[1].matchAll(scriptUrl)) refs.push({ source: 'inline-script', url: ref[2] });
+  }
+  const allowed = /^(\/|https?:|#|mailto:|data:)/i;
+  const reported = new Set();
+  for (const { source, url } of refs) {
+    const key = source + '\0' + url;
+    if (!allowed.test(url) && !reported.has(key)) {
+      errors.push(`404.html  相对或非法 URL（${source}）: ${url || '(空)'}`);
+      reported.add(key);
+    }
+  }
+}
+
+checkAllHtml();
+check404NotFound();
 
 function checkSpaceAssets() {
   const spaceDir = path.resolve(ROOT, 'space');
@@ -170,15 +263,11 @@ function checkSpaceAssets() {
 
 checkSpaceAssets();
 
-console.log(`检查 ${checked} 个静态页（root: ${ROOT}）`);
-if (warns.length) {
-  console.log(`\n提示 ${warns.length} 条：`);
-  warns.forEach(w => console.log('  · ' + w));
-}
+console.log(`检查 ${checked} 个静态页；theme-color 覆盖 ${themeChecked} 个 HTML（root: ${ROOT}）`);
 if (errors.length) {
   console.log(`\n❌ 失败 ${errors.length} 条：`);
   errors.forEach(e => console.log('  ✗ ' + e));
   console.log('\n修复后重新运行：node .github/scripts/check-meta.cjs');
   process.exit(1);
 }
-console.log('\n✅ SEO 基础项与 space 资产一致性检查通过');
+console.log('\n✅ SEO、theme-color 与 space 资产一致性检查通过');
