@@ -216,8 +216,8 @@ async function scenario3(browser, base) {
   // 预置 law/park 缓存，顺带验证 space 更新 activate 不会误删
   await seedCaches(page, {
     'law-agent-v10': { '/space/law/index.html': 'law' },
-    'park-core-v18-20261215': { '/games/3d-park/index.html': 'park' },
-    'park-vendor-v18-20261215': { '/games/3d-park/vendor/three/three.module.js': 'three' }
+    'park-core-v19-20261216': { '/games/3d-park/index.html': 'park' },
+    'park-vendor-v19-20261216': { '/games/3d-park/vendor/three/three.module.js': 'three' }
   });
   const orig = fs.readFileSync(path.join(SRC, 'space/sw.js'), 'utf8');
   if (!orig.includes("const VERSION = 'v1-20261216a';")) throw new Error('VERSION 行未匹配，无法构造更新覆盖');
@@ -276,7 +276,7 @@ async function scenario3(browser, base) {
   });
   check('3.6 点「刷新页面」后 skipWaiting 生效并 reload，新版本接管', !done.waiting && done.active === 'activated' && done.marker === null && !!done.controller && done.controller.endsWith('/space/sw.js'), JSON.stringify(done));
   check('3.7 新版本 activate 清理旧 space-shell-v1，仅保留 v2', done.keys.includes('space-shell-v2-20261215-test') && !done.keys.includes('space-shell-v1-20261216a'), JSON.stringify(done.keys));
-  check('3.8 space 更新未误删 law/park 缓存', done.keys.includes('law-agent-v10') && done.keys.includes('park-core-v18-20261215') && done.keys.includes('park-vendor-v18-20261215'), JSON.stringify(done.keys));
+  check('3.8 space 更新未误删 law/park 缓存', done.keys.includes('law-agent-v10') && done.keys.includes('park-core-v19-20261216') && done.keys.includes('park-vendor-v19-20261216'), JSON.stringify(done.keys));
   check('3.9 更新流程无 pageerror', pageErrors.length === 0, JSON.stringify(pageErrors));
   swOverride = null;
   await ctx.close();
@@ -298,8 +298,8 @@ async function scenario4(browser, base) {
   await sleep(1000); // 等 reload 触发的 register 更新检查结束，避免与手动 update() 竞争
   await seedCaches(page, {
     'law-agent-v10': { '/space/law/index.html': 'law' },
-    'park-core-v18-20261215': { '/games/3d-park/index.html': 'park' },
-    'park-vendor-v18-20261215': { '/games/3d-park/vendor/three/three.module.js': 'three' },
+    'park-core-v19-20261216': { '/games/3d-park/index.html': 'park' },
+    'park-vendor-v19-20261216': { '/games/3d-park/vendor/three/three.module.js': 'three' },
     'other-app': { '/x': 'x' }
   });
   const orig = fs.readFileSync(path.join(SRC, 'space/sw.js'), 'utf8');
@@ -337,7 +337,7 @@ async function scenario4(browser, base) {
   } catch (e) { state = { evalError: e.message.split('\n')[0] }; }
   const navCount = navs.length - navCountBefore;
   check('4.1 kill-switch 清理全部 space- 缓存', state && state.keys && !state.keys.some(k => k.startsWith('space-')), JSON.stringify(state));
-  check('4.2 kill-switch 保留 law/park/其他应用缓存', state && state.keys && ['law-agent-v10', 'park-core-v18-20261215', 'park-vendor-v18-20261215', 'other-app'].every(k => state.keys.includes(k)), state && JSON.stringify(state.keys));
+  check('4.2 kill-switch 保留 law/park/其他应用缓存', state && state.keys && ['law-agent-v10', 'park-core-v19-20261216', 'park-vendor-v19-20261216', 'other-app'].every(k => state.keys.includes(k)), state && JSON.stringify(state.keys));
   check('4.3 SW 已注销（无 controller 且无 active registration）', state && !state.controller && (!state.hasReg || (!state.active && !state.waiting)), JSON.stringify({ controller: state && state.controller, hasReg: state && state.hasReg, active: state && state.active }));
   console.log('INFO kill-switch 期间主框架导航次数=' + navCount + '  ' + JSON.stringify(navs.slice(navCountBefore, navCountBefore + 6)));
   console.log('INFO kill-switch 期间 /space/sw.js 请求次数=' + (serverLog.filter(p => p === '/space/sw.js').length - swReqBefore) + '  console=' + JSON.stringify(consoleMsgs.slice(0, 5)));
@@ -433,7 +433,7 @@ async function scenario5(browser, base) {
   });
   const parkKeptSpace = afterPark.keys.some(k => k.startsWith('space-'));
   const parkKeptLaw = afterPark.keys.includes('law-agent-v10');
-  const parkOwnOk = afterPark.keys.includes('park-core-v18-20261215') && afterPark.keys.includes('park-vendor-v18-20261215') && !afterPark.keys.includes('park-core-v17-20261210') && !afterPark.keys.includes('park-vendor-v17-20261210');
+  const parkOwnOk = afterPark.keys.includes('park-core-v19-20261216') && afterPark.keys.includes('park-vendor-v19-20261216') && !afterPark.keys.includes('park-core-v17-20261210') && !afterPark.keys.includes('park-vendor-v17-20261210');
   check('5.3 park SW activate 只清理旧 park-*，保留 space-* 与 law-*', parkKeptSpace && parkKeptLaw && parkOwnOk && afterPark.keys.includes('space-shell-v1-20261216a') && afterPark.keys.includes('space-assets'), JSON.stringify(afterPark.keys));
   console.log('INFO park SW 激活后缓存：' + JSON.stringify(afterPark.keys));
   await ctx.close();
