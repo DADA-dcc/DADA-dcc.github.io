@@ -36,8 +36,23 @@
     font-family:inherit;appearance:none;-webkit-appearance:none}
   .btn:hover{border-color:#FF7A1A;color:#fff;box-shadow:0 0 18px rgba(255,122,26,.4);transform:translateY(-1px)}
   .btn.on{background:rgba(255,122,26,.22);border-color:#FF7A1A;color:#fff}
-  #tip{position:fixed;right:30px;bottom:26px;font-size:12px;color:#74829a;z-index:10;text-align:right;line-height:1.7}
+  #tip{position:fixed;right:30px;bottom:26px;font-size:12px;color:#74829a;z-index:10;text-align:right;line-height:1.7;pointer-events:none}
   #tip b{color:#FF7A1A}
+  .t-touch{display:none}
+  @media (hover:none) and (pointer:coarse){
+    .t-mouse{display:none}
+    .t-touch{display:inline}
+  }
+  @media (max-width:600px){
+    #tip{display:none}
+  }
+  /* 601–1085px：#bar 仍为两行（或与提示横向相交），把提示抬到按钮栏上方 */
+  @media (min-width:601px) and (max-width:1085px){
+    #tip{bottom:120px}
+  }
+  @media (max-height:450px) and (pointer:coarse){
+    #tip{display:none}
+  }
   #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#0d1522,#05080d 70%);z-index:60;transition:opacity .8s}
   #load .lt{font-size:15px;color:#FF8A3D;letter-spacing:6px;font-weight:700}
   #load .ls{margin-top:10px;font-size:12px;color:#5f6d80;letter-spacing:2px}
@@ -96,7 +111,7 @@
   <button type="button" class="btn" id="btnHead">特写</button>
   <button type="button" class="btn" id="btnReset">重置视角</button>
 </div>
-<div id="tip">左键拖拽旋转 · 滚轮缩放 · 右键平移<br><b>真实 Blender 建模 · 实时 GLB（1.6 MB 轻量版）</b></div>
+<div id="tip"><span class="t-mouse">左键拖拽旋转 · 滚轮缩放 · 右键平移</span><span class="t-touch">单指旋转 · 双指缩放</span><br><b>真实 Blender 建模 · 实时 GLB（1.6 MB 轻量版）</b></div>
 
 <script src="./libs/three.min.js"></script>
 <script src="./libs/OrbitControls.js"></script>
