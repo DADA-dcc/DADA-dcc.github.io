@@ -72,6 +72,8 @@
   #mecha[data-state="ready"] #cover{opacity:0;visibility:hidden;pointer-events:none}
   #mecha[data-state="engine"] #cover .cover-box,
   #mecha[data-state="downloading"] #cover .cover-box,
+  #mecha[data-state="parsing"] #cover .cover-box,
+  #mecha[data-state="rendering"] #cover .cover-box,
   #mecha[data-state="lost"] #cover .cover-box,
   #mecha[data-state="ready"] #cover .cover-box{display:none}
   /* R1 poster：16:9 三档 srcset，容器最大宽 960px（与 sizes 一致）；poster 即 LCP，不用 loading=lazy */
@@ -123,11 +125,11 @@
     <p class="mecha-fallback" data-role="fallback" tabindex="-1" hidden><a href="img/gz01-poster-1920.webp">查看大图</a></p>
   </div>
 </div>
-<div id="load" aria-live="polite" hidden>
+<div id="load" aria-live="polite" data-role="loading" hidden>
   <div class="lt" id="loadTitle">天枢守门人 GZ-01</div>
   <div class="ls" id="loadStatus">REACTOR ONLINE · 载入真实建模资产</div>
-  <div class="track" id="loadTrack"><div class="fill" id="fill"></div></div>
-  <div class="pct" id="pct">0%</div>
+  <div class="track" id="loadTrack" data-role="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill" data-role="fill"></div></div>
+  <div class="pct" id="pct" data-role="pct">0%</div>
   <div class="ls hint" id="loadHint" hidden></div>
   <div class="ls error" id="loadError" hidden></div>
   <button type="button" class="btn" id="retryLoad" hidden>重试</button>
@@ -247,6 +249,28 @@ let rainPts, rainLines;
 // ---- 加载模型 ----
 let model=null, modelH=90, emissiveMats=[], reactorGlow=null, reactorDisc=null;
 let modelAdded=false, firstFrameMarked=false;
+let mounted=null;
+function disposeModelGraph(root){
+  if(!root||!root.traverse) return;
+  root.traverse(o=>{
+    if(o.geometry) o.geometry.dispose();
+    const mats=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+    for(const m of mats){
+      for(const k in m){ const v=m[k]; if(v&&v.isTexture) v.dispose(); }
+      m.dispose();
+    }
+  });
+}
+function unmountModel(){
+  if(!mounted) return;
+  const { scene: ms, emissiveMats: em, extras } = mounted;
+  if(ms){ try{ scene.remove(ms); }catch{} disposeModelGraph(ms); }
+  em.length=0;
+  for(const e of extras||[]){ try{ scene.remove(e); }catch{} try{ disposeModelGraph(e); }catch{} }
+  mounted=null; model=null; reactorDisc=null; reactorGlow=null;
+  modelAdded=false; firstFrameMarked=false;
+  const T=window.__XS_MECHA_TEST__; if(T) T.unmounts=(T.unmounts||0)+1;
+}
 function makeGlowTex(){
   const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
   const g=x.createRadialGradient(64,64,0,64,64,64);
@@ -279,116 +303,83 @@ const MT=(function makeMetalTex(){
   return {rough:rt, normal:nt};
 })();
 
-const loader=new THREE.GLTFLoader();
-function loadModel(){
-  const L=$('load');
-  L.hidden=false; L.style.display='flex'; L.style.opacity='1';
-  $('loadTitle').textContent='天枢守门人 GZ-01';
-  $('loadTitle').style.color='';
-  $('loadStatus').textContent='REACTOR ONLINE · 载入真实建模资产';
-  $('loadTrack').hidden=false; $('pct').hidden=false;
-  $('fill').style.width='0%'; $('pct').textContent='0%';
-  $('loadHint').hidden=true; $('loadError').hidden=true; $('retryLoad').hidden=true;
-  xsMark('xs:mecha:glb-start');
-  loader.load('./mecha_hero_opt.glb',
-  gltf=>{
-    model=gltf.scene;
-    // 抛光重钢材质升级 + 收集自发光
-    const STEEL_UP={
-      'STEEL':[0x4A5462,0.0,0.40,0.7],'STEEL2':[0x59636F,0.0,0.36,0.8],
-      'DARK':[0x30363F,0.0,0.45,0.5],'BURN':[0x3A424C,0.0,0.42,0.6],
-      'DULL':[0x8A9098,1.0,0.25,1.0],'CHROME':[0xC9D3DD,1.0,0.10,1.2]
-    };
-    model.traverse(o=>{
-      if(o.isMesh){
-        o.castShadow=true; o.receiveShadow=true;
-        const mats=Array.isArray(o.material)?o.material:[o.material];
-        mats.forEach(m=>{
-          if(!m) return;
-          const nm=(m.name||'').toUpperCase();
-          if(STEEL_UP[nm]){
-            const p=STEEL_UP[nm];
-            m.color.setHex(p[0]); m.metalness=p[1]; m.roughness=p[2]; m.envMapIntensity=p[3];
-            m.roughnessMap=MT.rough; m.normalMap=MT.normal;
-            if(m.normalScale) m.normalScale.set(0.6,0.6);
-            m.needsUpdate=true;
-          }
-          if(m.emissive && (m.emissive.r+m.emissive.g+m.emissive.b)>0.04){
-            if(!m.userData._baseE) m.userData._baseE=(m.emissiveIntensity||1);
-            emissiveMats.push(m);
-          }
-        });
-      }
-    });
-    // 取包围盒，落地 + 居中
-    const bbox=new THREE.Box3().setFromObject(model);
-    const size=bbox.getSize(new THREE.Vector3());
-    const center=bbox.getCenter(new THREE.Vector3());
-    model.position.x -= center.x;
-    model.position.z -= center.z;
-    model.position.y -= bbox.min.y;
-    modelH=size.y;
-    xsMark('xs:mecha:glb-done');
-    xsMeasure('xs:mecha:glb','xs:mecha:glb-start','xs:mecha:glb-done');
-    scene.add(model);
-    modelAdded=true;
-    ctx.loop.set(animate);
+function applyModel(gltf){
+  const T=window.__XS_MECHA_TEST__;
+  if(T) T.mounts=(T.mounts||0)+1;
+  modelAdded=false;
+  model=gltf.scene;
+  mounted={scene:model, emissiveMats, extras:[]};
+  // 抛光重钢材质升级 + 收集自发光
+  const STEEL_UP={
+    'STEEL':[0x4A5462,0.0,0.40,0.7],'STEEL2':[0x59636F,0.0,0.36,0.8],
+    'DARK':[0x30363F,0.0,0.45,0.5],'BURN':[0x3A424C,0.0,0.42,0.6],
+    'DULL':[0x8A9098,1.0,0.25,1.0],'CHROME':[0xC9D3DD,1.0,0.10,1.2]
+  };
+  model.traverse(o=>{
+    if(o.isMesh){
+      o.castShadow=true; o.receiveShadow=true;
+      const mats=Array.isArray(o.material)?o.material:[o.material];
+      mats.forEach(m=>{
+        if(!m) return;
+        const nm=(m.name||'').toUpperCase();
+        if(STEEL_UP[nm]){
+          const p=STEEL_UP[nm];
+          m.color.setHex(p[0]); m.metalness=p[1]; m.roughness=p[2]; m.envMapIntensity=p[3];
+          m.roughnessMap=MT.rough; m.normalMap=MT.normal;
+          if(m.normalScale) m.normalScale.set(0.6,0.6);
+          m.needsUpdate=true;
+        }
+        if(m.emissive && (m.emissive.r+m.emissive.g+m.emissive.b)>0.04){
+          if(!m.userData._baseE) m.userData._baseE=(m.emissiveIntensity||1);
+          emissiveMats.push(m);
+        }
+      });
+    }
+  });
+  // 取包围盒，落地 + 居中
+  const bbox=new THREE.Box3().setFromObject(model);
+  const size=bbox.getSize(new THREE.Vector3());
+  const center=bbox.getCenter(new THREE.Vector3());
+  model.position.x -= center.x;
+  model.position.z -= center.z;
+  model.position.y -= bbox.min.y;
+  modelH=size.y;
+  scene.add(model);
+  modelAdded=true;
+  ctx.loop.set(animate);
 
-    // 目标 & 相机：低机位仰视，凸显 76m 高大
-    const fit=fitDistance(modelH);
-    const focusY=modelH*0.60;
-    controls.target.set(0,focusY,0);
-    camera.position.set(fit*0.56, modelH*0.17, fit*0.98);
-    camera.lookAt(0,focusY,0);
-    controls.minDistance=modelH*0.35; controls.maxDistance=modelH*9;
+  // 目标 & 相机：低机位仰视，凸显 76m 高大
+  const fit=fitDistance(modelH);
+  const focusY=modelH*0.60;
+  controls.target.set(0,focusY,0);
+  camera.position.set(fit*0.56, modelH*0.17, fit*0.98);
+  camera.lookAt(0,focusY,0);
+  controls.minDistance=modelH*0.35; controls.maxDistance=modelH*9;
 
-    // 反应堆点光定位到胸腹（正面 +Z，约 73% 高度）
-    coreLight.position.set(0, modelH*0.73, modelH*0.15);
-    // 反应堆发光口（贴在胸甲前表面之外，避免被几何体遮挡）
-    const discR=modelH*0.052;
-    reactorDisc=new THREE.Mesh(new THREE.CircleGeometry(discR,48),
-      new THREE.MeshBasicMaterial({color:0xFF8A3A,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false}));
-    reactorDisc.position.set(0, modelH*0.733, modelH*0.152);
-    scene.add(reactorDisc);
-    const innerDisc=new THREE.Mesh(new THREE.CircleGeometry(discR*0.5,32),
-      new THREE.MeshBasicMaterial({color:0xFFE0B0,transparent:true,opacity:1.0,blending:THREE.AdditiveBlending,depthWrite:false}));
-    innerDisc.position.set(0, modelH*0.733, modelH*0.1535);
-    scene.add(innerDisc); reactorDisc.userData.inner=innerDisc;
-    // 柔光晕（sprite，模拟 bloom）
-    reactorGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:makeGlowTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
-    reactorGlow.position.set(0, modelH*0.733, modelH*0.150);
-    reactorGlow.scale.setScalar(modelH*0.24);
-    scene.add(reactorGlow);
+  // 反应堆点光定位到胸腹（正面 +Z，约 73% 高度）
+  coreLight.position.set(0, modelH*0.73, modelH*0.15);
+  // 反应堆发光口（贴在胸甲前表面之外，避免被几何体遮挡）
+  const discR=modelH*0.052;
+  reactorDisc=new THREE.Mesh(new THREE.CircleGeometry(discR,48),
+    new THREE.MeshBasicMaterial({color:0xFF8A3A,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false}));
+  reactorDisc.position.set(0, modelH*0.733, modelH*0.152);
+  scene.add(reactorDisc);
+  const innerDisc=new THREE.Mesh(new THREE.CircleGeometry(discR*0.5,32),
+    new THREE.MeshBasicMaterial({color:0xFFE0B0,transparent:true,opacity:1.0,blending:THREE.AdditiveBlending,depthWrite:false}));
+  innerDisc.position.set(0, modelH*0.733, modelH*0.1535);
+  scene.add(innerDisc); reactorDisc.userData.inner=innerDisc;
+  // 柔光晕（sprite，模拟 bloom）
+  reactorGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:makeGlowTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  reactorGlow.position.set(0, modelH*0.733, modelH*0.150);
+  reactorGlow.scale.setScalar(modelH*0.24);
+  scene.add(reactorGlow);
+  if(mounted) mounted.extras=[reactorDisc,reactorGlow,innerDisc].filter(Boolean);
 
-    // 地面/雨按模型尺度缩放
-    groundGroup.scale.setScalar(Math.max(0.55, modelH/70));
-    // 收尾
-    finishLoad();
-  },
-  xhr=>{
-    if(xhr.total){ const p=Math.round(xhr.loaded/xhr.total*100); $('fill').style.width=p+'%'; $('pct').textContent=p+'%'; }
-    else { $('pct').textContent=Math.round(xhr.loaded/1024)+' KB'; }
-  },
-  err=>{
-    ctx.fail('glb');
-    console.error('GLB 载入失败',err);
-    const isFile = location.protocol==='file:';
-    $('loadTitle').textContent='资产载入失败';
-    $('loadTitle').style.color='#ff5a3c';
-    $('loadStatus').textContent='mecha_hero_opt.glb 未找到或损坏';
-    $('loadTrack').hidden=true; $('pct').hidden=true;
-    $('loadHint').innerHTML=isFile
-      ? '你正在用 file:// 直接打开（浏览器禁止页面读取本地 GLB）。<br>请运行同目录的 <b>“打开演示.bat”</b>（会自动起本地服务并打开页面），<br>或访问 <b>http://127.0.0.1:8781/viewer.html</b>'
-      : '请确认 mecha_hero_opt.glb 与 viewer.html 在同一目录，且文件未损坏。';
-    $('loadHint').hidden=false;
-    $('loadError').textContent='详情: '+String(err&&err.message||err);
-    $('loadError').hidden=false;
-    $('retryLoad').hidden=false;
-    $('retryLoad').focus();
-  }
-  );
+  // 地面/雨按模型尺度缩放
+  groundGroup.scale.setScalar(Math.max(0.55, modelH/70));
+  // 收尾
+  finishLoad();
 }
-$('retryLoad').onclick=loadModel;
 
 function fitDistance(h){ // 竖直角 38° / 2 = 19°, tan19≈0.3443
   return (h*0.5)/Math.tan((38*Math.PI/180)/2) * 1.55;
@@ -466,10 +457,9 @@ function animate(){
 }
 function onResize(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); if(composer){ composer.setSize(innerWidth,innerHeight); if(bloomPass) bloomPass.setSize(innerWidth,innerHeight); } }
 addEventListener('resize',onResize);
-window.__viewer={scene,camera,controls,renderer,get model(){return model}};
-loadModel();
+window.__viewer={scene,camera,controls,renderer,unmountModel,get model(){return model},get emissiveMats(){return emissiveMats},get mounted(){return mounted},get modelAdded(){return modelAdded},get reactorDisc(){return reactorDisc},get reactorGlow(){return reactorGlow}};
 
-return function dispose(){
+function dispose(){
   removeEventListener('resize',onResize);
   controls.dispose();
   if(composer&&composer.dispose) composer.dispose();
@@ -485,7 +475,8 @@ return function dispose(){
     m.dispose();
   });
   textures.forEach(t=>t.dispose());
-};
+}
+return { dispose, mountModel: applyModel, unmountModel };
 }
 
 (function () {
@@ -530,7 +521,8 @@ return function dispose(){
         if(THREE.ACESFilmicToneMapping!==undefined){ r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.02; }
         return r;
       },
-      run:startMecha
+      glbUrl: here('./mecha_hero_opt.glb'),
+      run: startMecha
     });
   },function(){
     try{ performance.mark('xs:mecha:fail',{detail:{reason:'boot-load'}}); }catch(e){}

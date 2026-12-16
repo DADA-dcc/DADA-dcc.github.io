@@ -1,0 +1,454 @@
+import { test, expect } from '@playwright/test';
+
+// T206 P0-2 e2e：mecha 状态机 + 重试
+// v1 实施卡 §5.2 的 P2-01～P2-14 + v2 补丁的 P2-15～P2-17（B1–B6 验收）
+const VIEWER = '/space/mecha/viewer.html';
+const RE_GLB = /\.glb(\?|$)/;
+const diagnostics = new WeakMap();
+
+test.use({ serviceWorkers: 'block' });
+
+test.beforeEach(async ({ page }) => {
+  const data = { requests: [], pageErrors: [], consoleErrors: [] };
+  diagnostics.set(page, data);
+  page.on('request', request => data.requests.push(request.url()));
+  page.on('pageerror', error => data.pageErrors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') data.consoleErrors.push(message.text());
+  });
+});
+
+function diag(page) {
+  return diagnostics.get(page);
+}
+
+function glbRequests(page) {
+  return diag(page).requests.filter(url => RE_GLB.test(url));
+}
+
+async function openViewer(page, { hook = {}, waitForLoad = true } = {}) {
+  await page.addInitScript(options => {
+    window.__XS_MECHA_TEST__ = { states: [], ...options };
+  }, hook);
+  const response = await page.goto(VIEWER, { waitUntil: 'load' });
+  expect(response && response.status()).toBe(200);
+  if (waitForLoad) await expect(page.locator('[data-role=load]')).toBeVisible();
+}
+
+async function startViewer(page) {
+  await page.locator('[data-role=load]').click();
+}
+
+async function waitState(page, state, timeout = 30_000) {
+  await expect(page.locator('#mecha')).toHaveAttribute('data-state', state, { timeout });
+}
+
+async function states(page) {
+  return page.evaluate(() => window.__XS_MECHA_TEST__.states);
+}
+
+async function frames(page) {
+  return page.evaluate(() => window.__XS_MECHA_TEST__.frames || 0);
+}
+
+async function marks(page, name) {
+  return page.evaluate(markName => performance.getEntriesByType('mark')
+    .filter(entry => entry.name === markName)
+    .map(entry => ({ detail: entry.detail ?? null })), name);
+}
+
+async function requireWebGL(page) {
+  const supported = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    let gl = null;
+    try {
+      gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    } catch {}
+    if (!gl) return false;
+    try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
+    return true;
+  });
+  test.skip(!supported, '当前环境没有可用 WebGL，跳过需要真实渲染的用例');
+}
+
+test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
+  test('P2-01 正常路径：六态 + 打点顺序', { tag: '@critical' }, async ({ page }) => {
+    await openViewer(page);
+    await requireWebGL(page);
+    await startViewer(page);
+    await waitState(page, 'ready');
+    expect(await states(page)).toEqual(['probing', 'engine', 'downloading', 'parsing', 'rendering', 'ready']);
+    const seq = await page.evaluate(() => performance.getEntriesByType('mark')
+      .map(e => e.name)
+      .filter(n => /^xs:mecha:(boot|glb-start|glb-done|parse-done|first-frame)$/.test(n)));
+    expect(seq).toEqual(['xs:mecha:boot', 'xs:mecha:glb-start', 'xs:mecha:glb-done', 'xs:mecha:parse-done', 'xs:mecha:first-frame']);
+    expect(await marks(page, 'xs:mecha:retry')).toHaveLength(0);
+    await expect(page.locator('#mecha')).toHaveAttribute('data-loop', 'running');
+    await expect(page.locator('[data-role=progress]')).toHaveAttribute('role', 'progressbar');
+    expect(Number(await page.locator('[data-role=progress]').getAttribute('aria-valuenow'))).toBeGreaterThanOrEqual(0);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  test('P2-02 前两次 abort，第三次放行', async ({ page }) => {
+    let n = 0;
+    await page.route(RE_GLB, route => (++n <= 2 ? route.abort('failed') : route.continue()));
+    await openViewer(page, { hook: { backoffMs: [20, 20], jitterMs: 0 } });
+    await requireWebGL(page); await startViewer(page); await waitState(page, 'ready', 15_000);
+    const rs = await marks(page, 'xs:mecha:retry');
+    expect(rs).toHaveLength(2);
+    expect(rs.map(m => m.detail)).toEqual([{ n: 1, reason: 'network' }, { n: 2, reason: 'network' }]);
+    expect(glbRequests(page)).toHaveLength(3);
+    expect((await states(page))).toEqual(['probing', 'engine', 'downloading', 'parsing', 'rendering', 'ready']);
+  });
+
+  test('P2-03 一直 abort → error → 放行后点「重试」', async ({ page }) => {
+    let down = true;
+    await page.route(RE_GLB, route => (down ? route.abort('failed') : route.continue()));
+    await openViewer(page, { hook: { backoffMs: [10, 10], jitterMs: 0 } });
+    await requireWebGL(page); await startViewer(page); await waitState(page, 'error');
+    await expect(page.locator('#mecha')).toHaveAttribute('data-reason', 'network');
+    await expect(page.locator('[data-role=load]')).toBeVisible();
+    await expect(page.locator('[data-role=load-label]')).toHaveText('重试');
+    expect(await page.evaluate(() => document.activeElement === document.querySelector('[data-role=load]'))).toBe(true);
+    expect(await marks(page, 'xs:mecha:retry')).toHaveLength(2);
+    down = false;
+    await page.locator('[data-role=load]').click();
+    await waitState(page, 'ready');
+  });
+
+  test('P2-04 404 不自动重试', async ({ page }) => {
+    await page.route(RE_GLB, route => route.fulfill({ status: 404, contentType: 'text/html', body: '<h1>404</h1>' }));
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'error');
+    await expect(page.locator('#mecha')).toHaveAttribute('data-reason', 'http-404');
+    await expect(page.locator('[data-role=status]')).toContainText('请刷新页面');
+    expect(await marks(page, 'xs:mecha:retry')).toHaveLength(0);
+    expect(glbRequests(page)).toHaveLength(1);
+  });
+
+  test('P2-05 blocked（200 但 text/html）', async ({ page }) => {
+    await page.route(RE_GLB, route => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8',
+      body: '<!doctype html><title>Just a moment...</title>' }));
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'error');
+    await expect(page.locator('#mecha')).toHaveAttribute('data-reason', 'blocked');
+    expect(await marks(page, 'xs:mecha:retry')).toHaveLength(0);
+    expect(glbRequests(page)).toHaveLength(1);
+  });
+
+  test('P2-06 bad-payload：1 次重试带 ?r=', async ({ page }) => {
+    let n = 0;
+    await page.route(RE_GLB, route => (n++ === 0
+      ? route.fulfill({ status: 200, contentType: 'application/octet-stream', body: Buffer.from('NOT_GLTF') })
+      : route.continue()));
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready');
+    const urls = glbRequests(page);
+    expect(urls).toHaveLength(2);
+    expect(new URL(urls[1]).searchParams.has('r')).toBe(true);
+    expect((await marks(page, 'xs:mecha:retry'))[0].detail).toEqual({ n: 1, reason: 'bad-payload' });
+  });
+
+  test('P2-07 parse 失败 1 次 → 放行', async ({ page }) => {
+    let n = 0;
+    await page.route(RE_GLB, route => (n++ === 0
+      ? route.fulfill({ status: 200, contentType: 'application/octet-stream',
+          body: Buffer.concat([Buffer.from('glTF'), Buffer.from('{"asset":')]) })
+      : route.continue()));
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 15_000);
+    const urls = glbRequests(page);
+    expect(urls).toHaveLength(2);
+    expect(new URL(urls[1]).searchParams.has('r')).toBe(true);
+    expect((await marks(page, 'xs:mecha:retry'))[0].detail).toEqual({ n: 1, reason: 'parse' });
+  });
+
+  test('P2-08 停滞 → timeout', async ({ page }) => {
+    await page.route(RE_GLB, () => new Promise(() => {}));
+    await openViewer(page, { hook: { stallMs: 1000, backoffMs: [10, 10], jitterMs: 0 } });
+    await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'error', 15_000);
+    await expect(page.locator('#mecha')).toHaveAttribute('data-reason', 'timeout');
+    expect((await marks(page, 'xs:mecha:retry')).map(m => m.detail.reason)).toEqual(['timeout', 'timeout']);
+  });
+
+  test('P2-09 双击只发 1 个 .glb 请求', async ({ page }) => {
+    await openViewer(page);
+    await requireWebGL(page);
+    await page.locator('[data-role=load]').evaluate(button => { button.click(); button.click(); });
+    await waitState(page, 'ready');
+    expect((await states(page)).filter(s => s === 'probing')).toHaveLength(1);
+    expect(glbRequests(page)).toHaveLength(1);
+  });
+
+  test('P2-10 http-5xx 自动重试', async ({ page }) => {
+    let n = 0;
+    await page.route(RE_GLB, route => (n++ === 0
+      ? route.fulfill({ status: 503, contentType: 'text/plain', body: 'oops' })
+      : route.continue()));
+    await openViewer(page, { hook: { backoffMs: [10, 10], jitterMs: 0 } });
+    await requireWebGL(page); await startViewer(page); await waitState(page, 'ready', 15_000);
+    expect((await marks(page, 'xs:mecha:retry'))[0].detail).toEqual({ n: 1, reason: 'http-5xx' });
+    expect(glbRequests(page)).toHaveLength(2);
+  });
+
+  test('P2-11 429 + Retry-After: 1', async ({ page }) => {
+    let n = 0;
+    await page.route(RE_GLB, route => (n++ === 0
+      ? route.fulfill({ status: 429, headers: { 'Retry-After': '1' } })
+      : route.continue()));
+    await openViewer(page, { hook: { jitterMs: 0 } });
+    await requireWebGL(page); await startViewer(page);
+    const t0 = Date.now();
+    await waitState(page, 'ready', 15_000);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(800);
+    expect((await marks(page, 'xs:mecha:retry'))[0].detail).toEqual({ n: 1, reason: 'http-429' });
+  });
+
+  test('P2-12 offline → online 后自动重试 1 次', async ({ page }) => {
+    await page.addInitScript(() => {
+      let online = false;
+      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => online });
+      window.__setOnline = v => { online = v; if (v) window.dispatchEvent(new Event('online')); };
+    });
+    let allow = false;
+    await page.route(RE_GLB, route => (allow ? route.continue() : route.abort('failed')));
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'error');
+    await expect(page.locator('#mecha')).toHaveAttribute('data-reason', 'offline');
+    await expect(page.locator('[data-role=status]')).toContainText('网络已断开');
+    expect(await marks(page, 'xs:mecha:retry')).toHaveLength(0);
+    allow = true;
+    await page.evaluate(() => window.__setOnline(true));
+    await waitState(page, 'ready', 15_000);
+    expect(await marks(page, 'xs:mecha:retry')).toHaveLength(0);
+  });
+
+  test('P2-13 重试预算用尽：3 个 .glb 请求、2 条 retry', async ({ page }) => {
+    await page.route(RE_GLB, route => route.abort('failed'));
+    await openViewer(page, { hook: { backoffMs: [10, 10], jitterMs: 0 } });
+    await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'error', 15_000);
+    await expect(page.locator('#mecha')).toHaveAttribute('data-reason', 'network');
+    expect(await marks(page, 'xs:mecha:retry')).toHaveLength(2);
+    expect(glbRequests(page)).toHaveLength(3);
+  });
+
+  test('P2-14 手动重试失败 3 次后出现静态大图', async ({ page }) => {
+    await page.route(RE_GLB, route => route.abort('failed'));
+    await openViewer(page, { hook: { backoffMs: [10, 10], jitterMs: 0 } });
+    await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'error', 15_000);
+    const fallback = page.locator('[data-role=fallback]');
+    await expect(fallback).toBeHidden();
+    for (let i = 1; i <= 3; i++) {
+      await page.locator('[data-role=load]').click();
+      await waitState(page, 'error', 15_000);
+      if (i < 3) await expect(fallback).toBeHidden();
+    }
+    await expect(fallback).toBeVisible();
+    await expect(fallback.locator('a')).toHaveAttribute('href', /gz01-poster-1920\.webp$/);
+  });
+
+  // ---- v2 补丁 B5：parseDelayMs 时间窗 + attempt 竞态 ----
+
+  test('P2-15 parseDelayMs：解析期间 context 丢失 → 恢复到 ready', async ({ page }) => {
+    await openViewer(page, { hook: { parseDelayMs: 800 } });
+    await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'parsing', 15_000);
+    await page.evaluate(() => window.__XS_MECHA_TEST__.lose());
+    await waitState(page, 'lost');
+    await page.evaluate(() => window.__XS_MECHA_TEST__.restore());
+    await waitState(page, 'ready', 15_000);
+    expect(await page.evaluate(() => window.__XS_MECHA_TEST__.mounts)).toBe(1);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  test('P2-16 attempt 竞态：迟到的旧响应不重复挂载（mounts===1）', async ({ page }) => {
+    let n = 0;
+    await page.route(RE_GLB, async route => {
+      n += 1;
+      if (n === 1) {
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        try { await route.continue(); } catch {}
+      } else {
+        await route.continue();
+      }
+    });
+    await openViewer(page, { hook: { stallMs: 2000, backoffMs: [10, 10], jitterMs: 0 } });
+    await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 15_000);
+    expect(await page.evaluate(() => window.__XS_MECHA_TEST__.mounts)).toBe(1);
+    expect((await states(page)).filter(s => s === 'ready')).toHaveLength(1);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  // ---- v2 补丁 B6：进度钳制 + aria-valuetext ----
+
+  test('P2-17 进度钳制：Content-Length 偏小也不超过 100', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__ariaNow = [];
+      const origSet = Element.prototype.setAttribute;
+      Element.prototype.setAttribute = function (name, value) {
+        if (name === 'aria-valuenow') window.__ariaNow.push(Number(value));
+        return origSet.call(this, name, value);
+      };
+      const origFetch = window.fetch.bind(window);
+      window.fetch = async function (input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (/\.glb(\?|$)/.test(url)) {
+          const res = await origFetch(input, init);
+          const buf = await res.arrayBuffer();
+          return new Response(buf, { status: 200, headers: { 'content-type': 'application/octet-stream', 'content-length': '10' } });
+        }
+        return origFetch(input, init);
+      };
+    });
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 15_000);
+    const vals = await page.evaluate(() => window.__ariaNow);
+    expect(vals.length).toBeGreaterThan(0);
+    expect(Math.max(...vals)).toBeLessThanOrEqual(100);
+    expect(Math.min(...vals)).toBeGreaterThanOrEqual(0);
+  });
+
+  test('P2-17b 无 Content-Length 时 aria-valuetext 写 KB', async ({ page }) => {
+    await page.addInitScript(() => {
+      const origFetch = window.fetch.bind(window);
+      window.fetch = async function (input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (/\.glb(\?|$)/.test(url)) {
+          const res = await origFetch(input, init);
+          const buf = await res.arrayBuffer();
+          const headers = { 'content-type': 'application/octet-stream' };
+          return new Response(buf, { status: 200, headers });
+        }
+        return origFetch(input, init);
+      };
+    });
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 15_000);
+    const text = await page.locator('[data-role=progress]').getAttribute('aria-valuetext');
+    expect(text).toMatch(/^已加载 \d+ KB$/);
+  });
+
+  // ---- v2 补丁 B1–B4 验收 ----
+
+  test('P2-18 B1 模型级 unmountModel：emissiveMats 清零 / modelAdded=false / reactor 已放行', async ({ page }) => {
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready');
+    const before = await page.evaluate(() => ({
+      mounts: window.__XS_MECHA_TEST__.mounts,
+      em: window.__viewer.emissiveMats.length,
+      added: window.__viewer.modelAdded,
+      mounted: !!window.__viewer.mounted,
+      glow: !!window.__viewer.reactorGlow,
+      disc: !!window.__viewer.reactorDisc,
+    }));
+    expect(before.mounts).toBe(1);
+    expect(before.em).toBeGreaterThan(0);
+    expect(before.added).toBe(true);
+    expect(before.mounted).toBe(true);
+    expect(before.glow).toBe(true);
+    expect(before.disc).toBe(true);
+    await page.evaluate(() => window.__viewer.unmountModel());
+    const after = await page.evaluate(() => ({
+      em: window.__viewer.emissiveMats.length,
+      added: window.__viewer.modelAdded,
+      mounted: window.__viewer.mounted,
+      glow: window.__viewer.reactorGlow,
+      disc: window.__viewer.reactorDisc,
+      model: window.__viewer.model,
+      unmounts: window.__XS_MECHA_TEST__.unmounts,
+    }));
+    expect(after.em).toBe(0);
+    expect(after.added).toBe(false);
+    expect(after.mounted).toBeNull();
+    expect(after.glow).toBeNull();
+    expect(after.disc).toBeNull();
+    expect(after.model).toBeNull();
+    expect(after.unmounts).toBeGreaterThanOrEqual(1);
+  });
+
+  test('P2-19 B2 fetchOnce 使用 cache: reload', async ({ page }) => {
+    const res = await page.request.get('/space/shared/viewer-boot.js');
+    expect(res.ok()).toBe(true);
+    const text = await res.text();
+    expect(text).toMatch(/fetch\(url,\s*\{\s*cache:\s*'reload'/);
+    expect(text).toContain("cache: 'reload'");
+  });
+
+  test('P2-20 B3 Retry-After HTTP-date 按差值等待', async ({ page }) => {
+    let n = 0;
+    await page.route(RE_GLB, route => {
+      if (n++ === 0) {
+        const at = new Date(Date.now() + 2000).toUTCString();
+        return route.fulfill({ status: 429, headers: { 'Retry-After': at } });
+      }
+      return route.continue();
+    });
+    await openViewer(page, { hook: { jitterMs: 0 } });
+    await requireWebGL(page);
+    const t0 = Date.now();
+    await startViewer(page); await waitState(page, 'ready', 15_000);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(1000);
+    expect((await marks(page, 'xs:mecha:retry'))[0].detail).toEqual({ n: 1, reason: 'http-429' });
+  });
+
+  test('P2-21 B3 Retry-After 上限 retryAfterCapMs', async ({ page }) => {
+    let n = 0;
+    await page.route(RE_GLB, route => (n++ === 0
+      ? route.fulfill({ status: 429, headers: { 'Retry-After': '999' } })
+      : route.continue()));
+    await openViewer(page, { hook: { jitterMs: 0, retryAfterCapMs: 50 } });
+    await requireWebGL(page);
+    const times = [];
+    page.on('request', request => { if (RE_GLB.test(request.url())) times.push(Date.now()); });
+    await startViewer(page); await waitState(page, 'ready', 15_000);
+    expect(times).toHaveLength(2);
+    expect(times[1] - times[0]).toBeLessThan(5000);
+  });
+
+  test('P2-22 B4 三阶段 context 丢失：downloading → 恢复 ready', async ({ page }) => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route(RE_GLB, async route => { await gate; await route.continue(); });
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'downloading');
+    await page.evaluate(() => window.__XS_MECHA_TEST__.lose());
+    await waitState(page, 'lost');
+    await page.evaluate(() => window.__XS_MECHA_TEST__.restore());
+    await waitState(page, 'downloading', 5_000);
+    release();
+    await waitState(page, 'ready', 15_000);
+    expect(await page.evaluate(() => window.__XS_MECHA_TEST__.mounts)).toBe(1);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  test('P2-23 B4 三阶段 context 丢失：rendering → 恢复 ready', async ({ page }) => {
+    await openViewer(page);
+    await requireWebGL(page);
+    await page.evaluate(() => {
+      window.__renderLost = false;
+      window.__hideVis = () => { Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); };
+      window.__showVis = () => { Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' }); document.dispatchEvent(new Event('visibilitychange')); };
+      const root = document.querySelector('#mecha');
+      new MutationObserver(() => {
+        if (window.__renderLost) return;
+        if (root.dataset.state === 'rendering') {
+          window.__renderLost = true;
+          window.__hideVis();          // 先让 loop.sync() 停下 rAF，避免 context 已丢失还在渲染
+          window.__XS_MECHA_TEST__.lose();
+        }
+      }).observe(root, { attributes: true, attributeFilter: ['data-state'] });
+    });
+    await startViewer(page);
+    await waitState(page, 'lost', 15_000);
+    expect(await page.evaluate(() => window.__renderLost)).toBe(true);
+    await page.evaluate(() => window.__XS_MECHA_TEST__.restore());
+    await page.evaluate(() => window.__showVis());
+    await waitState(page, 'ready', 15_000);
+    expect(await page.evaluate(() => window.__XS_MECHA_TEST__.mounts)).toBe(1);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+});

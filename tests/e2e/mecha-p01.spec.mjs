@@ -206,7 +206,7 @@ test.describe('T206 P0-1 mecha viewer', () => {
 
     await waitState(page, 'ready');
     await expect(page.locator('#mecha')).toHaveAttribute('data-webgl', '1');
-    expect(await states(page)).toEqual(['probing', 'engine', 'downloading', 'ready']);
+    expect(await states(page)).toEqual(['probing', 'engine', 'downloading', 'parsing', 'rendering', 'ready']);
     expect(diag(page).pageErrors).toEqual([]);
   });
 
@@ -267,7 +267,7 @@ test.describe('T206 P0-1 mecha viewer', () => {
     await startViewer(page);
 
     await waitState(page, 'ready');
-    expect(await states(page)).toEqual(['probing', 'engine', 'downloading', 'ready']);
+    expect(await states(page)).toEqual(['probing', 'engine', 'downloading', 'parsing', 'rendering', 'ready']);
     expect(await marks(page, 'xs:mecha:unsupported')).toEqual([]);
     await expect(page.locator('#mecha')).toHaveAttribute('data-loop', 'running');
     expect(diag(page).pageErrors).toEqual([]);
@@ -331,7 +331,7 @@ test.describe('T206 P0-1 mecha viewer', () => {
     await restore.click();
     await waitState(page, 'ready');
 
-    expect((await states(page)).slice(beforeRetry.length)).toEqual(['engine', 'downloading', 'ready']);
+    expect((await states(page)).slice(beforeRetry.length)).toEqual(['engine', 'downloading', 'parsing', 'rendering', 'ready']);
     expect(await page.evaluate(() => window.__p01OriginalCanvas !== document.querySelector('[data-role=canvas]'))).toBe(true);
     await expect(page.locator('[data-role=canvas]')).toHaveCount(1);
     expect(diag(page).pageErrors).toEqual([]);
