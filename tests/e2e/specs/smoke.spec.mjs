@@ -23,6 +23,15 @@ test.describe('smoke', { tag: '@smoke' }, () => {
       // 主集不触达 AI 对话接口；若页面误发请求，返回 503 让问题显式暴露，而不是放行
       return route.fulfill({ status: 503, contentType: 'application/json', headers: cors, body: JSON.stringify({ error: 'e2e: AI endpoint not mocked' }) });
     });
+
+    // 云同步网关 sync.xs06.de5.net 同理：只放行线上 origin，本地 4173 的跨域请求在 WebKit 会被当 pageerror。
+    // 主集不依赖云端数据，这里统一返回空数组。
+    await page.route('https://sync.xs06.de5.net/**', (route) => {
+      const req = route.request();
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS' };
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
+    });
   });
 
   test('首页加载正常且无运行时错误', async ({ page }) => {
