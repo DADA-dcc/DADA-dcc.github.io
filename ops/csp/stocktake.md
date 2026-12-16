@@ -36,8 +36,8 @@ Lead 的字面初测为 2 页，对应 space/index.html 与 space/law/index.html
 
 | 域名 | 原始命中 | 实际用途与范围 | 策略处理 |
 |---|---:|---|---|
-| static.cloudflareinsights.com | 13 | notes 11 页的 beacon 脚本；space/index.html 与 space/law/index.html 仅在 meta 中声明 | 仅 policy-notes.txt 的 script-src 放行 |
-| cloudflareinsights.com | 12 | notes 11 页的 RUM 连接；space/index.html 仅在 meta 中声明 | 仅 policy-notes.txt 的 connect-src 放行 |
+| static.cloudflareinsights.com | 13 | notes 11 页仅 meta 声明，仓库/静态抓取无实际 beacon 脚本；space/index.html 与 space/law/index.html 同样仅在 meta 中声明 | 仅 policy-notes.txt 的 script-src 放行 |
+| cloudflareinsights.com | 12 | notes 11 页仅 meta 声明，仓库/静态抓取无实际 RUM 连接；space/index.html 仅在 meta 中声明 | 仅 policy-notes.txt 的 connect-src 放行 |
 | fonts.googleapis.com | 12 | 2048、gomoku、memory、snake、starfighter、xiangqi 共 6 页的样式表与 preconnect | 三组策略继承 base 的 style-src 放行 |
 | fonts.gstatic.com | 6 | 上述 6 页的字体文件与 preconnect | 三组策略继承 base 的 font-src 放行 |
 | g.cdn.meoo.host | 78 | breakout、fruit、match3、puzzle、shooter、tetris、whack、xiangqi 的构建资源中的图片或 CSS 背景 | 三组策略继承 base 的 img-src 放行 |
@@ -45,6 +45,8 @@ Lead 的字面初测为 2 页，对应 space/index.html 与 space/law/index.html
 | sync.xs06.de5.net | 2 | 首页同步服务连接 | base 的 connect-src 放行 |
 | cdn.jsdelivr.net | 1 | 本地 model-viewer.min.js 内嵌的解码器路径字符串；当前页面未配置从该 CDN 加载 | 暂不放行，等真实违规或加载配置证据 |
 | www.gstatic.com | 2 | 本地 model-viewer.min.js 内嵌的 Draco 路径字符串；当前页面未配置从该 CDN 加载 | 暂不放行，等真实违规或加载配置证据 |
+
+csp-observe 首跑（run 49733186966）发现 46 页由 Cloudflare 运行时边缘注入的 cloudflareinsights beacon 被拦，合计 94 hits。
 
 three.js、GLTFLoader 与 3d-park 的模块均在仓库本地，没有 unpkg、jsdelivr 或 gstatic 的页面级脚本依赖。没有 iframe；表单均为同源页面内交互，没有跨域 action，因此 frame-src 取 none、form-action 取 self。
 
@@ -87,7 +89,7 @@ three.js、GLTFLoader 与 3d-park 的模块均在仓库本地，没有 unpkg、j
 ## 策略映射结论
 
 - 通用：policy-base.txt；按实际运行补充 Google Fonts、g.cdn.meoo.host、ai 与 sync。
-- notes：policy-notes.txt；除 /space/notes/ 外，也把具有相同 meta 与 beacon 的 /space/notes.html 归入该组。
+- notes：policy-notes.txt；除 /space/notes/ 外，也把具有相同 meta 声明的 /space/notes.html 归入该组。
 - WebGL：policy-webgl.txt；/space/mecha/ 与 /games/3d-park/ 使用 wasm-unsafe-eval、blob 图片与连接、blob worker 例外。
 - theme-init 尚未上线，不创建或填充哈希，不改任何页面；哈希一致性检查在本轮应明确跳过。
 - ops/ 未加入 deploy/manifest.txt，不发布到站点。
