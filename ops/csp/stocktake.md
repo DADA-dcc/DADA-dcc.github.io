@@ -93,3 +93,4 @@ three.js、GLTFLoader 与 3d-park 的模块均在仓库本地，没有 unpkg、j
 - WebGL：policy-webgl.txt；/space/mecha/ 与 /games/3d-park/ 使用 wasm-unsafe-eval、blob 图片与连接、blob worker 例外。
 - theme-init 尚未上线，不创建或填充哈希，不改任何页面；哈希一致性检查在本轮应明确跳过。
 - ops/ 未加入 deploy/manifest.txt，不发布到站点。
+- space/index.html:36 的 meta CSP 已与 policy-base 同步加 'wasm-unsafe-eval'（第十一轮）。
