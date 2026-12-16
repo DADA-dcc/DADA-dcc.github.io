@@ -76,8 +76,8 @@ const INTERACT = {
     await p.mouse.down();
     await p.mouse.move(260, 320);
     await p.mouse.up();
-    await p.click('#btnHead').catch(() => {});
-    await p.click('#btnReset').catch(() => {});
+    await clickFirst(p, '#btnHead');
+    await clickFirst(p, '#btnReset');
   },
   '3d-park': async (p) => {
     await p.mouse.click(200, 300).catch(() => {});
@@ -173,6 +173,7 @@ async function sweepPage(page, testInfo, p, { allowSw = false } = {}) {
     if (!resp || (resp.status() >= 400 && !(expected404 && resp.status() === 404))) {
       status = `http-${resp ? resp.status() : 'none'}`;
     }
+    if (type === 'mecha') await clickFirst(page, '#startView');   // mecha 要手点「点击查看 3D 机甲」才开始 loadModel
     const ready = await waitForPageReady(page, type);
     if (!ready && status === 'ok') status = 'not-ready';
     await INTERACT[type]?.(page).catch(() => {});
