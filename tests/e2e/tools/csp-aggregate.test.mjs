@@ -76,3 +76,41 @@ test('csp-sweep 聚合：按签名去重、统计重复命中、单独列出部�
   assert.match(md, /部分重复出现（时序\/懒加载相关）/);
   assert.match(md, /疑似 WAF 质询 \| \/games\/2048\//);
 });
+
+test('csp-sweep 台账：lineMatch any 容忍 Cloudflare challenge 行号漂移', () => {
+  const report = cspReport([
+    {
+      path: '/space/',
+      t: 'default',
+      browser: 'chromium',
+      repeat: 0,
+      status: 'ok',
+      challenge: false,
+      v: [{
+        dir: 'script-src-elem',
+        blocked: 'inline',
+        src: 'https://xs06.is-a.dev/space/',
+        line: 667,
+        sample: '(function(){function c(){var b=a.content',
+      }],
+    },
+  ]);
+  const entry = {
+    pageType: 'default',
+    directive: 'script-src-elem',
+    blocked: 'inline',
+    source: '/space/',
+    line: 666,
+    path: '/space/',
+    browser: 'chromium',
+  };
+
+  const strict = aggregateCspReport(report, { ledger: { violations: [entry] } });
+  assert.equal(strict.ledger.newViolations.length, 1);
+
+  const tolerant = aggregateCspReport(report, {
+    ledger: { violations: [{ ...entry, lineMatch: 'any' }] },
+  });
+  assert.equal(tolerant.ledger.newViolations.length, 0);
+  assert.equal(tolerant.ledger.missingViolations.length, 0);
+});

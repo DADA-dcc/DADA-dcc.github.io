@@ -1,13 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T06:52:22Z",
-  "matching": "pageType + directive + blocked + source + line；URL 去掉查询串，自有站点与本地来源只保留路径；可选 path、browser 用于收窄条目",
+  "updatedAt": "2026-12-16T08:05:00Z",
+  "matching": "pageType + directive + blocked + source + line；URL 去掉查询串，自有站点与本地来源只保留路径；可选 path、browser 用于收窄条目；lineMatch='any' 时不比较 line（Cloudflare challenge 注入脚本行号会漂移）",
   "fields": {
     "pageType": "default | notes | mecha | 3d-park",
     "directive": "effectiveDirective",
     "blocked": "规范化后的 blockedURI",
     "source": "规范化后的 sourceFile，无来源时为空字符串",
     "line": "lineNumber，无行号时为 null",
+    "lineMatch": "可选，'any' 表示不比较 line（Cloudflare challenge 注入脚本行号会漂移）",
     "sample": "浏览器提供的违规样本，仅用于识别，不参与匹配",
     "category": "own-inline-script | own-inline-handler | own-missing-resource | cloudflare-injected | extension-or-embedded-browser | legacy-browser | other",
     "action": "待外移、待改 addEventListener、调整策略、忽略等处置",
@@ -98,6 +99,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/3d-park/",
       "browser": "chromium"
@@ -137,6 +139,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/",
       "browser": "chromium"
@@ -150,6 +153,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/2048/",
       "browser": "chromium"
@@ -176,6 +180,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/arena-zero/",
       "browser": "chromium"
@@ -189,6 +194,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/breakout/",
       "browser": "chromium"
@@ -202,6 +208,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/fruit/",
       "browser": "chromium"
@@ -215,6 +222,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/gomoku/",
       "browser": "chromium"
@@ -228,6 +236,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/match3/",
       "browser": "chromium"
@@ -241,6 +250,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/memory/",
       "browser": "chromium"
@@ -254,6 +264,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/puzzle/",
       "browser": "chromium"
@@ -267,6 +278,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/shooter/",
       "browser": "chromium"
@@ -280,6 +292,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/snake/",
       "browser": "chromium"
@@ -293,6 +306,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/starfighter/",
       "browser": "chromium"
@@ -306,6 +320,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/tetris/",
       "browser": "chromium"
@@ -319,6 +334,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/whack/",
       "browser": "chromium"
@@ -332,6 +348,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/xiangqi/",
       "browser": "chromium"
@@ -345,6 +362,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/__csp_404__",
       "browser": "chromium"
@@ -358,6 +376,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/",
       "browser": "chromium"
@@ -371,6 +390,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/",
       "browser": "chromium"
@@ -384,6 +404,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W46.html",
       "browser": "chromium"
@@ -397,6 +418,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W47.html",
       "browser": "chromium"
@@ -410,6 +432,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W48.html",
       "browser": "chromium"
@@ -423,6 +446,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/",
       "browser": "chromium"
@@ -436,6 +460,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-15_craft-anything.html",
       "browser": "chromium"
@@ -449,6 +474,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-16_yogurt.html",
       "browser": "chromium"
@@ -462,6 +488,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-17_abyssal-garden.html",
       "browser": "chromium"
@@ -475,6 +502,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-18_rust-anything.html",
       "browser": "chromium"
@@ -488,6 +516,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-19_BatteryHub.html",
       "browser": "chromium"
@@ -501,6 +530,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-20_SkillEvaluator.html",
       "browser": "chromium"
@@ -514,6 +544,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-21_CLI-Anything.html",
       "browser": "chromium"
@@ -527,6 +558,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-22_firecrawl.html",
       "browser": "chromium"
@@ -540,6 +572,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-23_superpowers.html",
       "browser": "chromium"
@@ -553,6 +586,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-24_stitch-skills.html",
       "browser": "chromium"
@@ -566,6 +600,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-26_last30days.html",
       "browser": "chromium"
@@ -579,6 +614,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-27_cursor-plugins.html",
       "browser": "chromium"
@@ -592,6 +628,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-28_opensre.html",
       "browser": "chromium"
@@ -605,6 +642,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-29_Claude-BugHunter.html",
       "browser": "chromium"
@@ -618,6 +656,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-30_MemOS.html",
       "browser": "chromium"
@@ -631,6 +670,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-01_rtk.html",
       "browser": "chromium"
@@ -644,6 +684,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-02_ruflo.html",
       "browser": "chromium"
@@ -657,6 +698,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-03_TokenEconomizer.html",
       "browser": "chromium"
@@ -670,6 +712,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-05_chrome-devtools-mcp.html",
       "browser": "chromium"
@@ -683,6 +726,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-06_free-claude-code.html",
       "browser": "chromium"
@@ -696,6 +740,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-12_marimo.html",
       "browser": "chromium"
@@ -709,6 +754,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/law/",
       "browser": "chromium"
@@ -735,6 +781,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/mecha/",
       "browser": "chromium"
@@ -761,6 +808,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/mecha/viewer.html",
       "browser": "chromium"
@@ -787,6 +835,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes.html",
       "browser": "chromium"
@@ -800,6 +849,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-11-s-3c60e4402d3d036b.html",
       "browser": "chromium"
@@ -813,6 +863,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-169349f11f1f1c16.html",
       "browser": "chromium"
@@ -826,6 +877,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-2b36610de8b41cdb.html",
       "browser": "chromium"
@@ -839,6 +891,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-37b9f07b4b13993f-1f6caa635a.html",
       "browser": "chromium"
@@ -852,6 +905,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-44ecb12782d01b39.html",
       "browser": "chromium"
@@ -865,6 +919,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-80490123aa107574.html",
       "browser": "chromium"
@@ -878,6 +933,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-f403e7665d8ea3fd-a2f602a091.html",
       "browser": "chromium"
@@ -891,6 +947,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-f403e7665d8ea3fd.html",
       "browser": "chromium"
@@ -904,6 +961,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzonggang-s-0387fe4a8e74f2bf.html",
       "browser": "chromium"
@@ -917,6 +975,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzonggang-s-bfe9d0b0863410f1.html",
       "browser": "chromium"
@@ -930,6 +989,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "browser": "webkit"
     },
@@ -942,6 +1002,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "browser": "webkit"
     },
@@ -954,6 +1015,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "browser": "webkit"
     },
@@ -966,6 +1028,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "browser": "webkit"
     },
@@ -1004,6 +1067,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/",
       "browser": "webkit"
@@ -1030,6 +1094,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/3d-park/",
       "browser": "webkit"
@@ -1069,6 +1134,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-17_abyssal-garden.html",
       "browser": "webkit"
@@ -1082,6 +1148,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-18_rust-anything.html",
       "browser": "webkit"
@@ -1095,6 +1162,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-19_BatteryHub.html",
       "browser": "webkit"
@@ -1108,6 +1176,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-20_SkillEvaluator.html",
       "browser": "webkit"
@@ -1121,6 +1190,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-16_yogurt.html",
       "browser": "webkit"
@@ -1134,6 +1204,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-21_CLI-Anything.html",
       "browser": "webkit"
@@ -1147,6 +1218,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W46.html",
       "browser": "webkit"
@@ -1160,6 +1232,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-15_craft-anything.html",
       "browser": "webkit"
@@ -1173,6 +1246,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-23_superpowers.html",
       "browser": "webkit"
@@ -1186,6 +1260,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-26_last30days.html",
       "browser": "webkit"
@@ -1199,6 +1274,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-22_firecrawl.html",
       "browser": "webkit"
@@ -1212,6 +1288,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W47.html",
       "browser": "webkit"
@@ -1238,6 +1315,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/__csp_404__",
       "browser": "webkit"
@@ -1251,6 +1329,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W48.html",
       "browser": "webkit"
@@ -1264,6 +1343,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-24_stitch-skills.html",
       "browser": "webkit"
@@ -1277,6 +1357,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/arena-zero/",
       "browser": "webkit"
@@ -1290,6 +1371,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/",
       "browser": "webkit"
@@ -1303,6 +1385,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-29_Claude-BugHunter.html",
       "browser": "webkit"
@@ -1316,6 +1399,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-30_MemOS.html",
       "browser": "webkit"
@@ -1329,6 +1413,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-01_rtk.html",
       "browser": "webkit"
@@ -1342,6 +1427,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-12_marimo.html",
       "browser": "webkit"
@@ -1355,6 +1441,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-28_opensre.html",
       "browser": "webkit"
@@ -1368,6 +1455,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/law/",
       "browser": "webkit"
@@ -1381,6 +1469,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-02_ruflo.html",
       "browser": "webkit"
@@ -1394,6 +1483,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-06_free-claude-code.html",
       "browser": "webkit"
@@ -1407,6 +1497,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-05_chrome-devtools-mcp.html",
       "browser": "webkit"
@@ -1420,6 +1511,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/games/snake/",
       "browser": "webkit"
@@ -1433,6 +1525,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/",
       "browser": "webkit"
@@ -1446,6 +1539,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-11-27_cursor-plugins.html",
       "browser": "webkit"
@@ -1459,6 +1553,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/gh/2026-12-03_TokenEconomizer.html",
       "browser": "webkit"
@@ -1498,6 +1593,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/mecha/",
       "browser": "webkit"
@@ -1511,6 +1607,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/mecha/viewer.html",
       "browser": "webkit"
@@ -1537,6 +1634,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-37b9f07b4b13993f-1f6caa635a.html",
       "browser": "webkit"
@@ -1550,6 +1648,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-11-s-3c60e4402d3d036b.html",
       "browser": "webkit"
@@ -1563,6 +1662,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzonggang-s-bfe9d0b0863410f1.html",
       "browser": "webkit"
@@ -1576,6 +1676,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-2b36610de8b41cdb.html",
       "browser": "webkit"
@@ -1589,6 +1690,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes.html",
       "browser": "webkit"
@@ -1602,6 +1704,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzonggang-s-0387fe4a8e74f2bf.html",
       "browser": "webkit"
@@ -1615,6 +1718,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-80490123aa107574.html",
       "browser": "webkit"
@@ -1628,6 +1732,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-f403e7665d8ea3fd.html",
       "browser": "webkit"
@@ -1641,6 +1746,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-169349f11f1f1c16.html",
       "browser": "webkit"
@@ -1654,6 +1760,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-44ecb12782d01b39.html",
       "browser": "webkit"
@@ -1667,6 +1774,7 @@
       "sample": "(function(){function c(){var b=a.content",
       "category": "cloudflare-injected",
       "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
+      "lineMatch": "any",
       "firstSeen": "2026-12-16",
       "path": "/space/notes/fzgemini-s-f403e7665d8ea3fd-a2f602a091.html",
       "browser": "webkit"

@@ -49,15 +49,17 @@ function ledgerMatches(entry, signature) {
     entry.directive || '',
     normalizeUri(entry.blocked),
     normalizeUri(entry.source),
-    entry.line ?? null,
   ];
   const actual = [
     signature.type,
     signature.directive,
     signature.blocked,
     signature.source,
-    signature.line ?? null,
   ];
+  if (entry.lineMatch !== 'any') {
+    fields.push(entry.line ?? null);
+    actual.push(signature.line ?? null);
+  }
   if (fields.some((value, index) => value !== actual[index])) return false;
   return signature.runs.some((run) => (
     (!entry.path || entry.path === run.path) && (!entry.browser || entry.browser === run.browser)

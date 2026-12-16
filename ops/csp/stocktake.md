@@ -94,3 +94,4 @@ three.js、GLTFLoader 与 3d-park 的模块均在仓库本地，没有 unpkg、j
 - theme-init 尚未上线，不创建或填充哈希，不改任何页面；哈希一致性检查在本轮应明确跳过。
 - ops/ 未加入 deploy/manifest.txt，不发布到站点。
 - space/index.html:36 的 meta CSP 已与 policy-base 同步加 'wasm-unsafe-eval'（第十一轮）。
+- csp-observe 复跑 49747871823 的 newViolations 为 27（chromium）+ 24（webkit），全为 Cloudflare challenge 行号漂移；已为 107 条 challenge 条目加 lineMatch: any（第十二轮）。
