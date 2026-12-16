@@ -89,8 +89,8 @@
       "source": "/games/3d-park/",
       "line": 1389,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -122,8 +122,8 @@
       "source": "/",
       "line": 190,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -133,8 +133,8 @@
       "source": "/games/2048/",
       "line": 37,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -155,8 +155,8 @@
       "source": "/games/arena-zero/",
       "line": 183,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -166,8 +166,8 @@
       "source": "/games/breakout/",
       "line": 31,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -177,8 +177,8 @@
       "source": "/games/fruit/",
       "line": 31,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -188,8 +188,8 @@
       "source": "/games/gomoku/",
       "line": 37,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -199,8 +199,8 @@
       "source": "/games/match3/",
       "line": 32,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -210,8 +210,8 @@
       "source": "/games/memory/",
       "line": 36,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -221,8 +221,8 @@
       "source": "/games/puzzle/",
       "line": 31,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -232,8 +232,8 @@
       "source": "/games/shooter/",
       "line": 31,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -243,8 +243,8 @@
       "source": "/games/snake/",
       "line": 37,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -254,8 +254,8 @@
       "source": "/games/starfighter/",
       "line": 37,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -265,8 +265,8 @@
       "source": "/games/tetris/",
       "line": 31,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -276,8 +276,8 @@
       "source": "/games/whack/",
       "line": 31,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -287,8 +287,8 @@
       "source": "/games/xiangqi/",
       "line": 36,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -298,8 +298,8 @@
       "source": "/space/__csp_404__",
       "line": 16,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -309,8 +309,8 @@
       "source": "/space/",
       "line": 666,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -320,8 +320,8 @@
       "source": "/space/",
       "line": 667,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -331,8 +331,8 @@
       "source": "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W46.html",
       "line": 126,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -342,8 +342,8 @@
       "source": "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W47.html",
       "line": 156,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -353,8 +353,8 @@
       "source": "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W48.html",
       "line": 166,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -364,8 +364,8 @@
       "source": "/space/gh/",
       "line": 40,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -375,8 +375,8 @@
       "source": "/space/gh/2026-11-15_craft-anything.html",
       "line": 133,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -386,8 +386,8 @@
       "source": "/space/gh/2026-11-16_yogurt.html",
       "line": 114,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -397,8 +397,8 @@
       "source": "/space/gh/2026-11-17_abyssal-garden.html",
       "line": 101,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -408,8 +408,8 @@
       "source": "/space/gh/2026-11-18_rust-anything.html",
       "line": 105,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -419,8 +419,8 @@
       "source": "/space/gh/2026-11-19_BatteryHub.html",
       "line": 107,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -430,8 +430,8 @@
       "source": "/space/gh/2026-11-20_SkillEvaluator.html",
       "line": 112,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -441,8 +441,8 @@
       "source": "/space/gh/2026-11-21_CLI-Anything.html",
       "line": 116,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -452,8 +452,8 @@
       "source": "/space/gh/2026-11-22_firecrawl.html",
       "line": 147,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -463,8 +463,8 @@
       "source": "/space/gh/2026-11-23_superpowers.html",
       "line": 135,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -474,8 +474,8 @@
       "source": "/space/gh/2026-11-24_stitch-skills.html",
       "line": 177,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -485,8 +485,8 @@
       "source": "/space/gh/2026-11-26_last30days.html",
       "line": 136,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -496,8 +496,8 @@
       "source": "/space/gh/2026-11-27_cursor-plugins.html",
       "line": 489,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -507,8 +507,8 @@
       "source": "/space/gh/2026-11-28_opensre.html",
       "line": 228,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -518,8 +518,8 @@
       "source": "/space/gh/2026-11-29_Claude-BugHunter.html",
       "line": 213,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -529,8 +529,8 @@
       "source": "/space/gh/2026-11-30_MemOS.html",
       "line": 215,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -540,8 +540,8 @@
       "source": "/space/gh/2026-12-01_rtk.html",
       "line": 218,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -551,8 +551,8 @@
       "source": "/space/gh/2026-12-02_ruflo.html",
       "line": 280,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -562,8 +562,8 @@
       "source": "/space/gh/2026-12-03_TokenEconomizer.html",
       "line": 505,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -573,8 +573,8 @@
       "source": "/space/gh/2026-12-05_chrome-devtools-mcp.html",
       "line": 298,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -584,8 +584,8 @@
       "source": "/space/gh/2026-12-06_free-claude-code.html",
       "line": 296,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -595,8 +595,8 @@
       "source": "/space/gh/2026-12-12_marimo.html",
       "line": 224,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -606,8 +606,8 @@
       "source": "/space/law/",
       "line": 241,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -628,8 +628,8 @@
       "source": "/space/mecha/",
       "line": 205,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -650,8 +650,8 @@
       "source": "/space/mecha/viewer.html",
       "line": 447,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -672,8 +672,8 @@
       "source": "/space/notes.html",
       "line": 4,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -683,8 +683,8 @@
       "source": "/space/notes/fzgemini-11-s-3c60e4402d3d036b.html",
       "line": 181,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -694,8 +694,8 @@
       "source": "/space/notes/fzgemini-s-169349f11f1f1c16.html",
       "line": 596,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -705,8 +705,8 @@
       "source": "/space/notes/fzgemini-s-2b36610de8b41cdb.html",
       "line": 362,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -716,8 +716,8 @@
       "source": "/space/notes/fzgemini-s-37b9f07b4b13993f-1f6caa635a.html",
       "line": 110,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -727,8 +727,8 @@
       "source": "/space/notes/fzgemini-s-44ecb12782d01b39.html",
       "line": 629,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -738,8 +738,8 @@
       "source": "/space/notes/fzgemini-s-80490123aa107574.html",
       "line": 570,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -749,8 +749,8 @@
       "source": "/space/notes/fzgemini-s-f403e7665d8ea3fd-a2f602a091.html",
       "line": 644,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -760,8 +760,8 @@
       "source": "/space/notes/fzgemini-s-f403e7665d8ea3fd.html",
       "line": 575,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -771,8 +771,8 @@
       "source": "/space/notes/fzonggang-s-0387fe4a8e74f2bf.html",
       "line": 498,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -782,8 +782,8 @@
       "source": "/space/notes/fzonggang-s-bfe9d0b0863410f1.html",
       "line": 190,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -793,8 +793,8 @@
       "source": "",
       "line": 31,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -804,8 +804,8 @@
       "source": "",
       "line": 32,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -815,8 +815,8 @@
       "source": "",
       "line": 36,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -826,8 +826,8 @@
       "source": "",
       "line": 37,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -859,8 +859,8 @@
       "source": "",
       "line": 667,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -881,8 +881,8 @@
       "source": "",
       "line": 1388,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -914,8 +914,8 @@
       "source": "",
       "line": 101,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -925,8 +925,8 @@
       "source": "",
       "line": 105,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -936,8 +936,8 @@
       "source": "",
       "line": 107,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -947,8 +947,8 @@
       "source": "",
       "line": 113,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -958,8 +958,8 @@
       "source": "",
       "line": 114,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -969,8 +969,8 @@
       "source": "",
       "line": 117,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -980,8 +980,8 @@
       "source": "",
       "line": 126,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -991,8 +991,8 @@
       "source": "",
       "line": 133,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1002,8 +1002,8 @@
       "source": "",
       "line": 135,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1013,8 +1013,8 @@
       "source": "",
       "line": 136,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1024,8 +1024,8 @@
       "source": "",
       "line": 148,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1035,8 +1035,8 @@
       "source": "",
       "line": 156,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1057,8 +1057,8 @@
       "source": "",
       "line": 16,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1068,8 +1068,8 @@
       "source": "",
       "line": 166,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1079,8 +1079,8 @@
       "source": "",
       "line": 178,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1090,8 +1090,8 @@
       "source": "",
       "line": 183,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1101,8 +1101,8 @@
       "source": "",
       "line": 190,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1112,8 +1112,8 @@
       "source": "",
       "line": 212,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1123,8 +1123,8 @@
       "source": "",
       "line": 215,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1134,8 +1134,8 @@
       "source": "",
       "line": 219,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1145,8 +1145,8 @@
       "source": "",
       "line": 224,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1156,8 +1156,8 @@
       "source": "",
       "line": 228,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1167,8 +1167,8 @@
       "source": "",
       "line": 241,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1178,8 +1178,8 @@
       "source": "",
       "line": 279,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1189,8 +1189,8 @@
       "source": "",
       "line": 297,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1200,8 +1200,8 @@
       "source": "",
       "line": 298,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1211,8 +1211,8 @@
       "source": "",
       "line": 38,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1222,8 +1222,8 @@
       "source": "",
       "line": 39,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1233,8 +1233,8 @@
       "source": "",
       "line": 488,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1244,8 +1244,8 @@
       "source": "",
       "line": 504,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1277,8 +1277,8 @@
       "source": "",
       "line": 206,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1288,8 +1288,8 @@
       "source": "",
       "line": 448,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1310,8 +1310,8 @@
       "source": "",
       "line": 110,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1321,8 +1321,8 @@
       "source": "",
       "line": 181,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1332,8 +1332,8 @@
       "source": "",
       "line": 190,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1343,8 +1343,8 @@
       "source": "",
       "line": 362,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1354,8 +1354,8 @@
       "source": "",
       "line": 4,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1365,8 +1365,8 @@
       "source": "",
       "line": 499,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1376,8 +1376,8 @@
       "source": "",
       "line": 569,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1387,8 +1387,8 @@
       "source": "",
       "line": 576,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1398,8 +1398,8 @@
       "source": "",
       "line": 595,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1409,8 +1409,8 @@
       "source": "",
       "line": 628,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     },
     {
@@ -1420,8 +1420,8 @@
       "source": "",
       "line": 645,
       "sample": "(function(){function c(){var b=a.content",
-      "category": "own-inline-script",
-      "action": "待外移（改外部同源脚本或加 sha256）",
+      "category": "cloudflare-injected",
+      "action": "云侧处理：Cloudflare 边缘 challenge 注入（用户决策）",
       "firstSeen": "2026-12-16"
     }
   ]
