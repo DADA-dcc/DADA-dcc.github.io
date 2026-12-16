@@ -18,13 +18,14 @@ const PARK = `${BASE}/games/3d-park/`;
 const SIDE = process.env.PARITY_SIDE || (BASE.includes(':4174') ? 'base' : 'head');
 
 // INTERACTIONS（v3 A7）：从 S1 的 addEventListener 目标整理；selector 在基线与分支上都存在。
-//  1 开始游戏    #start click → window.__state().locked === true
+//  1 开始游戏    #start click（isTouch 分支）→ window.__state().locked === true
 //  2 键盘操作    KeyP → body.classList 含 photo
 //  3 印章槽渲染  #stampSlots .slot = 12，stampCount = 0/12
 //  4 提示更新    __lock() + __tp(ride.pos) → #prompt display:block 且含「走近了」
 const INTERACTIONS = ['start', 'keyboard-photo', 'stamp-slots', 'prompt'];
 
-test.use({ serviceWorkers: 'block' });
+test.use({ serviceWorkers: 'block', hasTouch: true });
+// hasTouch: CI headless 下 requestPointerLock 被拒 → 走 #start click listener 的 isTouch 分支（locked=true）
 
 async function requireWebGL(page) {
   const supported = await page.evaluate(() => {
