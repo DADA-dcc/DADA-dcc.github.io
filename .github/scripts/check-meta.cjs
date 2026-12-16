@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 
 const ROOT = process.env.ROOT || path.resolve(__dirname, '../..');
 const errors = [];
@@ -262,6 +263,131 @@ function checkSpaceAssets() {
 }
 
 checkSpaceAssets();
+
+function checkThreeLock() {
+  const lockRel = 'ops/three-lock.json';
+  // 锁文件不在发布清单里（不可外泄），始终从仓库根读；其余被锁文件仍按 ROOT（CI 里是 _site）。
+  const lockPath = path.join(path.resolve(__dirname, '../..'), 'ops', 'three-lock.json');
+  if (!fs.existsSync(lockPath)) {
+    errors.push(`${lockRel}  文件缺失`);
+    return;
+  }
+
+  let lock;
+  try {
+    lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+  } catch (error) {
+    errors.push(`${lockRel}  JSON 解析失败: ${error.message}`);
+    return;
+  }
+  if (!Array.isArray(lock.three)) {
+    errors.push(`${lockRel}  缺少 three 数组`);
+    return;
+  }
+
+  const fromRoot = rel => path.resolve(ROOT, ...rel.split('/'));
+  const listFiles = dir => {
+    const files = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const absolute = path.join(dir, entry.name);
+      if (entry.isDirectory()) files.push(...listFiles(absolute));
+      else if (entry.isFile()) files.push(absolute);
+    }
+    return files;
+  };
+
+  for (const [index, rec] of lock.three.entries()) {
+    const label = `three-lock[${rec.owner || index}]`;
+    const filePath = fromRoot(rec.file);
+    if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+      errors.push(`${label}  ${rec.file} 文件缺失`);
+      continue;
+    }
+
+    const stat = fs.statSync(filePath);
+    const bytes = fs.readFileSync(filePath);
+    if (stat.size !== rec.bytes) {
+      errors.push(`${label}  ${rec.file} 字节数 ${stat.size} != 锁值 ${rec.bytes}`);
+    }
+    const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
+    if (sha256 !== rec.sha256) {
+      errors.push(`${label}  ${rec.file} sha256 ${sha256} != 锁值 ${rec.sha256}`);
+    }
+
+    if (rec.format === 'esm') {
+      const match = bytes.toString('utf8').match(/\bREVISION\s*=\s*['"](\d+)['"]/);
+      if (!match) errors.push(`${label}  ${rec.file} 找不到 REVISION`);
+      else if (match[1] !== String(rec.revision)) {
+        errors.push(`${label}  REVISION ${match[1]} != 锁值 ${rec.revision}`);
+      }
+
+      const pagePath = fromRoot(rec.page);
+      if (!fs.existsSync(pagePath) || !fs.statSync(pagePath).isFile()) {
+        errors.push(`${label}  ${rec.page} 文件缺失`);
+      } else {
+        const html = fs.readFileSync(pagePath, 'utf8');
+        const importmaps = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+          .filter(match => readAttribute(`<script${match[1]}>`, 'type')?.toLowerCase() === 'importmap');
+        if (!importmaps.length) {
+          errors.push(`${label}  ${rec.page} 缺少 importmap`);
+        } else {
+          try {
+            const importmap = JSON.parse(importmaps[0][2]);
+            const actual = importmap.imports?.[rec.importmapKey];
+            if (actual !== rec.importmapValue) {
+              errors.push(`${label}  importmap ${rec.importmapKey}=${actual} != 锁值 ${rec.importmapValue}`);
+            }
+          } catch (error) {
+            errors.push(`${label}  ${rec.page} importmap JSON 解析失败: ${error.message}`);
+          }
+        }
+      }
+    } else if (rec.format === 'umd') {
+      try {
+        const revision = execFileSync(process.execPath, [
+          '-e',
+          'const three = require(process.argv[1]); process.stdout.write(String(three.REVISION));',
+          filePath
+        ], { encoding: 'utf8' }).trim();
+        if (revision !== String(rec.revision)) {
+          errors.push(`${label}  REVISION ${revision} != 锁值 ${rec.revision}`);
+        }
+      } catch (error) {
+        errors.push(`${label}  ${rec.file} UMD REVISION 读取失败: ${error.message}`);
+      }
+    } else {
+      errors.push(`${label}  未知 format: ${rec.format}`);
+    }
+
+    if (rec.addonsDir) {
+      const addonsPath = fromRoot(rec.addonsDir);
+      if (!fs.existsSync(addonsPath) || !fs.statSync(addonsPath).isDirectory()) {
+        errors.push(`${label}  ${rec.addonsDir} 目录缺失`);
+      } else {
+        const files = listFiles(addonsPath);
+        if (files.length !== rec.addonsFiles) {
+          errors.push(`${label}  addons 文件数 ${files.length} != 锁值 ${rec.addonsFiles}`);
+        }
+        const addonsBytes = files.reduce((sum, file) => sum + fs.statSync(file).size, 0);
+        if (addonsBytes !== rec.addonsBytes) {
+          errors.push(`${label}  addons 总字节 ${addonsBytes} != 锁值 ${rec.addonsBytes}`);
+        }
+        for (const file of files.filter(file => file.toLowerCase().endsWith('.js'))) {
+          const source = fs.readFileSync(file, 'utf8');
+          const match = source.match(/from\s*['"](?:https?:|\/)/);
+          if (match) {
+            const rel = path.relative(ROOT, file).split(path.sep).join('/');
+            errors.push(`${label}  ${rel} 含外链或绝对路径 import: ${match[0]}`);
+          }
+        }
+      }
+    }
+  }
+
+  // 本轮跳过 diff 同步修改校验：CI 未配置 fetch-depth，无法可靠取得比较基线。
+}
+
+checkThreeLock();
 
 console.log(`检查 ${checked} 个静态页；theme-color 覆盖 ${themeChecked} 个 HTML（root: ${ROOT}）`);
 if (errors.length) {
