@@ -17,6 +17,7 @@
     "test:tools": "node --test tools/*.test.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.56.1",
     "playwright": "1.56.1"
   }
