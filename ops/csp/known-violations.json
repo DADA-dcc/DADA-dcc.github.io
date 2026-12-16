@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "updatedAt": null,
+  "matching": "pageType + directive + blocked + source + line；URL 去掉查询串，自有站点与本地来源只保留路径；可选 path、browser 用于收窄条目",
+  "fields": {
+    "pageType": "default | notes | mecha | 3d-park",
+    "directive": "effectiveDirective",
+    "blocked": "规范化后的 blockedURI",
+    "source": "规范化后的 sourceFile，无来源时为空字符串",
+    "line": "lineNumber，无行号时为 null",
+    "sample": "浏览器提供的违规样本，仅用于识别，不参与匹配",
+    "category": "own-inline-script | own-inline-handler | own-missing-resource | cloudflare-injected | extension-or-embedded-browser | legacy-browser | other",
+    "action": "待外移、待改 addEventListener、调整策略、忽略等处置",
+    "firstSeen": "YYYY-MM-DD",
+    "path": "可选，限定页面路径",
+    "browser": "可选，限定 chromium 或 webkit"
+  },
+  "violations": []
+}

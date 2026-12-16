@@ -1,0 +1,82 @@
+name: csp-observe
+
+on:
+  schedule:
+    - cron: '0 19 * * *'   # UTC 19:00 = 北京时间 03:00
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '线上观察模式；分支 A 使用 live-inject'
+        required: true
+        default: 'live-inject'
+        type: choice
+        options:
+          - live-inject
+          - live-header
+
+permissions:
+  contents: read
+
+concurrency:
+  group: csp-observe
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      CSP_BASE: 'https://xs06.is-a.dev'
+      CSP_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'live-inject' }}
+      E2E_NIGHTLY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - name: 安装依赖
+        run: npm ci
+      - name: 判断是否加跑每周 WebKit
+        id: calendar
+        working-directory: .
+        run: |
+          if [ '${{ github.event_name }}' = 'workflow_dispatch' ] || [ "$(date -u +%u)" = '4' ]; then
+            echo 'webkit=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'webkit=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: 安装 Chromium
+        run: npx playwright install --with-deps chromium
+      - name: 安装 WebKit
+        if: steps.calendar.outputs.webkit == 'true'
+        run: npx playwright install --with-deps webkit
+      - name: 每日 Chromium 全量扫描
+        run: npx playwright test specs/csp-sweep.spec.mjs --project=chromium --retries=0 --workers=2
+        env:
+          E2E_JSON: results/csp-chromium.json
+          E2E_HTML: results/csp-chromium-html
+      - name: 每周 WebKit 全量扫描
+        if: always() && steps.calendar.outputs.webkit == 'true'
+        run: npx playwright test specs/csp-sweep.spec.mjs --project=webkit --retries=0 --workers=2
+        env:
+          E2E_JSON: results/csp-webkit.json
+          E2E_HTML: results/csp-webkit-html
+      - name: Chromium 台账对比与摘要
+        if: always()
+        run: node tools/csp-aggregate.mjs results/csp-chromium.json results/csp-report.json >> "$GITHUB_STEP_SUMMARY"
+      - name: WebKit 台账对比与摘要
+        if: always() && steps.calendar.outputs.webkit == 'true'
+        run: node tools/csp-aggregate.mjs results/csp-webkit.json results/csp-report-webkit.json >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传 CSP 报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: csp-report
+          path: tests/e2e/results/csp-report*.json
+          if-no-files-found: warn
+          retention-days: 30

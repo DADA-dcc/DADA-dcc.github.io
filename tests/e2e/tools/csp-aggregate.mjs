@@ -1,16 +1,68 @@
 #!/usr/bin/env node
 /**
  * csp-sweep 违规聚合：读取 Playwright JSON 报告里的 csp annotation，
- * 按签名 (类型, 指令, blocked, src:line) 去重，统计每个签名在 repeat-each=3 里的命中次数，
- * 单独列出只在 1/3 或 2/3 重复中出现的签名，并区分「被 WAF 质询」与「页面真的坏了」。
+ * 按 disposition、页面类型、指令、blocked、src:line 去重，统计重复命中，
+ * 区分 WAF 质询与页面异常，并将 report-only 签名与已知违规台账对比。
  *
- * 用法：node tools/csp-aggregate.mjs <results/main.json> [out/csp-sweep.json]
+ * 用法：node tools/csp-aggregate.mjs <results/main.json> [out/csp-report.json] [known-violations.json]
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const sigOf = (v) => `${v.dir || ''}|${v.blocked || ''}|${v.src || ''}:${v.line ?? ''}`;
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const OWN_HOSTS = new Set(['xs06.is-a.dev', '127.0.0.1', 'localhost']);
+
+function normalizeUri(value) {
+  const raw = String(value || '');
+  if (!raw || raw === 'inline' || raw === 'eval') return raw;
+  if (raw.startsWith('blob:')) return 'blob:';
+  if (raw.startsWith('data:')) return 'data:';
+  try {
+    const u = new URL(raw);
+    if (!/^https?:$/.test(u.protocol)) return raw.split(/[?#]/)[0];
+    if (OWN_HOSTS.has(u.hostname)) return u.pathname;
+    return u.origin + u.pathname;
+  } catch {
+    return raw;
+  }
+}
+
+function normalizedViolation(v) {
+  return {
+    disposition: v.disposition || 'report',
+    directive: v.dir || '',
+    blocked: normalizeUri(v.blocked),
+    source: normalizeUri(v.src),
+    line: v.line ?? null,
+    sample: v.sample ? String(v.sample).slice(0, 60) : '',
+  };
+}
+
+function signatureKey(type, v) {
+  return [v.disposition, type, v.directive, v.blocked, v.source, v.line ?? ''].join('|');
+}
+
+function ledgerMatches(entry, signature) {
+  const fields = [
+    entry.pageType || 'default',
+    entry.directive || '',
+    normalizeUri(entry.blocked),
+    normalizeUri(entry.source),
+    entry.line ?? null,
+  ];
+  const actual = [
+    signature.type,
+    signature.directive,
+    signature.blocked,
+    signature.source,
+    signature.line ?? null,
+  ];
+  if (fields.some((value, index) => value !== actual[index])) return false;
+  return signature.runs.some((run) => (
+    (!entry.path || entry.path === run.path) && (!entry.browser || entry.browser === run.browser)
+  ));
+}
 
 export function collectCspAnnotations(report) {
   const records = [];
@@ -26,7 +78,12 @@ export function collectCspAnnotations(report) {
     const key = `${data.path}|${data.sw ? 1 : 0}|${data.browser || projectName}|${data.repeat}|${JSON.stringify(data.v || [])}`;
     if (seen.has(key)) return;
     seen.add(key);
-    records.push({ ...data, browser: data.browser || projectName || 'unknown', v: data.v || [] });
+    records.push({
+      ...data,
+      t: data.t || 'default',
+      browser: data.browser || projectName || 'unknown',
+      v: data.v || [],
+    });
   };
   const walk = (suite) => {
     for (const spec of suite.specs || []) {
@@ -43,22 +100,23 @@ export function collectCspAnnotations(report) {
   return records;
 }
 
-export function aggregateCspReport(report) {
+export function aggregateCspReport(report, { ledger = {}, completeScan = true } = {}) {
   const records = collectCspAnnotations(report);
   const runKeyOf = (r) => `${r.path}${r.sw ? '#sw' : ''}@@${r.browser}`;
-  const runs = new Map(); // runKey -> { path, browser, sw, repeats: Set }
+  const runs = new Map();
   for (const r of records) {
     const k = runKeyOf(r);
     if (!runs.has(k)) runs.set(k, { key: k, path: r.path, browser: r.browser, sw: !!r.sw, repeats: new Set() });
     runs.get(k).repeats.add(r.repeat);
   }
 
-  const sigMap = new Map(); // sig -> { type, dir, blocked, src, line, samples:Set, runHits: Map<runKey, Set<repeat>> }
+  const sigMap = new Map();
   for (const r of records) {
     const rk = runKeyOf(r);
     const seenInRepeat = new Set();
-    for (const v of r.v) {
-      const sig = sigOf(v);
+    for (const raw of r.v) {
+      const v = normalizedViolation(raw);
+      const sig = signatureKey(r.t, v);
       if (seenInRepeat.has(sig)) continue;
       seenInRepeat.add(sig);
       let e = sigMap.get(sig);
@@ -66,16 +124,13 @@ export function aggregateCspReport(report) {
         e = {
           key: sig,
           type: r.t,
-          directive: v.dir || '',
-          blocked: v.blocked || '',
-          source: v.src || '',
-          line: v.line ?? null,
+          ...v,
           samples: new Set(),
           runHits: new Map(),
         };
         sigMap.set(sig, e);
       }
-      if (v.sample) e.samples.add(String(v.sample).slice(0, 60));
+      if (v.sample) e.samples.add(v.sample);
       if (!e.runHits.has(rk)) e.runHits.set(rk, new Set());
       e.runHits.get(rk).add(r.repeat);
     }
@@ -93,6 +148,7 @@ export function aggregateCspReport(report) {
       return {
         key: e.key,
         type: e.type,
+        disposition: e.disposition,
         directive: e.directive,
         blocked: e.blocked,
         source: e.source,
@@ -105,17 +161,57 @@ export function aggregateCspReport(report) {
     })
     .sort((a, b) => (b.hits - a.hits) || a.key.localeCompare(b.key));
 
+  const known = Array.isArray(ledger.violations) ? ledger.violations : [];
+  const reportOnly = signatures.filter((s) => s.disposition !== 'enforce');
+  const newViolations = reportOnly.filter((s) => !known.some((entry) => ledgerMatches(entry, s)));
+  const observedTypes = new Set(records.map((r) => r.t));
+  const observedBrowsers = new Set(records.map((r) => r.browser));
+  const observedPaths = new Set(records.map((r) => r.path));
+  const missingViolations = completeScan ? known.filter((entry) => {
+    if (!observedTypes.has(entry.pageType || 'default')) return false;
+    if (entry.browser && !observedBrowsers.has(entry.browser)) return false;
+    if (entry.path && !observedPaths.has(entry.path)) return false;
+    return !reportOnly.some((signature) => ledgerMatches(entry, signature));
+  }) : [];
+
   const challenges = records.filter((r) => r.challenge);
-  const notReady = records.filter((r) => !r.challenge && (r.status === 'error' || r.status === 'not-ready' || String(r.status).startsWith('http-')));
+  const notReady = records.filter((r) => !r.challenge && (
+    r.status === 'error' || r.status === 'not-ready' || String(r.status).startsWith('http-')
+  ));
   const repeat = Math.max(1, ...[...runs.values()].map((r) => r.repeats.size));
+  const metaWarnings = records.flatMap((r) => (r.metaWarnings || []).map((warning) => ({
+    path: r.path,
+    browser: r.browser,
+    repeat: r.repeat,
+    ...warning,
+  })));
+  const drifts = records.filter((r) => r.drift).map((r) => ({
+    path: r.path,
+    browser: r.browser,
+    repeat: r.repeat,
+    policyGroup: r.policyGroup,
+    actual: r.drift.actual,
+    expected: r.drift.expected,
+  }));
 
   return {
     generatedAt: new Date().toISOString(),
+    modes: [...new Set(records.map((r) => r.mode || 'live-inject'))],
     runs: [...runs.values()].map((r) => ({ path: r.path, browser: r.browser, sw: r.sw, repeats: r.repeats.size })),
     repeat,
     records: records.length,
     signatures,
+    enforcedSignatures: signatures.filter((s) => s.disposition === 'enforce'),
+    reportOnlySignatures: reportOnly,
     partialSignatures: signatures.filter((s) => s.partial),
+    ledger: {
+      known: known.length,
+      completeScan,
+      newViolations,
+      missingViolations,
+    },
+    metaWarnings,
+    drifts,
     challenges: challenges.map((r) => ({
       path: r.path,
       browser: r.browser,
@@ -137,6 +233,10 @@ export function aggregateCspReport(report) {
   };
 }
 
+function signatureLabel(s) {
+  return `${s.type} ${s.directive} ${s.blocked || '(empty)'} ${s.source || '(inline)'}:${s.line ?? ''}`;
+}
+
 export function renderCspMarkdown(agg) {
   const lines = [];
   lines.push('### csp-sweep 违规聚合（按签名去重）');
@@ -145,17 +245,24 @@ export function renderCspMarkdown(agg) {
     lines.push('本次报告中没有 csp-sweep annotation（可能未运行 @csp 用例）。');
     return lines.join('\n');
   }
+  lines.push(`- 模式：${agg.modes.join(', ')}`);
   lines.push(
     `- 运行 ${agg.records} 次页面×浏览器×重复（repeat=${agg.repeat}，共 ${agg.runs.length} 个页面×浏览器组合）`
   );
+  lines.push(`- 违规签名 ${agg.signatures.length} 个；仅在部分重复中出现 ${agg.partialSignatures.length} 个`);
   lines.push(
-    `- 违规签名 ${agg.signatures.length} 个；仅在部分重复中出现 ${agg.partialSignatures.length} 个`
+    `- 强制 ${agg.enforcedSignatures.length} 个，只报告 ${agg.reportOnlySignatures.length} 个；` +
+    `meta 指令警告 ${agg.metaWarnings.length} 条；响应头漂移 ${agg.drifts.length} 个`
   );
   lines.push(`- 疑似 WAF 质询 ${agg.challenges.length} 次；页面未就绪/错误 ${agg.notReady.length} 次`);
+  lines.push(
+    `- 台账已登记 ${agg.ledger.known} 条；新增只报告 ${agg.ledger.newViolations.length} 个；` +
+    `本次未复现 ${agg.ledger.missingViolations.length} 条`
+  );
   lines.push('');
   if (agg.signatures.length) {
-    lines.push('| 类型 | 指令 | 拦截源 | 位置 | 出现次数 | 重复命中 | 备注 |');
-    lines.push('|---|---|---|---|---|---|---|');
+    lines.push('| 生效方式 | 类型 | 指令 | 拦截源 | 位置 | 出现次数 | 重复命中 | 备注 |');
+    lines.push('|---|---|---|---|---|---|---|---|');
     for (const s of agg.signatures) {
       const hitStr = s.runs
         .map((r) => `${r.path}${r.sw ? '(sw)' : ''}@${r.browser} ${r.hits}/${r.total}`)
@@ -163,9 +270,35 @@ export function renderCspMarkdown(agg) {
         .replace(/\|/g, '\\|');
       const note = s.partial ? '⚠️ 部分重复出现（时序/懒加载相关）' : '全部重复出现';
       const loc = `${s.source || '(inline)'}:${s.line ?? ''}`.replace(/\|/g, '\\|');
-      lines.push(
-        `| ${s.type} | ${s.directive} | ${s.blocked.replace(/\|/g, '\\|')} | ${loc} | ${s.hits} | ${hitStr} | ${note} |`
-      );
+      const disposition = s.disposition === 'enforce' ? '强制' : '只报告';
+      const blocked = s.blocked.replace(/\|/g, '\\|');
+      const cells = [disposition, s.type, s.directive, blocked, loc, s.hits, hitStr, note];
+      lines.push(`| ${cells.join(' | ')} |`);
+    }
+    lines.push('');
+  }
+  if (agg.ledger.newViolations.length) {
+    lines.push('#### ⚠️ 新增 Report-Only 违规（只告警，不阻断）');
+    for (const s of agg.ledger.newViolations) lines.push(`- ${signatureLabel(s)}`);
+    lines.push('');
+  }
+  if (agg.ledger.missingViolations.length) {
+    lines.push('#### 台账条目本次未复现（可人工核实后清理）');
+    for (const entry of agg.ledger.missingViolations) {
+      const prefix = `${entry.pageType || 'default'} ${entry.directive || ''} ${entry.blocked || ''}`;
+      lines.push(`- ${prefix} ${entry.source || '(inline)'}:${entry.line ?? ''}`);
+    }
+    lines.push('');
+  }
+  if (agg.drifts.length) {
+    lines.push('#### Report-Only 响应头漂移');
+    for (const d of agg.drifts) lines.push(`- ${d.path}@${d.browser}：实际响应头与 ${d.policyGroup} 策略文件不一致`);
+    lines.push('');
+  }
+  if (agg.metaWarnings.length) {
+    lines.push('#### meta CSP 控制台警告');
+    for (const warning of agg.metaWarnings) {
+      lines.push(`- ${warning.path}@${warning.browser}：${warning.text.replace(/\|/g, '\\|')}`);
     }
     lines.push('');
   }
@@ -174,14 +307,14 @@ export function renderCspMarkdown(agg) {
     lines.push('| 类别 | 路径 | 浏览器 | 第几次 | 状态 | 最终 URL | 标题/错误 |');
     lines.push('|---|---|---|---|---|---|---|');
     for (const c of agg.challenges) {
-      lines.push(
-        `| 疑似 WAF 质询 | ${c.path} | ${c.browser} | ${c.repeat} | ${c.status} | ${c.finalUrl || '—'} | ${(c.title || c.error || '—').replace(/\|/g, '\\|')} |`
-      );
+      const title = (c.title || c.error || '—').replace(/\|/g, '\\|');
+      const cells = ['疑似 WAF 质询', c.path, c.browser, c.repeat, c.status, c.finalUrl || '—', title];
+      lines.push(`| ${cells.join(' | ')} |`);
     }
     for (const c of agg.notReady) {
-      lines.push(
-        `| 页面未就绪 | ${c.path} | ${c.browser} | ${c.repeat} | ${c.status} | ${c.finalUrl || '—'} | ${(c.error || c.title || '—').replace(/\|/g, '\\|')} |`
-      );
+      const title = (c.error || c.title || '—').replace(/\|/g, '\\|');
+      const cells = ['页面未就绪', c.path, c.browser, c.repeat, c.status, c.finalUrl || '—', title];
+      lines.push(`| ${cells.join(' | ')} |`);
     }
     lines.push('');
   }
@@ -191,7 +324,7 @@ export function renderCspMarkdown(agg) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (!args.length) {
-    console.error('用法: node tools/csp-aggregate.mjs <main.json> [out.json]');
+    console.error('用法: node tools/csp-aggregate.mjs <main.json> [out.json] [known-violations.json]');
     process.exit(2);
   }
   const input = args[0];
@@ -207,10 +340,22 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`### csp-sweep 违规聚合（按签名去重）\n\n> ⚠️ 报告解析失败：${e.message}`);
     process.exit(0);
   }
-  const agg = aggregateCspReport(report);
+  const ledgerPath = args[2] || process.env.CSP_KNOWN ||
+    path.join(REPO_ROOT, 'ops/csp/known-violations.json');
+  const ledger = fs.existsSync(ledgerPath)
+    ? JSON.parse(fs.readFileSync(ledgerPath, 'utf8'))
+    : { violations: [] };
+  const completeScan = !process.env.CSP_PAGES && !Number(process.env.CSP_MAX_PAGES || 0);
+  const agg = aggregateCspReport(report, { ledger, completeScan });
   if (output) {
     fs.mkdirSync(path.dirname(output), { recursive: true });
     fs.writeFileSync(output, JSON.stringify(agg, null, 2), 'utf8');
   }
   process.stdout.write(renderCspMarkdown(agg) + '\n');
+  for (const s of agg.ledger.newViolations) {
+    console.error(`::warning::CSP Report-Only 新违规（不阻断）：${signatureLabel(s)}`);
+  }
+  for (const entry of agg.ledger.missingViolations) {
+    console.error(`::warning::CSP 台账条目本次未复现，可人工清理：${entry.pageType || 'default'} ${entry.directive || ''} ${entry.blocked || ''}`);
+  }
 }

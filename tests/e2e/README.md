@@ -11,7 +11,7 @@ tests/e2e/
   playwright.config.mjs   Playwright 配置（nightly retries=0 / CI retries=1，chromium + webkit）
   server.mjs              本地静态服务器 + POST /__e2e/sw 测试覆盖接口（只用于测试）
   sw-matrix.mjs           SW 更新参数表 + 一致性检查（供 spec 与 tools 共用）
-  csp-policies.json       csp-sweep 使用的 Report-Only 候选策略
+  ../../ops/csp/           Report-Only 策略唯一来源、已知违规台账与观察计时
   sw-e2e.js               旧版 SW 端到端脚本（node sw-e2e.js）
   specs/
     smoke.spec.mjs            主集快速用例（@smoke）
@@ -61,7 +61,7 @@ node sw-e2e.js
 node --test tools/*.test.mjs
 ```
 
-本地调试 csp-sweep 可用 `CSP_PAGES=/space/` 只跑指定页面，`CSP_BASE` 可改目标站点。
+本地调试 csp-sweep 可用 `CSP_PAGES=/space/` 只跑指定页面，`CSP_BASE` 可改目标站点。`CSP_MODE` 支持 `local`、`live-inject`、`live-header`，缺省仍为 `live-inject`，因此既有 nightly 调用不变。
 
 ## 判定口径
 
@@ -139,12 +139,20 @@ test('park › 全屏切换', {
 
 ## csp-sweep（@full @csp）
 
-- 访问线上 `https://xs06.is-a.dev`（可用 `CSP_BASE` 覆盖），页面清单来自仓库 `sitemap.xml` 加
-  `/space/mecha/viewer.html` 与 `/space/__csp_404__`。
-- 通过 `page.route` 只给 document 响应加 `Content-Security-Policy-Report-Only` 头（去掉 report-uri/report-to），
-  用 `securitypolicyviolation` 事件收集违规；`serviceWorkers: 'block'` 保证拦截生效，
-  另有 `csp-sweep-sw` 允许 SW 单独检查首页。
-- 每次重复在 annotation 里记录 `path/type/browser/repeat/status/challenge/finalUrl/title/v`；
-  `tools/csp-aggregate.mjs` 按签名 `(类型, 指令, blocked, src:line)` 去重，统计每个签名在 3 次重复里的命中次数，
-  把只在 1/3 或 2/3 出现的签名单独列出，并区分「疑似 WAF 质询」与「页面未就绪/错误」。
-- 先标 `@full`：PR 不跑，只在夜间跑；观察期只记录不报红。
+- 页面清单来自 `sitemap.xml` 加 `/space/mecha/viewer.html` 与 `/space/__csp_404__`。
+  `local` 默认访问 `127.0.0.1:4173` 并读取 `E2E_REPO_ROOT` 指向的产物；`live-inject` 与
+  `live-header` 默认访问 `https://xs06.is-a.dev`，均可用 `CSP_BASE` 覆盖。
+- 策略唯一事实来源是 `ops/csp/policy-base.txt`、`policy-notes.txt`、`policy-webgl.txt`。
+  `/space/notes.html` 与 `/space/notes/` 使用 notes；`/space/mecha/` 和 `/games/3d-park/` 使用 WebGL；
+  其余页面使用 base。
+- `local` 与 `live-inject` 通过 `page.route` 只给 document 响应加 Report-Only 头，并去掉
+  report-uri/report-to；`live-header` 不注入，逐字核对线上响应头与策略文件，漂移会让用例失败。
+- 用 `securitypolicyviolation` 收集 disposition、指令、blockedURI、sourceFile、行号和 sample，
+  同时收集 meta 指令控制台警告。只有 `disposition=enforce` 的违规让用例失败；report-only
+  新违规由聚合器发 warning 并写入 Job Summary，不阻断 CI。浏览器上下文不启用 bypassCSP。
+- `serviceWorkers: block` 保证主集拦截生效，另有 `csp-sweep-sw` 允许 SW 单独检查首页。
+- `tools/csp-aggregate.mjs` 保留原有重复命中、部分重复和 WAF 区分，并按
+  `ops/csp/known-violations.json` 对比新增与未复现条目。抽样运行时不错误提示全量台账清理。
+- `local` 的 Chromium 包含 theme-init 哈希一致性检查；脚本与哈希文件都未上线时明确跳过。
+- 定时工作流 `.github/workflows/csp-observe.yml` 每天 UTC 19:00 跑 Chromium，每周四加跑 WebKit，
+  上传 `csp-report.json` 与 `csp-report-webkit.json` 并保留 30 天。手动运行可选择 `live-header`，供未来分支 B 使用。
