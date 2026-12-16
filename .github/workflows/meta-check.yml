@@ -21,5 +21,7 @@ jobs:
         run: node .github/scripts/check-meta.cjs
       - name: 检查 sitemap / canonical / robots
         run: node .github/scripts/check-sitemap.cjs
+      - name: 校验 sitemap 内容 hash 与 lastmod
+        run: node .github/scripts/build-sitemap.mjs --check
       - name: 检查静态资源字节预算
         run: node .github/scripts/check-budget.cjs
