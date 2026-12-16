@@ -1,6 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-16",
+  "schema": "xs-vendor-lock/1",
   "entries": [
     {
       "id": "T206",
@@ -33,5 +34,31 @@
         "/space/mecha/libs/UnrealBloomPass.js"
       ]
     }
-  ]
+  ],
+  "three": [
+    {
+      "owner": "T207",
+      "page": "games/3d-park/index.html",
+      "file": "games/3d-park/vendor/three/three.module.js",
+      "revision": 161,
+      "format": "esm",
+      "bytes": 1280747,
+      "sha256": "e7348ab8c7bf7a41f7afc5fe503c20a0ed090d9536aacf1ee975d7aaee24d394",
+      "importmapKey": "three",
+      "importmapValue": "./vendor/three/three.module.js",
+      "addonsDir": "games/3d-park/vendor/three/addons/",
+      "addonsFiles": 12,
+      "addonsBytes": 40817
+    },
+    {
+      "owner": "T206",
+      "page": "space/mecha/viewer.html",
+      "file": "space/mecha/libs/three.min.js",
+      "revision": 128,
+      "format": "umd",
+      "bytes": 603451,
+      "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9"
+    }
+  ],
+  "note": "第 7 项合并 three 副本时会更新这份锁。"
 }

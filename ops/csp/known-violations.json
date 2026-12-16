@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T08:05:00Z",
+  "updatedAt": "2026-12-16T18:55:00Z",
   "matching": "pageType + directive + blocked + source + line；URL 去掉查询串，自有站点与本地来源只保留路径；可选 path、browser 用于收窄条目；lineMatch='any' 时不比较 line（Cloudflare challenge 注入脚本行号会漂移）",
   "fields": {
     "pageType": "default | notes | mecha | 3d-park",
@@ -88,7 +88,9 @@
       "action": "待外移（改外部同源脚本或加 sha256）",
       "firstSeen": "2026-12-16",
       "path": "/games/3d-park/",
-      "browser": "chromium"
+      "browser": "chromium",
+      "status": "resolved",
+      "by": "96976ef"
     },
     {
       "pageType": "3d-park",
@@ -115,7 +117,9 @@
       "action": "待外移（改外部同源脚本或加 sha256）",
       "firstSeen": "2026-12-16",
       "path": "/games/3d-park/",
-      "browser": "chromium"
+      "browser": "chromium",
+      "status": "resolved",
+      "by": "96976ef"
     },
     {
       "pageType": "3d-park",
@@ -128,7 +132,10 @@
       "action": "待外移（改外部同源脚本或加 sha256）",
       "firstSeen": "2026-12-16",
       "path": "/games/3d-park/",
-      "browser": "chromium"
+      "browser": "chromium",
+      "status": "accepted",
+      "owner": "T207",
+      "sha256": "'sha256-D2XnioWKWXcIE2epN670TChceWuJD92o/6GT7rIBAsw='"
     },
     {
       "pageType": "default",
@@ -1083,7 +1090,9 @@
       "action": "待外移（改外部同源脚本或加 sha256）",
       "firstSeen": "2026-12-16",
       "path": "/games/3d-park/",
-      "browser": "webkit"
+      "browser": "webkit",
+      "status": "resolved",
+      "by": "96976ef"
     },
     {
       "pageType": "3d-park",
@@ -1110,7 +1119,9 @@
       "action": "待外移（改外部同源脚本或加 sha256）",
       "firstSeen": "2026-12-16",
       "path": "/games/3d-park/",
-      "browser": "webkit"
+      "browser": "webkit",
+      "status": "resolved",
+      "by": "96976ef"
     },
     {
       "pageType": "3d-park",
@@ -1123,7 +1134,10 @@
       "action": "待外移（改外部同源脚本或加 sha256）",
       "firstSeen": "2026-12-16",
       "path": "/games/3d-park/",
-      "browser": "webkit"
+      "browser": "webkit",
+      "status": "accepted",
+      "owner": "T207",
+      "sha256": "'sha256-D2XnioWKWXcIE2epN670TChceWuJD92o/6GT7rIBAsw='"
     },
     {
       "pageType": "default",

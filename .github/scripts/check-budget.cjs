@@ -13,13 +13,9 @@ const CRITICAL_LIMIT = 300 * KiB;
 const errors = [];
 const sizeCache = new Map();
 
-const HTML_EXEMPTIONS = new Map([
-  ['games/3d-park/index.html', {
-    limit: 120 * KiB
-    // 原因：Three.js 3D 游乐园为单文件页面，允许最高 120 KiB。
-    // TODO: 拆分场景与样式，降至 110 KiB 后移除此豁免。
-  }]
-]);
+const HTML_EXEMPTIONS = new Map();
+const INLINE_STRICT = ['games/3d-park/index.html'];
+const B64_ALLOW = [];
 
 function toRepoPath(file) {
   return file.split(path.sep).join('/').replace(/\\/g, '/');
@@ -137,6 +133,114 @@ for (const rel of htmlFiles) {
 }
 
 checkFile('space/assets/og-cover.png', 100 * KiB);
+
+function checkInlineStrict() {
+  const executableType = new RegExp(
+    '^(|module|(text|application)/(x-)?(java|ecma)script'
+      + '|text/javascript1\\.[0-5]|text/(jscript|livescript))$',
+    'i'
+  );
+
+  for (const rel of INLINE_STRICT) {
+    const absolute = path.join(ROOT, ...rel.split('/'));
+    const pageDir = path.dirname(absolute);
+    let html;
+    try {
+      html = fs.readFileSync(absolute, 'utf8');
+    } catch (error) {
+      errors.push(`G1 ${rel}  读取失败: ${error.message}`);
+      continue;
+    }
+
+    const execLines = [];
+    let importmaps = 0;
+    for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+      if (/\ssrc\s*=/i.test(match[1])) continue;
+      const typeMatch = match[1].match(
+        /\stype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i
+      );
+      const rawType = typeMatch ? (typeMatch[1] ?? typeMatch[2] ?? typeMatch[3]) : '';
+      const type = rawType.trim();
+      const line = html.slice(0, match.index).split('\n').length;
+      if (/^importmap$/i.test(type)) importmaps++;
+      else if (executableType.test(type)) execLines.push(line);
+    }
+    if (execLines.length) {
+      errors.push(`G1 ${rel}  可执行内联 script 数量 ${execLines.length}，`
+        + `必须为 0（行：${execLines.join(', ')}）`);
+    }
+    if (importmaps !== 1) {
+      errors.push(`G1 ${rel}  importmap 数量 ${importmaps}，必须为 1`);
+    }
+
+    const tags = html.replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/(<(script|style)\b[^>]*>)[\s\S]*?(<\/\2\s*>)/gi, '$1$3');
+    const handlers = [...tags.matchAll(/<[a-z][\w-]*\b[^>]*?\s(on[a-z]+)\s*=/gi)];
+    if (handlers.length) {
+      errors.push(`G1 ${rel}  on* 属性数量 ${handlers.length}，必须为 0`);
+    }
+    const jsUrls = [...tags.matchAll(
+      /\s(?:href|src|action|formaction)\s*=\s*["']?\s*javascript:/gi
+    )];
+    if (jsUrls.length) {
+      errors.push(`G1 ${rel}  javascript: URL 数量 ${jsUrls.length}，必须为 0`);
+    }
+
+    const sources = [{ rel, text: html }];
+    let parkNames = [];
+    try {
+      parkNames = fs.readdirSync(pageDir, { withFileTypes: true })
+        .filter(entry => entry.isFile() && /^park.*\.js$/.test(entry.name))
+        .map(entry => entry.name)
+        .sort();
+    } catch (error) {
+      errors.push(`G1 ${rel}  同目录 park*.js 枚举失败: ${error.message}`);
+    }
+
+    for (const name of parkNames) {
+      const parkAbsolute = path.join(pageDir, name);
+      const parkRel = toRepoPath(path.relative(ROOT, parkAbsolute));
+      let text;
+      try {
+        text = fs.readFileSync(parkAbsolute, 'utf8');
+      } catch (error) {
+        errors.push(`G1 ${parkRel}  读取失败: ${error.message}`);
+        continue;
+      }
+      sources.push({ rel: parkRel, text });
+
+      for (const match of text.matchAll(/\.\/assets\/([A-Za-z0-9._/%~-]+)/g)) {
+        let ref;
+        try {
+          ref = decodeURIComponent(match[1]);
+        } catch {
+          errors.push(`G1 ${parkRel}  资源 URL 百分号编码无效: ./assets/${match[1]}`);
+          continue;
+        }
+        const assetAbsolute = path.resolve(pageDir, 'assets', ...ref.split('/'));
+        try {
+          if (!fs.statSync(assetAbsolute).isFile()) throw new Error('不是普通文件');
+        } catch (error) {
+          errors.push(`G1 ${parkRel}  ./assets/${match[1]} 所指文件不可用: ${error.message}`);
+        }
+      }
+    }
+
+    for (const source of sources) {
+      const b64Pattern = /data:([\w.+\/-]+);base64,([A-Za-z0-9+\/=]{2049,})/g;
+      for (const match of source.text.matchAll(b64Pattern)) {
+        const line = source.text.slice(0, match.index).split('\n').length;
+        const allowKey = `${source.rel}:${line}`;
+        if (!B64_ALLOW.includes(allowKey)) {
+          errors.push(`G1 ${allowKey}  base64 文本长度 ${match[2].length} > 2048，`
+            + '未列入 B64_ALLOW');
+        }
+      }
+    }
+  }
+}
+
+checkInlineStrict();
 
 if (errors.length) {
   console.error(`❌ 字节预算检查失败 ${errors.length} 条：`);
