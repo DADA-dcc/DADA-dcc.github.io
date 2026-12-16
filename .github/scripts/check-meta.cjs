@@ -109,7 +109,7 @@ function walkHtml(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true })
     .sort((a, b) => a.name.localeCompare(b.name));
   for (const entry of entries) {
-    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === 'tests') continue;
     const absolute = path.join(dir, entry.name);
     if (entry.isDirectory()) files.push(...walkHtml(absolute));
     else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) files.push(absolute);
