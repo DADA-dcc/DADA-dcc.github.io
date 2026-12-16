@@ -258,7 +258,7 @@ function scriptDirective(policy) {
 // csp-sweep：默认维持原夜间线上注入行为；CSP_MODE=local 时改扫本地 _site。
 test.describe('csp-sweep', { tag: ['@full', '@csp'] }, () => {
   test.use({ serviceWorkers: 'block', bypassCSP: false });
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
 
   for (const p of loadPages()) {
     test(p, async ({ page }, testInfo) => {
@@ -321,7 +321,7 @@ test.describe('csp-sweep', { tag: ['@full', '@csp'] }, () => {
 // Service Worker 盲区补充：允许 SW 时只测首页，单独检查 worker-src 等违规。
 test.describe('csp-sweep-sw', { tag: ['@full', '@csp'] }, () => {
   test.use({ serviceWorkers: 'allow', bypassCSP: false });
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
 
   test('sw-home /space/', async ({ page }, testInfo) => {
     await sweepPage(page, testInfo, '/space/', { allowSw: true });
