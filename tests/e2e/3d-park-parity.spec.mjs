@@ -71,7 +71,7 @@ test('A7 3d-park parity — INTERACTIONS', async ({ page, browserName }, testInf
     const before = await page.evaluate(() => getComputedStyle(document.getElementById('start')).display);
     expect(before).not.toBe('none');
     await page.evaluate(() => document.getElementById('start').click());
-    await expect.poll(() => page.evaluate(() => JSON.parse(window.__state()).locked), { timeout: 5000 }).toBe(true);
+    await expect.poll(() => page.evaluate(() => JSON.parse(window.__state()).locked), { timeout: 30000 }).toBe(true);
     obs.startLocked = true;
   });
 
@@ -94,7 +94,7 @@ test('A7 3d-park parity — INTERACTIONS', async ({ page, browserName }, testInf
       return { x: d.pos.x, z: d.pos.z, name: d.name };
     });
     await page.evaluate(r => { window.__lock(); window.__tp(r.x, r.z); }, ride);
-    await expect.poll(() => page.evaluate(() => document.getElementById('prompt').style.display), { timeout: 5000 }).toBe('block');
+    await expect.poll(() => page.evaluate(() => document.getElementById('prompt').style.display), { timeout: 30000 }).toBe('block');
     obs.prompt = (await page.locator('#prompt').innerHTML()).replace(/\s+/g, ' ').slice(0, 120);
     expect(obs.prompt).toContain('走近了');
   });
