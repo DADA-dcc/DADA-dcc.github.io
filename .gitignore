@@ -14,3 +14,15 @@ tests/e2e/node_modules/
 tests/e2e/test-results/
 tests/e2e/playwright-report/
 
+# ── Pages 白名单组装与通用本地产物 ──
+_site/
+site-files.txt
+will-disappear.txt
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+.env*
+*.bak
+*~
+

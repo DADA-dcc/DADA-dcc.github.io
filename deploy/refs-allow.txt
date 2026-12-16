@@ -1,0 +1,14 @@
+# 引用检查的例外，使用站点根相对路径；一行一条，支持 *、** 和 ?。
+/cdn-cgi/**
+
+# Three.js 由 games/3d-park/index.html 的 importmap 映射；真实文件由 modulepreload 再校验。
+/games/3d-park/**/three
+/games/3d-park/**/three/addons/**
+
+# 外部 JS 的 fetch 相对页面而非模块目录解析；实际目标均已包含在 _site。
+/games/3d-park/ext/assets/arch.json
+/space/assets/pet2/manifest.json
+/space/assets/notes.json
+
+# Emscripten 运行时的动态模块占位符，不是站点文件路径。
+/space/vendor/pikafish/e

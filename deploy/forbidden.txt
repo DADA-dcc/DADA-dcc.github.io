@@ -1,0 +1,67 @@
+[path:FAIL]
+tests/**
+**/fixtures/**
+.github/**
+.git/**
+scripts/**
+deploy/**
+node_modules/**
+test-results/**
+playwright-report/**
+blob-report/**
+package.json
+package-lock.json
+playwright.config.*
+**/.env*
+**/*.bak
+**/*.old
+**/*.orig
+**/*.sw?
+**/*~
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.sql
+**/*.log
+**/.DS_Store
+**/Thumbs.db
+**/*副本*
+
+[path:WARN]
+**/*.map
+**/*.zip
+**/*.psd
+**/*.blend
+
+[content:FAIL]
+AKIA[0-9A-Z]{16}
+gh[pousr]_[A-Za-z0-9]{36}
+github_pat_[A-Za-z0-9_]{60,}
+-----BEGIN [A-Z ]*PRIVATE KEY-----
+(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}
+xox[abprs]-[A-Za-z0-9-]{10,}
+[A-Za-z]:\\Users\\
+/home/[a-z0-9_-]+/
+
+[content:ALLOW]
+# 已公开技术文章中的同一 Windows 路径示例；只豁免指定文件的指定规则，其余规则照常扫描。
+space/gh/2026-11-22_firecrawl.html	[A-Za-z]:\\Users\\
+space/gh/2026-11-23_superpowers.html	[A-Za-z]:\\Users\\
+space/gh/2026-11-24_stitch-skills.html	[A-Za-z]:\\Users\\
+space/gh/2026-11-26_last30days.html	[A-Za-z]:\\Users\\
+space/gh/2026-11-27_cursor-plugins.html	[A-Za-z]:\\Users\\
+space/gh/2026-11-28_opensre.html	[A-Za-z]:\\Users\\
+space/gh/2026-11-29_Claude-BugHunter.html	[A-Za-z]:\\Users\\
+space/gh/2026-11-30_MemOS.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-01_rtk.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-02_ruflo.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-03_TokenEconomizer.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-05_chrome-devtools-mcp.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-06_free-claude-code.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-12_marimo.html	[A-Za-z]:\\Users\\
+
+[allow]
+# 搜索平台验证文件可以包含固定密钥；新增 IndexNow 文件时在此补充文件名。
+google*.html
+BingSiteAuth.xml

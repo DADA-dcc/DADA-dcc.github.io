@@ -1,0 +1,117 @@
+name: deploy-pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: assemble
+        run: >
+          python3 scripts/deploy/assemble.py --manifest deploy/manifest.txt
+          --exclude deploy/exclude.txt --out _site --sha "$GITHUB_SHA"
+      - name: forbidden
+        run: python3 scripts/deploy/check_forbidden.py _site deploy/forbidden.txt
+      - name: check-refs
+        run: python3 scripts/deploy/check_refs.py _site deploy/refs-allow.txt
+      - name: SEO gate on artifact
+        run: ROOT=_site node .github/scripts/check-meta.cjs
+      - name: sitemap gate on artifact
+        run: ROOT=_site node .github/scripts/check-sitemap.cjs
+      - name: budget gate on artifact
+        run: ROOT=_site node .github/scripts/check-budget.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-files
+          path: site-files.txt
+          retention-days: 30
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          retention-days: 7
+
+  e2e-gate:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      E2E_REPO_ROOT: ${{ github.workspace }}/_site
+      E2E_BASE_URL: http://127.0.0.1:4173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: _artifact
+      - name: unpack tested artifact
+        run: mkdir _site && tar -xf _artifact/artifact.tar -C _site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - name: install dependencies
+        working-directory: tests/e2e
+        run: npm ci
+      - name: install browsers
+        working-directory: tests/e2e
+        run: npx playwright install --with-deps chromium webkit
+      # 当前测试集的关键标签是 @smoke；Playwright webServer 通过 E2E_REPO_ROOT 服务解包产物。
+      - name: critical smoke
+        working-directory: tests/e2e
+        run: npx playwright test --grep @smoke --project=chromium --retries=1
+      - name: full artifact e2e
+        working-directory: tests/e2e
+        run: npx playwright test --grep-invert "@full|@quarantine|@sw|@live-only" --retries=1
+      - name: Service Worker e2e
+        working-directory: tests/e2e
+        run: npx playwright test --grep @sw --grep-invert @quarantine --project=chromium --workers=1 --retries=1
+
+  deploy:
+    needs: [build, e2e-gate]
+    if: vars.PAGES_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
+
+  post-deploy:
+    needs: deploy
+    if: vars.PAGES_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: confirm origin version before cache operations
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          for attempt in $(seq 1 10); do
+            version=$(curl -fsS \
+              --resolve xs06.is-a.dev:443:185.199.108.153 \
+              "https://xs06.is-a.dev/space/__version.txt?_deploy=$DEPLOY_SHA" || true)
+            if [ "$(printf '%s\n' "$version" | sed -n '1p')" = "sha=$DEPLOY_SHA" ]; then
+              printf '%s\n' "$version"
+              exit 0
+            fi
+            sleep 60
+          done
+          printf '源站版本标记未更新到 %s\n' "$DEPLOY_SHA" >&2
+          exit 1

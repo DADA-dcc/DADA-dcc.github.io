@@ -1,0 +1,8 @@
+# manifest 范围内已知不发布的文件；这些规则当前不匹配任何受控文件。
+space/**/README.md
+space/**/*.psd
+space/**/*.blend
+space/**/_drafts/**
+games/**/*.psd
+games/**/*.blend
+games/**/_drafts/**

@@ -1,0 +1,12 @@
+# 只有列出的受控路径才会进入 _site；支持 *、** 和 ?。
+CNAME
+.nojekyll
+robots.txt
+sitemap.xml
+index.html
+404.html
+favicon.ico
+favicon.svg
+resources/**
+space/**
+games/**
