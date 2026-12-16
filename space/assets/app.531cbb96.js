@@ -1,3 +1,5 @@
+const xsMark=(n,d)=>{try{performance.mark(n,d?{detail:d}:undefined)}catch(e){}};xsMark('xs:app:exec');
+const xsMeasure=(n,a,b)=>{try{performance.measure(n,a,b)}catch(e){}};
 
 /* ============ 性能工具：rAF 节流，高频事件每帧最多执行一次 ============ */
 function rafThrottle(fn){
@@ -2190,3 +2192,9 @@ addEventListener('pagehide',()=>{
     worker.onmessage=null;worker.onerror=null;worker.terminate();window.__pf=null;
   }
 });
+
+/* 性能基线：defer 脚本已执行到初始化末尾。 */
+xsMark('xs:app:ready');
+xsMeasure('xs:app:boot','xs:app:exec','xs:app:ready');
+if(typeof requestIdleCallback==='function') requestIdleCallback(()=>xsMark('xs:app:idle'));
+else setTimeout(()=>xsMark('xs:app:idle'),0);

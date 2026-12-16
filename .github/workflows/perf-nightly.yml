@@ -1,0 +1,62 @@
+name: perf-nightly
+
+on:
+  schedule:
+    - cron: '30 18 * * *'      # 每天 02:30 CST；与 e2e-nightly 错开至少 30 分钟
+  workflow_dispatch:
+    inputs:
+      target:
+        default: 'https://xs06.is-a.dev'
+        description: '采集目标'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-nightly
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: tests/e2e
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 安装 Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: collect
+        continue-on-error: true          # 只采集；采集失败不让 job 变红
+        env:
+          PERF_BASE_URL: ${{ inputs.target || 'https://xs06.is-a.dev' }}
+          PERF_RUNS: '5'
+          PERF_OUT: perf-results
+          GIT_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: npx playwright test -c ../../playwright.perf.config.js
+
+      - name: summary
+        if: always()
+        working-directory: .
+        run: node tests/perf/summarize.mjs perf-results >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-${{ github.run_number }}-${{ github.sha }}
+          path: perf-results/
+          retention-days: 90
+          if-no-files-found: warn

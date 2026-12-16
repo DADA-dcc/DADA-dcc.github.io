@@ -124,6 +124,8 @@
 <script src="./libs/MaskPass.js"></script>
 <script src="./libs/UnrealBloomPass.js"></script>
 <script>
+const xsMark=(n,d)=>{try{performance.mark(n,d?{detail:d}:undefined)}catch(e){}};xsMark('xs:mecha:boot');
+const xsMeasure=(n,a,b)=>{try{performance.measure(n,a,b)}catch(e){}};
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x05080d);
@@ -219,6 +221,7 @@ let rainPts, rainLines;
 
 // ---- 加载模型 ----
 let model=null, modelH=90, emissiveMats=[], reactorGlow=null, reactorDisc=null;
+let modelAdded=false, firstFrameMarked=false;
 function makeGlowTex(){
   const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
   const g=x.createRadialGradient(64,64,0,64,64,64);
@@ -260,6 +263,7 @@ function loadModel(){
   $('loadTrack').hidden=false; $('pct').hidden=false;
   $('fill').style.width='0%'; $('pct').textContent='0%';
   $('loadHint').hidden=true; $('loadError').hidden=true; $('retryLoad').hidden=true;
+  xsMark('xs:mecha:glb-start');
   loader.load('./mecha_hero_opt.glb',
   gltf=>{
     model=gltf.scene;
@@ -298,7 +302,10 @@ function loadModel(){
     model.position.z -= center.z;
     model.position.y -= bbox.min.y;
     modelH=size.y;
+    xsMark('xs:mecha:glb-done');
+    xsMeasure('xs:mecha:glb','xs:mecha:glb-start','xs:mecha:glb-done');
     scene.add(model);
+    modelAdded=true;
 
     // 目标 & 相机：低机位仰视，凸显 76m 高大
     const fit=fitDistance(modelH);
@@ -430,6 +437,7 @@ function animate(){
     camera.lookAt(controls.target); if(camAnim.t>=1)camAnim=null; }
   controls.update();
   if(composer){ composer.render(); } else { renderer.render(scene,camera); }
+  if(modelAdded&&!firstFrameMarked){ firstFrameMarked=true; requestAnimationFrame(()=>xsMark('xs:mecha:first-frame')); }
 }
 animate();
 

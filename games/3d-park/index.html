@@ -204,6 +204,8 @@
 <div id="clownMsg"></div><div id="err"></div>
 
 <script type="module">
+const xsMark=(n,d)=>{try{performance.mark(n,d?{detail:d}:undefined)}catch(e){}};xsMark('xs:park:boot');
+const xsMeasure=(n,a,b)=>{try{performance.measure(n,a,b)}catch(e){}};
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -1144,10 +1146,12 @@ Promise.all([
 }).catch(function(e){ console.warn('后处理模块加载失败，保持直接渲染',e); });
 
 addEventListener('resize',function(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); if(composer) composer.setSize(innerWidth,innerHeight); });
+xsMark('xs:park:interactive');
 
 // ---------- 主循环 ----------
 camera.rotation.order='YXZ';
 const clock=new THREE.Clock(); let _p=0, frameIndex=0, particleDt=0;
+let firstFrameMarked=false;
 let _ftAcc=0, _ftN=0;   // 自适应分辨率用的帧时间累加器
 // DOM 写入缓存：内容未变时不重复写 innerHTML/display，避免每帧解析 HTML
 let _promptHtml=null;
@@ -1248,6 +1252,7 @@ function animate(){
   }
   updateMobileUI();
   renderFrame();
+  if(!firstFrameMarked){ firstFrameMarked=true; requestAnimationFrame(()=>xsMark('xs:park:first-frame')); }
   requestAnimationFrame(animate);
 }
 animate();
@@ -1334,6 +1339,7 @@ animate();
       window.__mergeInfo={merged:mergedCount, groups:groupsMerged};
     }catch(e){ console.warn('静态合批跳过', e); }
 
+    xsMark('xs:park:scene-ready');
     window.__ready=true; window.__build='v16-20261209'; console.info('[3d-park] build v16-20261209 cablecar');
     /* 场景已就绪：把「正在构建」换成可点击的入口 */
     const g=document.getElementById('goBtn'); if(g) g.textContent='点击进入游乐园';
