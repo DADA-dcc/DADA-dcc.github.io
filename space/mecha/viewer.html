@@ -57,7 +57,7 @@
   @media (max-height:450px) and (pointer:coarse){
     #tip{display:none}
   }
-  #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#0d1522,#05080d 70%);z-index:60;transition:opacity .8s}
+  #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#0d1522,#05080d 70%);z-index:80;transition:opacity .8s}
   #load .lt{font-size:15px;color:#FF8A3D;letter-spacing:6px;font-weight:700}
   #load .ls{margin-top:10px;font-size:12px;color:#5f6d80;letter-spacing:2px}
   #load .track{margin-top:22px;width:300px;height:3px;background:#1a2230;border-radius:3px;overflow:hidden}
@@ -68,7 +68,12 @@
   #load .error{color:#5f6d80;max-width:460px;text-align:center;overflow-wrap:anywhere}
   #retryLoad{margin-top:18px}
   #cover{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:#05080d;z-index:70;transition:opacity .5s}
+    background:#05080d;z-index:70;transition:opacity .5s,visibility 0s .5s}
+  #mecha[data-state="ready"] #cover{opacity:0;visibility:hidden;pointer-events:none}
+  #mecha[data-state="engine"] #cover .cover-box,
+  #mecha[data-state="downloading"] #cover .cover-box,
+  #mecha[data-state="lost"] #cover .cover-box,
+  #mecha[data-state="ready"] #cover .cover-box{display:none}
   /* R1 poster：16:9 三档 srcset，容器最大宽 960px（与 sizes 一致）；poster 即 LCP，不用 loading=lazy */
   .mecha-poster-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     width:min(100vw,960px);aspect-ratio:16/9;overflow:hidden}
@@ -82,11 +87,25 @@
   #startView{margin-top:22px;padding:12px 24px;font-size:15px}
   #startView:focus-visible,#retryLoad:focus-visible,.btn:focus-visible{outline:2px solid #FFD08A;outline-offset:4px}
   [hidden]{display:none!important}
-  canvas{display:block}
+  .mecha-canvas{display:block;opacity:0;pointer-events:none;transition:opacity .3s ease}
+  #mecha[data-state="ready"] .mecha-canvas{opacity:1;pointer-events:auto}
+  #mecha[data-state="lost"] .mecha-canvas{opacity:0;pointer-events:none}
+  #bootStatus{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:90;
+    max-width:90vw;text-align:center;color:#a7b3c3;font-size:13px;line-height:1.7;pointer-events:none}
+  #mecha[data-state="ready"] #bootStatus{position:absolute;width:1px;height:1px;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  #restoreView{position:fixed;left:50%;bottom:42px;transform:translateX(-50%);z-index:90}
+  .mecha-fallback{margin-top:18px}
+  .mecha-fallback a{color:#FFD08A}
+  .mecha-fallback:focus-visible{outline:2px solid #FFD08A;outline-offset:4px}
+  @media (prefers-reduced-motion:reduce){
+    #cover,.mecha-canvas{transition:none}
+  }
   .vignette{position:fixed;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 220px 60px rgba(0,0,0,.85)}
 </style>
 </head>
 <body>
+<div id="mecha" data-state="idle">
 <div id="cover">
   <div class="mecha-poster-wrap">
     <img class="mecha-poster"
@@ -100,7 +119,8 @@
   <div class="cover-box">
     <div class="cover-title">天枢守门人 GZ-01</div>
     <div class="cover-sub">真实建模 · 实时 3D 交互</div>
-    <button type="button" class="btn" id="startView" aria-controls="app">点击查看 3D 机甲</button>
+    <button type="button" class="btn" id="startView" aria-controls="app" data-role="load" hidden><span data-role="load-label">加载 3D 模型（约 2 MB）</span></button>
+    <p class="mecha-fallback" data-role="fallback" tabindex="-1" hidden><a href="img/gz01-poster-1920.webp">查看大图</a></p>
   </div>
 </div>
 <div id="load" aria-live="polite" hidden>
@@ -112,7 +132,7 @@
   <div class="ls error" id="loadError" hidden></div>
   <button type="button" class="btn" id="retryLoad" hidden>重试</button>
 </div>
-<div id="app"></div>
+<div id="app"><canvas class="mecha-canvas" data-role="canvas" hidden tabindex="0" role="img" aria-label="GZ-01 机甲可交互 3D 模型"></canvas></div>
 <div class="vignette"></div>
 <div id="hud">
   <div class="kick">JAEGER · GUARDIAN OF TIANSHU</div>
@@ -130,21 +150,17 @@
   <button type="button" class="btn" id="btnReset">重置视角</button>
 </div>
 <div id="tip"><span class="t-mouse">左键拖拽旋转 · 滚轮缩放 · 右键平移</span><span class="t-touch">单指旋转 · 双指缩放</span><br><b>真实 Blender 建模 · 实时 GLB（1.6 MB 轻量版）</b></div>
+<p id="bootStatus" data-role="status" role="status"></p>
+<button type="button" class="btn" id="restoreView" data-role="restore" hidden>恢复</button>
+</div>
 
-<script src="./libs/three.min.js"></script>
-<script src="./libs/OrbitControls.js"></script>
-<script src="./libs/GLTFLoader.js"></script>
-<script src="./libs/CopyShader.js"></script>
-<script src="./libs/LuminosityHighPassShader.js"></script>
-<script src="./libs/EffectComposer.js"></script>
-<script src="./libs/RenderPass.js"></script>
-<script src="./libs/ShaderPass.js"></script>
-<script src="./libs/MaskPass.js"></script>
-<script src="./libs/UnrealBloomPass.js"></script>
 <script>
 const xsMark=(n,d)=>{try{performance.mark(n,d?{detail:d}:undefined)}catch(e){}};xsMark('xs:mecha:boot');
 const xsMeasure=(n,a,b)=>{try{performance.measure(n,a,b)}catch(e){}};
 const $=id=>document.getElementById(id);
+
+function startMecha(ctx) {
+const THREE=ctx.engine, renderer=ctx.renderer;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x05080d);
 scene.fog=new THREE.FogExp2(0x101826,0.0052);
@@ -152,16 +168,7 @@ scene.fog=new THREE.FogExp2(0x101826,0.0052);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.5,6000);
 camera.position.set(80,70,150);
 
-const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:"high-performance"});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-if(THREE.sRGBEncoding!==undefined) renderer.outputEncoding=THREE.sRGBEncoding;
-if(THREE.ACESFilmicToneMapping!==undefined){ renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.02; }
-renderer.domElement.setAttribute('aria-hidden','true');
-document.getElementById('app').appendChild(renderer.domElement);
-
-const controls=new THREE.OrbitControls(camera,renderer.domElement);
+const controls=new THREE.OrbitControls(camera,ctx.canvas);
 controls.enableDamping=true; controls.dampingFactor=0.06;
 controls.autoRotate=true; controls.autoRotateSpeed=0.55;
 controls.minDistance=20; controls.maxDistance=900;
@@ -274,7 +281,8 @@ const MT=(function makeMetalTex(){
 
 const loader=new THREE.GLTFLoader();
 function loadModel(){
-  $('load').hidden=false;
+  const L=$('load');
+  L.hidden=false; L.style.display='flex'; L.style.opacity='1';
   $('loadTitle').textContent='天枢守门人 GZ-01';
   $('loadTitle').style.color='';
   $('loadStatus').textContent='REACTOR ONLINE · 载入真实建模资产';
@@ -324,6 +332,7 @@ function loadModel(){
     xsMeasure('xs:mecha:glb','xs:mecha:glb-start','xs:mecha:glb-done');
     scene.add(model);
     modelAdded=true;
+    ctx.loop.set(animate);
 
     // 目标 & 相机：低机位仰视，凸显 76m 高大
     const fit=fitDistance(modelH);
@@ -361,6 +370,7 @@ function loadModel(){
     else { $('pct').textContent=Math.round(xhr.loaded/1024)+' KB'; }
   },
   err=>{
+    ctx.fail('glb');
     console.error('GLB 载入失败',err);
     const isFile = location.protocol==='file:';
     $('loadTitle').textContent='资产载入失败';
@@ -378,14 +388,6 @@ function loadModel(){
   }
   );
 }
-$('startView').onclick=()=>{
-  $('startView').disabled=true;
-  const cover=$('cover');
-  cover.style.opacity='0'; cover.style.pointerEvents='none';
-  cover.setAttribute('aria-hidden','true');
-  setTimeout(()=>cover.style.display='none',500);
-  loadModel();
-};
 $('retryLoad').onclick=loadModel;
 
 function fitDistance(h){ // 竖直角 38° / 2 = 19°, tan19≈0.3443
@@ -430,7 +432,6 @@ let composer=null, bloomPass=null;
 
 const clock=new THREE.Clock();
 function animate(){
-  requestAnimationFrame(animate);
   const rawDt=clock.getDelta(); const dt=Math.min(0.06, rawDt); const t=clock.elapsedTime;
   // 自发光脉冲（反应堆橙光/眼）
   for(const m of emissiveMats){ const b=m.userData._baseE||1; m.emissiveIntensity=Math.min(1.55,b)*0.80*(0.82+Math.sin(t*2.2)*0.22); }
@@ -455,12 +456,86 @@ function animate(){
     camera.lookAt(controls.target); if(camAnim.t>=1)camAnim=null; }
   controls.update();
   if(composer){ composer.render(); } else { renderer.render(scene,camera); }
-  if(modelAdded&&!firstFrameMarked){ firstFrameMarked=true; requestAnimationFrame(()=>xsMark('xs:mecha:first-frame')); }
+  if(modelAdded&&!firstFrameMarked){
+    firstFrameMarked=true;
+    requestAnimationFrame(function(){
+      ctx.mark(ctx.rebuild?'rebuild-frame':'first-frame');
+      ctx.ready();
+    });
+  }
 }
-animate();
-
-addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); if(composer){ composer.setSize(innerWidth,innerHeight); if(bloomPass) bloomPass.setSize(innerWidth,innerHeight); } });
+function onResize(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); if(composer){ composer.setSize(innerWidth,innerHeight); if(bloomPass) bloomPass.setSize(innerWidth,innerHeight); } }
+addEventListener('resize',onResize);
 window.__viewer={scene,camera,controls,renderer,get model(){return model}};
+loadModel();
+
+return function dispose(){
+  removeEventListener('resize',onResize);
+  controls.dispose();
+  if(composer&&composer.dispose) composer.dispose();
+  if(bloomPass&&bloomPass.dispose) bloomPass.dispose();
+  const materials=new Set(), textures=new Set([MT.rough,MT.normal]);
+  if(scene.environment) textures.add(scene.environment);
+  scene.traverse(o=>{
+    if(o.geometry) o.geometry.dispose();
+    if(o.material) (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));
+  });
+  materials.forEach(m=>{
+    Object.keys(m).forEach(k=>{ const v=m[k]; if(v&&v.isTexture) textures.add(v); });
+    m.dispose();
+  });
+  textures.forEach(t=>t.dispose());
+};
+}
+
+(function () {
+  var BASE=document.baseURI;
+  var here=function(u){ return new URL(u,BASE).href; };
+  var LIBS=[
+    './libs/three.min.js',
+    './libs/OrbitControls.js',
+    './libs/GLTFLoader.js',
+    './libs/CopyShader.js',
+    './libs/LuminosityHighPassShader.js',
+    './libs/EffectComposer.js',
+    './libs/RenderPass.js',
+    './libs/ShaderPass.js',
+    './libs/MaskPass.js',
+    './libs/UnrealBloomPass.js'
+  ];
+  var loaded=new Set();
+  function loadClassic(src){
+    return new Promise(function(res,rej){
+      var s=document.createElement('script');
+      s.src=src;
+      s.onload=function(){ loaded.add(src); res(); };
+      s.onerror=function(){ s.remove(); rej(new Error('engine-load '+src)); };
+      document.head.appendChild(s);
+    });
+  }
+  import(here('../shared/viewer-boot.js')).then(function(m){
+    m.createBoot(document.getElementById('mecha'),{
+      ns:'mecha',
+      requireV2:false,
+      loadEngine:async function(){
+        for(const u of LIBS.map(here)) if(!loaded.has(u)) await loadClassic(u);
+        return window.THREE;
+      },
+      createRenderer:function(THREE,canvas){
+        var r=new THREE.WebGLRenderer({canvas:canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+        r.setSize(innerWidth,innerHeight);
+        r.setPixelRatio(Math.min(devicePixelRatio,2));
+        r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+        if(THREE.sRGBEncoding!==undefined) r.outputEncoding=THREE.sRGBEncoding;
+        if(THREE.ACESFilmicToneMapping!==undefined){ r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.02; }
+        return r;
+      },
+      run:startMecha
+    });
+  },function(){
+    try{ performance.mark('xs:mecha:fail',{detail:{reason:'boot-load'}}); }catch(e){}
+  });
+})();
 </script>
 </body>
 </html>
