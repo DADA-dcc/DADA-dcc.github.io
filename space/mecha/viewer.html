@@ -13,9 +13,13 @@
 <meta property="og:title" content="天枢守门人 GZ-01 — 真实建模 · Jaeger 机甲">
 <meta property="og:description" content="WebGL 实时 3D 查看器：旋转缩放、材质灯光切换、动画预览，无需插件。">
 <meta property="og:url" content="https://xs06.is-a.dev/space/mecha/viewer.html">
-<meta property="og:image" content="https://xs06.is-a.dev/space/mecha/poster-og.jpg">
+<meta property="og:image" content="https://xs06.is-a.dev/space/mecha/img/gz01-og.79e6b3cc.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="GZ-01 重型机甲雨夜守港场景：警示黄涂装、工业做旧重钢装甲，立于雨夜港口">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://xs06.is-a.dev/space/mecha/poster-og.jpg">
+<meta name="twitter:image" content="https://xs06.is-a.dev/space/mecha/img/gz01-og.79e6b3cc.jpg">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:100%;height:100%;overflow:hidden;background:#05080d;font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#dfe6f0}
@@ -64,9 +68,14 @@
   #load .error{color:#5f6d80;max-width:460px;text-align:center;overflow-wrap:anywhere}
   #retryLoad{margin-top:18px}
   #cover{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(rgba(5,8,13,.38),rgba(5,8,13,.88)),url('./poster.webp') center/cover no-repeat;
-    z-index:70;transition:opacity .5s}
-  #cover .cover-box{text-align:center;padding:28px 34px;border:1px solid rgba(255,122,26,.25);
+    background:#05080d;z-index:70;transition:opacity .5s}
+  /* R1 poster：16:9 三档 srcset，容器最大宽 960px（与 sizes 一致）；poster 即 LCP，不用 loading=lazy */
+  .mecha-poster-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(100vw,960px);aspect-ratio:16/9;overflow:hidden}
+  .mecha-poster-wrap::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(rgba(5,8,13,.38),rgba(5,8,13,.88))}
+  .mecha-poster{display:block;width:100%;height:100%;object-fit:cover}
+  #cover .cover-box{position:relative;z-index:1;text-align:center;padding:28px 34px;border:1px solid rgba(255,122,26,.25);
     border-radius:14px;background:rgba(5,8,13,.68);backdrop-filter:blur(8px)}
   #cover .cover-title{font-size:22px;color:#FF8A3D;letter-spacing:5px;font-weight:700}
   #cover .cover-sub{margin-top:10px;font-size:12px;color:#a7b3c3;letter-spacing:2px}
@@ -79,6 +88,15 @@
 </head>
 <body>
 <div id="cover">
+  <div class="mecha-poster-wrap">
+    <img class="mecha-poster"
+         src="img/gz01-poster-1280.webp"
+         srcset="img/gz01-poster-640.webp 640w, img/gz01-poster-1280.webp 1280w, img/gz01-poster-1920.webp 1920w"
+         sizes="(max-width: 960px) 100vw, 960px"
+         width="1280" height="720"
+         alt="GZ-01 重型机甲雨夜守港场景：警示黄涂装、工业做旧重钢装甲，立于雨夜港口"
+         fetchpriority="high" decoding="async">
+  </div>
   <div class="cover-box">
     <div class="cover-title">天枢守门人 GZ-01</div>
     <div class="cover-sub">真实建模 · 实时 3D 交互</div>
