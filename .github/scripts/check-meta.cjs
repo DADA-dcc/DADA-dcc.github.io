@@ -305,9 +305,14 @@ function checkThreeLock() {
     }
 
     const stat = fs.statSync(filePath);
-    const bytes = fs.readFileSync(filePath);
-    if (stat.size !== rec.bytes) {
-      errors.push(`${label}  ${rec.file} 字节数 ${stat.size} != 锁值 ${rec.bytes}`);
+    let bytes = fs.readFileSync(filePath);
+    if (bytes.length !== rec.bytes && bytes.includes(0x0d)) {
+      // Windows 工作区的文本文件可能是 CRLF；锁值以 git blob（LF）为准，先按 LF 归一。
+      const lf = Buffer.from(bytes.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
+      if (lf.length === rec.bytes) bytes = lf;
+    }
+    if (bytes.length !== rec.bytes) {
+      errors.push(`${label}  ${rec.file} 字节数 ${bytes.length} != 锁值 ${rec.bytes}`);
     }
     const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
     if (sha256 !== rec.sha256) {

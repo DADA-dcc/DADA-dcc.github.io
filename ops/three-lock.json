@@ -56,8 +56,8 @@
       "file": "space/mecha/libs/three.min.js",
       "revision": 128,
       "format": "umd",
-      "bytes": 603451,
-      "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9"
+      "bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
     }
   ],
   "note": "第 7 项合并 three 副本时会更新这份锁。"
