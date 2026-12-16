@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SW contract fixture · 3d-park</title>
+<style>.sw-update[hidden]{display:none}</style>
+</head>
+<body>
+<h1>SW contract fixture park</h1>
+<div class="sw-update" role="status" hidden></div>
+<script>
+(() => {
+  if (!('serviceWorker' in navigator)) return;
+  let accepted = false;
+  const region = document.querySelector('.sw-update');
+  function showPrompt(worker) {
+    if (!region.hidden) return;
+    region.innerHTML = '<span>有新版本，点击刷新</span><button type="button">刷新</button>';
+    region.hidden = false;
+    region.querySelector('button').addEventListener('click', () => {
+      accepted = true;
+      worker.postMessage({ type: 'SKIP_WAITING' });
+    });
+  }
+  navigator.serviceWorker.register('./sw.js', { scope: '/games/3d-park/' }).then((reg) => {
+    const maybePrompt = (w) => setTimeout(() => {
+      if (navigator.serviceWorker.controller && reg.waiting === w) showPrompt(w);
+    }, 1000);
+    if (reg.waiting) maybePrompt(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w && w.addEventListener('statechange', () => { if (w.state === 'installed') maybePrompt(w); });
+    });
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (accepted) { accepted = false; location.reload(); }
+  });
+})();
+</script>
+</body>
+</html>

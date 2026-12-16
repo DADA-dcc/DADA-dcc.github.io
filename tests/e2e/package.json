@@ -1,12 +1,23 @@
 {
-  "name": "sw-e2e",
+  "name": "dada-pages-e2e",
   "version": "1.0.0",
   "private": true,
-  "description": "Service Worker 端到端验证（Playwright Chromium + 本地静态服务器）",
+  "description": "XS 空间站端到端测试（Playwright Test：主集 / @sw 参数表 / @quarantine 隔离区 / csp-sweep）",
   "scripts": {
-    "test": "node sw-e2e.js"
+    "test": "playwright test",
+    "test:pr": "playwright test --grep-invert \"@full|@quarantine|@sw\" --retries=1",
+    "test:nightly": "playwright test --grep-invert \"@quarantine|@sw\" --repeat-each=3 --retries=0",
+    "test:sw": "node sw-e2e.js",
+    "test:sw-matrix": "playwright test --grep @sw --grep-invert @quarantine --repeat-each=3 --retries=0 --workers=1 --project=chromium",
+    "test:quarantine": "playwright test --grep @quarantine --repeat-each=3 --retries=0 --pass-with-no-tests",
+    "check:quarantine": "node tools/check-quarantine.mjs",
+    "check:sw-matrix": "node tools/check-sw-matrix.mjs",
+    "summarize": "node tools/summarize.mjs",
+    "gate": "node tools/gate.mjs",
+    "test:tools": "node --test tools/*.test.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.56.1",
     "playwright": "1.56.1"
   }
 }

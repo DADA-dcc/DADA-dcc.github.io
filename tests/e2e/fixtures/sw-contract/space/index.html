@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SW contract fixture · home</title>
+<style>#swUpdate[hidden]{display:none}</style>
+</head>
+<body>
+<h1>SW contract fixture</h1>
+<div id="swUpdate" role="status" hidden></div>
+<script>
+(() => {
+  if (!('serviceWorker' in navigator)) return;
+  let accepted = false;
+  const region = document.getElementById('swUpdate');
+  function showPrompt(worker) {
+    if (!region.hidden) return;
+    region.innerHTML = '<span>有新版本，点击刷新</span><button type="button">刷新页面</button>';
+    region.hidden = false;
+    region.querySelector('button').addEventListener('click', () => {
+      accepted = true;
+      worker.postMessage({ type: 'SKIP_WAITING' });
+    });
+  }
+  navigator.serviceWorker.register('/space/sw.js', { scope: '/space/' }).then((reg) => {
+    const maybePrompt = (w) => setTimeout(() => {
+      if (navigator.serviceWorker.controller && reg.waiting === w) showPrompt(w);
+    }, 1000);
+    if (reg.waiting) maybePrompt(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w && w.addEventListener('statechange', () => { if (w.state === 'installed') maybePrompt(w); });
+    });
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (accepted) { accepted = false; location.reload(); }
+  });
+})();
+</script>
+</body>
+</html>

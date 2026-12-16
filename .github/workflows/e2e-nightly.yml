@@ -1,0 +1,111 @@
+name: e2e-nightly
+
+on:
+  schedule:
+    - cron: '30 19 * * *'   # UTC 19:30 = 北京时间 03:30，避开 03:00 的 perf 采集
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: e2e-nightly
+  cancel-in-progress: false
+
+jobs:
+  full:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      E2E_NIGHTLY: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 准备 perf-data 历史数据分支
+        working-directory: .
+        run: |
+          if git ls-remote --exit-code --heads origin perf-data >/dev/null 2>&1; then
+            git clone --depth 1 --branch perf-data "$(git remote get-url origin)" perf-data
+          else
+            mkdir -p perf-data/e2e
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 安装浏览器
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: 主集（全量，不含隔离区和 SW）
+        run: npx playwright test --grep-invert "@quarantine|@sw" --repeat-each=3 --retries=0
+        env:
+          E2E_JSON: results/main.json
+          E2E_HTML: results/main-html
+        continue-on-error: true
+
+      - name: SW 参数表（串行）
+        run: npx playwright test --grep @sw --grep-invert @quarantine --repeat-each=3 --retries=0 --workers=1 --project=chromium
+        env:
+          E2E_JSON: results/sw.json
+          E2E_HTML: results/sw-html
+        continue-on-error: true
+
+      - name: 隔离区（只观察）
+        run: npx playwright test --grep @quarantine --repeat-each=3 --retries=0 --pass-with-no-tests
+        env:
+          E2E_JSON: results/quarantine.json
+          E2E_HTML: results/q-html
+        continue-on-error: true
+
+      - name: csp-sweep 违规聚合
+        if: always()
+        continue-on-error: true
+        run: node tools/csp-aggregate.mjs results/main.json results/csp-sweep.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 步骤摘要
+        if: always()
+        run: node tools/summarize.mjs results ../../perf-data/e2e/nightly.ndjson >> "$GITHUB_STEP_SUMMARY"
+        env:
+          ENFORCE: ${{ vars.E2E_NIGHTLY_ENFORCE }}
+
+      - name: 写入数据分支
+        if: always()
+        working-directory: .
+        run: |
+          cd perf-data
+          git config user.name e2e-bot
+          git config user.email e2e-bot@users.noreply.github.com
+          if [ ! -d .git ]; then
+            git init -b perf-data
+            git remote add origin "$(git -C .. remote get-url origin)"
+          fi
+          git add -A
+          if git diff --cached --quiet; then
+            echo "perf-data 无变化"
+          else
+            git commit -m "e2e $(date -u +%F)"
+            git push origin HEAD:perf-data || true
+          fi
+
+      - name: 上传报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: tests/e2e/results
+          retention-days: 14
+
+      - name: 门禁
+        if: always()
+        run: node tools/gate.mjs results/main.json results/sw.json
+        env:
+          ENFORCE: ${{ vars.E2E_NIGHTLY_ENFORCE }}

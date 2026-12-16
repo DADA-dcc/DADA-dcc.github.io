@@ -30,3 +30,39 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: 运行 SW 端到端测试
         run: node sw-e2e.js
+
+  e2e-pr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: tests/e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - name: 安装依赖
+        run: npm ci
+      - name: 安装浏览器
+        run: npx playwright install --with-deps chromium webkit
+      - name: 主集（PR：排除 @full / @quarantine / @sw，retries=1）
+        run: npx playwright test --grep-invert "@full|@quarantine|@sw" --retries=1
+        env:
+          E2E_JSON: results/pr.json
+          E2E_HTML: results/pr-html
+      - name: 隔离区规则检查
+        if: always()
+        run: node tools/check-quarantine.mjs
+      - name: PR 摘要（只列出重试后通过）
+        if: always()
+        run: node tools/summarize.mjs results --pr >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-pr-report
+          path: tests/e2e/results
+          retention-days: 7
