@@ -111,3 +111,20 @@
 **切换后实测（via CF，22:10）**：`/` 200、`/space/` 200、`/space/mecha/viewer.html` 200、`/space/__version.txt` 200 且 `sha=14b296402fb91ddda433d59686d5dbeb8f2d8aa1`、`/tests/e2e/mecha-p02.spec.mjs` **404**（白名单生效）。
 - 直连源站 http:80（Host xs06.is-a.dev）→ 200，可读版本标记；https 直连 → 证书名不匹配。
 - `https://dada-dcc.github.io/...` → 301。
+
+---
+
+## 8. §3.4 核验结果（23:47–23:52，部署 1310905 成功之后）
+
+- 部署 run **50088540529**（main=1310905）：build ✓ → e2e-gate ✓ → deploy ✓ → **post-deploy ✓**（http:80 回落生效）
+- ① 源站版本（http:80 --resolve 185.199.108.153）：`sha=13109052f12e861173b8fdb05639d0e791432248` ✓ 与 HEAD 一致
+- ② 暴露路径 12 条（.github/workflows/deploy-pages.yml、package.json、tests/…、scripts/…、README.md、deploy/manifest.txt、ops/three-lock.json、.git/config 等）：源站 **全 404**；via CF 404/403（无 200）✓
+- ③ via CF 版本：`__version.txt?_deploy=1310905…` → 200 `sha=1310905…` ✓
+- ④ sitemap 56/56 → 200 ✓（1 条偶发 000 重试 3 次均 200）
+- ⑤ 应公开：/robots.txt 200、/sitemap.xml 200、/favicon.ico|svg 200、/CNAME 200、/space/sw.js 200、新 GLB 200、viewer 200、/、/space/ 200 ✓
+- ⑥ http://xs06.is-a.dev/space/ → 301；不存在路径 → 404；sw.js `CF-Cache-Status: HIT`（改前已有缓存的头）；space/ 有 Strict-Transport-Security ✓（无 CSP — 已知，Report-Only 体系）
+- ⑦ 白名单 diff：git ls-files 2209 vs _site 2142 → 未进 _site 68 条 = tests 37 + .github 11 + ops 7 + scripts 5 + deploy 4 + root 2(.gitignore/playwright.perf.config.js) + docs 1 + perf 1；**space/ 0 条被丢** ✓
+- 回读 `gh api pages`：build_type=workflow, cname=xs06.is-a.dev, https_enforced=false, status=built ✓
+
+**回滚预案（未触发）**：`gh api -X PUT repos/DADA-dcc/DADA-dcc.github.io/pages -f build_type=legacy -f "source[branch]=main" -f "source[path]=/"`，再 `gh api -X PATCH …/actions/variables/PAGES_DEPLOY_ENABLED -f value=false`（或 DELETE）；验证 `gh api pages` 回 legacy；分支模式重新上线后看源站/CF。
+结论：D4 完成（无 P0）。遗留：CF 缓存部分旧 200 需 purge（无 CF token 时靠 TTL 600s 自然过期）；D5–D7 事项照 T202 清单。
