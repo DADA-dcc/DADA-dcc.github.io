@@ -5,10 +5,14 @@ R4 起：GLB 的 extensionsUsed/Required 含 EXT_meshopt_compression 时，还�
 setMeshoptDecoder( + meshopt_decoder.module.js 文件存在 + 页面若有 CSP meta 则放行 wasm / blob。
 """
 import json
+import hashlib
 import re
 import struct
 import sys
 from html.parser import HTMLParser
+
+# R4 起：GLB 字节预算 = T206 §9.2「基线 1,475,188 B × 50%」。
+GLB_BUDGET_BYTES = 737594
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -44,6 +48,9 @@ def check_one(site, page, src, raw):
     size = t.stat().st_size
     if size != int(raw):
         return f"size mismatch: actual={size} data-glb-bytes={raw}"
+    # R4.1：字节预算（T206 §9.2，基线 1,475,188 × 50%）。先于内容检查。
+    if size > GLB_BUDGET_BYTES:
+        return f"size over budget: {size} > {GLB_BUDGET_BYTES}"
     data = t.read_bytes()
     if data[:4] != b"glTF":
         return f"magic != glTF: {data[:4].hex()}"
@@ -62,6 +69,13 @@ def check_one(site, page, src, raw):
     for x in doc.get("extensionsUsed") or []:
         if x in BANNED:
             return f"banned extension: {x}"
+    # R4.1：文件名 hash8 必须等于文件 sha256 前 8 位（防改名/换文件不同步）。
+    # 放在内容检查之后，避免坏 magic/Draco 等改字节的负例先命中 hash8。
+    m = re.search(r"\.([0-9a-f]{8})\.glb$", t.name)
+    if not m:
+        return f"filename hash8 missing: {t.name}"
+    if m.group(1) != hashlib.sha256(data).hexdigest()[:8]:
+        return f"hash8 mismatch: name={t.name} sha256={hashlib.sha256(data).hexdigest()[:8]}"
     exts = set(doc.get("extensionsUsed") or []) | set(doc.get("extensionsRequired") or [])
     if "EXT_meshopt_compression" in exts:
         return check_meshopt_linkage(site, page)

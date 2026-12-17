@@ -1,7 +1,8 @@
 'use strict';
 
 // 更新 PRECACHE 内容（包括 offline.html）时，必须同步递增 VERSION。
-const VERSION = 'v1-20261217a';
+// R4.1：fetch handler 变更（?r= 跳过 SW）也递增，避免旧缓存命名复用。
+const VERSION = 'v1-20261217b';
 const KILL_SWITCH = false;
 const SCOPE_PATH = '/space/';
 const LAW_PATH = '/space/law/';
@@ -209,6 +210,8 @@ if (KILL_SWITCH) {
     if (url.origin !== self.location.origin) return;
     if (!url.pathname.startsWith(SCOPE_PATH) || isLawPath(url.pathname)) return;
     if (url.pathname === '/space/sw.js' || url.pathname.startsWith('/cdn-cgi/')) return;
+    // R4.1：带 ?r= 的重试请求不走 SW 缓存（T206 L289），直接走网络，避免污染 space-assets。
+    if (url.searchParams.has('r')) return;
 
     if (request.mode === 'navigate') {
       event.respondWith(handleNavigation(event));

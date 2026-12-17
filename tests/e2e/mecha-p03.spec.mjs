@@ -309,7 +309,28 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     expect(r5.status).toBe(1);
     expect(r5.out).toContain('no data-glb-src');
 
-    for (const d of [d1, d2, d3, d4, d5]) fs.rmSync(d, { recursive: true, force: true });
+    // 负例 6（R4.1）：文件名 hash8 与文件 sha256 前 8 位不匹配 → exit 1
+    const d6 = makeTempSite('_site_bad_hash8');
+    fs.renameSync(path.join(d6, 'space', 'mecha', siteGlb), path.join(d6, 'space', 'mecha', 'mecha_hero_opt.deadbeef.glb'));
+    rewriteFile(path.join(d6, 'space', 'mecha', 'viewer.html'),
+      text => text.replace(/data-glb-src="\.\/[^"]+"/, 'data-glb-src="./mecha_hero_opt.deadbeef.glb"'));
+    const r6 = runCheckMecha(py, CHECK, d6);
+    expect(r6.status).toBe(1);
+    expect(r6.out).toContain('hash8 mismatch');
+
+    // 负例 7（R4.1）：GLB 超过字节预算 737,594 B → exit 1
+    const d7 = makeTempSite('_site_bad_budget');
+    const glb7 = path.join(d7, 'space', 'mecha', siteGlb);
+    const pad7 = Buffer.alloc(200000, 0x00);
+    fs.appendFileSync(glb7, pad7);
+    const newBytes7 = Number((fs.readFileSync(path.join(d7, 'space', 'mecha', 'viewer.html'), 'utf8').match(/data-glb-bytes="(\d+)"/) || [])[1]) + pad7.length;
+    rewriteFile(path.join(d7, 'space', 'mecha', 'viewer.html'),
+      text => text.replace(/data-glb-bytes="\d+"/, `data-glb-bytes="${newBytes7}"`));
+    const r7 = runCheckMecha(py, CHECK, d7);
+    expect(r7.status).toBe(1);
+    expect(r7.out).toContain('size over budget');
+
+    for (const d of [d1, d2, d3, d4, d5, d6, d7]) fs.rmSync(d, { recursive: true, force: true });
   });
 
   test('P3-06 无 data-glb-bytes、无 Content-Encoding 的 Content-Length 可用 → 数字进度', async ({ page }) => {

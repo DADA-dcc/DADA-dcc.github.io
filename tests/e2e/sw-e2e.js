@@ -132,7 +132,7 @@ async function scenario1(browser, base) {
   check('1.1 SW 已注册且 scope=/space/', st.reg && new URL(st.reg.scope).pathname === '/space/', JSON.stringify(st.reg));
   check('1.2 active=activated 且无 waiting', st.reg && st.reg.active === 'activated' && !st.reg.waiting, st.reg && ('active=' + st.reg.active + ', waiting=' + st.reg.waiting));
   check('1.3 controller 接管 /space/sw.js', !!st.controller && st.controller.endsWith('/space/sw.js'), st.controller);
-  const shell = await cacheList(page, 'space-shell-v1-20261217a');
+  const shell = await cacheList(page, 'space-shell-v1-20261217b');
   const assets = await cacheList(page, 'space-assets');
   check('1.4 预缓存 shell 含 /space/ 与 offline.html', shell && shell.includes('/space/') && shell.includes('/space/offline.html'), JSON.stringify(shell));
   check('1.5 预缓存 hashed 资源 3 个（新 MD5 文件名）', assets && assets.length === 3 && ['/space/assets/app.531cbb96.js', '/space/assets/app.96abb848.css', '/space/assets/shim.7d38af06.js'].every(p => assets.includes(p)), JSON.stringify(assets));
@@ -144,6 +144,14 @@ async function scenario1(browser, base) {
   await waitController(page);
   const pages = await cacheList(page, 'space-pages');
   check('1.7 受控刷新后 space-pages 缓存 /space/', pages && pages.includes('/space/'), JSON.stringify(pages));
+  // R4.1：带 ?r= 的重试请求不走 SW（T206 L289）——不命中、也不写入 space-assets。
+  const rBefore = (await cacheList(page, 'space-assets')) || [];
+  const rResp = await page.evaluate(async () => {
+    const res = await fetch('/space/assets/app.531cbb96.js?r=' + Date.now(), { cache: 'reload' });
+    return { status: res.status };
+  });
+  const rAfter = (await cacheList(page, 'space-assets')) || [];
+  check('1.8 ?r= 请求走网络且未写入 space-assets', rResp.status === 200 && rAfter.length === rBefore.length && !rAfter.some(p => p.includes('?')), JSON.stringify({ rResp, before: rBefore.length, after: rAfter.length }));
   await ctx.close();
 }
 
@@ -220,8 +228,8 @@ async function scenario3(browser, base) {
     'park-vendor-v19-20261216': { '/games/3d-park/vendor/three/three.module.js': 'three' }
   });
   const orig = fs.readFileSync(path.join(SRC, 'space/sw.js'), 'utf8');
-  if (!orig.includes("const VERSION = 'v1-20261217a';")) throw new Error('VERSION 行未匹配，无法构造更新覆盖');
-  swOverride = orig.replace("const VERSION = 'v1-20261217a';", "const VERSION = 'v2-20261215-test';");
+  if (!orig.includes("const VERSION = 'v1-20261217b';")) throw new Error('VERSION 行未匹配，无法构造更新覆盖');
+  swOverride = orig.replace("const VERSION = 'v1-20261217b';", "const VERSION = 'v2-20261215-test';");
   await page.evaluate(() => { window.__marker = 'alive'; });
   await page.evaluate(() => navigator.serviceWorker.getRegistration('/space/').then(r => r.update()));
   await poll(async () => {
@@ -240,7 +248,7 @@ async function scenario3(browser, base) {
   check('3.1 updatefound -> 新 SW 进入 waiting，未自动接管', waitState.waiting && waitState.active === 'activated' && waitState.marker === 'alive', JSON.stringify(waitState));
   check('3.2 页面更新提示条出现且文案/按钮齐全', !waitState.promptHidden && /XS 空间站有新版本/.test(waitState.promptText) && /刷新页面/.test(waitState.promptText) && /稍后/.test(waitState.promptText), JSON.stringify(waitState.promptText));
   const keysBeforeLater = await page.evaluate(() => caches.keys());
-  check('3.3 新版本安装生成 v2 shell 缓存且 v1 仍在', keysBeforeLater.includes('space-shell-v1-20261217a') && keysBeforeLater.includes('space-shell-v2-20261215-test'), JSON.stringify(keysBeforeLater));
+  check('3.3 新版本安装生成 v2 shell 缓存且 v1 仍在', keysBeforeLater.includes('space-shell-v1-20261217b') && keysBeforeLater.includes('space-shell-v2-20261215-test'), JSON.stringify(keysBeforeLater));
 
   // 点「稍后」：保持旧版本
   await page.click('#swUpdate button:has-text("稍后")');
@@ -249,7 +257,7 @@ async function scenario3(browser, base) {
     const reg = await navigator.serviceWorker.getRegistration('/space/');
     return { hidden: document.getElementById('swUpdate').hidden, waiting: !!reg.waiting, marker: window.__marker || null, controller: !!navigator.serviceWorker.controller, keys: await caches.keys() };
   });
-  check('3.4 点「稍后」提示隐藏、不 reload、新 SW 保持 waiting', later.hidden && later.waiting && later.marker === 'alive' && later.controller && later.keys.includes('space-shell-v1-20261217a'), JSON.stringify(later));
+  check('3.4 点「稍后」提示隐藏、不 reload、新 SW 保持 waiting', later.hidden && later.waiting && later.marker === 'alive' && later.controller && later.keys.includes('space-shell-v1-20261217b'), JSON.stringify(later));
 
   // 手动刷新后旧 SW 仍控制；提示应再次出现
   await page.reload({ waitUntil: 'load', timeout: 30000 });
@@ -258,7 +266,7 @@ async function scenario3(browser, base) {
     const reg = await navigator.serviceWorker.getRegistration('/space/');
     return { waiting: !!reg.waiting, active: reg.active && reg.active.state, promptHidden: document.getElementById('swUpdate').hidden, keys: await caches.keys() };
   });
-  check('3.5 点「稍后」后手动刷新仍由旧版本控制（v1 缓存仍在、v2 waiting）', reloaded.waiting && !reloaded.promptHidden && reloaded.keys.includes('space-shell-v1-20261217a'), JSON.stringify(reloaded));
+  check('3.5 点「稍后」后手动刷新仍由旧版本控制（v1 缓存仍在、v2 waiting）', reloaded.waiting && !reloaded.promptHidden && reloaded.keys.includes('space-shell-v1-20261217b'), JSON.stringify(reloaded));
 
   // 点「刷新页面」：skipWaiting -> controllerchange -> reload
   const navPromise = page.waitForNavigation({ waitUntil: 'load', timeout: 20000 }).catch(() => null);
@@ -275,7 +283,7 @@ async function scenario3(browser, base) {
     return { waiting: !!reg.waiting, active: reg.active && reg.active.state, keys: await caches.keys(), marker: window.__marker || null, promptHidden: document.getElementById('swUpdate').hidden, controller: navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL };
   });
   check('3.6 点「刷新页面」后 skipWaiting 生效并 reload，新版本接管', !done.waiting && done.active === 'activated' && done.marker === null && !!done.controller && done.controller.endsWith('/space/sw.js'), JSON.stringify(done));
-  check('3.7 新版本 activate 清理旧 space-shell-v1，仅保留 v2', done.keys.includes('space-shell-v2-20261215-test') && !done.keys.includes('space-shell-v1-20261217a'), JSON.stringify(done.keys));
+  check('3.7 新版本 activate 清理旧 space-shell-v1，仅保留 v2', done.keys.includes('space-shell-v2-20261215-test') && !done.keys.includes('space-shell-v1-20261217b'), JSON.stringify(done.keys));
   check('3.8 space 更新未误删 law/park 缓存', done.keys.includes('law-agent-v10') && done.keys.includes('park-core-v19-20261216') && done.keys.includes('park-vendor-v19-20261216'), JSON.stringify(done.keys));
   check('3.9 更新流程无 pageerror', pageErrors.length === 0, JSON.stringify(pageErrors));
   swOverride = null;
@@ -376,7 +384,7 @@ async function scenario5(browser, base) {
     'park-vendor-v17-20261210': { '/games/3d-park/vendor/three/three.module.js': 'three' }
   });
   const before = await page.evaluate(() => caches.keys());
-  check('5.0 准备：space + 旧版 law/park 缓存共存', before.includes('space-shell-v1-20261217a') && before.includes('law-agent-v9') && before.includes('park-core-v17-20261210'), JSON.stringify(before));
+  check('5.0 准备：space + 旧版 law/park 缓存共存', before.includes('space-shell-v1-20261217b') && before.includes('law-agent-v9') && before.includes('park-core-v17-20261210'), JSON.stringify(before));
 
   // 注册 law SW（scope /space/law/），观察 activate 清理行为
   await page.evaluate(async () => {
@@ -396,7 +404,7 @@ async function scenario5(browser, base) {
   const lawKeptSpace = afterLaw.keys.some(k => k.startsWith('space-'));
   const lawKeptPark = afterLaw.keys.includes('park-core-v17-20261210') && afterLaw.keys.includes('park-vendor-v17-20261210');
   const lawOwnOk = afterLaw.keys.includes('law-agent-v10') && !afterLaw.keys.includes('law-agent-v9');
-  check('5.1 law SW activate 只清理旧 law-agent-*，保留 space-* 与 park-*', lawKeptSpace && lawKeptPark && lawOwnOk && afterLaw.keys.includes('space-shell-v1-20261217a') && afterLaw.keys.includes('space-assets'), JSON.stringify(afterLaw.keys));
+  check('5.1 law SW activate 只清理旧 law-agent-*，保留 space-* 与 park-*', lawKeptSpace && lawKeptPark && lawOwnOk && afterLaw.keys.includes('space-shell-v1-20261217b') && afterLaw.keys.includes('space-assets'), JSON.stringify(afterLaw.keys));
   console.log('INFO law SW 激活后缓存：' + JSON.stringify(afterLaw.keys));
 
   // 注销 law SW，恢复 space 缓存后测试 park SW
@@ -434,7 +442,7 @@ async function scenario5(browser, base) {
   const parkKeptSpace = afterPark.keys.some(k => k.startsWith('space-'));
   const parkKeptLaw = afterPark.keys.includes('law-agent-v10');
   const parkOwnOk = afterPark.keys.includes('park-core-v19-20261216') && afterPark.keys.includes('park-vendor-v19-20261216') && !afterPark.keys.includes('park-core-v17-20261210') && !afterPark.keys.includes('park-vendor-v17-20261210');
-  check('5.3 park SW activate 只清理旧 park-*，保留 space-* 与 law-*', parkKeptSpace && parkKeptLaw && parkOwnOk && afterPark.keys.includes('space-shell-v1-20261217a') && afterPark.keys.includes('space-assets'), JSON.stringify(afterPark.keys));
+  check('5.3 park SW activate 只清理旧 park-*，保留 space-* 与 law-*', parkKeptSpace && parkKeptLaw && parkOwnOk && afterPark.keys.includes('space-shell-v1-20261217b') && afterPark.keys.includes('space-assets'), JSON.stringify(afterPark.keys));
   console.log('INFO park SW 激活后缓存：' + JSON.stringify(afterPark.keys));
   await ctx.close();
 }
