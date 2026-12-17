@@ -64,7 +64,7 @@ function walkHtml(dir) {
   const entries = readdirSync(dir, { withFileTypes: true })
     .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   for (const entry of entries) {
-    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === 'tests') continue;
+    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === 'tests' || entry.name === '_site') continue;   // _site 是构建产物，本地存在时不得扫入
     const absolute = path.join(dir, entry.name);
     if (entry.isDirectory()) files.push(...walkHtml(absolute));
     else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) files.push(absolute);

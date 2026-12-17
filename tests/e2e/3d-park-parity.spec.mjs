@@ -77,7 +77,8 @@ test('A7 3d-park parity — INTERACTIONS', async ({ page, browserName }, testInf
 
   await test.step('2 键盘操作 KeyP', async () => {
     await page.keyboard.press('KeyP');
-    await expect.poll(() => page.evaluate(() => document.body.classList.contains('photo'))).toBe(true);
+    // R4.2c：CI 软件 WebGL 下 KeyP 处理偶发 >10s（默认 poll 超时），与同测试其他 poll 一致给 30s。
+    await expect.poll(() => page.evaluate(() => document.body.classList.contains('photo')), { timeout: 30_000 }).toBe(true);
     obs.keyboardPhoto = true;
   });
 
