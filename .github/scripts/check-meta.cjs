@@ -320,7 +320,12 @@ function checkThreeLock() {
     }
 
     if (rec.format === 'esm') {
-      const match = bytes.toString('utf8').match(/\bREVISION\s*=\s*['"](\d+)['"]/);
+      let match = bytes.toString('utf8').match(/\bREVISION\s*=\s*['"](\d+)['"]/);
+      if (!match) {
+        // r187 起 build 拆成 three.module.js + three.core.js：REVISION 常量只在 three.core.js 里定义。
+        const corePath = path.join(path.dirname(filePath), 'three.core.js');
+        if (fs.existsSync(corePath)) match = fs.readFileSync(corePath, 'utf8').match(/\bREVISION\s*=\s*['"](\d+)['"]/);
+      }
       if (!match) errors.push(`${label}  ${rec.file} 找不到 REVISION`);
       else if (match[1] !== String(rec.revision)) {
         errors.push(`${label}  REVISION ${match[1]} != 锁值 ${rec.revision}`);
@@ -331,19 +336,37 @@ function checkThreeLock() {
         errors.push(`${label}  ${rec.page} 文件缺失`);
       } else {
         const html = fs.readFileSync(pagePath, 'utf8');
-        const importmaps = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
-          .filter(match => readAttribute(`<script${match[1]}>`, 'type')?.toLowerCase() === 'importmap');
-        if (!importmaps.length) {
-          errors.push(`${label}  ${rec.page} 缺少 importmap`);
-        } else {
-          try {
-            const importmap = JSON.parse(importmaps[0][2]);
-            const actual = importmap.imports?.[rec.importmapKey];
-            if (actual !== rec.importmapValue) {
-              errors.push(`${label}  importmap ${rec.importmapKey}=${actual} != 锁值 ${rec.importmapValue}`);
+        if (!rec.importmapKey) {
+          // 无 importmap 通道（T206 R3 mecha）：page 的 <script type="module"> 里必须能解析出 rec.file。
+          const moduleScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+            .filter(match => readAttribute(`<script${match[1]}>`, 'type')?.toLowerCase() === 'module');
+          const pageDir = path.posix.dirname('/' + rec.page);
+          const moduleUrls = new Set();
+          for (const m of moduleScripts) {
+            for (const hit of m[2].matchAll(/['"]([^'"]+\.js)['"]/g)) {
+              moduleUrls.add(path.posix.normalize(path.posix.join(pageDir, hit[1])));
             }
-          } catch (error) {
-            errors.push(`${label}  ${rec.page} importmap JSON 解析失败: ${error.message}`);
+          }
+          if (!moduleScripts.length) {
+            errors.push(`${label}  ${rec.page} 缺少 <script type="module">`);
+          } else if (!moduleUrls.has('/' + rec.file)) {
+            errors.push(`${label}  ${rec.page} 的 module 脚本未 import ${rec.file}`);
+          }
+        } else {
+          const importmaps = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+            .filter(match => readAttribute(`<script${match[1]}>`, 'type')?.toLowerCase() === 'importmap');
+          if (!importmaps.length) {
+            errors.push(`${label}  ${rec.page} 缺少 importmap`);
+          } else {
+            try {
+              const importmap = JSON.parse(importmaps[0][2]);
+              const actual = importmap.imports?.[rec.importmapKey];
+              if (actual !== rec.importmapValue) {
+                errors.push(`${label}  importmap ${rec.importmapKey}=${actual} != 锁值 ${rec.importmapValue}`);
+              }
+            } catch (error) {
+              errors.push(`${label}  ${rec.page} importmap JSON 解析失败: ${error.message}`);
+            }
           }
         }
       }
@@ -379,7 +402,9 @@ function checkThreeLock() {
         }
         for (const file of files.filter(file => file.toLowerCase().endsWith('.js'))) {
           const source = fs.readFileSync(file, 'utf8');
-          const match = source.match(/from\s*['"](?:https?:|\/)/);
+          // 只看非注释行：r187 GLTFLoader 的 JSDoc 注释里有 "from 'https://…'" 的示例文字。
+          const codeLines = source.split(/\r?\n/).filter(line => !/^\s*(?:\/\/|\*|\/\*)/.test(line));
+          const match = codeLines.join('\n').match(/from\s*['"](?:https?:|\/)/);
           if (match) {
             const rel = path.relative(ROOT, file).split(path.sep).join('/');
             errors.push(`${label}  ${rel} 含外链或绝对路径 import: ${match[0]}`);

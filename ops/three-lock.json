@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "schema": "xs-vendor-lock/1",
   "entries": [
     {
@@ -9,29 +9,45 @@
       "page": "/space/mecha/viewer.html",
       "runtimeRefs": [
         "/space/shared/viewer-boot.js",
-        "/space/mecha/libs/three.min.js",
-        "/space/mecha/libs/OrbitControls.js",
-        "/space/mecha/libs/GLTFLoader.js",
-        "/space/mecha/libs/CopyShader.js",
-        "/space/mecha/libs/LuminosityHighPassShader.js",
-        "/space/mecha/libs/EffectComposer.js",
-        "/space/mecha/libs/RenderPass.js",
-        "/space/mecha/libs/ShaderPass.js",
-        "/space/mecha/libs/MaskPass.js",
-        "/space/mecha/libs/UnrealBloomPass.js"
+        "/space/vendor/three/r187/LICENSE",
+        "/space/vendor/three/r187/VENDOR.md",
+        "/space/vendor/three/r187/addons/controls/OrbitControls.js",
+        "/space/vendor/three/r187/addons/loaders/GLTFLoader.js",
+        "/space/vendor/three/r187/addons/postprocessing/EffectComposer.js",
+        "/space/vendor/three/r187/addons/postprocessing/MaskPass.js",
+        "/space/vendor/three/r187/addons/postprocessing/OutputPass.js",
+        "/space/vendor/three/r187/addons/postprocessing/Pass.js",
+        "/space/vendor/three/r187/addons/postprocessing/RenderPass.js",
+        "/space/vendor/three/r187/addons/postprocessing/ShaderPass.js",
+        "/space/vendor/three/r187/addons/postprocessing/UnrealBloomPass.js",
+        "/space/vendor/three/r187/addons/shaders/CopyShader.js",
+        "/space/vendor/three/r187/addons/shaders/LuminosityHighPassShader.js",
+        "/space/vendor/three/r187/addons/shaders/OutputShader.js",
+        "/space/vendor/three/r187/addons/utils/BufferGeometryUtils.js",
+        "/space/vendor/three/r187/addons/utils/SkeletonUtils.js",
+        "/space/vendor/three/r187/build/three.core.js",
+        "/space/vendor/three/r187/build/three.module.js"
       ],
       "resolved": [
         "/space/shared/viewer-boot.js",
-        "/space/mecha/libs/three.min.js",
-        "/space/mecha/libs/OrbitControls.js",
-        "/space/mecha/libs/GLTFLoader.js",
-        "/space/mecha/libs/CopyShader.js",
-        "/space/mecha/libs/LuminosityHighPassShader.js",
-        "/space/mecha/libs/EffectComposer.js",
-        "/space/mecha/libs/RenderPass.js",
-        "/space/mecha/libs/ShaderPass.js",
-        "/space/mecha/libs/MaskPass.js",
-        "/space/mecha/libs/UnrealBloomPass.js"
+        "/space/vendor/three/r187/LICENSE",
+        "/space/vendor/three/r187/VENDOR.md",
+        "/space/vendor/three/r187/addons/controls/OrbitControls.js",
+        "/space/vendor/three/r187/addons/loaders/GLTFLoader.js",
+        "/space/vendor/three/r187/addons/postprocessing/EffectComposer.js",
+        "/space/vendor/three/r187/addons/postprocessing/MaskPass.js",
+        "/space/vendor/three/r187/addons/postprocessing/OutputPass.js",
+        "/space/vendor/three/r187/addons/postprocessing/Pass.js",
+        "/space/vendor/three/r187/addons/postprocessing/RenderPass.js",
+        "/space/vendor/three/r187/addons/postprocessing/ShaderPass.js",
+        "/space/vendor/three/r187/addons/postprocessing/UnrealBloomPass.js",
+        "/space/vendor/three/r187/addons/shaders/CopyShader.js",
+        "/space/vendor/three/r187/addons/shaders/LuminosityHighPassShader.js",
+        "/space/vendor/three/r187/addons/shaders/OutputShader.js",
+        "/space/vendor/three/r187/addons/utils/BufferGeometryUtils.js",
+        "/space/vendor/three/r187/addons/utils/SkeletonUtils.js",
+        "/space/vendor/three/r187/build/three.core.js",
+        "/space/vendor/three/r187/build/three.module.js"
       ]
     }
   ],
@@ -53,11 +69,14 @@
     {
       "owner": "T206",
       "page": "space/mecha/viewer.html",
-      "file": "space/mecha/libs/three.min.js",
-      "revision": 128,
-      "format": "umd",
-      "bytes": 603445,
-      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+      "file": "space/vendor/three/r187/build/three.module.js",
+      "revision": 187,
+      "format": "esm",
+      "bytes": 658900,
+      "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+      "addonsDir": "space/vendor/three/r187/addons/",
+      "addonsFiles": 14,
+      "addonsBytes": 258760
     }
   ],
   "note": "第 7 项合并 three 副本时会更新这份锁。"
