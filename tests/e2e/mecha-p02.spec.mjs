@@ -337,10 +337,10 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
               let at = 0;
               const pump = () => {
                 if (at >= bytes.length) { controller.close(); return; }
-                const end = Math.min(at + 65536, bytes.length);
+                const end = Math.min(at + 32768, bytes.length);
                 controller.enqueue(bytes.slice(at, end));
                 at = end;
-                setTimeout(pump, 40);
+                setTimeout(pump, 120);
               };
               pump();
             },
@@ -354,6 +354,7 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     await openViewer(page); await requireWebGL(page); await startViewer(page);
     await waitState(page, 'downloading', 15_000);
     const progress = page.locator('[data-role=progress]');
+    // R4.1b：流放慢到 ~2.5s（32KB/120ms），保证 downloading 窗口足够宽，避免「valuetext 匹配后已进 parsing(92)」的竞态。
     await expect(progress).toHaveAttribute('aria-valuetext', /^已加载 \d+ KB$/);
     expect(await progress.getAttribute('aria-valuenow')).toBeNull();
     await waitState(page, 'ready', 15_000);
