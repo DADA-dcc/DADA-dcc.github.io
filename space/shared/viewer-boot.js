@@ -70,7 +70,7 @@ export function createBoot(root, opts) {
   const el = { load: q('load'), canvas: q('canvas'), status: q('status'), fallback: q('fallback'), restore: q('restore'),
                progress: q('progress'), pct: q('pct'), fill: q('fill'), loading: q('loading') };
   // ---- P0-3：data-glb-src / data-glb-bytes 是唯一来源（不再从 options 传 glbUrl）----
-  const glbBytes = Math.max(0, Math.floor(Number(root.dataset.glbBytes) || 0));   // 0 = 没有分母
+  let glbBytes = Math.max(0, Math.floor(Number(root.dataset.glbBytes) || 0));   // 0 = 没有分母；R4.2 起每轮 boot 重读（回退会切换）
   if (root.dataset.glbSrc) o.glbUrl = new URL(root.dataset.glbSrc, document.baseURI).href;
   const label = q('load-label') || el.load;            // [E4] 只改按钮里的文字 span，不清掉图标
   const loadText = label.textContent;
@@ -218,7 +218,16 @@ export function createBoot(root, opts) {
     const my = ++gen;
     resetProgress();                          // P0-3：新一轮从 0 开始（含 error→重试）
     set('engine');
-    try { engine = await o.loadEngine(); }
+    // R4.2：引擎加载前做 WASM/decoder 预检；失败则 onFallback 切旧 GLB，loadEngine 跳过 decoder。
+    let useMeshopt = true;
+    if (typeof o.preflight === 'function') {
+      try { useMeshopt = !!(await o.preflight()); } catch { useMeshopt = false; }
+      if (!useMeshopt && typeof o.onFallback === 'function') { try { o.onFallback(); } catch {} }
+    }
+    // R4.2：回退切换 data-glb-src/bytes 后，本轮要重新读取（URL 与分母都跟着换）。
+    if (root.dataset.glbSrc) o.glbUrl = new URL(root.dataset.glbSrc, document.baseURI).href;
+    glbBytes = Math.max(0, Math.floor(Number(root.dataset.glbBytes) || 0));
+    try { engine = await o.loadEngine(useMeshopt); }
     catch {
       if (my !== gen) return;
       mark(o.ns, 'fail', { reason: 'engine-load' });
