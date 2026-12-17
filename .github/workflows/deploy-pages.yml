@@ -85,6 +85,13 @@ jobs:
       - name: CSP report-only sweep (local artifact)
         working-directory: tests/e2e
         run: CSP_MODE=local npx playwright test specs/csp-sweep.spec.mjs --project=chromium --retries=0
+      - name: upload e2e artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: tests/e2e/results
+          retention-days: 7
 
   deploy:
     needs: [build, e2e-gate]
