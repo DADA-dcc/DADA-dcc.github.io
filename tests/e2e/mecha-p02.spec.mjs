@@ -360,11 +360,13 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     await waitState(page, 'ready', 15_000);
   });
 
-  // ---- R4.2：WASM 不可用 / decoder 加载失败 → 回退旧 GLB（非 meshopt）----
+  // ---- R4.2：WASM 不可用 / decoder 加载失败 → 回退旧 GLB（非 meshopt）。R4.2d：走真实检测，不用 hook 绕过 ----
 
   test('P2-19 WebAssembly 不可用 → 回退旧 GLB 并 ready', async ({ page }) => {
-    await openViewer(page, { hook: { wasmOk: false } });
-    await requireWebGL(page); await startViewer(page);
+    await page.addInitScript(() => {
+      try { Object.defineProperty(window, 'WebAssembly', { value: undefined, configurable: true }); } catch (e) {}
+    });
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
     await waitState(page, 'ready', 20_000);
     const reqs = glbRequests(page).map(u => u.split('/').pop().split('?')[0]);
     expect(reqs).toContain('mecha_hero_opt.glb');
@@ -374,10 +376,28 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     expect(diag(page).pageErrors).toEqual([]);
   });
 
-  test('P2-20 meshopt decoder 加载失败 → 回退旧 GLB 并 ready', async ({ page }) => {
+  test('P2-20 meshopt decoder 请求被中断 → 回退旧 GLB 并 ready', async ({ page }) => {
     await page.route('**/meshopt_decoder.module.js*', route => route.abort());
-    await openViewer(page, { hook: { wasmOk: 'decode-fail' } });
-    await requireWebGL(page); await startViewer(page);
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 20_000);
+    const reqs = glbRequests(page).map(u => u.split('/').pop().split('?')[0]);
+    expect(reqs).toContain('mecha_hero_opt.glb');
+    expect(reqs.some(u => /7ab8cf24/.test(u))).toBe(false);
+    expect(await marks(page, 'xs:mecha:fallback')).toHaveLength(1);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  test('P2-21 WebAssembly.instantiate 失败 → 回退旧 GLB 并 ready', async ({ page }) => {
+    await page.addInitScript(() => {
+      try {
+        const orig = WebAssembly.instantiate;
+        Object.defineProperty(window, 'WebAssembly', {
+          configurable: true,
+          value: { ...WebAssembly, instantiate: () => Promise.reject(new Error('wasm blocked')) },
+        });
+      } catch (e) {}
+    });
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
     await waitState(page, 'ready', 20_000);
     const reqs = glbRequests(page).map(u => u.split('/').pop().split('?')[0]);
     expect(reqs).toContain('mecha_hero_opt.glb');

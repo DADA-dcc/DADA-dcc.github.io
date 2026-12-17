@@ -222,7 +222,9 @@ export function createBoot(root, opts) {
     let useMeshopt = true;
     if (typeof o.preflight === 'function') {
       try { useMeshopt = !!(await o.preflight()); } catch { useMeshopt = false; }
+      if (my !== gen) return;                        // R4.2d：preflight 期间被 teardown/重试抢先 → 本轮作废
       if (!useMeshopt && typeof o.onFallback === 'function') { try { o.onFallback(); } catch {} }
+      else if (useMeshopt && typeof o.onNoFallback === 'function') { try { o.onNoFallback(); } catch {} }   // R4.2d：回退不粘住
     }
     // R4.2：回退切换 data-glb-src/bytes 后，本轮要重新读取（URL 与分母都跟着换）。
     if (root.dataset.glbSrc) o.glbUrl = new URL(root.dataset.glbSrc, document.baseURI).href;

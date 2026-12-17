@@ -145,6 +145,46 @@ def check_meshopt_linkage(site, page):
     return None
 
 
+def check_old_glb(site: Path) -> list[str]:
+    """R4.2：旧 GLB 是回滚 / 无 WASM 回退资产——存在、字节、真·非 meshopt；
+    并对账 viewer.html 的回退常量与接线（preflight/onFallback）。R5 删除时须同提交删：旧 GLB + 本守卫 + viewer 回退逻辑。"""
+    fails = []
+    old = site / OLD_GLB_REL
+    if not old.is_file():
+        fails.append(f"old GLB missing: {OLD_GLB_REL}（回滚/无 WASM 回退资产，R5 前不得删）")
+        return fails
+    if old.stat().st_size != OLD_GLB_BYTES:
+        fails.append(f"old GLB size mismatch: actual={old.stat().st_size} expected={OLD_GLB_BYTES}")
+    data = old.read_bytes()
+    if data[:4] != b"glTF":
+        fails.append("old GLB magic: 前 4 字节不是 glTF")
+    if b"EXT_meshopt_compression" in data:
+        fails.append("old GLB 含 EXT_meshopt_compression（回退资产必须非 meshopt，否则无 WASM 时仍解不开）")
+    # 对账 viewer.html 的回退常量与接线
+    for page in sorted(site.rglob("*.html")):
+        html = page.read_text(encoding="utf-8", errors="replace")
+        if "data-glb-src" not in html:
+            continue
+        rel = page.relative_to(site).as_posix()
+        if "OLD_GLB=" not in html:
+            fails.append(f"{rel}: 有 data-glb-src 但无 OLD_GLB 回退常量")
+            continue
+        m = re.search(r"OLD_GLB='([^']+)'", html)
+        mb = re.search(r"OLD_GLB_BYTES=(\d+)", html)
+        if not m or not mb:
+            fails.append(f"{rel}: 无法解析 OLD_GLB/OLD_GLB_BYTES")
+            continue
+        p = (page.parent / m.group(1)).resolve()
+        if p != (site / OLD_GLB_REL).resolve():
+            fails.append(f"{rel}: OLD_GLB 路径 {m.group(1)} 与门禁 {OLD_GLB_REL} 不一致")
+        if int(mb.group(1)) != OLD_GLB_BYTES:
+            fails.append(f"{rel}: OLD_GLB_BYTES={mb.group(1)} 与门禁 {OLD_GLB_BYTES} 不一致")
+        for needle in ("preflight", "onFallback"):
+            if needle not in html:
+                fails.append(f"{rel}: 回退接线缺 {needle}（有人删了回退逻辑，守卫不能假绿）")
+    return fails
+
+
 def main():
     if len(sys.argv) < 2:
         print("usage: check_mecha.py <site-root>", file=sys.stderr)
@@ -164,11 +204,7 @@ def main():
     if seen == 0:
         fails.append("no data-glb-src in _site (删了属性也要拦)")
     # R4.2：旧 GLB 必须保留（回滚 / 无 WASM 回退资产），R5 之前不得删。
-    old_glb = site / OLD_GLB_REL
-    if not old_glb.is_file():
-        fails.append(f"old GLB missing: {OLD_GLB_REL}（回滚/无 WASM 回退资产，R5 前不得删）")
-    elif old_glb.stat().st_size != OLD_GLB_BYTES:
-        fails.append(f"old GLB size mismatch: actual={old_glb.stat().st_size} expected={OLD_GLB_BYTES}")
+    fails.extend(check_old_glb(site))
     for f in fails:
         print("FAIL:", f)
     print(f"check_mecha: {'OK' if not fails else 'FAIL'} ({seen} data-glb-src)")
