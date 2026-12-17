@@ -229,13 +229,15 @@ export function createBoot(root, opts) {
     // R4.2：回退切换 data-glb-src/bytes 后，本轮要重新读取（URL 与分母都跟着换）。
     if (root.dataset.glbSrc) o.glbUrl = new URL(root.dataset.glbSrc, document.baseURI).href;
     glbBytes = Math.max(0, Math.floor(Number(root.dataset.glbBytes) || 0));
-    try { engine = await o.loadEngine(useMeshopt); }
+    let eng;
+    try { eng = await o.loadEngine(useMeshopt); }
     catch {
       if (my !== gen) return;
       mark(o.ns, 'fail', { reason: 'engine-load' });
       return set('error', { reason: 'engine-load' });
     }
-    if (my !== gen) return;
+    if (my !== gen) return;                            // R4.2e：先取局部再查 gen，过期 boot 不得写回 engine
+    engine = eng;
     try { renderer = o.createRenderer(engine, el.canvas); el.canvas.dataset.used = '1'; }
     catch { return unsupported('webgl-init'); }
     if (test) {                                        // [B5] A10/A11 用同一个扩展对象来丢失和恢复 context

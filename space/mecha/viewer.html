@@ -535,17 +535,19 @@ return { dispose, mountModel: applyModel, unmountModel };
   })();
   // R4.2：WASM 不可用（Lockdown/企业策略/极老浏览器）或 meshopt 解码器初始化失败 → 回退旧 GLB（非 meshopt）。
   // 旧 GLB 是回滚资产（T206 §5.5，R5 前不得删）；check_mecha 守它存在且为 1,475,188 B。
-  var OLD_GLB='./mecha_hero_opt.glb', OLD_GLB_BYTES=1475188;
+  var OLD_GLB='./mecha_hero_opt.glb', OLD_GLB_BYTES=1475188, meshoptMod=null;   // R4.2f：preflight 与 loadEngine 共用 decoder 模块
   import(here('../shared/viewer-boot.js')).then(async function(m){
     // 预检放在 load 按钮点击之后（boot() 入口），保持「未点击零 vendor 请求」（R3-07）。
     m.createBoot(document.getElementById('mecha'),{
       ns:'mecha',
       requireV2:true,
       preflight:async function(){
-        // R4.2d：真实检测（不绕过）——WebAssembly 能力 + decoder 能初始化。e2e 用 addInitScript 删 WebAssembly / 改 instantiate 来打真实分支。
+        // R4.2f：真实检测（不绕过）。importAddon 与 loadEngine 同机制（失败带 ?r= 绕浏览器模块缓存），
+        // 否则一次网络抖动会让本页会话永久停在旧 GLB（裸 import 失败被模块缓存）。e2e 用 addInitScript 删 WebAssembly / 改 instantiate 打真实分支。
         if(!(typeof WebAssembly==='object'&&WebAssembly&&typeof WebAssembly.instantiate==='function'&&typeof WebAssembly.validate==='function')) return false;
         try{
-          var dec=await import(here(ADD.meshopt));
+          var dec=await importAddon(ADD.meshopt,attempt);
+          meshoptMod=dec;
           dec.MeshoptDecoder.ready.catch(function(){});   // 标记 ready 已处理，避免 WASM 被阻时 unhandledrejection
           await dec.MeshoptDecoder.ready;
           return true;
@@ -554,13 +556,13 @@ return { dispose, mountModel: applyModel, unmountModel };
       },
       onFallback:function(){
         var root=document.getElementById('mecha');
-        if(!root.dataset.glbSrcOrig){ root.dataset.glbSrcOrig=root.dataset.glbSrc; root.dataset.glbBytesOrig=root.dataset.glbBytes; }   // R4.2d：保存原值，preflight 通过时恢复（回退不粘住）
+        if(!('glbSrcOrig' in root.dataset)){ root.dataset.glbSrcOrig=root.dataset.glbSrc; root.dataset.glbBytesOrig=root.dataset.glbBytes; }   // R4.2e：用 in 判哨兵，防空串/undefined 原值被二次 onFallback 覆盖
         root.dataset.glbSrc=OLD_GLB; root.dataset.glbBytes=String(OLD_GLB_BYTES);
         try{ performance.mark('xs:mecha:fallback',{detail:{reason:'wasm'}}); }catch(e){}
       },
       onNoFallback:function(){
         var root=document.getElementById('mecha');
-        if(root.dataset.glbSrcOrig){ root.dataset.glbSrc=root.dataset.glbSrcOrig; root.dataset.glbBytes=root.dataset.glbBytesOrig; delete root.dataset.glbSrcOrig; delete root.dataset.glbBytesOrig; }
+        if('glbSrcOrig' in root.dataset){ root.dataset.glbSrc=root.dataset.glbSrcOrig; root.dataset.glbBytes=root.dataset.glbBytesOrig; delete root.dataset.glbSrcOrig; delete root.dataset.glbBytesOrig; }
       },
       loadEngine:async function(useMeshopt){
         var a=attempt++;
@@ -574,7 +576,7 @@ return { dispose, mountModel: applyModel, unmountModel };
           importAddon(ADD.outputPass,a)
         ]);
         THREE.OrbitControls=mods[0].OrbitControls;
-        var meshopt=(useMeshopt!==false)?await importAddon(ADD.meshopt,a):null;
+        var meshopt=(useMeshopt!==false)?(meshoptMod||(meshoptMod=await importAddon(ADD.meshopt,a))):null;   // R4.2f：复用 preflight 已初始化的模块
         THREE.GLTFLoader=meshopt?class extends mods[1].GLTFLoader{ constructor(...args){ super(...args); this.setMeshoptDecoder(meshopt.MeshoptDecoder); } }:mods[1].GLTFLoader;
         THREE.EffectComposer=mods[2].EffectComposer;
         THREE.RenderPass=mods[3].RenderPass;

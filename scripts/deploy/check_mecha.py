@@ -158,8 +158,20 @@ def check_old_glb(site: Path) -> list[str]:
     data = old.read_bytes()
     if data[:4] != b"glTF":
         fails.append("old GLB magic: 前 4 字节不是 glTF")
-    if b"EXT_meshopt_compression" in data:
-        fails.append("old GLB 含 EXT_meshopt_compression（回退资产必须非 meshopt，否则无 WASM 时仍解不开）")
+    else:
+        # R4.2e：解析 GLB JSON chunk 看 extensionsRequired（比扫字节准；旧 GLB 不能依赖任何解码器）
+        try:
+            jl, jt = struct.unpack_from("<I4s", data, 12)
+            if jt != b"JSON":
+                fails.append("old GLB: 第一个 chunk 不是 JSON")
+            else:
+                doc = json.loads(data[20:20 + jl].decode("utf-8"))
+                required = set(doc.get("extensionsRequired") or [])
+                for x in sorted(required):
+                    if x in ("EXT_meshopt_compression", "KHR_draco_mesh_compression", "KHR_texture_basisu", "KHR_meshopt_compression"):
+                        fails.append(f"old GLB extensionsRequired 含 {x}（回退资产必须无解码器依赖）")
+        except (struct.error, ValueError) as exc:
+            fails.append(f"old GLB JSON chunk 无法解析: {exc}")
     # 对账 viewer.html 的回退常量与接线
     for page in sorted(site.rglob("*.html")):
         html = page.read_text(encoding="utf-8", errors="replace")
@@ -179,7 +191,7 @@ def check_old_glb(site: Path) -> list[str]:
             fails.append(f"{rel}: OLD_GLB 路径 {m.group(1)} 与门禁 {OLD_GLB_REL} 不一致")
         if int(mb.group(1)) != OLD_GLB_BYTES:
             fails.append(f"{rel}: OLD_GLB_BYTES={mb.group(1)} 与门禁 {OLD_GLB_BYTES} 不一致")
-        for needle in ("preflight", "onFallback"):
+        for needle in ("preflight", "onFallback", "onNoFallback", "glbSrcOrig"):
             if needle not in html:
                 fails.append(f"{rel}: 回退接线缺 {needle}（有人删了回退逻辑，守卫不能假绿）")
     return fails
