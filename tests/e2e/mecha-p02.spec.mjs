@@ -288,7 +288,7 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
   test('P2-17 进度钳制：Content-Length 偏小也不超过 100', async ({ page }) => {
     await page.route(`**${VIEWER}`, async route => {
       const res = await route.fetch();
-      await route.fulfill({ response: res, body: (await res.text()).replace('data-glb-bytes="1475188"', 'data-glb-bytes="0"') });
+      await route.fulfill({ response: res, body: (await res.text()).replace(/data-glb-bytes="\d+"/, 'data-glb-bytes="0"') });
     });
     await page.addInitScript(() => {
       window.__ariaNow = [];
@@ -322,7 +322,7 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
   test('P2-17b 无 Content-Length 时 aria-valuetext 写 KB', async ({ page }) => {
     await page.route(`**${VIEWER}`, async route => {
       const res = await route.fetch();
-      await route.fulfill({ response: res, body: (await res.text()).replace('data-glb-bytes="1475188"', 'data-glb-bytes="0"') });
+      await route.fulfill({ response: res, body: (await res.text()).replace(/data-glb-bytes="\d+"/, 'data-glb-bytes="0"') });
     });
     await page.route(RE_GLB, async route => { await new Promise(r => setTimeout(r, 400)); await route.continue(); });
     await page.addInitScript(() => {

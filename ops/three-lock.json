@@ -12,6 +12,7 @@
         "/space/vendor/three/r187/LICENSE",
         "/space/vendor/three/r187/VENDOR.md",
         "/space/vendor/three/r187/addons/controls/OrbitControls.js",
+        "/space/vendor/three/r187/addons/libs/meshopt_decoder.module.js",
         "/space/vendor/three/r187/addons/loaders/GLTFLoader.js",
         "/space/vendor/three/r187/addons/postprocessing/EffectComposer.js",
         "/space/vendor/three/r187/addons/postprocessing/MaskPass.js",
@@ -33,6 +34,7 @@
         "/space/vendor/three/r187/LICENSE",
         "/space/vendor/three/r187/VENDOR.md",
         "/space/vendor/three/r187/addons/controls/OrbitControls.js",
+        "/space/vendor/three/r187/addons/libs/meshopt_decoder.module.js",
         "/space/vendor/three/r187/addons/loaders/GLTFLoader.js",
         "/space/vendor/three/r187/addons/postprocessing/EffectComposer.js",
         "/space/vendor/three/r187/addons/postprocessing/MaskPass.js",
@@ -75,8 +77,8 @@
       "bytes": 658900,
       "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
       "addonsDir": "space/vendor/three/r187/addons/",
-      "addonsFiles": 14,
-      "addonsBytes": 258760
+      "addonsFiles": 15,
+      "addonsBytes": 288016
     }
   ],
   "note": "第 7 项合并 three 副本时会更新这份锁。"

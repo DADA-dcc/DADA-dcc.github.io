@@ -14,9 +14,9 @@
   混用版本/压缩差异会出现 "Multiple instances of Three.js" 警告且 instanceof 失效。
 - 与 3d-park 的关系：games/3d-park/vendor/three/（r161 + importmap）保持不变，
   两份副本并存到第 7 项 S2 统一；本目录文件禁止被 3d-park 引用。
-- meshopt_decoder.module.js：R4 引入（GLTFLoader.setMeshoptDecoder 注入），本目录暂不包含。
+- meshopt_decoder.module.js：已收录（R4 引入，GLTFLoader.setMeshoptDecoder 注入）——来源 three@0.187.0 npm tarball（examples/jsm/libs/meshopt_decoder.module.js），MIT，29,256 B，sha256 d428e73a000057c6c94bfcedc3412d0c2dc14ca8800e88553aab05113ad2bf19（未改写，LF）。
 - 每文件 sha256（改写后落盘值，见下表；build/ 两个文件未改写，即 npm 原值）。
-  addons 14 文件合计 258,760 B（改写前 259,865 B；按上面两条 sed 后实测）。
+  addons 15 文件合计 288,016 B（改写前 259,865 B；按上面两条 sed 后实测）。
 
 | 文件 | 字节 | sha256 |
 |---|---:|---|
@@ -37,3 +37,4 @@
 | `addons/shaders/OutputShader.js` | 1790 | `a45323f696dba644551eea5165a4ca5a2c6b7a7e4af120905d7936693197cb2b` |
 | `addons/utils/BufferGeometryUtils.js` | 39076 | `35bbe1da898f5adf6f92bbbbff7f5cf60d5767876727653ee4aa2eef9ef7d9b0` |
 | `addons/utils/SkeletonUtils.js` | 11470 | `cd57067ec63ce42b27d866d7d85f349caee8953689de63c4b34859080182cfa8` |
+| `addons/libs/meshopt_decoder.module.js` | 29256 | `d428e73a000057c6c94bfcedc3412d0c2dc14ca8800e88553aab05113ad2bf19` |

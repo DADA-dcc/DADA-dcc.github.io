@@ -107,7 +107,7 @@
 </style>
 </head>
 <body>
-<div id="mecha" data-state="idle" data-glb-src="./mecha_hero_opt.glb" data-glb-bytes="1475188">
+<div id="mecha" data-state="idle" data-glb-src="./mecha_hero_opt.7ab8cf24.glb" data-glb-bytes="667960">
 <div id="cover">
   <div class="mecha-poster-wrap">
     <img class="mecha-poster"
@@ -491,7 +491,8 @@ return { dispose, mountModel: applyModel, unmountModel };
     composer:'../vendor/three/r187/addons/postprocessing/EffectComposer.js',
     renderPass:'../vendor/three/r187/addons/postprocessing/RenderPass.js',
     bloom:'../vendor/three/r187/addons/postprocessing/UnrealBloomPass.js',
-    outputPass:'../vendor/three/r187/addons/postprocessing/OutputPass.js'
+    outputPass:'../vendor/three/r187/addons/postprocessing/OutputPass.js',
+    meshopt:'../vendor/three/r187/addons/libs/meshopt_decoder.module.js'
   };
   var attempt=0;
   var failed={};
@@ -548,7 +549,8 @@ return { dispose, mountModel: applyModel, unmountModel };
           importAddon(ADD.outputPass,a)
         ]);
         THREE.OrbitControls=mods[0].OrbitControls;
-        THREE.GLTFLoader=mods[1].GLTFLoader;
+        var meshopt=await importAddon(ADD.meshopt,a);
+        THREE.GLTFLoader=class extends mods[1].GLTFLoader{ constructor(...args){ super(...args); this.setMeshoptDecoder(meshopt.MeshoptDecoder); } };
         THREE.EffectComposer=mods[2].EffectComposer;
         THREE.RenderPass=mods[3].RenderPass;
         THREE.UnrealBloomPass=mods[4].UnrealBloomPass;

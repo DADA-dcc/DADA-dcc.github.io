@@ -138,7 +138,7 @@ async function stripLength(page, { delayMs = 0, chunkSize = 0 } = {}) {
 async function setGlbBytesInHtml(page, value) {
   await page.route(`**${VIEWER}`, async route => {
     const res = await route.fetch();
-    const body = (await res.text()).replace('data-glb-bytes="1475188"', `data-glb-bytes="${value}"`);
+    const body = (await res.text()).replace(/data-glb-bytes="\d+"/, `data-glb-bytes="${value}"`);
     await route.fulfill({ response: res, body });
   });
 }
@@ -238,7 +238,8 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     page.on('console', message => { if (message.type() === 'warning') warnings.push(message.text()); });
     await recordAria(page);
     await stripLength(page, { chunkSize: 65536, delayMs: 20 });
-    await setGlbBytesInHtml(page, '1475187');
+    const curBytes = Number((((await (await page.request.get(VIEWER)).text()).match(/data-glb-bytes="(\d+)"/) || [])[1]));
+    await setGlbBytesInHtml(page, String(curBytes - 1));
     await openViewer(page); await requireWebGL(page); await startViewer(page);
     await waitState(page, 'ready', 15_000);
     await expect(page.locator('[data-role=progress]')).toHaveAttribute('aria-valuenow', '100');   // R3 后 WebKit 偶发：ready 先 set，100 要等下一帧 rAF 才写
@@ -258,30 +259,33 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     const py = findPython();
     expect(py, '需要可用的 python3 解释器').not.toBeNull();
     const CHECK = path.join(REPO_ROOT, 'scripts', 'deploy', 'check_mecha.py');
+    const siteHtml = fs.readFileSync(path.join(SITE_ROOT, 'space', 'mecha', 'viewer.html'), 'utf8');
+    const siteBytes = Number((siteHtml.match(/data-glb-bytes="(\d+)"/) || [])[1]);
+    const siteGlb = (siteHtml.match(/data-glb-src="\.\/([^"]+)"/) || [])[1];   // mecha_hero_opt.7ab8cf24.glb
 
     const ok = runCheckMecha(py, CHECK, SITE_ROOT);
     expect(ok.status).toBe(0);
     expect(ok.out).toContain('check_mecha: OK (1 data-glb-src)');
 
-    // 负例 1：data-glb-bytes 1475188 → 1475187
+    // 负例 1：data-glb-bytes 现值 → 现值 - 1
     const d1 = makeTempSite('_site_bad');
     rewriteFile(path.join(d1, 'space', 'mecha', 'viewer.html'),
-      text => text.replace('data-glb-bytes="1475188"', 'data-glb-bytes="1475187"'));
+      text => text.replace(/data-glb-bytes="\d+"/, `data-glb-bytes="${siteBytes - 1}"`));
     const r1 = runCheckMecha(py, CHECK, d1);
     expect(r1.status).toBe(1);
     expect(r1.out).toContain('size mismatch');
-    expect(r1.out).toContain('1475187');
+    expect(r1.out).toContain(String(siteBytes - 1));
 
     // 负例 2：删 GLB
     const d2 = makeTempSite('_site_bad_nofile');
-    fs.rmSync(path.join(d2, 'space', 'mecha', 'mecha_hero_opt.glb'));
+    fs.rmSync(path.join(d2, 'space', 'mecha', siteGlb));
     const r2 = runCheckMecha(py, CHECK, d2);
     expect(r2.status).toBe(1);
     expect(r2.out).toContain('数据目录下无此文件');
 
     // 负例 3：坏 magic
     const d3 = makeTempSite('_site_bad_magic');
-    rewriteFile(path.join(d3, 'space', 'mecha', 'mecha_hero_opt.glb'),
+    rewriteFile(path.join(d3, 'space', 'mecha', siteGlb),
       buf => { buf[0] = 0x58; buf[1] = 0x58; buf[2] = 0x58; buf[3] = 0x58; return buf; });
     const r3 = runCheckMecha(py, CHECK, d3);
     expect(r3.status).toBe(1);
@@ -289,10 +293,10 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
 
     // 负例 4：extensionsRequired 加 KHR_draco_mesh_compression（GLB 变长，data-glb-bytes 同步改）
     const d4 = makeTempSite('_site_bad_draco');
-    const glb4 = path.join(d4, 'space', 'mecha', 'mecha_hero_opt.glb');
+    const glb4 = path.join(d4, 'space', 'mecha', siteGlb);
     const newSize = addRequiredExtension(glb4, 'KHR_draco_mesh_compression');
     rewriteFile(path.join(d4, 'space', 'mecha', 'viewer.html'),
-      text => text.replace('data-glb-bytes="1475188"', `data-glb-bytes="${newSize}"`));
+      text => text.replace(/data-glb-bytes="\d+"/, `data-glb-bytes="${newSize}"`));
     const r4 = runCheckMecha(py, CHECK, d4);
     expect(r4.status).toBe(1);
     expect(r4.out).toContain('banned extension: KHR_draco_mesh_compression');
@@ -300,7 +304,7 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     // 负例 5：seen == 0（删掉 data-glb-src 属性，门禁不能假绿）
     const d5 = makeTempSite('_site_bad_seen0');
     rewriteFile(path.join(d5, 'space', 'mecha', 'viewer.html'),
-      text => text.replace(' data-glb-src="./mecha_hero_opt.glb" data-glb-bytes="1475188"', ''));
+      text => text.replace(/ data-glb-src="[^"]*" data-glb-bytes="\d+"/, ''));
     const r5 = runCheckMecha(py, CHECK, d5);
     expect(r5.status).toBe(1);
     expect(r5.out).toContain('no data-glb-src');
@@ -432,7 +436,7 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     expect(response.ok()).toBe(true);
     const html = await response.text();
     expect(html).not.toContain('glbUrl:');
-    expect((html.match(/mecha_hero_opt/g) || []).length).toBe(1);          // 只剩 data-glb-src 一处
+    expect((html.match(/mecha_hero_opt\.[0-9a-f]{8}\.glb/g) || []).length).toBe(1);   // 只剩 data-glb-src 一处
   });
 
   test('P3-12 rAF 节流：setProgress 不直接写 DOM，写入次数 ≤ 帧数', async ({ page }) => {
@@ -483,8 +487,9 @@ function runCheckMecha(python, checkScript, site) {
 function makeTempSite(name) {
   const dir = path.join(HERE, 'test-results', name);
   fs.rmSync(dir, { recursive: true, force: true });
-  fs.mkdirSync(path.join(dir, 'space', 'mecha'), { recursive: true });
-  for (const rel of ['space/mecha/viewer.html', 'space/mecha/mecha_hero_opt.glb']) {
+  for (const rel of ['space/mecha/viewer.html', 'space/mecha/mecha_hero_opt.7ab8cf24.glb',
+    'space/vendor/three/r187/addons/libs/meshopt_decoder.module.js']) {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
     fs.copyFileSync(path.join(SITE_ROOT, rel), path.join(dir, rel));
   }
   return dir;

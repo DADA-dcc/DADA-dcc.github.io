@@ -1,7 +1,7 @@
 'use strict';
 
 // 更新 PRECACHE 内容（包括 offline.html）时，必须同步递增 VERSION。
-const VERSION = 'v1-20261216a';
+const VERSION = 'v1-20261217a';
 const KILL_SWITCH = false;
 const SCOPE_PATH = '/space/';
 const LAW_PATH = '/space/law/';

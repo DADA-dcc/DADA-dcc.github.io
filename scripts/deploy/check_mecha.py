@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""T206 P0-3 mecha GLB 门禁：对 _site 跑（data-glb-src / data-glb-bytes / glTF / extensions）。"""
+"""T206 P0-3 mecha GLB 门禁：对 _site 跑（data-glb-src / data-glb-bytes / glTF / extensions）。
+
+R4 起：GLB 的 extensionsUsed/Required 含 EXT_meshopt_compression 时，还要联动校验页面已接
+setMeshoptDecoder( + meshopt_decoder.module.js 文件存在 + 页面若有 CSP meta 则放行 wasm / blob。
+"""
 import json
+import re
 import struct
 import sys
 from html.parser import HTMLParser
@@ -57,6 +62,69 @@ def check_one(site, page, src, raw):
     for x in doc.get("extensionsUsed") or []:
         if x in BANNED:
             return f"banned extension: {x}"
+    exts = set(doc.get("extensionsUsed") or []) | set(doc.get("extensionsRequired") or [])
+    if "EXT_meshopt_compression" in exts:
+        return check_meshopt_linkage(site, page)
+    return None
+
+
+class CspMetas(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.contents = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "meta":
+            return
+        a = {k.lower(): (v or "") for k, v in attrs}
+        if a.get("http-equiv", "").strip().lower() == "content-security-policy":
+            self.contents.append(a.get("content", ""))
+
+
+def check_meshopt_linkage(site, page):
+    """GLB 用了 EXT_meshopt_compression → 页面必须真的接上 meshopt 解码器（防假绿）。"""
+    html = page.read_text(encoding="utf-8", errors="replace")
+    if "setMeshoptDecoder(" not in html:
+        return "meshopt linkage: page 无 setMeshoptDecoder( 调用"
+    if "meshopt_decoder.module.js" not in html:
+        return "meshopt linkage: page 未引用 meshopt_decoder.module.js"
+    m = re.search(r"""['"]([^'"]*meshopt_decoder\.module\.js)['"]""", html)
+    if not m:
+        return "meshopt linkage: 无法解析 meshopt_decoder.module.js 路径"
+    target = (page.parent / m.group(1)).resolve()
+    try:
+        inside = target == site or site in target.parents
+    except OSError:
+        return f"meshopt linkage: decoder 路径无法解析: {m.group(1)}"
+    if not inside:
+        return f"meshopt linkage: decoder 逃出 _site: {m.group(1)}"
+    if not target.is_file():
+        return f"meshopt linkage: decoder 文件不存在: {m.group(1)}"
+    if not target.stat().st_size:
+        return f"meshopt linkage: decoder 文件为空: {m.group(1)}"
+
+    # 页面有 enforced CSP meta 时必须放行 wasm / blob；没有 meta（当前分支 A 无 CSP）不强制。
+    csp_parser = CspMetas()
+    csp_parser.feed(html)
+    csp_parser.close()
+    for content in csp_parser.contents:
+        directives = {}
+        for part in content.split(";"):
+            bits = part.split()
+            if bits:
+                directives.setdefault(bits[0].lower(), " ".join(bits[1:]).lower())
+        script_src = directives.get("script-src", directives.get("default-src", ""))
+        if "'wasm-unsafe-eval'" not in script_src or "'unsafe-eval'" in script_src:
+            return "meshopt linkage: CSP script-src 未放行 'wasm-unsafe-eval'（或含 'unsafe-eval'）"
+        for name in ("img-src", "connect-src"):
+            if "blob:" not in directives.get(name, directives.get("default-src", "")):
+                return f"meshopt linkage: CSP {name} 未放行 blob:"
+
+    if not csp_parser.contents:
+        # 无 enforced meta（当前 mecha 走分支 A）：核对候选策略文件仍放行 wasm。
+        policy = Path(__file__).resolve().parents[2] / "ops" / "csp" / "policy-webgl.txt"
+        if policy.is_file() and "'wasm-unsafe-eval'" not in policy.read_text(encoding="utf-8"):
+            return "meshopt linkage: policy-webgl.txt 未含 'wasm-unsafe-eval'"
     return None
 
 
