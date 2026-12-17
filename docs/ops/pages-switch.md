@@ -86,3 +86,28 @@
 - 原因与后续修复：待填写。
 
 > 回退顺序：先把 Source 改回分支模式并验证恢复，再处理白名单工作流相关提交。不得用 reset 或强推代替内容 revert；已暴露密钥只能轮换，不能靠回滚补救。
+
+---
+
+## 7. 实际执行记录（2026-12-17 21:34–22:10 CST，用户 21:33 拍板 G9-02=A）
+
+| 项 | 值 |
+| --- | --- |
+| 执行人 | Lead（用户 ask_user_question 拍板后执行） |
+| 切换前 HEAD | 14b2964 |
+| PAGES_DEPLOY_ENABLED | true（21:34 设） |
+| Pages build_type | legacy → **workflow**（21:35） |
+| Custom domain | xs06.is-a.dev（未动） |
+| https_enforced | false（切换前后一致） |
+| github-pages 环境保护分支 | main |
+| 触发 | `gh workflow run deploy-pages.yml --ref main` → run **50065345851** |
+
+**run 50065345851（main=14b2964）结果**：build ✓ → e2e-gate ✓ → deploy ✓ → **post-deploy ✗**
+- 失败原因：`curl: (60) SSL: no alternative certificate subject name matches target host name 'xs06.is-a.dev'`
+- 根因：GitHub Pages 源站 IP（185.199.108.153）的 TLS 证书不含 xs06.is-a.dev（DNS 经 CF 代理，GitHub 未签该自定义域证书；https_enforced=false）。`--resolve ... https://` 的检查假设从未真跑过（deploy job 此前一直 skipped）。
+- 21:58 `gh run rerun --failed` 重跑 post-deploy → 同样 SSL 失败（14:08Z 结束）。
+- 修复：`deploy-pages.yml` post-deploy curl 加 **http:80 回落**（`--resolve xs06.is-a.dev:80:185.199.108.153 http://…`）→ 下个 push 的 workflow 验证。
+
+**切换后实测（via CF，22:10）**：`/` 200、`/space/` 200、`/space/mecha/viewer.html` 200、`/space/__version.txt` 200 且 `sha=14b296402fb91ddda433d59686d5dbeb8f2d8aa1`、`/tests/e2e/mecha-p02.spec.mjs` **404**（白名单生效）。
+- 直连源站 http:80（Host xs06.is-a.dev）→ 200，可读版本标记；https 直连 → 证书名不匹配。
+- `https://dada-dcc.github.io/...` → 301。

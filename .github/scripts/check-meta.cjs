@@ -10,6 +10,7 @@
  *   space/assets 下 .js/.css：文件名 hash 必须为内容 MD5 前 8 位
  *   space/index.html：所有 ./assets/ 引用必须存在
  *   space/sw.js：PRECACHE 中所有本地文件必须存在
+ *   所有 HTML：同源 <script src> / <link href> 引用必须存在（G9-04 B，2026-12-17）
  *
  * 用法：node .github/scripts/check-meta.cjs
  *       ROOT=/path/to/site node .github/scripts/check-meta.cjs   （CI 或临时目录用）
@@ -181,7 +182,47 @@ function check404NotFound() {
   }
 }
 
+
+// G9-04 B（用户 2026-12-17 拍板）：check-meta 同源 script/link 引用存在性检查。
+// 只查 <script src> 与 <link href>；相对路径按 HTML 所在目录解析，/ 开头按 ROOT 根；
+// 同源绝对 URL（https://xs06.is-a.dev/...）一并查。外链/data:/mailto:/#/javascript: 跳过。
+function checkSameOriginScriptLinkRefs() {
+  const sameOriginAbs = /^https?:\/\/xs06\.is-a\.dev(?::\d+)?\//i;
+  for (const absolute of walkHtml(ROOT)) {
+    const rel = path.relative(ROOT, absolute).split(path.sep).join('/');
+    const html = fs.readFileSync(absolute, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const tags = [...html.matchAll(/<(?:script|link)\b[^>]*>/gi)].map(m => m[0]);
+    for (const tag of tags) {
+      const raw = /^<script/i.test(tag) ? readAttribute(tag, 'src') : readAttribute(tag, 'href');
+      if (!raw) continue;
+      const u = raw.trim();
+      if (!u || u.startsWith('#') || u.startsWith('data:') || u.startsWith('mailto:') || u.startsWith('javascript:')) continue;
+      let pathname = u;
+      if (/^https?:\/\//i.test(u)) {
+        if (!sameOriginAbs.test(u)) continue;
+        try { pathname = new URL(u).pathname; } catch { continue; }
+      } else if (u.startsWith('//')) continue;
+      pathname = pathname.split('?')[0].split('#')[0];
+      try { pathname = decodeURIComponent(pathname); } catch {}
+      if (!pathname) continue;
+      let target = pathname.startsWith('/')
+        ? path.resolve(ROOT, pathname.slice(1))
+        : path.resolve(path.dirname(absolute), pathname);
+      if (pathname.endsWith('/')) target = path.join(target, 'index.html');
+      const rootAbs = path.resolve(ROOT);
+      if (target !== rootAbs && !target.startsWith(rootAbs + path.sep)) {
+        errors.push(`${rel}  script/link 引用越界: ${u}`);
+        continue;
+      }
+      let ok = false;
+      try { ok = fs.statSync(target).isFile(); } catch {}
+      if (!ok) errors.push(`${rel}  script/link 引用不存在: ${u}`);
+    }
+  }
+}
+
 checkAllHtml();
+checkSameOriginScriptLinkRefs();
 check404NotFound();
 
 function checkSpaceAssets() {

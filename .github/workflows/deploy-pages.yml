@@ -117,10 +117,15 @@ jobs:
         env:
           DEPLOY_SHA: ${{ github.sha }}
         run: |
+          # D4（2026-12-17）：GitHub Pages 源站 IP 的自定义域 HTTPS 证书与主机名不匹配
+          # （DNS 经 CF 代理，GitHub 未签该域 cert；https_enforced=false）→ https 校验失败时
+          # 回落 http:80 + 同 Host 读源站版本标记（内容一致，仍是直连 GitHub 源站、绕开 CF 缓存）。
           for attempt in $(seq 1 10); do
-            version=$(curl -fsS \
+            version=$(curl -fsS --max-time 20 \
               --resolve xs06.is-a.dev:443:185.199.108.153 \
-              "https://xs06.is-a.dev/space/__version.txt?_deploy=$DEPLOY_SHA" || true)
+              "https://xs06.is-a.dev/space/__version.txt?_deploy=$DEPLOY_SHA" 2>/dev/null \
+              || curl -fsS --max-time 20 --resolve xs06.is-a.dev:80:185.199.108.153 \
+              "http://xs06.is-a.dev/space/__version.txt?_deploy=$DEPLOY_SHA" 2>/dev/null || true)
             if [ "$(printf '%s\n' "$version" | sed -n '1p')" = "sha=$DEPLOY_SHA" ]; then
               printf '%s\n' "$version"
               exit 0
