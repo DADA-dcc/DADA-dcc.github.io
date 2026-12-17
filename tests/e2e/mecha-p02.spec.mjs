@@ -364,6 +364,8 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
 
   test('P2-24 WebAssembly 不可用 → 回退旧 GLB 并 ready', async ({ page }) => {
     await page.addInitScript(() => {
+      window.__unhandled = 0;
+      addEventListener('unhandledrejection', () => { window.__unhandled++; });
       try { Object.defineProperty(window, 'WebAssembly', { value: undefined, configurable: true }); } catch (e) {}
     });
     await openViewer(page); await requireWebGL(page); await startViewer(page);
@@ -373,10 +375,12 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     expect(reqs.some(u => /7ab8cf24/.test(u))).toBe(false);
     expect(await page.evaluate(() => document.querySelector('#mecha').dataset.glbBytes)).toBe('1475188');
     expect(await marks(page, 'xs:mecha:fallback')).toHaveLength(1);
+    expect(await page.evaluate(() => window.__unhandled)).toBe(0);
     expect(diag(page).pageErrors).toEqual([]);
   });
 
   test('P2-25 meshopt decoder 请求被中断 → 回退旧 GLB 并 ready', async ({ page }) => {
+    await page.addInitScript(() => { window.__unhandled = 0; addEventListener('unhandledrejection', () => { window.__unhandled++; }); });
     await page.route('**/meshopt_decoder.module.js*', route => route.abort());
     await openViewer(page); await requireWebGL(page); await startViewer(page);
     await waitState(page, 'ready', 20_000);
@@ -388,16 +392,18 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     const orig = await page.evaluate(() => { const d = document.querySelector('#mecha').dataset; return { src: d.glbSrcOrig, bytes: d.glbBytesOrig }; });
     expect(orig.src).toBe('./mecha_hero_opt.7ab8cf24.glb');
     expect(orig.bytes).toBe('667960');
+    expect(await page.evaluate(() => window.__unhandled)).toBe(0);
     expect(diag(page).pageErrors).toEqual([]);
   });
 
   test('P2-26 WebAssembly.instantiate 失败 → 回退旧 GLB 并 ready', async ({ page }) => {
     await page.addInitScript(() => {
+      window.__unhandled = 0; window.__instCalls = 0;
+      addEventListener('unhandledrejection', () => { window.__unhandled++; });
       try {
-        const orig = WebAssembly.instantiate;
         Object.defineProperty(window, 'WebAssembly', {
           configurable: true,
-          value: { ...WebAssembly, instantiate: () => Promise.reject(new Error('wasm blocked')) },
+          value: { ...WebAssembly, instantiate: () => { window.__instCalls++; return Promise.reject(new Error('wasm blocked')); } },
         });
       } catch (e) {}
     });
@@ -407,6 +413,8 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     expect(reqs).toContain('mecha_hero_opt.glb');
     expect(reqs.some(u => /7ab8cf24/.test(u))).toBe(false);
     expect(await marks(page, 'xs:mecha:fallback')).toHaveLength(1);
+    expect(await page.evaluate(() => window.__instCalls)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.__unhandled)).toBe(0);
     expect(diag(page).pageErrors).toEqual([]);
   });
 
