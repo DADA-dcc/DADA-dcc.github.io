@@ -533,7 +533,20 @@ return { dispose, mountModel: applyModel, unmountModel };
     btn.addEventListener('focus', arm, {once:true});
     btn.addEventListener('mouseenter', arm, {once:true});
   })();
-  import(here('../shared/viewer-boot.js')).then(function(m){
+  // R4.2：WASM 不可用（Lockdown/企业策略/极老浏览器）或 meshopt 解码器初始化失败 → 回退旧 GLB（非 meshopt）。
+  // 旧 GLB 是回滚资产（T206 §5.5，R5 前不得删）；check_mecha 守它存在且为 1,475,188 B。
+  var OLD_GLB='./mecha_hero_opt.glb', OLD_GLB_BYTES=1475188;
+  var wasmOk=(typeof WebAssembly==='object'&&WebAssembly&&typeof WebAssembly.instantiate==='function'&&typeof WebAssembly.validate==='function');
+  import(here('../shared/viewer-boot.js')).then(async function(m){
+    if(wasmOk){
+      try{ var dec=await import(here(ADD.meshopt)); await dec.MeshoptDecoder.ready; }
+      catch(e){ wasmOk=false; }
+    }
+    if(!wasmOk){
+      var root=document.getElementById('mecha');
+      root.dataset.glbSrc=OLD_GLB; root.dataset.glbBytes=String(OLD_GLB_BYTES);
+      try{ performance.mark('xs:mecha:fallback',{detail:{reason:'wasm'}}); }catch(e){}
+    }
     m.createBoot(document.getElementById('mecha'),{
       ns:'mecha',
       requireV2:true,
@@ -549,8 +562,8 @@ return { dispose, mountModel: applyModel, unmountModel };
           importAddon(ADD.outputPass,a)
         ]);
         THREE.OrbitControls=mods[0].OrbitControls;
-        var meshopt=await importAddon(ADD.meshopt,a);
-        THREE.GLTFLoader=class extends mods[1].GLTFLoader{ constructor(...args){ super(...args); this.setMeshoptDecoder(meshopt.MeshoptDecoder); } };
+        var meshopt=wasmOk?await importAddon(ADD.meshopt,a):null;
+        THREE.GLTFLoader=meshopt?class extends mods[1].GLTFLoader{ constructor(...args){ super(...args); this.setMeshoptDecoder(meshopt.MeshoptDecoder); } }:mods[1].GLTFLoader;
         THREE.EffectComposer=mods[2].EffectComposer;
         THREE.RenderPass=mods[3].RenderPass;
         THREE.UnrealBloomPass=mods[4].UnrealBloomPass;

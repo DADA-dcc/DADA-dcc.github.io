@@ -13,6 +13,9 @@ from html.parser import HTMLParser
 
 # R4 起：GLB 字节预算 = T206 §9.2「基线 1,475,188 B × 50%」。
 GLB_BUDGET_BYTES = 737594
+# R4.2 起：旧 GLB 是回滚与「WASM 不可用」回退资产（T206 §5.5：R5 之前不得删）。
+OLD_GLB_REL = "space/mecha/mecha_hero_opt.glb"
+OLD_GLB_BYTES = 1475188
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -160,6 +163,12 @@ def main():
                 fails.append(f"{page.relative_to(site).as_posix()}: {err}")
     if seen == 0:
         fails.append("no data-glb-src in _site (删了属性也要拦)")
+    # R4.2：旧 GLB 必须保留（回滚 / 无 WASM 回退资产），R5 之前不得删。
+    old_glb = site / OLD_GLB_REL
+    if not old_glb.is_file():
+        fails.append(f"old GLB missing: {OLD_GLB_REL}（回滚/无 WASM 回退资产，R5 前不得删）")
+    elif old_glb.stat().st_size != OLD_GLB_BYTES:
+        fails.append(f"old GLB size mismatch: actual={old_glb.stat().st_size} expected={OLD_GLB_BYTES}")
     for f in fails:
         print("FAIL:", f)
     print(f"check_mecha: {'OK' if not fails else 'FAIL'} ({seen} data-glb-src)")

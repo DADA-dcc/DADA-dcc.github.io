@@ -330,7 +330,14 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     expect(r7.status).toBe(1);
     expect(r7.out).toContain('size over budget');
 
-    for (const d of [d1, d2, d3, d4, d5, d6, d7]) fs.rmSync(d, { recursive: true, force: true });
+    // 负例 8（R4.2）：旧 GLB 被删 → 回滚/无 WASM 回退资产丢失 → exit 1
+    const d8 = makeTempSite('_site_bad_nooldglb');
+    fs.rmSync(path.join(d8, 'space', 'mecha', 'mecha_hero_opt.glb'));
+    const r8 = runCheckMecha(py, CHECK, d8);
+    expect(r8.status).toBe(1);
+    expect(r8.out).toContain('old GLB missing');
+
+    for (const d of [d1, d2, d3, d4, d5, d6, d7, d8]) fs.rmSync(d, { recursive: true, force: true });
   });
 
   test('P3-06 无 data-glb-bytes、无 Content-Encoding 的 Content-Length 可用 → 数字进度', async ({ page }) => {
@@ -509,6 +516,7 @@ function makeTempSite(name) {
   const dir = path.join(HERE, 'test-results', name);
   fs.rmSync(dir, { recursive: true, force: true });
   for (const rel of ['space/mecha/viewer.html', 'space/mecha/mecha_hero_opt.7ab8cf24.glb',
+    'space/mecha/mecha_hero_opt.glb',
     'space/vendor/three/r187/addons/libs/meshopt_decoder.module.js']) {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
     fs.copyFileSync(path.join(SITE_ROOT, rel), path.join(dir, rel));

@@ -360,6 +360,33 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     await waitState(page, 'ready', 15_000);
   });
 
+  // ---- R4.2：WASM 不可用 / decoder 加载失败 → 回退旧 GLB（非 meshopt）----
+
+  test('P2-19 WebAssembly 不可用 → 回退旧 GLB 并 ready', async ({ page }) => {
+    await page.addInitScript(() => {
+      try { Object.defineProperty(window, 'WebAssembly', { value: undefined, configurable: true }); } catch (e) {}
+    });
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 20_000);
+    const reqs = glbRequests(page).map(u => u.split('/').pop().split('?')[0]);
+    expect(reqs).toContain('mecha_hero_opt.glb');
+    expect(reqs.some(u => /7ab8cf24/.test(u))).toBe(false);
+    expect(await page.evaluate(() => document.querySelector('#mecha').dataset.glbBytes)).toBe('1475188');
+    expect(await marks(page, 'xs:mecha:fallback')).toHaveLength(1);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  test('P2-20 meshopt decoder 加载失败 → 回退旧 GLB 并 ready', async ({ page }) => {
+    await page.route('**/meshopt_decoder.module.js*', route => route.abort());
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 20_000);
+    const reqs = glbRequests(page).map(u => u.split('/').pop().split('?')[0]);
+    expect(reqs).toContain('mecha_hero_opt.glb');
+    expect(reqs.some(u => /7ab8cf24/.test(u))).toBe(false);
+    expect(await marks(page, 'xs:mecha:fallback')).toHaveLength(1);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
   // ---- v2 补丁 B1–B4 验收 ----
 
   test('P2-18 B1 模型级 unmountModel：emissiveMats 清零 / modelAdded=false / reactor 已放行', async ({ page }) => {
