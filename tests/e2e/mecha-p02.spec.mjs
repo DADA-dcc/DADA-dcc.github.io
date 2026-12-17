@@ -410,6 +410,25 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     expect(diag(page).pageErrors).toEqual([]);
   });
 
+  test('P2-27 恢复路径：decoder 失败回退 → 放行重试 → onNoFallback 恢复新 GLB', async ({ page }) => {
+    let ok = false;
+    await page.route('**/meshopt_decoder.module.js*', route => ok ? route.continue() : route.abort());
+    await page.route(/\/space\/mecha\/mecha_hero_opt\.glb(\?|$)/, route => ok ? route.continue() : route.abort('failed'));
+    await openViewer(page, { hook: { backoffMs: [10, 10], jitterMs: 0 } });
+    await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'error', 20_000);
+    expect(await page.evaluate(() => document.querySelector('#mecha').dataset.glbSrc)).toBe('./mecha_hero_opt.glb');
+    expect(await marks(page, 'xs:mecha:fallback')).toHaveLength(1);
+    ok = true;
+    await page.locator('[data-role=load]').click();
+    await waitState(page, 'ready', 20_000);
+    const ds = await page.evaluate(() => { const d = document.querySelector('#mecha').dataset; return { src: d.glbSrc, bytes: d.glbBytes, orig: d.glbSrcOrig }; });
+    expect(ds.src).toBe('./mecha_hero_opt.7ab8cf24.glb');
+    expect(ds.bytes).toBe('667960');
+    expect(ds.orig).toBeUndefined();
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
   // ---- v2 补丁 B1–B4 验收 ----
 
   test('P2-18 B1 模型级 unmountModel：emissiveMats 清零 / modelAdded=false / reactor 已放行', async ({ page }) => {
