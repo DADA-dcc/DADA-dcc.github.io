@@ -156,7 +156,7 @@
 <button type="button" class="btn" id="restoreView" data-role="restore" hidden>恢复</button>
 </div>
 
-<script>
+<script type="module">
 const xsMark=(n,d)=>{try{performance.mark(n,d?{detail:d}:undefined)}catch(e){}};xsMark('xs:mecha:boot');
 const xsMeasure=(n,a,b)=>{try{performance.measure(n,a,b)}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -406,12 +406,13 @@ $('btnReset').onclick=()=>{ if(!model)return; camAnim=null; controls.autoRotate=
 // ---- 后处理：轻量 UnrealBloom（只让自发光/高光泛光）----
 let composer=null, bloomPass=null;
 (function setupPost(){
-  if(!THREE.EffectComposer || !THREE.UnrealBloomPass) return;
+  if(!THREE.EffectComposer || !THREE.UnrealBloomPass || !THREE.OutputPass) return;
   try{
     composer=new THREE.EffectComposer(renderer);
     composer.addPass(new THREE.RenderPass(scene,camera));
     bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight), 0.26, 0.28, 0.98);
     composer.addPass(bloomPass);
+    composer.addPass(new THREE.OutputPass());     // R3 新增：链尾输出（色彩空间 + tone mapping 在此执行）
     composer.setSize(innerWidth,innerHeight);
   }catch(e){ console.error('post setup failed',e); composer=null; }
 })();
@@ -477,43 +478,93 @@ return { dispose, mountModel: applyModel, unmountModel };
 (function () {
   var BASE=document.baseURI;
   var here=function(u){ return new URL(u,BASE).href; };
-  var LIBS=[
-    './libs/three.min.js',
-    './libs/OrbitControls.js',
-    './libs/GLTFLoader.js',
-    './libs/CopyShader.js',
-    './libs/LuminosityHighPassShader.js',
-    './libs/EffectComposer.js',
-    './libs/RenderPass.js',
-    './libs/ShaderPass.js',
-    './libs/MaskPass.js',
-    './libs/UnrealBloomPass.js'
-  ];
-  var loaded=new Set();
-  function loadClassic(src){
-    return new Promise(function(res,rej){
-      var s=document.createElement('script');
-      s.src=src;
-      s.onload=function(){ loaded.add(src); res(); };
-      s.onerror=function(){ s.remove(); rej(new Error('engine-load '+src)); };
-      document.head.appendChild(s);
-    });
+  // 模块失败缓存规避：浏览器会把「加载失败」按完整 URL 缓存；attempt>0 时给顶层 import 加 ?r=<attempt>，
+  // 每次重试都是新 URL（addon 内部相对 import 不带参，其失败属部署错误，归 engine-load 9 类错误）。
+  function rev(url, attempt){
+    var u = new URL(url, BASE); if (attempt > 0) u.searchParams.set('r', attempt);
+    return u.href;
   }
+  var V3='../vendor/three/r187/build/three.module.js';
+  var ADD={
+    controls:'../vendor/three/r187/addons/controls/OrbitControls.js',
+    gltf:'../vendor/three/r187/addons/loaders/GLTFLoader.js',
+    composer:'../vendor/three/r187/addons/postprocessing/EffectComposer.js',
+    renderPass:'../vendor/three/r187/addons/postprocessing/RenderPass.js',
+    bloom:'../vendor/three/r187/addons/postprocessing/UnrealBloomPass.js',
+    outputPass:'../vendor/three/r187/addons/postprocessing/OutputPass.js'
+  };
+  var attempt=0;
+  var failed={};
+  // 顶层模块重试：只给上一轮失败的 URL 加 ?r=<attempt>，成功模块走浏览器模块缓存。
+  // 主模块先 HEAD 预检：404/MIME 不进入浏览器 module map（失败记录按 URL 缓存，会让依赖它的 addon 永远无法重试）。
+  async function importMain(url,a){
+    if(failed[url]){
+      try{ var m=await import(rev(url,a)); delete failed[url]; return m; }
+      catch(e){ failed[url]=true; throw e; }
+    }
+    var res=await fetch(here(url),{method:'HEAD',cache:'no-store'});
+    if(!res.ok && res.status!==405 && res.status!==501) throw new Error('engine-load '+url+' http-'+res.status);
+    if(res.ok){
+      var ct=(res.headers.get('content-type')||'').toLowerCase();
+      if(ct && !/javascript|ecmascript/.test(ct)) throw new Error('engine-load '+url+' content-type '+ct);
+    }
+    try{ var m2=await import(here(url)); return m2; }
+    catch(e){ failed[url]=true; throw e; }
+  }
+  async function importAddon(url,a){
+    var u=failed[url]?rev(url,a):here(url);
+    try{ var m=await import(u); delete failed[url]; return m; }
+    catch(e){ failed[url]=true; throw e; }
+  }
+  // prefetch：load 按钮获得焦点或鼠标移上去时提前预取（modulepreload 只下载不执行）
+  (function prefetchVendor(){
+    var done=false;
+    function arm(){
+      if (done) return; done=true;
+      ['../vendor/three/r187/build/three.module.js','../vendor/three/r187/build/three.core.js',
+       '../vendor/three/r187/addons/controls/OrbitControls.js','../vendor/three/r187/addons/loaders/GLTFLoader.js',
+       '../vendor/three/r187/addons/postprocessing/EffectComposer.js','../vendor/three/r187/addons/postprocessing/RenderPass.js',
+       '../vendor/three/r187/addons/postprocessing/UnrealBloomPass.js','../vendor/three/r187/addons/postprocessing/OutputPass.js']
+        .forEach(function(u){ var l=document.createElement('link'); l.rel='modulepreload'; l.href=here(u); document.head.appendChild(l); });
+    }
+    var btn=document.querySelector('#mecha [data-role=load]');
+    if (!btn) return;
+    btn.addEventListener('focus', arm, {once:true});
+    btn.addEventListener('mouseenter', arm, {once:true});
+  })();
   import(here('../shared/viewer-boot.js')).then(function(m){
     m.createBoot(document.getElementById('mecha'),{
       ns:'mecha',
-      requireV2:false,
+      requireV2:true,
       loadEngine:async function(){
-        for(const u of LIBS.map(here)) if(!loaded.has(u)) await loadClassic(u);
-        return window.THREE;
+        var a=attempt++;
+        var THREE=Object.assign({}, await importMain(V3,a));
+        var mods=await Promise.all([
+          importAddon(ADD.controls,a),
+          importAddon(ADD.gltf,a),
+          importAddon(ADD.composer,a),
+          importAddon(ADD.renderPass,a),
+          importAddon(ADD.bloom,a),
+          importAddon(ADD.outputPass,a)
+        ]);
+        THREE.OrbitControls=mods[0].OrbitControls;
+        THREE.GLTFLoader=mods[1].GLTFLoader;
+        THREE.EffectComposer=mods[2].EffectComposer;
+        THREE.RenderPass=mods[3].RenderPass;
+        THREE.UnrealBloomPass=mods[4].UnrealBloomPass;
+        THREE.OutputPass=mods[5].OutputPass;
+        var T=window.__XS_MECHA_TEST__;
+        if (T && T.engineHook) await T.engineHook(THREE,mods);
+        return THREE;
       },
       createRenderer:function(THREE,canvas){
         var r=new THREE.WebGLRenderer({canvas:canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
         r.setSize(innerWidth,innerHeight);
         r.setPixelRatio(Math.min(devicePixelRatio,2));
-        r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
-        if(THREE.sRGBEncoding!==undefined) r.outputEncoding=THREE.sRGBEncoding;
-        if(THREE.ACESFilmicToneMapping!==undefined){ r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.02; }
+        THREE.ColorManagement.enabled=false;
+        r.outputColorSpace=THREE.LinearSRGBColorSpace;
+        r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFShadowMap;
+        r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.02;
         return r;
       },
       run: startMecha

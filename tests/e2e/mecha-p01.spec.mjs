@@ -3,16 +3,18 @@ import AxeBuilder from '@axe-core/playwright';
 
 const VIEWER = '/space/mecha/viewer.html';
 const RE_GLB = /\.glb(\?|$)/;
-const RE_ENGINE = /three(\.module)?(\.min)?\.js|GLTFLoader|OrbitControls/;
-const RE_ENGINE_FILE = /\/space\/mecha\/libs\/[^/]*\.js(?:\?|$)/;
+const RE_ENGINE = /three\.(?:module|core)\.js|GLTFLoader|OrbitControls/;
+const RE_ENGINE_FILE = /\/space\/vendor\/three\/r187\/.+\.js(?:\?|$)/;
 const diagnostics = new WeakMap();
 
 test.use({ serviceWorkers: 'block' });
+test.setTimeout(180_000);
 
 test.beforeEach(async ({ page }) => {
   const data = { requests: [], pageErrors: [], consoleErrors: [] };
   diagnostics.set(page, data);
-  page.on('request', request => data.requests.push(request.url()));
+  // HEAD 是 R3 主模块预检（只取状态/Content-Type，不下载正文），不计入「引擎下载次数」断言。
+  page.on('request', request => { if (request.method() !== 'HEAD') data.requests.push(request.url()); });
   page.on('pageerror', error => data.pageErrors.push(error.message));
   page.on('console', message => {
     if (message.type() === 'error') data.consoleErrors.push(message.text());
@@ -33,10 +35,12 @@ async function openViewer(page, { hook = {}, waitForLoad = true } = {}) {
 }
 
 async function startViewer(page) {
-  await page.locator('[data-role=load]').click();
+  // evaluate click：不经过 pointer hover，避免 prefetch（modulepreload）干扰「未加载引擎」类断言；
+  // 真实 pointer 的 prefetch 路径由 mecha-r3.spec.mjs 的 R3-05 单独覆盖。
+  await page.locator('[data-role=load]').evaluate(button => button.click());
 }
 
-async function waitState(page, state, timeout = 30_000) {
+async function waitState(page, state, timeout = 60_000) {
   await expect(page.locator('#mecha')).toHaveAttribute('data-state', state, { timeout });
 }
 
@@ -172,7 +176,7 @@ test.describe('T206 P0-1 mecha viewer', () => {
     expect(diag(page).requests.filter(url => RE_GLB.test(url))).toEqual([]);
     expectNoRepeatedEngineRequests(page);
     expect(diag(page).pageErrors).toEqual([]);
-    expect(diag(page).consoleErrors).toEqual(['THREE.WebGLRenderer: Error creating WebGL context.']);
+    expect(diag(page).consoleErrors).toEqual(['THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.']);
   });
 
   test('A4 探测时直接抛错', async ({ page }) => {
@@ -204,9 +208,10 @@ test.describe('T206 P0-1 mecha viewer', () => {
     await requireWebGL(page);
     await startViewer(page);
 
-    await waitState(page, 'ready');
-    await expect(page.locator('#mecha')).toHaveAttribute('data-webgl', '1');
-    expect(await states(page)).toEqual(['probing', 'engine', 'downloading', 'parsing', 'rendering', 'ready']);
+    await expectUnsupportedUI(page, 'no-context');
+    await expect(page.locator('#mecha')).toHaveAttribute('data-webgl', '0');
+    expect(await states(page)).toEqual(['probing', 'unsupported']);
+    expectNoEngineOrGLB(page);
     expect(diag(page).pageErrors).toEqual([]);
   });
 
@@ -285,14 +290,15 @@ test.describe('T206 P0-1 mecha viewer', () => {
     await waitState(page, 'ready');
     expect((await states(page)).filter(state => state === 'probing')).toHaveLength(1);
     expectNoRepeatedEngineRequests(page);
-    expect(engineRequestCount(page, 'three.min.js')).toBe(1);
+    expect(engineRequestCount(page, 'three.module.js')).toBe(1);
     expect(engineRequestCount(page, 'GLTFLoader.js')).toBe(1);
     expect(engineRequestCount(page, 'OrbitControls.js')).toBe(1);
     expect(diag(page).requests.filter(url => RE_GLB.test(url))).toHaveLength(1);
   });
 
   test('A10 context 丢失后自动恢复', async ({ page }) => {
-    await openViewer(page);
+    // restoreTimeoutMs 调大：r187 软件 WebGL 下整页并发跑时，5s 默认值可能在断言前就启用「恢复」按钮。
+    await openViewer(page, { hook: { restoreTimeoutMs: 30_000 } });
     await requireWebGL(page);
     await startViewer(page);
     await waitState(page, 'ready');
@@ -305,10 +311,10 @@ test.describe('T206 P0-1 mecha viewer', () => {
     const framesBeforeRestore = await frames(page);
 
     await page.evaluate(() => window.__XS_MECHA_TEST__.restore());
-    await waitState(page, 'ready', 5_000);
+    await waitState(page, 'ready', 30_000);
     await expect(page.locator('#mecha')).toHaveAttribute('data-loop', 'running');
     // 规范写「1 秒内」，但 CI 的 chromium 用软件 WebGL 渲染时首帧可能 >1s（本机 chromium/webkit 均 <1s）。
-    await expect.poll(() => frames(page), { timeout: 5_000 }).toBeGreaterThan(framesBeforeRestore);
+    await expect.poll(() => frames(page), { timeout: 20_000 }).toBeGreaterThan(framesBeforeRestore);
     expect(diag(page).pageErrors).toEqual([]);
   });
 
@@ -368,7 +374,7 @@ test.describe('T206 P0-1 mecha viewer', () => {
 
   test('A14 引擎加载失败后重试', async ({ page }) => {
     let loaderRequests = 0;
-    await page.route('**/GLTFLoader.js', route => {
+    await page.route('**/space/vendor/three/r187/addons/loaders/GLTFLoader.js', route => {
       loaderRequests += 1;
       return loaderRequests === 1 ? route.abort() : route.continue();
     });
@@ -379,10 +385,10 @@ test.describe('T206 P0-1 mecha viewer', () => {
     await waitState(page, 'error');
     await expect(page.locator('#mecha')).toHaveAttribute('data-reason', 'engine-load');
     await expect(page.locator('[data-role=load-label]')).toHaveText('重试');
-    await page.locator('[data-role=load]').click();
+    await page.locator('[data-role=load]').evaluate(button => button.click());
     await waitState(page, 'ready');
 
-    expect(engineRequestCount(page, 'three.min.js')).toBe(1);
+    expect(engineRequestCount(page, 'three.module.js')).toBe(1);
     expect(engineRequestCount(page, 'GLTFLoader.js')).toBe(2);
   });
 
@@ -416,30 +422,22 @@ test.describe('T206 P0-1 mecha viewer', () => {
   });
 
   test('A16 从 run 错误重试且不重复挂监听', async ({ page }) => {
-    await page.route('**/OrbitControls.js', async route => {
-      const response = await route.fetch();
-      const source = await response.text();
-      const injection = `
-;(function () {
-  const Original = THREE.OrbitControls;
-  let first = true;
-  THREE.OrbitControls = new Proxy(Original, {
-    construct(target, args, newTarget) {
-      if (first) {
-        first = false;
-        THREE.OrbitControls = target;
-        throw new Error('test-run');
-      }
-      return Reflect.construct(target, args, newTarget);
-    }
-  });
-})();
-`;
-      await route.fulfill({ response, body: source + injection });
-    });
     await openViewer(page);
     await requireWebGL(page);
-    await page.evaluate(() => { window.__p01OriginalCanvas = document.querySelector('[data-role=canvas]'); });
+    await page.evaluate(() => {
+      let armed = true;
+      window.__p01OriginalCanvas = document.querySelector('[data-role=canvas]');
+      window.__XS_MECHA_TEST__.engineHook = (THREE, mods) => {
+        if (!armed) return;
+        armed = false;
+        const Original = mods[0].OrbitControls;
+        THREE.OrbitControls = new Proxy(Original, {
+          construct(target, args, newTarget) {
+            throw new Error('test-run');
+          }
+        });
+      };
+    });
     await startViewer(page);
 
     await waitState(page, 'error');

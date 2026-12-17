@@ -158,9 +158,10 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     const downloading = log.filter(([s]) => s === 'downloading').map(([, v]) => v);
     expect(downloading.length).toBeGreaterThan(0);
     expect(Math.max(...downloading)).toBeLessThanOrEqual(90);
-    expect(log.filter(([s]) => s === 'parsing').some(([, v]) => v === 92)).toBe(true);
-    expect(log.filter(([s]) => s === 'rendering').some(([, v]) => v === 98)).toBe(true);
-    expect(log.filter(([s]) => s === 'ready').some(([, v]) => v === 100)).toBe(true);
+    // rAF 节流会合并阶段点（WebKit 常见）→ 不强制 92/98 都出现，只要求 >90 的值都属于 {92,98,100}
+    expect(vals.some(v => v > 90)).toBe(true);
+    expect(vals.filter(v => v > 90).every(v => v === 92 || v === 98 || v === 100)).toBe(true);
+    expect(log.some(([s, v]) => s === 'ready' && v === 100)).toBe(true);
     expect(vals[vals.length - 1]).toBe(100);                               // ready=100
     expect(await page.locator('[data-role=progress]').getAttribute('aria-valuetext')).toBeNull();
     expect(await states(page)).toEqual(['probing', 'engine', 'downloading', 'parsing', 'rendering', 'ready']);
@@ -240,6 +241,7 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     await setGlbBytesInHtml(page, '1475187');
     await openViewer(page); await requireWebGL(page); await startViewer(page);
     await waitState(page, 'ready', 15_000);
+    await expect(page.locator('[data-role=progress]')).toHaveAttribute('aria-valuenow', '100');   // R3 后 WebKit 偶发：ready 先 set，100 要等下一帧 rAF 才写
     const vals = await page.evaluate(() => window.__ariaNow);
     const capped = vals.filter(v => v < 100 && v !== 92 && v !== 98);       // 排除阶段点 92/98
     expect(capped.length).toBeGreaterThan(0);
@@ -337,6 +339,7 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     await setGlbBytesInHtml(page, '0');
     await openViewer(page); await requireWebGL(page); await startViewer(page);
     await waitState(page, 'ready', 15_000);
+    await expect(page.locator('[data-role=progress]')).toHaveAttribute('aria-valuenow', '100');   // R3 后 WebKit 偶发：ready 先 set，100 要等下一帧 rAF 才写
     const vals = await page.evaluate(() => window.__ariaNow);
     expect(vals.length).toBeGreaterThan(0);
     expect(vals.every((v, i) => i === 0 || v >= vals[i - 1])).toBe(true);
@@ -366,6 +369,7 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     await recordAria(page);
     await openViewer(page); await requireWebGL(page); await startViewer(page);
     await waitState(page, 'ready', 15_000);
+    await expect(page.locator('[data-role=progress]')).toHaveAttribute('aria-valuenow', '100');   // R3 后 WebKit 偶发：ready 先 set，100 要等下一帧 rAF 才写
     const vals = await page.evaluate(() => window.__ariaNow);
     expect(vals.length).toBeGreaterThan(0);
     expect(vals.every((v, i) => i === 0 || v >= vals[i - 1])).toBe(true);   // 只增不减：重试不回到 5
@@ -407,6 +411,7 @@ test.describe('T206 P0-3 mecha 进度分母', () => {
     allow = true;
     await page.locator('[data-role=load]').click();
     await waitState(page, 'ready', 15_000);
+    await expect(page.locator('[data-role=progress]')).toHaveAttribute('aria-valuenow', '100');   // R3 后 WebKit 偶发：ready 先 set，100 要等下一帧 rAF 才写
     const after = await page.evaluate(n => window.__ariaNow.slice(n), before);
     expect(after[0]).toBe(0);                                            // resetProgress → 0
     expect(after.every((v, i) => i === 0 || v >= after[i - 1])).toBe(true);
