@@ -128,3 +128,14 @@
 
 **回滚预案（未触发）**：`gh api -X PUT repos/DADA-dcc/DADA-dcc.github.io/pages -f build_type=legacy -f "source[branch]=main" -f "source[path]=/"`，再 `gh api -X PATCH …/actions/variables/PAGES_DEPLOY_ENABLED -f value=false`（或 DELETE）；验证 `gh api pages` 回 legacy；分支模式重新上线后看源站/CF。
 结论：D4 完成（无 P0）。遗留：CF 缓存部分旧 200 需 purge（无 CF token 时靠 TTL 600s 自然过期）；D5–D7 事项照 T202 清单。
+
+---
+
+## 9. 复盘注意（双 Quick 复命后补，23:55）
+
+- **⚠️ P1：源站没有 xs06.is-a.dev 的 TLS 证书，https_enforced=false。** 若把 Cloudflare SSL 模式切成 Full / Full(strict)，CF→源站会走 https，源站证书名不匹配 → 全站 525。**切 SSL 模式前必须先让 GitHub 签出证书**（或保持当前模式）。这是旧状态，D4 只是把它暴露出来。
+- **⚠️ 回滚副作用：** 回滚到 legacy（main /）会把 tests、.github、ops、scripts、docs 等全部重新公开（本轮已验 12 条暴露路径 404 → 会变回 200）。**回滚后必须立即重跑暴露路径检查**；回滚预案尚未演练（低峰可演练）。
+- ⑦ 数字对账：git ls-files 2209 − _site 2142 = 67；但 _site 有 1 个生成文件 `space/__version.txt`（74 B，git 不追踪）→ 2142 = 2141 + 1 → 未进 _site = 2209 − 2141 = **68** = 分类合计 68 ✓。
+- post-deploy 的判定是对 `sha=$DEPLOY_SHA` 的**整行严格比对**（`sed -n '1p'`），不是"读到就算"；空结果走 exit 1。
+- sw.js 线上 sha 与 _site 一致（520642fc…，VERSION=v1-20261217b），CF-Cache-Status HIT（Age 184s）但内容已对。
+- 域名注：本页 cname=xs06.is-a.dev（XS 空间站）；xs06.de5.net 是另一个项目（法考 PWA），勿混。
