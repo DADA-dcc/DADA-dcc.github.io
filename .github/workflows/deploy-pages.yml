@@ -26,6 +26,8 @@ jobs:
         run: python3 scripts/deploy/check_forbidden.py _site deploy/forbidden.txt
       - name: check-refs
         run: python3 scripts/deploy/check_refs.py _site deploy/refs-allow.txt
+      - name: manifest-drift
+        run: python3 scripts/deploy/check_manifest_drift.py _site deploy/manifest.txt deploy/exclude.txt deploy/refs-allow.txt
       - name: three-lock
         run: python3 scripts/deploy/check_three_lock.py _site
       - name: mecha-gate
