@@ -66,14 +66,15 @@ required context 是**精确字符串匹配**：workflow `name:`、job id、job 
 2. 在改名 PR 上先跑一遍，从 Checks 页 / `gh pr checks` 抄新 context 全名（矩阵 job 形如 `build (ubuntu-latest, 16)`）。
 3. 备好合并后立即执行的 `gh api -X PUT .../required_status_checks -f contexts[]=...`（含全部 required 名，不只新名）。
 
-改后验：
-1. 改名 PR 会卡旧 context pending → 合并后立即 PUT 新 contexts（或按第 6 节 break-glass 临时调整并留痕）。
-2. 再开测试 PR：3 个 required check 都出现且绿、`mergeStateStatus` 非 BLOCKED 才算完成。
-3. 禁止只改 workflow 不同步 protection；带 paths 过滤 / 仅 schedule 触发的 check 不得入 contexts（见第 4 节）。
+改后验（顺序坑：enforce_admins=true 下，改名 PR 自己也会被旧 required context 卡死——旧名永远等不到）：
+1. **改名前先 break-glass**：合并前用第 6 节 API 临时调整 contexts（旧名+新名都认，或临时移除旧 context）→ 让改名 PR 能合并。不能「先合并再 PUT」。
+2. 合并后立即 PUT 最终 contexts = 新 context 全名；窗口期内冻结合并其它 PR（它们的 CI 只产出新 context，同样卡旧名），并知会协作方。
+3. 再开测试 PR：3 个 required check 都出现且绿、`mergeStateStatus` 非 BLOCKED 才算完成。
+4. 禁止只改 workflow 不同步 protection；带 paths 过滤 / 仅 schedule 触发的 check 不得入 contexts（见第 4 节）——要常驻 context 应改 job 级 if 条件，不要用 workflow 级 paths 过滤。
 
 ## 9. 回滚 SOP 补盲区（SW / CF / 旧标签页）
 
-- **SW**：页面导航 network-first，成功即写 `PAGES_CACHE`，失败才回缓存；`viewer.html` 不在 `PRECACHE` → 纯内容回滚**不需要** bump `CACHE_VERSION`。回滚前已访问新版的客户端，离线时可能仍见缓存新版，属预期；在线刷新即被旧版覆盖。
+- **SW**：页面导航 network-first，成功即写 `PAGES_CACHE`，失败才回缓存；`viewer.html` 不在 `PRECACHE` → 回滚只涉及非 PRECACHE 文件时**不需要** bump `CACHE_VERSION`。**边界**：若回滚涉及任何 `PRECACHE` 内文件（index.html / app 三件套 / sw.js 等）仍需 bump。回滚前已访问新版的客户端，离线时可能仍见缓存新版，属预期；在线刷新即被旧版覆盖。
 - **若回滚涉及 sw.js 本身**：已打开标签页仍被旧 SW 控制，直到 `skipWaiting` 生效并导航、或全部关闭 → SOP 加一步「确认 SW 更新策略，必要时请用户关旧标签页」。
 - **CF 缓存**：响应头 `CF-Cache-Status: DYNAMIC`（HTML 未走 CF 边缘缓存）→ 部署后即时生效，无需 purge；`Cache-Control: max-age=600` 是浏览器本地缓存 → 回滚后最长 ~10 分钟内普通刷新可能仍用本地副本，验证带 `?nonce` 或 Ctrl+F5。
 - **旧标签页不可控**：回滚前已打开的页面继续跑旧 JS 直到刷新/重开；对外公告 + 等自然收敛，不追求即时一致。
