@@ -26,3 +26,5 @@ blob-report/
 *.bak
 *~
 
+__pycache__/
+*.pyc

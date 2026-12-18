@@ -75,18 +75,19 @@ def main():
     broken = 0
     for source in sorted(actual):
         suffix = posixpath.splitext(source)[1].lower()
-        name = posixpath.basename(source)
         if suffix not in {".html", ".css", ".js", ".mjs", ".json", ".webmanifest", ".xml"}:
             continue
         try:
             text = (root / source).read_text(encoding="utf-8")
             refs = check_refs.extract_refs(source, text)
-        except Exception:
+        except Exception as error:
+            failures.append(f"解析失败：{source}（{error}）")
             continue
         for raw in dict.fromkeys(refs):
             try:
                 target = check_refs.resolve_ref(source, raw)
-            except (ValueError, UnicodeError):
+            except (ValueError, UnicodeError) as error:
+                failures.append(f"{source} -> {raw}（{error}）")
                 continue
             if target is None or check_refs.matches("/" + target, allow):
                 continue
@@ -96,7 +97,7 @@ def main():
             if target in tracked_set or target + "/index.html" in tracked_set:
                 drift += 1
                 failures.append(
-                    f"白名单漂移：{source} 引用 /{target}，仓库有该文件但不在 manifest 白名单（线上 404）"
+                    f"白名单漂移：{source} 引用 /{target}，仓库有该文件但不在 _site（被 manifest/exclude 挡掉，线上 404）"
                 )
             else:
                 broken += 1
