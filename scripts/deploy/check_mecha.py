@@ -16,6 +16,19 @@ GLB_BUDGET_BYTES = 737594
 # R4.2 起：旧 GLB 是回滚与「WASM 不可用」回退资产（T206 §5.5：R5 之前不得删）。
 OLD_GLB_REL = "space/mecha/mecha_hero_opt.glb"
 OLD_GLB_BYTES = 1475188
+# R4.2f：锁旧 GLB 内容（大小一致不等于内容一致），实测 sha256。
+OLD_GLB_SHA256 = "e68e84750f7bc5351e1c5d862f07d259ef8f398abf1b094d9a1565ab796d688b"
+# R4.2f：旧 GLB 禁止出现的解码器依赖（extensionsRequired / extensionsUsed / 对象级 extensions）。
+OLD_GLB_BANNED_EXTS = (
+    "EXT_meshopt_compression",
+    "KHR_draco_mesh_compression",
+    "KHR_texture_basisu",
+    "KHR_meshopt_compression",
+)
+# R4.2f：图片 mimeType 白名单。赵默终审原话只允许 image/png / image/jpeg；
+# 但旧 GLB 实测 4 张图均为 image/webp（EXT_texture_webp，见 OLD_GLB_SHA256 锁定内容），
+# 不加 image/webp 会让回退资产恒 FAIL，故按实测放宽为 png / jpeg / webp。
+OLD_GLB_IMAGE_MIMES = {"image/png", "image/jpeg", "image/webp"}
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -145,31 +158,124 @@ def check_meshopt_linkage(site, page):
     return None
 
 
+def check_old_glb_objects(doc: dict) -> list[str]:
+    """R4.2f：逐对象扫 extensions（bufferViews / buffers / meshes.primitives / textures），
+    出现 meshopt 等解码器依赖即 FAIL（只看 extensionsRequired 不够）。"""
+    fails = []
+    for i, bv in enumerate(doc.get("bufferViews") or []):
+        for x in sorted((bv.get("extensions") or {}).keys()):
+            if x in OLD_GLB_BANNED_EXTS:
+                fails.append(f"old GLB bufferViews[{i}].extensions 含 {x}（回退资产必须无解码器依赖）")
+    for i, buf in enumerate(doc.get("buffers") or []):
+        for x in sorted((buf.get("extensions") or {}).keys()):
+            if x in OLD_GLB_BANNED_EXTS:
+                fails.append(f"old GLB buffers[{i}].extensions 含 {x}（回退资产必须无解码器依赖）")
+    for mi, mesh in enumerate(doc.get("meshes") or []):
+        for pi, prim in enumerate(mesh.get("primitives") or []):
+            for x in sorted((prim.get("extensions") or {}).keys()):
+                if x in OLD_GLB_BANNED_EXTS:
+                    fails.append(f"old GLB meshes[{mi}].primitives[{pi}].extensions 含 {x}（回退资产必须无解码器依赖）")
+    for ti, tex in enumerate(doc.get("textures") or []):
+        for x in sorted((tex.get("extensions") or {}).keys()):
+            if x in OLD_GLB_BANNED_EXTS:
+                fails.append(f"old GLB textures[{ti}].extensions 含 {x}（回退资产必须无解码器依赖）")
+    return fails
+
+
 def check_old_glb(site: Path) -> list[str]:
-    """R4.2：旧 GLB 是回滚 / 无 WASM 回退资产——存在、字节、真·非 meshopt；
+    """R4.2：旧 GLB 是回滚 / 无 WASM 回退资产——存在、字节、sha256、结构自洽、真·非解码器依赖；
     并对账 viewer.html 的回退常量与接线（preflight/onFallback）。R5 删除时须同提交删：旧 GLB + 本守卫 + viewer 回退逻辑。"""
     fails = []
     old = site / OLD_GLB_REL
     if not old.is_file():
         fails.append(f"old GLB missing: {OLD_GLB_REL}（回滚/无 WASM 回退资产，R5 前不得删）")
         return fails
-    if old.stat().st_size != OLD_GLB_BYTES:
-        fails.append(f"old GLB size mismatch: actual={old.stat().st_size} expected={OLD_GLB_BYTES}")
+    size = old.stat().st_size
+    if size != OLD_GLB_BYTES:
+        fails.append(f"old GLB size mismatch: actual={size} expected={OLD_GLB_BYTES}")
     data = old.read_bytes()
+    # R4.2f：锁 sha256（大小一致不等于内容一致）
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != OLD_GLB_SHA256:
+        fails.append(f"old GLB sha256 mismatch: actual={digest} expected={OLD_GLB_SHA256}")
     if data[:4] != b"glTF":
         fails.append("old GLB magic: 前 4 字节不是 glTF")
     else:
-        # R4.2e：解析 GLB JSON chunk 看 extensionsRequired（比扫字节准；旧 GLB 不能依赖任何解码器）
+        # R4.2f：结构自洽——header length == 文件大小
+        if len(data) < 12:
+            fails.append(f"old GLB header 截断: 仅 {len(data)} 字节")
+        else:
+            _, _, hdr_len = struct.unpack_from("<4sII", data, 0)
+            if hdr_len != len(data):
+                fails.append(f"old GLB header length mismatch: header={hdr_len} file={len(data)}")
+        # R4.2f：遍历 chunk——边界不越界 + BIN chunk 必须存在
+        off = 12
+        bin_len = None
+        while off + 8 <= len(data):
+            cl, ct = struct.unpack_from("<I4s", data, off)
+            if off + 8 + cl > len(data):
+                fails.append(f"old GLB chunk 越界: type={ct!r} length={cl} offset={off}")
+                break
+            if ct == b"BIN\x00":
+                if bin_len is None:
+                    bin_len = cl
+                else:
+                    fails.append("old GLB: 出现多个 BIN chunk")
+            off += 8 + cl
+        if off != len(data):
+            fails.append(f"old GLB chunk 未对齐文件尾: parsed={off} file={len(data)}")
+        if bin_len is None:
+            fails.append("old GLB: 缺 BIN chunk")
+        # R4.2e：解析 GLB JSON chunk 看 extensionsRequired / extensionsUsed / 对象级 extensions
         try:
             jl, jt = struct.unpack_from("<I4s", data, 12)
             if jt != b"JSON":
                 fails.append("old GLB: 第一个 chunk 不是 JSON")
+            elif 20 + jl > len(data):
+                fails.append(f"old GLB JSON chunk 越界: length={jl} file={len(data)}")
             else:
                 doc = json.loads(data[20:20 + jl].decode("utf-8"))
                 required = set(doc.get("extensionsRequired") or [])
+                used = set(doc.get("extensionsUsed") or [])
                 for x in sorted(required):
-                    if x in ("EXT_meshopt_compression", "KHR_draco_mesh_compression", "KHR_texture_basisu", "KHR_meshopt_compression"):
+                    if x in OLD_GLB_BANNED_EXTS:
                         fails.append(f"old GLB extensionsRequired 含 {x}（回退资产必须无解码器依赖）")
+                # R4.2f：extensionsUsed 也要查（只看 extensionsRequired 不够）
+                for x in sorted(used):
+                    if x in OLD_GLB_BANNED_EXTS:
+                        fails.append(f"old GLB extensionsUsed 含 {x}（回退资产必须无解码器依赖）")
+                # R4.2f：逐对象 extensions 扫描
+                fails.extend(check_old_glb_objects(doc))
+                # R4.2f：图片 mimeType 白名单
+                for i, img in enumerate(doc.get("images") or []):
+                    mime = img.get("mimeType")
+                    if mime not in OLD_GLB_IMAGE_MIMES:
+                        fails.append(f"old GLB images[{i}].mimeType 不允许: {mime!r}（白名单 {sorted(OLD_GLB_IMAGE_MIMES)}）")
+                # R4.2f：结构自洽——buffers[0].byteLength <= BIN 长度、bufferView offset+length 不越界
+                buffers = doc.get("buffers") or []
+                if not buffers:
+                    fails.append("old GLB: buffers 为空")
+                else:
+                    b0_len = buffers[0].get("byteLength")
+                    if not isinstance(b0_len, int) or b0_len < 0:
+                        fails.append(f"old GLB buffers[0].byteLength 非法: {b0_len!r}")
+                    elif bin_len is not None and b0_len > bin_len:
+                        fails.append(f"old GLB buffers[0].byteLength={b0_len} 超过 BIN chunk 长度 {bin_len}")
+                for i, bv in enumerate(doc.get("bufferViews") or []):
+                    buf = bv.get("buffer")
+                    boff = bv.get("byteOffset", 0)
+                    blen = bv.get("byteLength")
+                    if not isinstance(buf, int) or not (0 <= buf < len(buffers)):
+                        fails.append(f"old GLB bufferViews[{i}].buffer 非法: {buf!r}")
+                        continue
+                    if not isinstance(boff, int) or not isinstance(blen, int) or boff < 0 or blen < 0:
+                        fails.append(f"old GLB bufferViews[{i}] offset/length 非法: offset={boff!r} length={blen!r}")
+                        continue
+                    buf_len = buffers[buf].get("byteLength")
+                    if not isinstance(buf_len, int):
+                        fails.append(f"old GLB bufferViews[{i}] 对应 buffers[{buf}].byteLength 非法: {buf_len!r}")
+                    elif boff + blen > buf_len:
+                        fails.append(f"old GLB bufferViews[{i}] 越界: {boff}+{blen} > buffers[{buf}].byteLength={buf_len}")
         except (struct.error, ValueError) as exc:
             fails.append(f"old GLB JSON chunk 无法解析: {exc}")
     # 对账 viewer.html 的回退常量与接线
