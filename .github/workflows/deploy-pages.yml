@@ -3,13 +3,16 @@ name: deploy-pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  # PR 预检与 main 部署分开排队：避免 PR 的 build/e2e-gate 占住 pages 组阻塞 main 部署
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -97,7 +100,7 @@ jobs:
 
   deploy:
     needs: [build, e2e-gate]
-    if: vars.PAGES_DEPLOY_ENABLED == 'true'
+    if: vars.PAGES_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -111,7 +114,7 @@ jobs:
 
   post-deploy:
     needs: deploy
-    if: vars.PAGES_DEPLOY_ENABLED == 'true'
+    if: vars.PAGES_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
