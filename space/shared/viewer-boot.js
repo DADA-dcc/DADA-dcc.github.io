@@ -102,6 +102,7 @@ export function createBoot(root, opts) {
 
 
   let state = 'idle', beforeLost = null, gen = 0, booted = false;
+  let decodeAutoRetried = false;   // R5 #1：粘性解码错误自动重来最多 1 次（防循环）
   let engine = null, renderer = null, dispose = null, restoreTimer = 0;
 
 
@@ -410,7 +411,8 @@ export function createBoot(root, opts) {
         try { gltf = await parseGLB(r.buffer); }
         catch (e) {
           if (id !== attempt || my !== gen) return;
-          if (e && e.__xsDecodeStage) {                    // R5 #1：解码阶段失败（已置粘性）→ 立即按粘性走 fallback 重来
+          if (e && e.__xsSticky && !decodeAutoRetried) {   // R5 #1：仅粘性解码错误才自动走 fallback 重来，且每会话最多一次
+            decodeAutoRetried = true;
             enterError('parse');
             start();
             return;

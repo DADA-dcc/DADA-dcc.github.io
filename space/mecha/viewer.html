@@ -535,16 +535,19 @@ return { dispose, mountModel: applyModel, unmountModel };
   function isStickyDecodeError(e){
     var nm=(e&&e.name)||'', msg=(e&&e.message)||'';
     if(/Malformed buffer data/i.test(msg)) return false;
-    if(nm==='RangeError'||nm==='WebAssembly.RuntimeError'||nm==='CompileError'||nm==='LinkError') return true;
+    if(nm==='RangeError'||nm==='RuntimeError'||nm==='WebAssembly.RuntimeError'||nm==='CompileError'||nm==='LinkError') return true;   // 真实 wasm trap 的 e.name 是 'RuntimeError'
     return /meshopt/i.test(msg);
   }
   function markDecodeError(e){
     if(!e||typeof e!=='object') return e;
     try{ e.__xsDecodeStage=true; }catch(_){ }
-    if(isStickyDecodeError(e)&&!forceFallback){
-      forceFallback=true; forceFallbackReason=((e.name?e.name+': ':'')+(e.message||'decode')).slice(0,200);
-      var T=window.__XS_MECHA_TEST__; if(T){ T.forceFallback=true; T.forceFallbackReason=forceFallbackReason; }
-      try{ performance.mark('xs:mecha:fallback-sticky',{detail:{reason:forceFallbackReason}}); }catch(_){ }
+    if(isStickyDecodeError(e)){
+      try{ e.__xsSticky=true; }catch(_){ }            // 只有粘性错误才允许 boot 自动重来（非粘性不能自动重来 → 会死循环）
+      if(!forceFallback){
+        forceFallback=true; forceFallbackReason=((e.name?e.name+': ':'')+(e.message||'decode')).slice(0,200);
+        var T=window.__XS_MECHA_TEST__; if(T){ T.forceFallback=true; T.forceFallbackReason=forceFallbackReason; }
+        try{ performance.mark('xs:mecha:fallback-sticky',{detail:{reason:forceFallbackReason}}); }catch(_){ }
+      }
     }
     return e;
   }
@@ -615,7 +618,7 @@ return { dispose, mountModel: applyModel, unmountModel };
         var root=document.getElementById('mecha');
         if(!('glbSrcOrig' in root.dataset)){ root.dataset.glbSrcOrig=root.dataset.glbSrc; root.dataset.glbBytesOrig=root.dataset.glbBytes; }   // R4.2e：用 in 判哨兵，防空串/undefined 原值被二次 onFallback 覆盖
         root.dataset.glbSrc=OLD_GLB; root.dataset.glbBytes=String(OLD_GLB_BYTES);
-        try{ performance.mark('xs:mecha:fallback',{detail:{reason:'wasm'}}); }catch(e){}
+        try{ performance.mark('xs:mecha:fallback',{detail:{reason:forceFallback?'sticky':'wasm'}}); }catch(e){}
       },
       onNoFallback:function(){
         var root=document.getElementById('mecha');

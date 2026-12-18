@@ -583,6 +583,57 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     expect(diag(page).pageErrors).toEqual([]);
   });
 
+  test('P2-33 Malformed buffer data 不置粘性、不自动重来（进入 error）', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', '解码桩用例走 chromium');
+    await page.addInitScript(() => { window.__unhandled = 0; addEventListener('unhandledrejection', () => { window.__unhandled++; }); });
+    let calls = 0;
+    await page.route('**/meshopt_decoder.module.js*', async route => {
+      if (calls++ < 1) await route.fulfill({ contentType: 'text/javascript', body:
+`export const MeshoptDecoder = { ready: Promise.resolve(), supported: true,
+  decodeVertexBuffer(){}, decodeIndexBuffer(){}, decodeIndexSequence(){},
+  decodeGltfBuffer(){ throw new Error('Malformed buffer data'); },
+  decodeGltfBufferAsync(){ return Promise.reject(new Error('Malformed buffer data')); } };` });
+      else await route.continue();
+    });
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'error', 30_000);
+    expect(await page.evaluate(() => window.__XS_MECHA_TEST__.forceFallback)).toBeFalsy();
+    expect(await marks(page, 'xs:mecha:fallback-sticky')).toHaveLength(0);
+    expect((await states(page)).filter(s => s === 'probing')).toHaveLength(1);   // 没自动重来
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  test('P2-34 真实 WebAssembly.RuntimeError 判为粘性（e.name=RuntimeError）', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', '解码桩用例走 chromium');
+    await page.addInitScript(() => { window.__unhandled = 0; addEventListener('unhandledrejection', () => { window.__unhandled++; }); });
+    await page.route('**/meshopt_decoder.module.js*', async route => {
+      await route.fulfill({ contentType: 'text/javascript', body:
+`export const MeshoptDecoder = { ready: Promise.resolve(), supported: true,
+  decodeVertexBuffer(){}, decodeIndexBuffer(){}, decodeIndexSequence(){},
+  decodeGltfBuffer(){ throw new WebAssembly.RuntimeError('unreachable'); },
+  decodeGltfBufferAsync(){ return Promise.reject(new WebAssembly.RuntimeError('unreachable')); } };` });
+    });
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 20_000);
+    expect(await page.evaluate(() => document.querySelector('#mecha').dataset.glbSrc)).toBe('./mecha_hero_opt.glb');
+    expect(await marks(page, 'xs:mecha:fallback-sticky')).toHaveLength(1);
+    expect(await page.evaluate(() => window.__XS_MECHA_TEST__.forceFallback)).toBe(true);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  test('P2-35 粘性自动重来只 1 次：fallback 再失败 → 直接 error，不再循环', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', '解码桩用例走 chromium');
+    await page.addInitScript(() => { window.__unhandled = 0; addEventListener('unhandledrejection', () => { window.__unhandled++; }); });
+    await stubDecoderOnce(page, 1);
+    await page.route('**/mecha_hero_opt.glb*', route => route.fulfill({ contentType: 'model/gltf-binary', body: 'not-a-glb' }));
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'error', 30_000);
+    expect(await marks(page, 'xs:mecha:fallback-sticky')).toHaveLength(1);
+    expect((await states(page)).filter(s => s === 'probing')).toHaveLength(2);   // 初次 + 自动重来 1 次
+    expect(await page.evaluate(() => !!window.__XS_MECHA_TEST__.forceFallback)).toBe(true);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
   // ---- v2 补丁 B1–B4 验收 ----
 
   test('P2-18 B1 模型级 unmountModel：emissiveMats 清零 / modelAdded=false / reactor 已放行', async ({ page }) => {
