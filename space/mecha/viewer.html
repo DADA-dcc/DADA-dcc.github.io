@@ -499,6 +499,8 @@ return { dispose, mountModel: applyModel, unmountModel };
   var preflightSeq=0;        // R5 #2：preflight 代际 — 超时后迟到的 resolve 不得写 meshoptMod
   var PREFLIGHT_TIMEOUT={};  // R5 #2：Promise.race 的超时哨兵
   var PREFLIGHT_TIMEOUT_MS=8000;   // R5 #2：preflight 超时，window.__XS_PREFLIGHT_TIMEOUT__ 可覆盖
+  // R5 #1：解码阶段失败 → 粘性 forceFallback（本页会话不再试 meshopt，直接走旧 GLB）
+  var forceFallback=false, forceFallbackReason='';
   var failed={};
   // 顶层模块重试：只给上一轮失败的 URL 加 ?r=<attempt>，成功模块走浏览器模块缓存。
   // 主模块先 HEAD 预检：404/MIME 不进入浏览器 module map（失败记录按 URL 缓存，会让依赖它的 addon 永远无法重试）。
@@ -528,6 +530,43 @@ return { dispose, mountModel: applyModel, unmountModel };
     await m.MeshoptDecoder.ready;
     return m;
   }
+  // R5 #1：解码阶段失败（preflight 只证明 ready，decodeGltfBuffer 可能后失败）→ 置粘性 forceFallback。
+  // 只有解码器/设备类错误才置粘性（Malformed buffer data 属这一份文件的问题，不置；网络/JSON 错不经过这里）。
+  function isStickyDecodeError(e){
+    var nm=(e&&e.name)||'', msg=(e&&e.message)||'';
+    if(/Malformed buffer data/i.test(msg)) return false;
+    if(nm==='RangeError'||nm==='RuntimeError'||nm==='WebAssembly.RuntimeError'||nm==='CompileError'||nm==='LinkError') return true;   // 真实 wasm trap 的 e.name 是 'RuntimeError'
+    return /meshopt/i.test(msg);
+  }
+  function markDecodeError(e){
+    if(!e||typeof e!=='object') return e;
+    try{ e.__xsDecodeStage=true; }catch(_){ }
+    if(isStickyDecodeError(e)){
+      try{ e.__xsSticky=true; }catch(_){ }            // 只有粘性错误才允许 boot 自动重来（非粘性不能自动重来 → 会死循环）
+      if(!forceFallback){
+        forceFallback=true; forceFallbackReason=((e.name?e.name+': ':'')+(e.message||'decode')).slice(0,200);
+        var T=window.__XS_MECHA_TEST__; if(T){ T.forceFallback=true; T.forceFallbackReason=forceFallbackReason; }
+        try{ performance.mark('xs:mecha:fallback-sticky',{detail:{reason:forceFallbackReason}}); }catch(_){ }
+      }
+    }
+    return e;
+  }
+  function wrapMeshoptDecoder(dec){
+    if(!dec||dec.__xsWrapped) return dec;
+    function wrap(name){
+      var f=dec[name]; if(typeof f!=='function') return;
+      dec[name]=function(){
+        try{
+          var r=f.apply(dec,arguments);
+          if(r&&typeof r.then==='function') return r.then(function(v){return v;},function(e){ throw markDecodeError(e); });
+          return r;
+        }catch(e){ throw markDecodeError(e); }
+      };
+    }
+    ['decodeGltfBuffer','decodeGltfBufferAsync','decodeVertexBuffer','decodeIndexBuffer','decodeIndexSequence'].forEach(wrap);
+    try{ dec.__xsWrapped=true; }catch(_){ }
+    return dec;
+  }
   // prefetch：load 按钮获得焦点或鼠标移上去时提前预取（modulepreload 只下载不执行）
   (function prefetchVendor(){
     var done=false;
@@ -553,6 +592,7 @@ return { dispose, mountModel: applyModel, unmountModel };
       ns:'mecha',
       requireV2:true,
       preflight:async function(){
+        if(forceFallback) return false;      // R5 #1 粘性回退：解码阶段已失败 → 直接走旧 GLB，不再试 meshopt
         // R4.2f：真实检测（不绕过）。importAddon 与 loadEngine 同机制（失败带 ?r= 绕浏览器模块缓存），
         // 否则一次网络抖动会让本页会话永久停在旧 GLB（裸 import 失败被模块缓存）。e2e 用 addInitScript 删 WebAssembly / 改 instantiate 打真实分支。
         meshoptMod=null;                        // R5 #4：本轮没 ready 成功就不留旧值（失败时置 null）— 放在能力检查之前，任何早退路径都先清旧值
@@ -578,7 +618,7 @@ return { dispose, mountModel: applyModel, unmountModel };
         var root=document.getElementById('mecha');
         if(!('glbSrcOrig' in root.dataset)){ root.dataset.glbSrcOrig=root.dataset.glbSrc; root.dataset.glbBytesOrig=root.dataset.glbBytes; }   // R4.2e：用 in 判哨兵，防空串/undefined 原值被二次 onFallback 覆盖
         root.dataset.glbSrc=OLD_GLB; root.dataset.glbBytes=String(OLD_GLB_BYTES);
-        try{ performance.mark('xs:mecha:fallback',{detail:{reason:'wasm'}}); }catch(e){}
+        try{ performance.mark('xs:mecha:fallback',{detail:{reason:forceFallback?'sticky':'wasm'}}); }catch(e){}
       },
       onNoFallback:function(){
         var root=document.getElementById('mecha');
@@ -597,7 +637,7 @@ return { dispose, mountModel: applyModel, unmountModel };
         ]);
         THREE.OrbitControls=mods[0].OrbitControls;
         var meshopt=(useMeshopt!==false)?(meshoptMod||(meshoptMod=await importMeshopt(a))):null;   // R4.2f：复用 preflight 已初始化的模块；R5 #4：ready 成功后才落 meshoptMod
-        THREE.GLTFLoader=meshopt?class extends mods[1].GLTFLoader{ constructor(...args){ super(...args); this.setMeshoptDecoder(meshopt.MeshoptDecoder); } }:mods[1].GLTFLoader;
+        THREE.GLTFLoader=meshopt?class extends mods[1].GLTFLoader{ constructor(...args){ super(...args); this.setMeshoptDecoder(wrapMeshoptDecoder(meshopt.MeshoptDecoder)); } }:mods[1].GLTFLoader;
         THREE.EffectComposer=mods[2].EffectComposer;
         THREE.RenderPass=mods[3].RenderPass;
         THREE.UnrealBloomPass=mods[4].UnrealBloomPass;
