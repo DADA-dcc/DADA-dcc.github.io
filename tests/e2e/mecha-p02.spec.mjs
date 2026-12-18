@@ -501,6 +501,88 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     expect(diag(page).pageErrors).toEqual([]);
   });
 
+  // ---- R5 #1：解码阶段失败 → 粘性 forceFallback ----
+
+  const STUB_DECODER =
+`export const MeshoptDecoder = {
+  ready: Promise.resolve(), supported: true,
+  decodeVertexBuffer(){}, decodeIndexBuffer(){}, decodeIndexSequence(){},
+  decodeGltfBuffer(){ throw new RangeError('meshopt decode OOM (stub)'); },
+  decodeGltfBufferAsync(){ return Promise.reject(new RangeError('meshopt decode OOM (stub)')); }
+};`;
+  function stubDecoderOnce(page, n) {
+    let calls = 0;
+    return page.route('**/meshopt_decoder.module.js*', async route => {
+      if (calls++ < n) await route.fulfill({ contentType: 'text/javascript', body: STUB_DECODER });
+      else await route.continue();
+    });
+  }
+  function countRequests(page, re) {
+    return diag(page).requests.filter(u => re.test(u)).length;
+  }
+
+  test('P2-30 decode 阶段失败 → 粘性回退旧 GLB 并 ready', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', '解码桩用例走 chromium（时序敏感，webkit 软件 WebGL 不稳）');
+    await page.addInitScript(() => { window.__unhandled = 0; addEventListener('unhandledrejection', () => { window.__unhandled++; }); });
+    await stubDecoderOnce(page, 1);
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 20_000);
+    const ds = await page.evaluate(() => { const d = document.querySelector('#mecha').dataset; return { src: d.glbSrc, bytes: d.glbBytes }; });
+    expect(ds.src).toBe('./mecha_hero_opt.glb');
+    expect(ds.bytes).toBe('1475188');
+    expect(await marks(page, 'xs:mecha:fallback-sticky')).toHaveLength(1);
+    const ff = await page.evaluate(() => { const T = window.__XS_MECHA_TEST__; return { v: !!T.forceFallback, reason: T.forceFallbackReason || '' }; });
+    expect(ff.v).toBe(true);
+    expect(/meshopt/i.test(ff.reason)).toBe(true);
+    expect((await states(page)).slice(-1)).toEqual(['ready']);
+    expect(await page.evaluate(() => window.__unhandled)).toBe(0);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  test('P2-31 粘性生效：同页重建不再请求 meshopt（直接旧 GLB）', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', '解码桩用例走 chromium');
+    await page.addInitScript(() => { window.__unhandled = 0; addEventListener('unhandledrejection', () => { window.__unhandled++; }); });
+    await stubDecoderOnce(page, 1);
+    await openViewer(page, { hook: { restoreTimeoutMs: 100 } }); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 20_000);
+    expect(await page.evaluate(() => document.querySelector('#mecha').dataset.glbSrc)).toBe('./mecha_hero_opt.glb');
+    const decoderCallsAfterFirst = countRequests(page, /meshopt_decoder/);
+    // 同页重建（lost → restore → rebuild 走新 boot/preflight）：粘性短路，不再拉 meshopt decoder
+    await page.evaluate(() => window.__XS_MECHA_TEST__.lose());
+    await waitState(page, 'lost', 5_000);
+    const restore = page.locator('[data-role=restore]');
+    await expect(restore).toBeEnabled({ timeout: 5_000 });
+    await restore.click();
+    await waitState(page, 'ready', 20_000);
+    expect(await page.evaluate(() => document.querySelector('#mecha').dataset.glbSrc)).toBe('./mecha_hero_opt.glb');
+    expect(countRequests(page, /meshopt_decoder/)).toBe(decoderCallsAfterFirst);   // 不再请求
+    expect((await states(page)).filter(s => s === 'ready')).toHaveLength(2);
+    expect(await marks(page, 'xs:mecha:fallback-sticky')).toHaveLength(1);          // 粘性只置一次
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  test('P2-32 粘性只在内存：整页刷新后恢复 meshopt（新 GLB）', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', '解码桩用例走 chromium');
+    await page.addInitScript(() => { window.__unhandled = 0; addEventListener('unhandledrejection', () => { window.__unhandled++; }); });
+    await stubDecoderOnce(page, 1);
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 20_000);
+    expect(await page.evaluate(() => window.__XS_MECHA_TEST__.forceFallback)).toBe(true);
+    // 整页刷新：粘性是内存变量 → 自动清除；桩只拦第一次，刷新后走真模块
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.locator('[data-role=load]')).toBeVisible();
+    await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 20_000);
+    const ds = await page.evaluate(() => { const d = document.querySelector('#mecha').dataset; return { src: d.glbSrc, bytes: d.glbBytes }; });
+    expect(ds.src).toBe('./mecha_hero_opt.7ab8cf24.glb');
+    expect(ds.bytes).toBe('667960');
+    const ff = await page.evaluate(() => { const T = window.__XS_MECHA_TEST__; return { v: !!T.forceFallback, reason: T.forceFallbackReason || '' }; });
+    expect(ff.v).toBe(false);
+    expect(ff.reason).toBe('');
+    expect(await page.evaluate(() => window.__unhandled)).toBe(0);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
   // ---- v2 补丁 B1–B4 验收 ----
 
   test('P2-18 B1 模型级 unmountModel：emissiveMats 清零 / modelAdded=false / reactor 已放行', async ({ page }) => {

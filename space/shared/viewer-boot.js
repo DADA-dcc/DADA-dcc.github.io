@@ -410,6 +410,11 @@ export function createBoot(root, opts) {
         try { gltf = await parseGLB(r.buffer); }
         catch (e) {
           if (id !== attempt || my !== gen) return;
+          if (e && e.__xsDecodeStage) {                    // R5 #1：解码阶段失败（已置粘性）→ 立即按粘性走 fallback 重来
+            enterError('parse');
+            start();
+            return;
+          }
           if (payloadRetry < 1) {                          // parse：同上 1 次，之后手动
             payloadRetry++; mark(o.ns, 'retry', { n: payloadRetry, reason: 'parse' });
             url = withBust(o.glbUrl);
