@@ -111,7 +111,7 @@ jobs:
     needs: deploy
     if: vars.PAGES_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       issues: write
     steps:
@@ -144,7 +144,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          n=$(gh issue list --label deploy-alert --state open --json number -q '.[0].number' 2>/dev/null || true)
+          n=$(gh issue list --label deploy-alert --state open --json number -q '.[0].number // empty' 2>/dev/null || true)
           if [ -n "$n" ]; then
             gh issue comment "$n" --body "再次失败：$RUN"
           else

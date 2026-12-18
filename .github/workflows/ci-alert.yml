@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   alert:
-    if: github.event.workflow_run.conclusion == 'failure'
+    if: contains(fromJSON('["failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -35,6 +35,6 @@ jobs:
           if [ -n "$n" ]; then
             gh issue comment "$n" --body "再次失败：$URL（sha ${SHA:0:7}）"
           else
-            gh issue create --label ci-alert --title "$NAME 失败" \
-              --body "workflow 失败：$URL\n\nsha: ${SHA:0:7}"
+            body=$(printf 'workflow 失败：%s\n\nsha: %s' "$URL" "${SHA:0:7}")
+            gh issue create --label ci-alert --title "$NAME 失败" --body "$body"
           fi
