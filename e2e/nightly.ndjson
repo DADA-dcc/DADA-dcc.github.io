@@ -1,0 +1,1 @@
+{"at":"2026-12-18T04:44:50.403Z","commit":"1589ac3","pw":"1.56.1","repeat":3,"main":{"total":252,"stable":245,"flaky":0,"failed":0,"skipped":7,"ms":5062215},"sw":{"total":3,"stable":0,"flaky":0,"failed":0,"skipped":3,"ms":86},"quarantine":{"total":0,"stable":0,"flaky":0,"failed":0,"skipped":0,"ms":0},"flaky":[],"failed":[],"q":[],"ok":true,"err":null}
