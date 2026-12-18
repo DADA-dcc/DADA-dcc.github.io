@@ -1,0 +1,40 @@
+# D5（2026-12-18）：CI 失败告警。
+# 触发：e2e-nightly / deploy-pages 任一 workflow 跑完且 conclusion=failure。
+# 动作：开 issue（label ci-alert）；已有 open 的同名 issue 则追加评论，不重复开。
+# 背景：12-17 post-deploy SSL 失败 2 次 + 12-18 e2e-nightly perf-data 失败，都是人工发现的。
+name: ci-alert
+
+on:
+  workflow_run:
+    workflows: [e2e-nightly, deploy-pages]
+    types: [completed]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: ci-alert
+  cancel-in-progress: false
+
+jobs:
+  alert:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 开/追 issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ github.event.workflow_run.name }}
+          URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          n=$(gh issue list --label ci-alert --state open --json number,title -q \
+            ".[] | select(.title == \"$NAME 失败\") | .number" 2>/dev/null | head -1)
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body "再次失败：$URL（sha ${SHA:0:7}）"
+          else
+            gh issue create --label ci-alert --title "$NAME 失败" \
+              --body "workflow 失败：$URL\n\nsha: ${SHA:0:7}"
+          fi

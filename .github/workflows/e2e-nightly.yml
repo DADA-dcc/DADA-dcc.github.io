@@ -80,6 +80,8 @@ jobs:
       - name: 写入数据分支
         if: always()
         working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           cd perf-data
           git config user.name e2e-bot
@@ -95,7 +97,9 @@ jobs:
             echo "perf-data 无变化"
           else
             git commit -m "e2e $(date -u +%F)"
-            git push origin HEAD:perf-data || true
+            # D5（2026-12-18）：内层仓库拿不到 checkout 的凭据 → push 必须带 token；
+            # 去掉 || true（此前 push 静默失败，perf-data 分支从未建成）。
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" HEAD:perf-data
           fi
 
       - name: 上传报告

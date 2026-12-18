@@ -112,8 +112,11 @@ jobs:
     if: vars.PAGES_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      issues: write
     steps:
-      - name: confirm origin version before cache operations
+      - id: postdeploy
+        name: confirm origin version before cache operations
         env:
           DEPLOY_SHA: ${{ github.sha }}
         run: |
@@ -134,3 +137,17 @@ jobs:
           done
           printf '源站版本标记未更新到 %s\n' "$DEPLOY_SHA" >&2
           exit 1
+      - name: post-deploy 失败告警（开/追 issue）
+        if: failure() && steps.postdeploy.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          n=$(gh issue list --label deploy-alert --state open --json number -q '.[0].number' 2>/dev/null || true)
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body "再次失败：$RUN"
+          else
+            gh issue create --label deploy-alert --title "post-deploy 失败 $(date -u +%F)" \
+              --body "站点已上线，但 post-deploy 校验失败：$RUN"
+          fi
