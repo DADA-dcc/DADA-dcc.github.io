@@ -555,13 +555,13 @@ return { dispose, mountModel: applyModel, unmountModel };
       preflight:async function(){
         // R4.2f：真实检测（不绕过）。importAddon 与 loadEngine 同机制（失败带 ?r= 绕浏览器模块缓存），
         // 否则一次网络抖动会让本页会话永久停在旧 GLB（裸 import 失败被模块缓存）。e2e 用 addInitScript 删 WebAssembly / 改 instantiate 打真实分支。
+        meshoptMod=null;                        // R5 #4：本轮没 ready 成功就不留旧值（失败时置 null）— 放在能力检查之前，任何早退路径都先清旧值
         if(!(typeof WebAssembly==='object'&&WebAssembly&&typeof WebAssembly.instantiate==='function'&&typeof WebAssembly.validate==='function')) return false;
-        meshoptMod=null;                        // R5 #4：本轮没 ready 成功就不留旧值（失败时置 null）
         var a=attempt++; preflightAttempt=a;   // R5 #4：preflight 自己取号 → teardown 作废的轮次也烧号，下一轮 preflight 拿新 ?r=；loadEngine 复用同一个号
         var seq=++preflightSeq;                // R5 #2：本代 token — 超时后迟到的 resolve 不得写 meshoptMod
         var to=Number(window.__XS_PREFLIGHT_TIMEOUT__);
-        if(!(to>0)&&window.__XS_MECHA_TEST__&&Number(window.__XS_MECHA_TEST__.preflightTimeoutMs)>0) to=Number(window.__XS_MECHA_TEST__.preflightTimeoutMs);
-        if(!(to>0)) to=PREFLIGHT_TIMEOUT_MS;
+        if(!(Number.isFinite(to)&&to>0)&&window.__XS_MECHA_TEST__&&Number(window.__XS_MECHA_TEST__.preflightTimeoutMs)>0) to=Number(window.__XS_MECHA_TEST__.preflightTimeoutMs);
+        if(!(Number.isFinite(to)&&to>0)) to=PREFLIGHT_TIMEOUT_MS;   // P3 防御：非有限值（Infinity/NaN）→ setTimeout 会立即触发，回落默认 8000
         var timer=0;
         try{
           var timeoutP=new Promise(function(res){ timer=setTimeout(function(){ res(PREFLIGHT_TIMEOUT); },to); });

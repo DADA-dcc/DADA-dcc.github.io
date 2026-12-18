@@ -437,6 +437,70 @@ test.describe('T206 P0-2 mecha 状态机 + 重试', () => {
     expect(diag(page).pageErrors).toEqual([]);
   });
 
+  // ---- R5 #2：preflight 超时 → 回退旧 GLB；超时后迟到的 resolve 不得写 meshoptMod ----
+
+  test('P2-28 preflight 超时 → 回退旧 GLB 并 ready', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'preflight 超时用例走 chromium（时序敏感，webkit 软件 WebGL 不稳）');
+    await page.addInitScript(() => {
+      window.__unhandled = 0;
+      addEventListener('unhandledrejection', () => { window.__unhandled++; });
+      window.__XS_PREFLIGHT_TIMEOUT__ = 300;
+    });
+    await page.route('**/meshopt_decoder.module.js*', async route => {
+      await new Promise(r => setTimeout(r, 1500));
+      await route.continue();
+    });
+    await openViewer(page); await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 20_000);
+    const reqs = glbRequests(page).map(u => u.split('/').pop().split('?')[0]);
+    expect(reqs).toContain('mecha_hero_opt.glb');
+    expect(reqs.some(u => /7ab8cf24/.test(u))).toBe(false);
+    const ds = await page.evaluate(() => { const d = document.querySelector('#mecha').dataset; return { src: d.glbSrc, bytes: d.glbBytes }; });
+    expect(ds.src).toBe('./mecha_hero_opt.glb');
+    expect(ds.bytes).toBe('1475188');
+    expect(await marks(page, 'xs:mecha:fallback')).toHaveLength(1);
+    expect((await states(page)).slice(-1)).toEqual(['ready']);
+    expect(await page.evaluate(() => window.__unhandled)).toBe(0);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
+  test('P2-29 超时后迟到的 resolve 不得写 meshoptMod', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'preflight 超时用例走 chromium（时序敏感，webkit 软件 WebGL 不稳）');
+    await page.addInitScript(() => {
+      window.__unhandled = 0;
+      addEventListener('unhandledrejection', () => { window.__unhandled++; });
+    });
+    let late = false;
+    await page.route('**/meshopt_decoder.module.js*', async route => {
+      await new Promise(r => setTimeout(r, 1500));
+      await route.continue();
+      late = true;
+    });
+    await openViewer(page, { hook: { preflightTimeoutMs: 300, restoreTimeoutMs: 100 } });
+    await requireWebGL(page); await startViewer(page);
+    await waitState(page, 'ready', 20_000);
+    expect(await page.evaluate(() => document.querySelector('#mecha').dataset.glbSrc)).toBe('./mecha_hero_opt.glb');
+    await expect.poll(() => late, { timeout: 5000 }).toBe(true);   // 等超时后迟到的 meshopt 模块 resolve 落地
+    await page.waitForTimeout(300);
+    const after = await page.evaluate(() => { const d = document.querySelector('#mecha').dataset; return { src: d.glbSrc, bytes: d.glbBytes, state: d.state }; });
+    expect(after).toEqual({ src: './mecha_hero_opt.glb', bytes: '1475188', state: 'ready' });   // 迟到结果不得改写状态
+    expect((await states(page)).filter(s => s === 'ready')).toHaveLength(1);
+    expect(await marks(page, 'xs:mecha:fallback')).toHaveLength(1);
+    // 再触一次重建（lost → 恢复按钮 → rebuild）：重新走 preflight，不被迟到结果污染
+    await page.evaluate(() => window.__XS_MECHA_TEST__.lose());
+    await waitState(page, 'lost', 5_000);
+    const restore = page.locator('[data-role=restore]');
+    await expect(restore).toBeEnabled({ timeout: 5_000 });
+    await restore.click();
+    await waitState(page, 'ready', 20_000);
+    const ds2 = await page.evaluate(() => { const d = document.querySelector('#mecha').dataset; return { src: d.glbSrc, bytes: d.glbBytes, orig: d.glbSrcOrig }; });
+    expect(ds2.src).toBe('./mecha_hero_opt.7ab8cf24.glb');
+    expect(ds2.bytes).toBe('667960');
+    expect(ds2.orig).toBeUndefined();
+    expect(await page.evaluate(() => window.__unhandled)).toBe(0);
+    expect(diag(page).pageErrors).toEqual([]);
+  });
+
   // ---- v2 补丁 B1–B4 验收 ----
 
   test('P2-18 B1 模型级 unmountModel：emissiveMats 清零 / modelAdded=false / reactor 已放行', async ({ page }) => {
