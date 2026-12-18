@@ -495,6 +495,10 @@ return { dispose, mountModel: applyModel, unmountModel };
     meshopt:'../vendor/three/r187/addons/libs/meshopt_decoder.module.js'
   };
   var attempt=0;
+  var preflightAttempt=-1;   // R5 #4：本轮 preflight 取的 ?r= 编号，loadEngine 复用同一个值（同轮同号）
+  var preflightSeq=0;        // R5 #2：preflight 代际 — 超时后迟到的 resolve 不得写 meshoptMod
+  var PREFLIGHT_TIMEOUT={};  // R5 #2：Promise.race 的超时哨兵
+  var PREFLIGHT_TIMEOUT_MS=8000;   // R5 #2：preflight 超时，window.__XS_PREFLIGHT_TIMEOUT__ 可覆盖
   var failed={};
   // 顶层模块重试：只给上一轮失败的 URL 加 ?r=<attempt>，成功模块走浏览器模块缓存。
   // 主模块先 HEAD 预检：404/MIME 不进入浏览器 module map（失败记录按 URL 缓存，会让依赖它的 addon 永远无法重试）。
@@ -516,6 +520,13 @@ return { dispose, mountModel: applyModel, unmountModel };
     var u=failed[url]?rev(url,a):here(url);
     try{ var m=await import(u); delete failed[url]; return m; }
     catch(e){ failed[url]=true; throw e; }
+  }
+  // R5 #4：meshopt decoder 真正 ready 之后才算可用（ready reject 的坏模块不得进 meshoptMod）。
+  async function importMeshopt(a){
+    var m=await importAddon(ADD.meshopt,a);
+    m.MeshoptDecoder.ready.catch(function(){});   // 标记 ready 已处理，避免 WASM 被阻时 unhandledrejection
+    await m.MeshoptDecoder.ready;
+    return m;
   }
   // prefetch：load 按钮获得焦点或鼠标移上去时提前预取（modulepreload 只下载不执行）
   (function prefetchVendor(){
@@ -545,14 +556,23 @@ return { dispose, mountModel: applyModel, unmountModel };
         // R4.2f：真实检测（不绕过）。importAddon 与 loadEngine 同机制（失败带 ?r= 绕浏览器模块缓存），
         // 否则一次网络抖动会让本页会话永久停在旧 GLB（裸 import 失败被模块缓存）。e2e 用 addInitScript 删 WebAssembly / 改 instantiate 打真实分支。
         if(!(typeof WebAssembly==='object'&&WebAssembly&&typeof WebAssembly.instantiate==='function'&&typeof WebAssembly.validate==='function')) return false;
+        meshoptMod=null;                        // R5 #4：本轮没 ready 成功就不留旧值（失败时置 null）
+        var a=attempt++; preflightAttempt=a;   // R5 #4：preflight 自己取号 → teardown 作废的轮次也烧号，下一轮 preflight 拿新 ?r=；loadEngine 复用同一个号
+        var seq=++preflightSeq;                // R5 #2：本代 token — 超时后迟到的 resolve 不得写 meshoptMod
+        var to=Number(window.__XS_PREFLIGHT_TIMEOUT__);
+        if(!(to>0)&&window.__XS_MECHA_TEST__&&Number(window.__XS_MECHA_TEST__.preflightTimeoutMs)>0) to=Number(window.__XS_MECHA_TEST__.preflightTimeoutMs);
+        if(!(to>0)) to=PREFLIGHT_TIMEOUT_MS;
+        var timer=0;
         try{
-          var dec=await importAddon(ADD.meshopt,attempt);
-          meshoptMod=dec;
-          dec.MeshoptDecoder.ready.catch(function(){});   // 标记 ready 已处理，避免 WASM 被阻时 unhandledrejection
-          await dec.MeshoptDecoder.ready;
+          var timeoutP=new Promise(function(res){ timer=setTimeout(function(){ res(PREFLIGHT_TIMEOUT); },to); });
+          var dec=await Promise.race([ importMeshopt(a), timeoutP ]);
+          clearTimeout(timer);
+          if(dec===PREFLIGHT_TIMEOUT) return false;   // R5 #2：超时按 preflight 失败 → viewer-boot 走 onFallback
+          if(seq!==preflightSeq) return false;        // 被新一轮 preflight 抢先 → 丢弃
+          meshoptMod=dec;                              // R5 #4：只有 await ready 成功之后才赋值
           return true;
         }
-        catch(e){ return false; }
+        catch(e){ clearTimeout(timer); return false; }
       },
       onFallback:function(){
         var root=document.getElementById('mecha');
@@ -565,7 +585,7 @@ return { dispose, mountModel: applyModel, unmountModel };
         if('glbSrcOrig' in root.dataset){ root.dataset.glbSrc=root.dataset.glbSrcOrig; root.dataset.glbBytes=root.dataset.glbBytesOrig; delete root.dataset.glbSrcOrig; delete root.dataset.glbBytesOrig; }
       },
       loadEngine:async function(useMeshopt){
-        var a=attempt++;
+        var a=(preflightAttempt>=0)?preflightAttempt:attempt++; preflightAttempt=-1;   // R5 #4：复用本轮 preflight 的号（同 ?r=），无预检时才自取
         var THREE=Object.assign({}, await importMain(V3,a));
         var mods=await Promise.all([
           importAddon(ADD.controls,a),
@@ -576,7 +596,7 @@ return { dispose, mountModel: applyModel, unmountModel };
           importAddon(ADD.outputPass,a)
         ]);
         THREE.OrbitControls=mods[0].OrbitControls;
-        var meshopt=(useMeshopt!==false)?(meshoptMod||(meshoptMod=await importAddon(ADD.meshopt,a))):null;   // R4.2f：复用 preflight 已初始化的模块
+        var meshopt=(useMeshopt!==false)?(meshoptMod||(meshoptMod=await importMeshopt(a))):null;   // R4.2f：复用 preflight 已初始化的模块；R5 #4：ready 成功后才落 meshoptMod
         THREE.GLTFLoader=meshopt?class extends mods[1].GLTFLoader{ constructor(...args){ super(...args); this.setMeshoptDecoder(meshopt.MeshoptDecoder); } }:mods[1].GLTFLoader;
         THREE.EffectComposer=mods[2].EffectComposer;
         THREE.RenderPass=mods[3].RenderPass;
