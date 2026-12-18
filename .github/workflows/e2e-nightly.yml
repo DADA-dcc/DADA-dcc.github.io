@@ -82,8 +82,6 @@ jobs:
         working-directory: .
         run: |
           cd perf-data
-          # 先设 identity 再 init：fresh clone 时 config 会随仓库带入；分支不存在时
-          # git init 后 --local 配置仍生效（此前 init 在 config 之后 → fresh repo 无身份 → commit 128）
           git config user.name e2e-bot
           git config user.email e2e-bot@users.noreply.github.com
           if [ ! -d .git ]; then
