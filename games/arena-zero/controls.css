@@ -1,0 +1,51 @@
+/* Keep menus reachable on narrow phones and short landscape viewports. */
+.panel { overflow:auto; padding:12px; align-items:flex-start; }
+.panel-box { margin:auto; min-width:0; max-width:min(100%, 560px); overflow-wrap:anywhere; }
+.map-pick { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.map-pick button { min-height:44px; margin:0; }
+button:focus-visible { outline:3px solid var(--teal); outline-offset:4px; }
+.panel .sub,.map-pick button:not(.on),.panel table th { color:#b8c4d4; }
+@media (max-width:600px),(max-height:480px) {
+  .panel-box,#board .panel-box { padding:16px 12px; width:100%; }
+  .panel-box h1 { font-size:clamp(23px,6vw,32px); letter-spacing:3px; }
+  .panel-box .sub { margin:6px 0 12px; }
+  .map-pick { margin-bottom:12px; }
+  table.score { min-width:0; width:100%; font-size:13px; }
+  table.score th,table.score td { padding:4px; }
+  #verdict { font-size:21px; }
+}
+#az-joy,#az-shoot,#az-hint { display:none; }
+@media (pointer:coarse) {
+  #game, #az-joy, #az-shoot { touch-action:none; user-select:none; -webkit-user-select:none; }
+  .arena-active #az-joy,.arena-active #az-shoot,.arena-active #az-hint:not([hidden]) { display:block; }
+  #az-joy,#az-shoot,#az-hint { position:fixed; z-index:8; }
+  #az-joy {
+    left:calc(16px + env(safe-area-inset-left)); bottom:calc(16px + env(safe-area-inset-bottom));
+    width:clamp(82px,30vmin,118px); aspect-ratio:1; border-radius:50%;
+    background:#35d0ba1a; border:2px solid #35d0ba88;
+  }
+  #az-knob {
+    position:absolute; inset:28%; border-radius:50%; pointer-events:none;
+    background:#35d0ba88; border:2px solid #35d0ba;
+  }
+  #az-shoot {
+    right:calc(16px + env(safe-area-inset-right)); bottom:calc(20px + env(safe-area-inset-bottom));
+    width:clamp(62px,20vmin,80px); aspect-ratio:1; border-radius:50%;
+    background:#651c27b8; color:#fff; border:2px solid #e35d5d; font:700 15px system-ui;
+  }
+  #az-hint {
+    left:50%; top:calc(10px + env(safe-area-inset-top)); transform:translateX(-50%);
+    background:#000b; color:#cfe; font:600 12px system-ui; padding:6px 10px;
+    max-width:90%; width:max-content; text-align:center; border-radius:8px; pointer-events:none;
+  }
+  #skills,#whint { display:none; }
+  #weapon { left:auto; right:14px; text-align:right; bottom:calc(110px + env(safe-area-inset-bottom)); }
+  #wname { font-size:14px; }
+  #wammo { font-size:20px; }
+  #vitals { left:10px; top:10px; width:min(30vw,180px); }
+  #top { top:10px; }
+  #tr { right:10px; top:10px; max-width:29vw; }
+  #timer { font-size:20px; }
+  #mode { font-size:11px; }
+  #feed { max-height:clamp(30px,15vh,106px); overflow:hidden; font-size:11px; }
+}
