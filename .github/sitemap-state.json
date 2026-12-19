@@ -2,7 +2,7 @@
   "version": 1,
   "pages": {
     "/": {
-      "hash": "sha256-711bfcc52ad6dd722f06a216d299807981e0ab2e0b8288dedc34b9cdaf8b59d2",
+      "hash": "sha256-e55e510fcb0eedf93332a3fc53a1cbdb562d4a219d97178d7cf789e7b5e4094f",
       "lastmod": "2026-12-19"
     },
     "/games/2048/": {
@@ -226,7 +226,7 @@
       "lastmod": "2026-12-19"
     },
     "/space/law/": {
-      "hash": "sha256-731bc80c09b14068132ae2b61f429f68f95216fbb71dacaa8027679aab862d85",
+      "hash": "sha256-c3904419f7c5bb6ea8a70df30bfe1800f3a9fcbb0c536326ec874bb47e4f3513",
       "lastmod": "2026-12-19"
     },
     "/space/mecha/": {

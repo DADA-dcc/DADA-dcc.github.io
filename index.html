@@ -92,6 +92,8 @@
   }
   .proj .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:12.5px}
 
+  .endpoint{overflow-wrap:anywhere;user-select:all;font-family:var(--mono)}
+
   /* skills */
   .skills{display:flex;flex-wrap:wrap;gap:8px}
   .skills span{
@@ -133,7 +135,7 @@
       <div class="stack"><span>JavaScript</span><span>Service Worker</span><span>Cloudflare Workers</span><span>Supabase</span></div>
       <div class="acts">
         <a href="https://xs06.de5.net" target="_blank" rel="noopener">线上地址 →</a>
-        <a href="https://github.com/DADA-dcc/fakao-pwa" target="_blank" rel="noopener">源码 →</a>
+        <a aria-label="源码：法考应用（GitHub）" href="https://github.com/DADA-dcc/fakao-pwa" target="_blank" rel="noopener">源码 →</a>
       </div>
     </article>
 
@@ -143,7 +145,7 @@
       <div class="stack"><span>HTML/CSS/JS</span><span>Supabase REST</span><span>Workers</span><span>Canvas</span></div>
       <div class="acts">
         <a href="/space/">进入站点 →</a>
-        <a href="https://github.com/DADA-dcc/DADA-dcc.github.io" target="_blank" rel="noopener">源码 →</a>
+        <a aria-label="源码：XS 空间站（GitHub）" href="https://github.com/DADA-dcc/DADA-dcc.github.io" target="_blank" rel="noopener">源码 →</a>
       </div>
     </article>
 
@@ -158,10 +160,10 @@
 
     <article class="proj">
       <h3>AI 网关 Worker <span class="tag">Serverless</span></h3>
-      <p>自建的无服务器 AI 网关：以 OpenAI 兼容的 <code>/v1/chat/completions</code> 对外提供模型转发，绑定自定义域名保证国内可达，被法考 App 与空间站共用。</p>
+      <p>为法考 App 与空间站转发模型请求，提供兼容 OpenAI 的聊天接口。仅供应用调用。</p>
       <div class="stack"><span>Cloudflare Workers</span><span>REST</span><span>LLM API</span></div>
       <div class="acts">
-        <a href="https://ai.xs06.de5.net/" target="_blank" rel="noopener">网关地址 →</a>
+        <code class="endpoint">POST https://ai.xs06.de5.net/v1/chat/completions</code>
       </div>
     </article>
 

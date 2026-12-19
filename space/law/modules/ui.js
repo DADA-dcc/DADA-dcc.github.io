@@ -160,6 +160,16 @@ function headingEl(heading) {
   return el('p', { class: 'result-heading', text: `【${text}】` });
 }
 
+// 保留快照的采集来源。核对链接仅用于阅读，不能替换原始来源字段。
+const retiredSource = 'https://www.tljzhengzhou.jcy.gov.cn/sitesources/zztlfy/page_pc/gzdt/flfg/article4fd7ee3b397b4f59a7fad136db8ac065.html';
+function sourceMarkup(url) {
+  if (url === retiredSource) {
+    return 'tljzhengzhou.jcy.gov.cn（原链接已失效） · <a href="https://www.court.gov.cn/zixun/xiangqing/233181.html" rel="noopener noreferrer" target="_blank">到最高人民法院核对民法典全文</a>';
+  }
+  const escaped = escapeHtml(url);
+  return `<a href="${escaped}" rel="noopener noreferrer" target="_blank">${escaped}</a>`;
+}
+
 /** 检索结果列表。 */
 export function renderSearchResults(listEl, result) {
   if (!listEl) return;
@@ -201,7 +211,7 @@ export function renderSearchResults(listEl, result) {
       `<div><dt>施行日期</dt><dd>${escapeHtml(item.effectiveDate || '未标注')}</dd></div>`,
       `<div><dt>抓取时间</dt><dd>${escapeHtml(formatDate(item.fetchedAt))}</dd></div>`,
       item.source
-        ? `<div class="meta-source"><dt>来源</dt><dd><a href="${escapeHtml(item.source)}" rel="noopener noreferrer" target="_blank">${escapeHtml(item.source)}</a></dd></div>`
+        ? `<div class="meta-source"><dt>来源</dt><dd>${sourceMarkup(item.source)}</dd></div>`
         : '<div><dt>来源</dt><dd>未标注</dd></div>'
     ].join('');
     li.appendChild(meta);
@@ -323,7 +333,7 @@ export function renderMeta(meta, refs) {
       sources.forEach((s) => {
         const li = el('li');
         const role = s.role === 'primary' ? '主源' : s.role === 'fill-missing' ? '补漏源' : (s.role || '来源');
-        li.innerHTML = `<span class="src-role">${escapeHtml(role)}</span> <a href="${escapeHtml(s.url || '')}" rel="noopener noreferrer" target="_blank">${escapeHtml(s.url || '')}</a>`;
+        li.innerHTML = `<span class="src-role">${escapeHtml(role)}</span> ${sourceMarkup(s.url || '')}`;
         refs.sources.appendChild(li);
       });
     }
