@@ -1,0 +1,184 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）</title><meta name="description" content="2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-16_PDFMathTranslate.md · 生成视图</div><h1>2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）</h1>
+<blockquote>
+<p>一句话：<strong>PDFMathTranslate（<code>pdf2zh</code>）把一篇英文 PDF 论文整篇翻译成中文，同时尽量把原版排版原样保留——公式、图表、目录、脚注都在原位，还能出「原文/译文左右对照」的双语版。</strong></p>
+</blockquote>
+<ul>
+<li>仓库：<a href="https://github.com/PDFMathTranslate/PDFMathTranslate">PDFMathTranslate/PDFMathTranslate</a></li>
+<li>指标：★39,084｜AGPL-3.0｜Python｜2024-09 建｜<strong>2026-12-16 仍推送</strong>｜Release v1.9.11（2025-07-11）｜PyPI <code>pdf2zh</code> 1.9.11（要求 Python 3.10–3.12）</li>
+<li>今日实测：Python 3.12.10 独立 venv，<code>pip install pdf2zh</code>（venv 1.1GB）→ <code>pdf2zh --help</code> RC=0 → 版面模型下载成功 → <strong>翻译服务被本机网络挡住（Google SSL EOF / Bing 403）→ 未拿到最终译文</strong>（详见第三节，如实记）</li>
+</ul>
+<hr />
+<h2>一、这是什么（大白话）</h2>
+<p>法学/知识产权要看英文论文、外文判例、国际条约草案——整篇读得慢，直接丢翻译软件又会把排版打乱（公式变乱码、表格对不上、图注跑位）。</p>
+<p><strong>PDFMathTranslate 就是把「整篇 PDF 翻译」这件事做对的小工具</strong>：把一篇英文 PDF 丢给它，它生成一份中文版（可选原文/译文「双语对照」），<strong>页面排版、公式、图表、目录、脚注尽量保持原位</strong>。给三个用法：命令行 <code>pdf2zh 文件.pdf</code>、网页 GUI（<code>pdf2zh -i</code>）、Docker，还有 MCP 服务（<code>--mcp</code>）。</p>
+<p>同一个月前已讲的 liteparse（只提取文字）不冲突：<strong>liteparse 是「读」文字；PDFMathTranslate 是「译」整篇</strong>。</p>
+<hr />
+<h2>二、原理（它怎么做到的）</h2>
+<ol>
+<li><strong>版面分析</strong>：先用 ONNX 版面模型（babeldoc 的 doclayout 模型，首次用会自动从 ModelScope 下载）找出页面上哪些块是正文、标题、图注、公式；扫描件还能走实验性 OCR。</li>
+<li><strong>翻译</strong>：把每个文本块交给「翻译服务」——内置 24 种：Google、DeepL、Bing、OpenAI、DeepSeek、Gemini、Ollama、Azure…（<code>--service</code> 选）。</li>
+<li><strong>把译文放回原位</strong>：按原来的坐标/字号重排进文本框，公式和图表不动 → 输出<strong>中文单语版 + 双语对照版</strong>两份 PDF。</li>
+<li><strong>新省 token 的 <code>--ultrafast</code> 模式</strong>（2026-10）：有文字层的 PDF 用 pdf-inspector 的文本位置做启发式，跳过 ONNX 版面模型和 OCR。</li>
+<li>入口：CLI / Gradio GUI（<code>pdf2zh -i</code>，默认 localhost:7860）/ Docker / Zotero 插件 / <strong>MCP</strong>（可让 DSH 调）。</li>
+</ol>
+<blockquote>
+<p>注意：<strong>2.0 已搬到新仓</strong> <a href="https://github.com/PDFMathTranslate/PDFMathTranslate-next">PDFMathTranslate/PDFMathTranslate-next</a>（★868，<code>pdf2zh-next</code> 2.10.2 基于 BabelDOC，2026-11-10 有推送）。本讲评测的是 39k★ 的主仓 1.9.11 线。</p>
+</blockquote>
+<hr />
+<h2>三、实测效果（本机 Windows，如实记录：一半成功、一半卡住）</h2>
+<p>环境：<code>_tmp_pdf2zh/venv</code>（独立 venv，Python 3.12.10），<code>pip install pdf2zh</code>（清华镜像，<strong>venv 1.1GB</strong>）。</p>
+<table>
+<thead>
+<tr>
+<th>实测项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pip 安装 pdf2zh 1.9.11</td>
+<td>✅ 成功（venv 1.1GB）</td>
+</tr>
+<tr>
+<td><code>pdf2zh --help</code></td>
+<td>✅ RC=0，选项齐全（--lang-in / --lang-out / --service / --output / --ultrafast / --mcp）</td>
+</tr>
+<tr>
+<td>版面模型下载</td>
+<td>✅ doclayout ONNX 从 ModelScope 下载成功，字体下载</td>
+</tr>
+<tr>
+<td>Google 翻译</td>
+<td>❌ SSL EOF（走 7890 代理时）/ ConnectionResetError 10054（直连）</td>
+</tr>
+<tr>
+<td>Bing 翻译</td>
+<td>❌ HTTP 403 Forbidden</td>
+</tr>
+<tr>
+<td>端到端产物</td>
+<td>❌ 没拿到翻译后的 PDF（卡在翻译服务这一步）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>踩到的坑（顺手排掉了，写出来给你省时间）</strong>：
+1. <code>NO_PROXY</code> 里含 <code>[::1]</code> → 导入 httpx 时直接崩（<code>invalid literal for int(): ':1]'</code>）→ 跑前 <code>env -u NO_PROXY</code>。
+2. <code>~/.cache/pdf2zh</code> 建目录被 Windows ACL 拒（PermissionError）→ 把 <code>USERPROFILE</code> 指到一个可写目录。
+3. 新版依赖不兼容：<code>tencentcloud-sdk-python-tmt</code> 3.1 已无 <code>TextTranslateRequest</code>（钉 3.0.1419）、<code>bitstring</code> 新版无 <code>BitStream</code>（钉 4.1.4）。
+4. 翻译服务要在网络可达的环境里配好——本机 Google 两个方向都没打通、Bing 403（所以没拿到译文，不算它可用）。</p>
+<hr />
+<h2>四、代价与边界（不吹）</h2>
+<ul>
+<li><strong>体积大</strong>：pip 全家桶装完 venv <strong>1.1GB</strong>（onnxruntime、opencv 等）；官方 Windows 压缩包 323MB。</li>
+<li><strong>得配翻译服务</strong>：免费的 Google / Bing 接口不稳定（本机直接打不通）；稳妥要自备 OpenAI / DeepSeek / Gemini 的 API Key（<code>--service</code> 可选）。</li>
+<li><strong>AGPL-3.0 许可证</strong>：个人用没问题；分发/商用要留意。</li>
+<li><strong>依赖漂移</strong>：1.9.11 的依赖没锁死，装的是 2026 年的新版库会各种导入报错（实测钉了 3 个包才跑起来）。</li>
+<li><strong>只做 PDF</strong>：不转 Word；扫描件 OCR 还是实验性（2026-09）。</li>
+<li><strong>隐私</strong>：文本会发给翻译服务（选本地 Ollama 可不出网，但模型大）。</li>
+<li><strong>2.0 已换仓</strong>：新功能在 PDFMathTranslate-next（868★），主仓 1.9.11 线更新慢（最后一个 Release 是 2025-07）。</li>
+</ul>
+<hr />
+<h2>五、适配度评估（逐条，明确给高/中/低）</h2>
+<table>
+<thead>
+<tr>
+<th>熊帅的真实需求</th>
+<th>适配度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读英文法学论文 / 外文判例 / 国际条约 PDF</td>
+<td><strong>高</strong></td>
+<td>整篇译中文 + 保留公式图表目录，正是痛点</td>
+</tr>
+<tr>
+<td>法学作业的中外文对照阅读</td>
+<td><strong>中高</strong></td>
+<td>有双语对照版</td>
+</tr>
+<tr>
+<td>赛事材料（中文为主）</td>
+<td><strong>低</strong></td>
+<td>用不上</td>
+</tr>
+<tr>
+<td>已装 liteparse（PDF 文字提取）</td>
+<td>互补</td>
+<td>一个「读字」一个「整篇翻译」</td>
+</tr>
+<tr>
+<td>本机直接可用性</td>
+<td><strong>低—中</strong></td>
+<td>本机 Google 打不通、Bing 403，要自备 API key 服务才稳</td>
+</tr>
+<tr>
+<td>离线/隐私</td>
+<td><strong>中</strong></td>
+<td>可用 Ollama 本地模型，但模型大</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总评：适配度【中高】</strong> —— 对「读英文文献」的法学专业是真需求，排版保留是硬实力；但装完 1.1GB + 要自备翻译服务，门槛不低。</p>
+<hr />
+<h2>六、安装（还没装，先问你）</h2>
+<p><strong>Python 路线（我实测的）</strong>：</p>
+<pre><code class="language-powershell">python -m venv C:\Tools\pdf2zh-venv
+C:\Tools\pdf2zh-venv\Scripts\pip install pdf2zh
+C:\Tools\pdf2zh-venv\Scripts\pdf2zh.exe 你的文件.pdf -li en -lo zh -s deepseek
+</code></pre>
+<p>（也可 <code>uv tool install --python 3.12 pdf2zh</code>；官方 Windows 压缩包 <code>pdf2zh-v1.9.11-win64.zip</code> 323MB；Docker <code>byaidu/pdf2zh</code>；在线 demo https://pdf2zh.com/ ）</p>
+<blockquote>
+<p><strong>要不要我帮你装到独立 venv（不动系统 Python），再配一个能用的翻译服务（比如用你的 DeepSeek key）？</strong>（涉及安装，需你同意再动手）</p>
+</blockquote>
+<hr />
+<h2>七、为什么不和前几天的重复</h2>
+<p>近两周已讲：OfficeCLI / genoffice（Office 读写）、liteparse（PDF 文字提取）、Buzz（语音字幕）、Umi-OCR（图片 OCR）、Stirling-PDF（PDF 合并/压缩/加工）、AutoHotkey（Windows 自动化）、pygwalker / marimo（数据看板/notebook）、gstack / ruflo / TokenEconomizer / ponytail（agent 工作流）、chrome-devtools-mcp、firecrawl。</p>
+<p><strong>PDFMathTranslate 是「PDF 翻译」——此前从未讲过</strong>；和 liteparse（提取）、Stirling-PDF（加工）是同一条 PDF 链路上的不同一步，不重叠。</p>
+<hr />
+<h2>八、已安装（2026-12-16）✅</h2>
+<p>已装到 <strong><code>C:\Tools\pdf2zh-venv</code></strong>（独立 venv 1.1GB，不动系统 Python）。用 <code>~/.dsh/.credentials.yaml</code> 的 DEEPSEEK_API_KEY 跑通了真实翻译：</p>
+<table>
+<thead>
+<tr>
+<th>验证项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pdf2zh --version</code></td>
+<td>pdf2zh v1.9.11 ✅</td>
+</tr>
+<tr>
+<td>英文样例（1 页）→ 中文 mono</td>
+<td><code>sample_en-mono.pdf</code> <strong>1 页 184 字</strong>，译文「著作权法中的比例原则…」 ✅</td>
+</tr>
+<tr>
+<td>双语对照</td>
+<td><code>sample_en-dual.pdf</code> 2 页 882 字 ✅</td>
+</tr>
+<tr>
+<td>启动包装</td>
+<td><code>C:\Tools\pdf2zh-venv\run_pdf2zh.py</code>（自动读 key、设 HOME、去 NO_PROXY）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>用法</strong>：<code>C:\Tools\pdf2zh-venv\Scripts\python.exe C:\Tools\pdf2zh-venv\run_pdf2zh.py 你的.pdf -li en -lo zh -s deepseek</code>
+（直接调 <code>C:\Tools\pdf2zh-venv\Scripts\pdf2zh.exe</code> 也行，但须自己设 USERPROFILE、DEEPSEEK_API_KEY、去 NO_PROXY）</p></article></main></body></html>

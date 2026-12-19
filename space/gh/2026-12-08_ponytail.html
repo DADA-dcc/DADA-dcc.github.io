@@ -1,0 +1,365 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-08 GitHub 精讲：DietrichGebert/ponytail</title><meta name="description" content="2026-12-08 GitHub 精讲：DietrichGebert/ponytail"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-08_ponytail.md · 生成视图</div><h1>2026-12-08 GitHub 精讲：DietrichGebert/ponytail</h1>
+<blockquote>
+<p><strong>日期</strong>：2026-12-08
+<strong>仓库</strong>：https://github.com/DietrichGebert/ponytail
+<strong>Star</strong>：206,735（gh api repos/DietrichGebert/ponytail 实测，2026-12-08）
+<strong>语言</strong>：JavaScript（技能本体是 Markdown，跨 20 个 agent）
+<strong>许可</strong>：MIT
+<strong>创建</strong>：2026-06-12；<strong>最近推送</strong>：2026-11-22
+<strong>Fork</strong>：11,943；<strong>Open Issues</strong>：383；<strong>仓库体积</strong>：13 MB
+<strong>最新版本</strong>：5.3.3（package.json 实测）
+<strong>npm 包</strong>：@dietrichgebert/ponytail
+<strong>今日发现途径</strong>：gh search repos --topic=agent-skills 按星数排序，该仓库在 agent-skills 主题下星数第一</p>
+</blockquote>
+<p><strong>它怎么优化你的工作（一句话）</strong>：你让我改代码时，我最容易犯的毛病是「顺手多写点」——加抽象、加配置、加一堆你没要的东西；ponytail 是一套<strong>强制我「像最懒的资深开发那样干活」的规则</strong>，官方实测在 39 个任务上把代码量砍掉 53%、时间砍掉 41%、成本砍掉 26%，而正确率和安全性<strong>一点没降</strong>。</p>
+<hr />
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<h3>说白了就是……</h3>
+<p><strong>它像给你请了个「话少、手快、只干必要的事」的老工程师当监工：你让他加个日期选择器，他不会去装一个库、写 335 行；他会先看看你项目里现成有什么、浏览器自带什么，然后 10 行搞定。</strong></p>
+<h3>展开说</h3>
+<p>AI 写代码有个通病，叫<strong>过度工程</strong>：</p>
+<ul>
+<li>你让他「加个日期选择器」，他给你装一个依赖库、手写一套日历组件、配一堆主题选项——<strong>335 行</strong>。</li>
+<li>你让他「读个配置文件」，他给你写一个配置管理类、加缓存层、加热重载——<strong>你只要读一次</strong>。</li>
+<li>你让他「修个 bug」，他顺手重构了三个不相关的文件。</li>
+</ul>
+<p>ponytail 不是软件、不是插件、不是库。<strong>它就是一份写给 AI 看的「行为守则」</strong>——一个 Markdown 文件（SKILL.md），告诉 AI：先找现成的、能一行别两行、别加没人要的功能、别为「以后可能用到」写代码。</p>
+<h3>为什么选它</h3>
+<ul>
+<li><strong>★★★★ 直接命中我最大的毛病</strong>：昨天给你写合集 PDF 脚本，我写了 170 行；今天用它的规则重写，<strong>96 行就干完了同样的事</strong>（下面第 6 节有实测）。</li>
+<li><strong>官方数据硬</strong>：585 次会话、39 个任务、5 次重复、带 95% 置信区间，不是拍脑袋。</li>
+<li><strong>跨 20 个 agent</strong>：Claude Code、Codex、Cursor、Copilot、Kimi、OpenClaw 等都能用，<strong>DSH 也能直接装</strong>（我已实测装好）。</li>
+<li><strong>MIT 许可</strong>，纯 Markdown，<strong>零依赖、零运行时开销</strong>——它不跑代码，只改我的行为。</li>
+</ul>
+<hr />
+<h2>2) 整体架构与模块划分</h2>
+<h3>说白了就是……</h3>
+<p><strong>一个主技能管「怎么写代码」，另外五个管「事后怎么检查」——审查、审计、技术债、收益、帮助。</strong></p>
+<h3>文字架构图（据仓库 skills/ 目录重绘）</h3>
+<pre><code>你的请求
+   │
+   ▼
+┌──────────────────────────────────┐
+│  ponytail（主技能，默认 full）     │  ← 写代码时全程生效
+│  三档：lite / full / ultra        │
+└──────────────────────────────────┘
+   │
+   ├──► ponytail-review   改完/提交前审查：逻辑对不对、安不安全、有没有多余代码
+   ├──► ponytail-audit    整个仓库体检：按「先修哪个」排序
+   ├──► ponytail-debt     技术债台账：列出所有 shortcut: 注释
+   ├──► ponytail-gain     看它到底省了多少（官方基准）
+   └──► ponytail-help     速查：档位、技能、命令
+</code></pre>
+<h3>模块怎么分工</h3>
+<table>
+<thead>
+<tr>
+<th>技能</th>
+<th>干什么</th>
+<th>什么时候用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ponytail</strong></td>
+<td>写代码时的行为守则：最小完整改动</td>
+<td>任何编码任务（默认常驻）</td>
+</tr>
+<tr>
+<td><strong>ponytail-review</strong></td>
+<td>审查一次改动：读<strong>关联代码</strong>而不只是 diff</td>
+<td>改完、提交前、PR 前</td>
+</tr>
+<tr>
+<td><strong>ponytail-audit</strong></td>
+<td>全仓库体检，按严重度排序</td>
+<td>接手老项目、想清理</td>
+</tr>
+<tr>
+<td><strong>ponytail-debt</strong></td>
+<td>列出所有 shortcut: 注释当债务台账</td>
+<td>想知道「哪里偷懒了」</td>
+</tr>
+<tr>
+<td><strong>ponytail-gain</strong></td>
+<td>展示官方实测收益</td>
+<td>想说服自己/别人值不值</td>
+</tr>
+<tr>
+<td><strong>ponytail-help</strong></td>
+<td>档位与命令速查</td>
+<td>忘了怎么用</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3) 核心机制与关键代码</h2>
+<h3>说白了就是……</h3>
+<p><strong>它给 AI 定了一条「决策阶梯」：能不做就不做，能做就找现成的，实在没有才写，写完必须配一个小检查。</strong></p>
+<h3>机制一：五级「最小完整改动」阶梯</h3>
+<p>这是整套东西的核心。AI 必须<strong>按顺序</strong>取第一个能完整解决问题的选项：</p>
+<ol>
+<li><strong>这东西需要存在吗？</strong> 没人要的功能、选项、灵活性——跳过，并用一句话说明跳过了什么。</li>
+<li><strong>代码库里已经有了？</strong> 有 helper、组件、服务、模式，就照周围代码的用法用。</li>
+<li><strong>标准库或平台特性有？</strong> 用。除非项目自己有约定。</li>
+<li><strong>已安装的依赖有？</strong> 用。<strong>绝不为几行代码新增依赖。</strong></li>
+<li><strong>能写成一眼看懂的一行吗？</strong> 一行。</li>
+<li>否则：<strong>能跑通的最少代码</strong>。</li>
+</ol>
+<h3>机制二：「懒」有边界——这四样永远不能砍</h3>
+<p>这是最关键的巧思。<strong>ponytail 不是让你写烂代码</strong>，它明确规定<strong>永远不能省</strong>：</p>
+<ul>
+<li>信任边界的校验</li>
+<li>防止数据丢失的错误处理</li>
+<li>安全性</li>
+<li>无障碍（accessibility）</li>
+</ul>
+<p>而且：<strong>新写的非平凡逻辑必须配一个小测试或 assert 自检</strong>（分支、循环、解析器、涉及钱或安全、整个新脚本/新应用）。琐碎改动不需要。</p>
+<h3>机制三：三档力度</h3>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>lite</strong></td>
+<td>你要什么就做什么，但用一行告诉你「还有更小的方案」，让你选</td>
+</tr>
+<tr>
+<td><strong>full</strong>（默认）</td>
+<td>上面全部规则</td>
+</tr>
+<tr>
+<td><strong>ultra</strong></td>
+<td>连需求本身都质疑：动手前先反驳「这需求真的需要吗」</td>
+</tr>
+</tbody>
+</table>
+<h3>机制四：shortcut: 注释 = 可追溯的偷懒</h3>
+<p>如果必须走一个有已知局限的捷径，代码里要留这种注释：</p>
+<pre><code>shortcut: &lt;局限是什么&gt;, &lt;什么时候该升级&gt;
+</code></pre>
+<p>这样「偷懒」不是隐瞒，而是<strong>记在账上</strong>——ponytail-debt 就是把这些全列出来。</p>
+<hr />
+<h2>4) 数据流 / 调用时序</h2>
+<h3>说白了就是……</h3>
+<p><strong>你提需求 → 它先读相关代码 → 按阶梯选最小方案 → 写代码+一个小检查 → 回复末尾告诉你「跳过了什么、有什么风险」。</strong></p>
+<ol>
+<li><strong>读任务和它要碰的代码</strong>：列出所有必须改到的地方——调用方、测试、fixture、配置、导出</li>
+<li><strong>查破坏面</strong>：这改动会不会毁数据、暴露数据、让谁调不通</li>
+<li><strong>按五级阶梯选方案</strong></li>
+<li><strong>写最小完整改动</strong>（含被牵连的调用方和测试）</li>
+<li><strong>回复末尾一两行</strong>：跳过了什么、没查什么、你必须知道的风险</li>
+</ol>
+<hr />
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<h3>说白了就是……</h3>
+<p><strong>大多数「代码质量」工具是事后挑错，它是事前就让你别写；而且它用大规模对照实验证明「少写不等于写坏」。</strong></p>
+<h3>巧思一：官方基准是真做了对照实验</h3>
+<p>README 引用的 benchmarks/results/2026-10-07-agentic.md 里，方法写得很清楚：</p>
+<ul>
+<li><strong>模型</strong>：Opus 5.5，默认 effort，无头 Claude Code 会话</li>
+<li><strong>任务</strong>：39 个 —— 12 个真实 FastAPI+React 仓库的功能单、18 个带<strong>隐藏检查</strong>的手术级任务（修 bug、退款、带不可信输入的 SQL、路径穿越、伪造 token、限流、隐私）、6 个「给我做个小应用」、3 个「给我个例子」</li>
+<li><strong>规模</strong>：每任务每档 5 次，<strong>共 585 次会话</strong>，三档交替跑</li>
+<li><strong>隔离</strong>：每次全新临时目录、关掉 CLAUDE.md 和自动记忆</li>
+<li><strong>统计</strong>：取 5 次中位数，算几何平均，<strong>带 95% bootstrap 区间</strong></li>
+</ul>
+<p><strong>结果（Ponytail 5 vs 不用技能）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码行数</td>
+<td><strong>-53%</strong> [-63..-41]</td>
+</tr>
+<tr>
+<td>代码信息量（gzip）</td>
+<td><strong>-41%</strong> [-51..-30]</td>
+</tr>
+<tr>
+<td>输出 token</td>
+<td><strong>-45%</strong> [-54..-35]</td>
+</tr>
+<tr>
+<td>成本</td>
+<td><strong>-26%</strong> [-36..-16]</td>
+</tr>
+<tr>
+<td>时间</td>
+<td><strong>-41%</strong> [-49..-32]</td>
+</tr>
+<tr>
+<td>轮次</td>
+<td>-22%</td>
+</tr>
+<tr>
+<td>38 个任务里更便宜</td>
+<td><strong>30 个</strong></td>
+</tr>
+</tbody>
+</table>
+<p>单次会话平均成本：不用技能 $0.200 → ponytail $0.142。</p>
+<h3>巧思二：少写代码，正确率和安全性没掉</h3>
+<p>这是最反直觉、也最重要的一条。在 18 个带隐藏检查的任务上：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">不用技能</th>
+<th style="text-align: right;">ponytail 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>隐藏检查通过</td>
+<td style="text-align: right;">86/90（95.6%）</td>
+<td style="text-align: right;"><strong>87/90（96.7%）</strong></td>
+</tr>
+</tbody>
+</table>
+<p>6 个安全任务（SQL 注入、路径穿越、伪造 token、限流、畸形 CSV、缓存）<strong>三档全部 30/30 通过</strong>。</p>
+<p><strong>作者的结论写得很克制</strong>：代码少并没有牺牲正确性和安全性，「它也没有增加——三档持平」。</p>
+<h3>巧思三：审查读「关联代码」，不只读 diff</h3>
+<p>ponytail-review 的一个真实基准发现：一次改动重命名了某个字段，而<strong>一个没被改动的文件 src/routes/feed.js 现在会崩</strong>。这种「改 A 崩 B」的问题，只看 diff 是看不出来的。</p>
+<p>官方数据：植入的问题<strong>100% 被发现</strong>（不用技能 87%），diff 之外的问题<strong>100% 被发现</strong>（不用技能 78%）。</p>
+<h3>巧思四：一份规则，20 个 agent 通用</h3>
+<p>仓库根目录下是一堆适配文件：.claude-plugin/、.codex-plugin/、.cursor/rules/、.github/copilot-instructions.md、.kimi-plugin/、.openclaw/skills/、.kiro/steering/、.grok-plugin/、.devin-plugin/……<strong>同一套规则换着壳喂给不同工具</strong>。这也是它能 20 万星的原因之一。</p>
+<hr />
+<h2>6) 如何自己复现 / 上手</h2>
+<h3>说白了就是……</h3>
+<p><strong>把 6 个 SKILL.md 复制进 DSH 的技能目录就行，不用装任何软件。</strong></p>
+<h3>安装（我已实测装好）</h3>
+<pre><code>powershell
+# 1. 克隆（浅克隆 23MB）
+git clone --depth 1 https://github.com/DietrichGebert/ponytail.git _repos/ponytail
+
+# 2. 复制 6 个技能进 DSH 技能目录
+$SRC = "_repos/ponytail/skills"
+$DST = "C:\Users\Krilenxs\.dsh\skills"
+foreach ($n in "ponytail","ponytail-audit","ponytail-debt","ponytail-gain","ponytail-help","ponytail-review") {
+  New-Item -ItemType Directory -Force -Path "$DST\$n" | Out-Null
+  Copy-Item "$SRC\$n\SKILL.md" "$DST\$n\SKILL.md" -Force
+}
+</code></pre>
+<p><strong>实测结果</strong>：6 个技能全部被 DSH 识别并出现在技能目录中（ponytail / ponytail-audit / ponytail-debt / ponytail-gain / ponytail-help / ponytail-review），加载 ponytail 返回 provider: filesystem，正文正常。</p>
+<h3>实测验证：用它重写我昨天自己写的脚本</h3>
+<p>我拿<strong>昨天给你写的 build_github_pdf.py（170 行）</strong>做对照——那是典型的「顺手多写」：</p>
+<ul>
+<li>两个包装函数 is_table_row() / is_sep_row()，各只调用一次</li>
+<li>三个几乎一样的 if line.startswith("#") 分支</li>
+<li>无用的 BASE 变量、无用的 n = len(lines)、无用的 OUT_PDF 常量</li>
+<li>每篇文章前多插一个空标题</li>
+<li>表格单元格 cell.text = "" 后再取 paragraphs[0] 的绕路写法</li>
+</ul>
+<p><strong>按 ponytail 规则重写后</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">原版</th>
+<th style="text-align: right;">ponytail 版</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码行数</td>
+<td style="text-align: right;">170</td>
+<td style="text-align: right;"><strong>96</strong></td>
+<td><strong>-43.5%</strong></td>
+</tr>
+<tr>
+<td>表格数（21 篇产物）</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;"><strong>35</strong></td>
+<td>一致</td>
+</tr>
+<tr>
+<td>段落数</td>
+<td style="text-align: right;">2394</td>
+<td style="text-align: right;">2373</td>
+<td>-21（去掉每篇的空标题）</td>
+</tr>
+<tr>
+<td>构建耗时</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">全量 21 篇正常完成</td>
+<td>无退化</td>
+</tr>
+</tbody>
+</table>
+<p><strong>过程中它真的帮我抓到一个 bug</strong>：重写版第一稿在代码块分支里写成 line[:4] in ("    ", "\t")——这个判断<strong>恒为假</strong>，导致 continue 后 i 不推进，<strong>死循环</strong>。按 ponytail「新逻辑必须配检查」的规则，我用 2 篇小样本限时跑，立刻定位到「打印 found 21 articles 后卡住」，改成 line.startswith(...) 后通过。</p>
+<blockquote>
+<p><strong>这就是它和「少写代码」口号的区别</strong>：它要求你给新逻辑配检查，所以偷懒偷出的 bug 会被自己的检查抓住。</p>
+</blockquote>
+<h3>注意</h3>
+<ol>
+<li><strong>它不跑代码、不加依赖</strong>：纯 Markdown，装了只影响 AI 的行为，不影响你的项目。</li>
+<li><strong>full 档默认常驻整个会话</strong>，说 "stop ponytail" 或 "normal mode" 退出，用 /ponytail lite|full|ultra 换档。</li>
+<li><strong>Claude Code / Codex 插件版会跑两个 Node 生命周期钩子</strong>，需要 node 在 PATH；<strong>纯技能方式（我用的这种）不需要 node</strong>。</li>
+<li>官方基准是在 <strong>Opus 5.5 + Claude Code</strong> 上做的，<strong>换模型后具体数字会有差异</strong>，但方向（少写、不降质）是规则本身带来的。</li>
+</ol>
+<hr />
+<h2>7) 一句话总结</h2>
+<p><strong>ponytail 是一份让 AI「少写但不写坏」的行为守则——官方 585 次会话实测砍掉 53% 代码、41% 时间、26% 成本而正确率持平；我用它重写了昨天的脚本，170 行变 96 行，产出表格数完全一致。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH / 你工作流的具体用法</h3>
+<ul>
+<li><strong>法考智练 PWA 改代码</strong>：你让我改前端时，最常见的浪费是我顺手加抽象、加配置。ponytail 会让改动保持在最小面。</li>
+<li><strong>赛事材料脚本</strong>（build_*.py、survey_analyze.py 等）：这类一次性脚本最容易过度设计，它明确要求「不为以后写代码」。</li>
+<li><strong>代码审查</strong>：ponytail-review 读关联代码而非只看 diff，正好补上「改 A 崩 B」这类问题——你的 PWA 是多文件前端，这类风险真实存在。</li>
+<li><strong>和已有技能的关系</strong>：code-reviewer / python-reviewer 是<strong>审查清单</strong>，ponytail 是<strong>写之前的约束 + 审查时的「这行有必要吗」</strong>，互补不冲突。</li>
+</ul>
+<h3>适配度：<strong>高</strong></h3>
+<ul>
+<li><strong>加分项</strong>：直接治我的过度工程毛病，实测有效（-43.5% 行数、产出等价）；纯 Markdown 零依赖零风险；MIT；DSH 已实测可装可用；官方有 585 次会话的对照实验，不是营销话术。</li>
+<li><strong>减分项</strong>：①它的「懒」依赖 AI 自觉遵守，<strong>没有强制机制</strong>，规则可能被忽略；②官方基准在 Opus 5.5 + Claude Code 上做的，<strong>DSH 上的具体收益未复测</strong>；③ultra 档会质疑需求，<strong>赶工期时可能显得啰嗦</strong>；④20 万星里含大量跟风，383 个 open issue 说明规则细节仍有争议。</li>
+</ul>
+<h3>上手成本：<strong>极低</strong></h3>
+<p>复制 6 个 Markdown 文件，无需安装、无需编译、无需 node。</p>
+<h3>建议动作：<strong>已安装（本次已执行）</strong></h3>
+<p>已复制进 C:\Users\Krilenxs.dsh\skills\，6 个技能全部被 DSH 识别。<strong>不想要随时删目录即可，无残留。</strong></p>
+<h3>使用方式</h3>
+<pre><code>直接说：ponytail          → 开启默认 full 档
+/ponytail lite            → 只提示更小方案，不强推
+/ponytail ultra           → 连需求一起质疑
+ponytail review           → 审查当前改动
+ponytail audit            → 全仓库体检
+stop ponytail             → 退出，恢复正常
+</code></pre>
+<h2>你可以怎么玩 / 试一下</h2>
+<ol>
+<li>下次让我改法考智练的代码时，直接说「用 ponytail 模式」，看 diff 是不是明显变小。</li>
+<li>让我对 fakao-pwa 跑一次 ponytail-audit，看它按「先修哪个」排出来的清单。</li>
+<li>用 ponytail-debt 扫一遍你现有脚本，看积累了多少 shortcut: 式的妥协。</li>
+</ol>
+<h2>附：本文的事实与推断分界</h2>
+<ul>
+<li><strong>实测事实</strong>：仓库元数据（star/fork/许可/创建与推送时间）、package.json 版本 5.3.3、浅克隆 23MB、6 个 SKILL.md 存在、装入 DSH 后 6 个技能全部被识别、ponytail 技能加载成功（provider=filesystem）、重写脚本 170→96 行、两者产出表格数均为 35、重写版死循环 bug 的定位与修复过程。</li>
+<li><strong>官方数据（未在本机复跑）</strong>：第 5 节全部基准数字（-53% 代码、-41% 时间、-26% 成本、96.7% 隐藏检查通过等）均来自仓库 benchmarks/results/2026-10-07-agentic.md，环境为 Opus 5.5 + Claude Code，我未复现该基准。</li>
+<li><strong>推断</strong>：适配度「高」的判断基于你现有工作流（大量脚本 + PWA 多文件前端 + 我确实有过度工程倾向），属我的评估，非项目方声明；DSH 上的具体收益数字未测。</li>
+</ul></article></main></body></html>

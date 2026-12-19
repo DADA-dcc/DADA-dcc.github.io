@@ -1,0 +1,236 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-09 GitHub 精讲：genspark-ai/genoffice</title><meta name="description" content="2026-12-09 GitHub 精讲：genspark-ai/genoffice"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-09_genoffice.md · 生成视图</div><h1>2026-12-09 GitHub 精讲：genspark-ai/genoffice</h1>
+<blockquote>
+<p><strong>日期</strong>：2026-12-09（当日 GitHub 推荐，与 12-08 的 OfficeCLI / ponytail 不同项目，不重复）
+<strong>仓库</strong>：https://github.com/genspark-ai/genoffice
+<strong>Star</strong>：13,711（<code>gh api repos/genspark-ai/genoffice</code> 实测，2026-12-09）
+<strong>Fork</strong>：1,887；<strong>Open Issues</strong>：97；<strong>仓库体积</strong>：约 123 MB
+<strong>语言</strong>：TypeScript（Electron 桌面套件 + 打包好的 CLI）
+<strong>许可</strong>：Apache-2.0（可商用、可改）
+<strong>创建</strong>：2026-07-31；<strong>最近推送</strong>：2026-12-09（当天仍在更新）
+<strong>最新版本</strong>：v0.14.559（2026-12-08 发布；Windows x64 安装包 <strong>170,326,376 字节 ≈ 162 MB</strong>，已签名）
+<strong>安装形态</strong>：带 GUI 的开源 Office 套件；<strong>命令行 <code>genoffice</code> 随应用内置</strong>，无需另装运行时</p>
+</blockquote>
+<p><strong>它怎么优化你的工作（一句话）</strong>：你每天在 Word / PPT / Excel / PDF 之间来回倒腾，还总担心"改了一处、别处数值没跟着变，或改完不知道动坏了没有"。GenOffice 是一个<strong>装在本地、不上传文件的"AI Office 套件 + 命令行"</strong>：能把 Word/Excel/PPT 当<strong>真实文件</strong>读写（没改的部分字节原样保留），能一句话把两份 docx 的差异<strong>生成 Word 原生"修订痕迹"红稿</strong>，能按 CSV/JSON 直接生成带公式的 xlsx、按 JSON 搭出真正能打开的 pptx，还能把 PPT 逐页"体检"出文字超框/元素重叠——<strong>而且不需要打开窗口，AI（DSH）可以直接调用</strong>。</p>
+<hr />
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<h3>说白了就是……</h3>
+<p><strong>它是一套"能和 AI 配合干活的开源版 Office"</strong>：界面上长得像 Word/Excel/PPT，但底下所有文档操作（读、写、转格式、比对、生成、体检）都做成了一个命令行 <code>genoffice</code>，AI 或脚本一句话就能调用；文件全程在你自己电脑上处理，不往云上传。</p>
+<h3>你现在到底卡在哪</h3>
+<p>你有 <strong>44 份赛事 docx + 各种 pptx/xlsx/pdf</strong>，日常真实痛点有四类：</p>
+<ol>
+<li><strong>改数值、改措辞后，要证明"只改了该改的"</strong>。上次把"9707 题"改成"9647 题"这种口径变更，散落在很多文档里；改完你只能靠 python-docx 逐段比对，或者开 Word 用眼睛看——<strong>没法给评委/队友一份"看得见的改动清单"</strong>。</li>
+<li><strong>老格式打不开/要转</strong>。赛事邮件常发 <code>.doc</code>/<code>.xls</code>/<code>.ppt</code> 老文件，或者给你 PDF 让你"改成 Word 报上来"；WPS/Office 转出来排版常乱。</li>
+<li><strong>PPT 排版靠肉眼</strong>。路演 PPT 一页文字超框、图片压住标题、两个框叠在一起，只有放映时才发现。</li>
+<li><strong>造表造 PPT 全靠写代码</strong>。用 python-docx/openpyxl/python-pptx 一行行写，慢且容易出错。</li>
+</ol>
+<p>GenOffice 对这四点逐条给工具：</p>
+<ul>
+<li><strong>看得见的改动</strong>：<code>genoffice docs compare 原稿.docx 新稿.docx --out 红稿.docx</code> → 直接产出一份<strong>带 Word 原生"修订"标记（tracked changes）的红稿</strong>，谁改了什么一目了然，Word 里还能"接受/拒绝"。</li>
+<li><strong>本地转格式</strong>：<code>genoffice convert 文件 --to docx|pdf|xlsx|pptx|md|html</code>，PDF→Word / Word→PDF / doc→docx / md→docx / html→docx 全在本地跑，不上传。</li>
+<li><strong>PPT 自动体检</strong>：<code>genoffice slides audit 演示.pptx</code> 报出 text_overflow（文字超框）、overlap（重叠）、off_slide（跑出页面）等，带元素 id 和修复建议。</li>
+<li><strong>一句话造文件</strong>：<code>genoffice create --type xlsx --from 数据.csv</code>（<code>=SUM(...)</code> 保持活公式）、<code>genoffice create --type pptx --spec 页面.json</code>（像素级排 1280×720 幻灯片）。</li>
+</ul>
+<h3>为什么选它（而不是别的）</h3>
+<ul>
+<li><strong>★★★★ 命中真实短板</strong>：它把"改完能证明、老格式能转、PPT 能体检、文件能一句生成"这四件事一次补齐，而这四件事恰好是你每周都在手工做的。</li>
+<li><strong>本地优先、字节保留</strong>：只重写你改过的那部分，其余字节原样写回——<strong>改完还能在真正的 Word/Excel/PPT 里正常打开</strong>，不是自造格式。</li>
+<li><strong>AI 原生</strong>：自带 CLI + agent skill + MCP server，DSH 可以直接当工具调用（类似我们已经接的 drawio/serena 那样）。</li>
+<li><strong>工程健康</strong>：Apache-2.0、当天还在推、97 个 open issue 对 1.3 万星属正常活跃度、Windows 安装包已签名。</li>
+</ul>
+<hr />
+<h2>2) 整体架构与模块划分</h2>
+<p>仓库按"引擎"拆包（<code>packages/</code> 下 20+ 个），一套引擎，两个入口（GUI 应用 / 命令行），三种被调用方式（CLI / agent skill / MCP）：</p>
+<pre><code>genoffice/
+├─ packages/
+│  ├─ docx-engine/   xlsx-gateway/   pptx-engine/    # 三大格式的真实读写引擎
+│  ├─ pdf2docx/      doc2docx/       odf2ooxml/      # 格式互转（PDF/老doc/ODF→OOXML）
+│  ├─ html2docx/     ppt2pptx/       hwp2docx/       # HTML→Word、老PPT→pptx、韩文HWP→docx
+│  ├─ pptx-ops/      pptx-render/    file-parse/     # PPT 增删改 / 渲染 / 文件解析
+│  ├─ ai-provider/   ai-search/                      # 可选联网能力（BYO key）
+│  └─ cli/                                           # 命令行入口（打包成 genoffice.cjs）
+├─ ui/  electron-utils/  project-store/              # 桌面界面
+└─ resources/cli/skills/                             # 40+ 个现成 SKILL.md（含 office 各类模板）
+</code></pre>
+<p><strong>关键点</strong>：CLI 是把这些引擎打包成一个 <code>genoffice.cjs</code>（约 23 MB），跑在应用自带的 Node 运行时上（<code>ELECTRON_RUN_AS_NODE</code>），所以<strong>不用你另外装 Node</strong>。</p>
+<hr />
+<h2>3) 原理：它凭什么"改文件不出错""不上传也能转"</h2>
+<ol>
+<li><strong>字节保留（byte-preserving）</strong>：docx/xlsx/pptx 本质是 zip 里的一堆 XML。GenOffice 只解析、只重写"你编辑到的那几个 XML 节点"，<strong>没碰到的部件原样写回</strong>，所以 WPS/Office 打开不报错、样式不丢。</li>
+<li><strong>PDF→Word 本地转换</strong>：用 PDFium 做<strong>字符级坐标抽取</strong>，再按几何位置重建版面（段落/表格/分栏）；扫描件走系统 OCR（Windows/macOS 自带）。<strong>全程本地，无云端</strong>。</li>
+<li><strong>修订红稿（redline）</strong>：<code>docs compare</code> 把两份 docx 逐段/逐词做 diff，<strong>把差异写成 Word 标准的 <code>&lt;w:ins&gt;</code> / <code>&lt;w:del&gt;</code> 修订标记</strong>，作者记为 GenOffice——所以是真·Word 修订，不是图片或涂色。</li>
+<li><strong>AI 与文件分离</strong>：<code>genoffice</code> 命令本身<strong>不调用任何模型</strong>——"想"由 AI（DSH）做，"建/查"由 CLI 做；只有 <code>search</code>/<code>image</code>/<code>media</code> 三个命令才会联网。所以默认零 token 成本、零上传。</li>
+</ol>
+<hr />
+<h2>4) 实测证据（本机真实跑过，非道听途说）</h2>
+<blockquote>
+<p>实测方式：把 Windows 安装包用 7-Zip 解包到临时目录，<strong>不安装进系统</strong>，用自带运行时直接跑 <code>genoffice</code> CLI。全程不影响你现有环境。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>命令</th>
+<th>真实输出（节选）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>genoffice --version</code></td>
+<td><code>genoffice 0.14.559</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>genoffice info 09_挑战杯学术论文….docx --json</code></td>
+<td><code>122 blocks, 8 tables, 2 images</code>（正确读出 116 KB 论文的结构）</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>genoffice docs check 09_….docx --json</code></td>
+<td><code>no issues found (10 checks)</code>（查域未求值/断书签/目录过期/缺图/空标题/标题跳级/占位符残留/待处理修订/未解决批注共 10 项）</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong><code>genoffice docs compare a.docx b.docx --out redline.docx --json</code></strong></td>
+<td><code>0 inserted, 0 deleted, 1 changed paragraph(s)</code>；<code>insertions:1, deletions:1, granularity:"word", author:"GenOffice"</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>genoffice docs read redline.docx --revisions --json</code></td>
+<td>解析出 <code>deletion "9707"</code> + <code>insertion "9647"</code>（正是"9707→9647 口径变更"）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>python-docx 交叉校验 redline.docx</td>
+<td><code>w:ins = 1, w:del = 1</code>（确认是<strong>标准 Word 修订</strong>，第三方库也能识别）</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>genoffice create --type xlsx --from t.csv --header --json</code></td>
+<td><code>created t.xlsx (1 sheets)</code>，12 单元格</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>genoffice sheet check t.xlsx --json</code></td>
+<td><code>no issues found (8 checks)</code>（公式错误/未求值/缺 sheet 引用/名称断裂/图表引用/数字溢出/占位符/条件格式）</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>genoffice create --type pptx --spec page.json --json</code></td>
+<td><code>created deck.pptx (1 slides)</code>；字号 72/30、颜色 #FFFFFF/#9AB4D0 <strong>正确继承</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>genoffice slides read deck.pptx --json</code></td>
+<td>读出元素 id、EMU 坐标、<code>effective.fontSizePt=72</code>、来源层 <code>src.fontSize="run"</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>genoffice slides audit deck.pptx --json</code></td>
+<td><code>1 slide(s), no layout issues</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论</strong>：<strong>核心文档引擎全部跑通</strong>——读结构、体检、<strong>生成 Word 修订红稿</strong>、CSV→xlsx、JSON→pptx、PPT 版面体检，都是真能用的。</p>
+<hr />
+<h2>5) 效果：逐条适配度评估（对照你当前工作流）</h2>
+<table>
+<thead>
+<tr>
+<th>你的场景</th>
+<th>GenOffice 对应能力</th>
+<th>适配度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>赛事文档改口径要留痕给评委看</td>
+<td><code>docs compare</code> 出 Word 修订红稿</td>
+<td><strong>高</strong></td>
+<td>实测 9707→9647 生成标准 w:ins/w:del，一眼看清改了什么，Word 里可接受/拒绝</td>
+</tr>
+<tr>
+<td>老 .doc/.xls/.ppt、PDF 转 Word 报赛</td>
+<td><code>convert</code> 本地互转</td>
+<td><strong>高</strong></td>
+<td>本地不上传，PDF 走字符级重排 + 系统 OCR，正是赛事邮件高频需求</td>
+</tr>
+<tr>
+<td>路演 PPT 排版体检</td>
+<td><code>slides audit</code> 查超框/重叠/出界</td>
+<td><strong>高</strong></td>
+<td>实测能报 typed issues 并给 EMU 修复建议，放映前先排雷</td>
+</tr>
+<tr>
+<td>用 CSV/JSON 快速造 xlsx/pptx</td>
+<td><code>create --type xlsx/pptx</code></td>
+<td><strong>高</strong></td>
+<td>实测生成成功、公式保持、字号颜色继承正确，省掉手写 openpyxl/python-pptx</td>
+</tr>
+<tr>
+<td>44 份 docx 批量格式体检</td>
+<td><code>docs check</code> 10 项检查</td>
+<td><strong>中</strong></td>
+<td>能查结构与占位符/断链，但"首行缩进/中英标点"这类排版细节仍是 12-08 的 OfficeCLI 更强，<strong>二者互补</strong></td>
+</tr>
+<tr>
+<td>接进 DSH 当工具用</td>
+<td>自带 MCP server + agent skill</td>
+<td><strong>中</strong></td>
+<td>设计上支持（29 个 MCP 工具），但需<strong>先正式安装应用</strong>才能启用 HTTP/MCP；可后配</td>
+</tr>
+<tr>
+<td>问卷 Excel 数据分析（占比/交叉表）</td>
+<td>—</td>
+<td><strong>低</strong></td>
+<td>它擅长"造表/查表/改表"，<strong>不做统计分析</strong>；分析仍用你的 pandas 脚本</td>
+</tr>
+<tr>
+<td>法考 PWA（前端 9647 题）</td>
+<td>—</td>
+<td><strong>低</strong></td>
+<td>与前端无关，不解决 PWA 任何问题</td>
+</tr>
+</tbody>
+</table>
+<p><strong>综合适配度：中高</strong>——文档生产/转换/体检这条主线高度贴合；统计分析、前端不沾。</p>
+<hr />
+<h2>6) 代价与边界（必须知道的坑）</h2>
+<ol>
+<li><strong>体积大</strong>：要装一个约 <strong>162 MB</strong> 的 Electron 应用（不是单文件小工具）。装完才自带 <code>genoffice</code> 命令。</li>
+<li><strong>本机实测的一个坑</strong>：<code>genoffice sheet read</code>（读单元格明细）在本机报 <code>拒绝访问 (os error 5)</code>——大概率是 xlsx 旁路进程 <code>xlsx-sidecar.exe</code> 被安全软件/权限拦了（和之前 liteparse 的 OCR 报 os error 5 同一类环境问题）。<code>create</code>/<code>check</code> 不受影响，只是"逐格读取"受影响。</li>
+<li><strong>渲染/PDF 导出需要"真正安装"</strong>：<code>render</code>（出 PNG 预览）和 <code>convert→pdf</code> 依赖应用内的 Chromium 引擎；我在<strong>绿色解包（未安装）</strong>环境下这两条报 <code>app not available / exit 4</code>，<strong>正式安装后可用</strong>——所以这两项我"未在未安装状态下跑通"，如实标注。</li>
+<li><strong>AI 联网功能要 key 或登录</strong>：<code>search</code>/<code>image</code>/<code>media</code> 需要 Genspark 账号或自带 API key（Claude/OpenAI/Gemini/DeepSeek/Kimi…）。<strong>纯文档操作不需要联网、不花钱</strong>。</li>
+<li><strong>官方包默认发有限使用统计</strong>：可在 设置→通用 关闭；不发送文档内容/文件名/路径。</li>
+</ol>
+<hr />
+<h2>7) 要不要装？我的建议 + 具体命令</h2>
+<p><strong>建议：可选安装（值得装，但不必今天装）。</strong> 理由：它补齐的是"改完能证明、老格式能转、PPT 能体检、文件能一句造"四条真需求，且本地、免费、Apache-2.0、可商用。它和 12-08 的 OfficeCLI <strong>不是重复</strong>——OfficeCLI 是"看版式+批量修排版"的 X 光机，GenOffice 是"造文件+转格式+出修订红稿"的工作台，两者叠加正好覆盖你文档全流程。</p>
+<p><strong>安装命令（Windows，无需管理员，装到当前用户目录）</strong>：</p>
+<pre><code class="language-powershell"># 1) 下载已签名的 Windows x64 安装包（v0.14.559，约162MB）
+gh release download v0.14.559 --repo genspark-ai/genoffice --pattern &quot;GenOfficeSetup-v0.14.559-x64.exe&quot; --dir &quot;$env:USERPROFILE\Downloads&quot;
+# 2) 静默安装到当前用户（非系统级，不写管理员权限）
+Start-Process &quot;$env:USERPROFILE\Downloads\GenOfficeSetup-v0.14.559-x64.exe&quot; -ArgumentList &quot;/S&quot; -Wait
+# 3) 验证 CLI（装完默认在 %LOCALAPPDATA%\Programs\GenOffice\resources\cli）
+&amp; &quot;$env:LOCALAPPDATA\Programs\GenOffice\resources\cli\genoffice.cmd&quot; --version
+</code></pre>
+<blockquote>
+<p><strong>关于"虚拟环境"</strong>：GenOffice 是桌面应用，不能放进 Python venv；要"不污染"就装到<strong>当前用户目录</strong>（上面就是），或<strong>先不装、需要时再现装</strong>。我已经把安装包解包在临时目录实测过，<strong>留着不装也不占系统</strong>。</p>
+</blockquote>
+<p><strong>一句话</strong>：<strong>要不要我把它正式装上，并把 <code>genoffice</code> 做成 DSH 的一个技能/MCP？</strong> 装好之后，你的"改口径出红稿、PDF 转 Word、PPT 体检"就能直接让 DSH 一句话办了。你点头我就装（附上验证输出）；你说先不装，我就把这份精讲留着，等你哪天做赛事材料前再用。</p></article></main></body></html>

@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-17 GitHub 每日精讲 · Slidev（用 Markdown 写幻灯片）</title><meta name="description" content="2026-12-17 GitHub 每日精讲 · Slidev（用 Markdown 写幻灯片）"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-17_Slidev.md · 生成视图</div><h1>2026-12-17 GitHub 每日精讲 · Slidev（用 Markdown 写幻灯片）</h1>
+<blockquote>
+<p>一句话：<strong>Slidev 让「写幻灯片」变成「写一份 Markdown」——写几段文字，自动变成带配色、代码高亮、公式、图表的网页幻灯片，还能一键导出 PDF/PNG/PPTX。</strong></p>
+</blockquote>
+<ul>
+<li>仓库：<a href="https://github.com/slidevjs/slidev">slidevjs/slidev</a></li>
+<li>指标：<strong>★49,868</strong>｜MIT｜TypeScript｜建 2021-04-24｜今天（2026-12-17）还在推｜最新 release <strong>v53.5.1</strong>（2026-12-17）｜2,335 forks</li>
+<li>npm：<code>@slidev/cli</code> <strong>53.5.1</strong>（MIT，335,690 B），engines <code>node &gt;=22.22.0</code></li>
+<li>今日实测：node v24.16.0 / npm 11.13.0 的独立目录 <code>_tmp_slidev</code>，<code>npm install @slidev/cli</code>（682 包 43s，546MB）→ 写 4 页 slides.md → <code>npx slidev build</code> <strong>1.31s → dist 1.7MB</strong>（38 个文件）</li>
+</ul>
+<hr />
+<h2>一、这是什么（大白话）</h2>
+<p>平时做 PPT：打开 PowerPoint，拖文本框、调字号、复制粘贴，改一处就重排一次。<strong>Slidev 换了个思路：你只写 Markdown（就是平时记笔记的纯文本）——# 是标题、- 是列表、三个反引号是代码块——它就把这几段文字渲染成一套好看的、能翻页的网页幻灯片。</strong></p>
+<p>它还给「写代码的人」加了一堆：代码高亮、LaTeX 公式、Mermaid 流程图、图标库、录屏、演讲者模式（手机也能翻页）……最后可导出 PDF / PNG / PPTX。</p>
+<p>对熊帅的对应：<strong>你大量做 PPT（赛事答辩、职业规划大赛、法考 PWA 产品介绍）</strong>——这种「自己写内容为主、少人协作」的汇报，用 Slidev 比手工 PPT 快很多。</p>
+<hr />
+<h2>二、原理（它靠什么机制工作）</h2>
+<ul>
+<li><strong><code>slides.md</code> 就是一份普通 Markdown</strong>：用 <code>---</code> 分页，每段一页；开头的 frontmatter 配 <code>theme / title / class</code> 等。</li>
+<li><strong>Vite + Vue</strong>：底层是 Vite 开发服务器（即时热更新，改一个字就刷新）+ Vue 组件——所以 Markdown 里可以直接嵌 Vue 组件、UnoCSS 原子类；主题本身是一个 npm 包（<code>@slidev/theme-default</code> 等，可换主题市场）。</li>
+<li><strong>构建</strong>：<code>npx slidev build</code> 把这套东西打成一个静态站点（<code>dist/</code>，纯 HTML+JS 资源）；<code>npx slidev</code> 是本地开演示（默认 localhost:3030）。</li>
+<li><strong>导出</strong>：<code>slidev export</code> 走 playwright 截图，导出 PDF / PNG；也可导 PPTX（需要装 playwright 浏览器）。</li>
+<li>高级能力：代码高亮/逐行高亮、LaTeX、Mermaid、图标、演讲者模式、绘图批注、录制、VSCode 扩展、在线编辑器。</li>
+</ul>
+<hr />
+<h2>三、今日实测（在 <code>_tmp_slidev</code> 独立目录里跑）</h2>
+<table>
+<thead>
+<tr>
+<th>实测项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本机环境</td>
+<td>node v24.16.0、npm 11.13.0 → 满足 engines <code>node &gt;=22.22.0</code> ✅</td>
+</tr>
+<tr>
+<td><code>npm install @slidev/cli</code></td>
+<td>✅ 682 个包，43 秒，node_modules 546MB</td>
+</tr>
+<tr>
+<td>默认主题</td>
+<td>需另装 <code>@slidev/theme-default</code>（不装会报 theme not found）→ 装上后过</td>
+</tr>
+<tr>
+<td>slides.md</td>
+<td>4 页（封面 / 是什么 / 数据表 / 代码高亮），写起来就是普通 Markdown</td>
+</tr>
+<tr>
+<td><code>npx slidev build</code></td>
+<td>✅ <strong>1.31s 构建完成 → dist 1.7MB，38 个文件</strong>（index.html + assets）</td>
+</tr>
+<tr>
+<td>内容核对</td>
+<td>dist 的 JS 资源里能找到「法考智练」等正文 ✅</td>
+</tr>
+<tr>
+<td>导出 PDF/PNG/PPTX</td>
+<td>⚠️ <strong>未测</strong>（要再装 playwright 浏览器，没跑）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>四、代价与边界（不吹）</h2>
+<ul>
+<li><strong>依赖大</strong>：<code>@slidev/cli</code> 拉 682 个 npm 包，node_modules <strong>546MB</strong>（一次性的）；首次装 43 秒（这里网快）。</li>
+<li><strong>需要 Node ≥22.22.0</strong>（本机 24.16 ✓）；对没有 Node 的电脑不友好。</li>
+<li><strong>它不是 PowerPoint</strong>：产出是网页（dist）→ 可导出 PDF/PNG；<strong>原生 .pptx 导出未测</strong>（要 playwright）。如果比赛/老师<strong>要交 .pptx 文件</strong>，要实测确认；拿别人的 .pptx 来改也不行（不能导入）。</li>
+<li><strong>多人协作</strong>：同学用 Word/PPT 改的场合不合适——它是给「作者自己写 Markdown」的。</li>
+<li><strong>学习曲线</strong>：会 Markdown 就够（半小时上手）；高级的 Vue 组件/主题定制要前端底子。</li>
+<li><strong>供应链面</strong>：682 个 npm 依赖都是开源包（官方 MIT），装之前知道这一点就好。</li>
+<li><strong>默认主题要单独装</strong>（实测踩到的坑）；<code>slidev build</code> 的产物是静态站，需要部署或本地开个静态服务器。</li>
+</ul>
+<hr />
+<h2>五、适配度评估（逐条给 高/中/低）</h2>
+<table>
+<thead>
+<tr>
+<th>熊帅的场景</th>
+<th>适配度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>赛事答辩 / 路演 PPT（自己写内容）</td>
+<td><strong>高</strong></td>
+<td>平时就写 Markdown，改文字即改片；代码/公式/Mermaid 图表都在</td>
+</tr>
+<tr>
+<td>法考 PWA 产品介绍 / 项目复盘</td>
+<td><strong>高</strong></td>
+<td>有代码、有数据，Slidev 的强项</td>
+</tr>
+<tr>
+<td>要交 .pptx 的官方材料</td>
+<td><strong>低</strong></td>
+<td>原生不是 pptx；导出 pptx 未验</td>
+</tr>
+<tr>
+<td>和别人合改的传统 PPT</td>
+<td><strong>低</strong></td>
+<td>输出是网页/Markdown，不是 Office 文件</td>
+</tr>
+<tr>
+<td>日常 Word/Excel</td>
+<td>无关</td>
+<td>不是文档办公套件</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总评：适配度【中高】</strong> —— 「自己写内容 + 要展示」的 PPT 是它的主场（高）；「交 .pptx + 多人协作」的场景慎用（低）。</p>
+<hr />
+<h2>六、安装（还没装，先问你）</h2>
+<pre><code class="language-powershell">cd C:\Users\Krilenxs\Documents\默认项目
+mkdir 我的幻灯片 &amp;&amp; cd 我的幻灯片
+npm init slidev          # 官方脚手架（交互式）
+npx slidev               # 本地演示 → http://localhost:3030
+npx slidev build         # 构建静态站 → dist/
+</code></pre>
+<p>（不想脚手架：<code>npm i @slidev/cli @slidev/theme-default</code>，写 <code>slides.md</code>，<code>npx slidev build</code>）</p>
+<blockquote>
+<p><strong>要不要我在 <code>_tmp_slidev</code> 的基础上给你做一份「法考智练」的样例幻灯片？</strong>（还没正式装，等你一句话）</p>
+</blockquote>
+<hr />
+<h2>七、为什么不和前几天的重复</h2>
+<p>近期已讲：genoffice / OfficeCLI（Office 读写）、liteparse（PDF 文字提取）、Umi-OCR（OCR）、Stirling-PDF（PDF 加工）、PDFMathTranslate（PDF 翻译）、AutoHotkey（Windows 自动化）、pygwalker / marimo（数据）、gstack / ruflo / TokenEconomizer / ponytail（agent 工作流）、chrome-devtools-mcp、firecrawl。</p>
+<p><strong>「用 Markdown 做幻灯片」此前没有讲过</strong>——和 Word/PDF 那批不是一条线。</p>
+<hr />
+<h2>八、数据来源</h2>
+<ul>
+<li>GitHub：https://github.com/slidevjs/slidev</li>
+<li>官网文档：https://sli.dev/</li>
+<li>npm：https://www.npmjs.com/package/@slidev/cli （53.5.1）</li>
+<li>npm 近 30 天下载：<strong>1,278,078</strong>（2026-11-17 → 2026-12-16）</li>
+<li>实测目录：<code>_tmp_slidev/</code>（slides.md / build.log / dist/）</li>
+</ul>
+<hr />
+<h2>九、已安装（2026-12-18）✅</h2>
+<ul>
+<li>项目目录：<code>C:\Users\Krilenxs\Documents\默认项目\slidev\</code>（@slidev/cli + @slidev/theme-default 已装，node_modules 546MB；原 <code>_tmp_slidev</code> 已改名为此目录）</li>
+<li>示例 <code>slides.md</code>：法考智练 5 页（封面 / 是什么 / 数据表 / 代码 / 谢谢）</li>
+<li><code>npx slidev build</code> → <strong>RC=0，1.68s，dist 1.7MB</strong></li>
+<li>用法：<code>cd C:\Users\Krilenxs\Documents\默认项目\slidev</code> → <code>npx slidev</code>（http://localhost:3030）→ 改 <code>slides.md</code> 即改片；<code>npx slidev build</code> 出静态站</li>
+</ul></article></main></body></html>

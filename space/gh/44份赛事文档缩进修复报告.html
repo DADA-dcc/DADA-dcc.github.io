@@ -1,0 +1,369 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>44 份赛事文档 · 首行缩进修复执行报告</title><meta name="description" content="44 份赛事文档 · 首行缩进修复执行报告"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：44份赛事文档缩进修复报告.md · 生成视图</div><h1>44 份赛事文档 · 首行缩进修复执行报告</h1>
+<blockquote>
+<p>执行时间：2026-12-09 12:35:32 ｜ 工具：OfficeCLI v1.0.164 + python-docx 独立校验
+改动范围：22 份文档 / 210 处段落
+备份位置：<code>C:\Users\Krilenxs\Documents\职业规划大赛\out\赛事作品_备份_20261209_缩进修复</code></p>
+</blockquote>
+<h2>一、执行摘要</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>扫描文档</td>
+<td>41 份主文件</td>
+</tr>
+<tr>
+<td>工具报告「缺首行缩进」</td>
+<td><strong>948 条</strong></td>
+</tr>
+<tr>
+<td>其中判定为标题、跳过</td>
+<td>576 条</td>
+</tr>
+<tr>
+<td>其中判定为列表/编号/关键词行、跳过</td>
+<td>162 条</td>
+</tr>
+<tr>
+<td><strong>实际修复（正文段落）</strong></td>
+<td><strong>210 条</strong></td>
+</tr>
+<tr>
+<td>内容有变化的文档</td>
+<td><strong>22 / 41</strong></td>
+</tr>
+<tr>
+<td>未改动文档</td>
+<td>19 份（本就没有正文缺缩进）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>核对关系</strong>：948（报告）− 576（标题）− 162（列表）= <strong>210（实际修复）</strong> ✅</p>
+<h2>二、验证证据（4 项，全部通过）</h2>
+<h3>1. 文字零改动（python-docx 逐段比对）</h3>
+<p>对全部 41 份，用 python-docx 比对「备份文件」与「修改后文件」：</p>
+<table>
+<thead>
+<tr>
+<th>比对项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>段落文本逐段相等</td>
+<td><strong>41/41 全等</strong></td>
+</tr>
+<tr>
+<td>表格数量</td>
+<td><strong>41/41 相等</strong></td>
+</tr>
+<tr>
+<td>总字符数</td>
+<td><strong>41/41 相等</strong></td>
+</tr>
+</tbody>
+</table>
+<p>样例（最大的三份）：</p>
+<pre><code>09_挑战杯学术论文      段113=113  表8=8   字8125=8125
+44_挑战杯论文_Neon终版  段145=145  表9=9   字13486=13486
+54_AI解析模块开发方案   段118=118  表9=9   字3194=3194
+</code></pre>
+<h3>2. Word 能正常打开（每份独立实例）</h3>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>Word 实测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>02_计算机设计大赛作品文档</td>
+<td>OK · 7 页 / 4896 字</td>
+</tr>
+<tr>
+<td>08_市场调查与分析大赛</td>
+<td>OK · 5 页 / 3097 字</td>
+</tr>
+<tr>
+<td>09_挑战杯学术论文</td>
+<td>OK · 10 页 / 7946 字</td>
+</tr>
+<tr>
+<td>44_挑战杯论文_Neon终版</td>
+<td>OK · 20 页 / 12275 字</td>
+</tr>
+</tbody>
+</table>
+<h3>3. 版式正确（渲染截图对比）</h3>
+<p>改后渲染确认：<strong>标题顶格、正文缩进 2 字符、表格不变形</strong>。</p>
+<p>证据图：<a href="_evidence_2026-12-09_缩进修复/01_改前.png">改前</a> ｜ <a href="_evidence_2026-12-09_缩进修复/02_改后.png">改后</a></p>
+<h3>4. 复扫确认（缩进问题净减 210）</h3>
+<table>
+<thead>
+<tr>
+<th>时点</th>
+<th>缩进问题数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>修复前</td>
+<td>948</td>
+</tr>
+<tr>
+<td>修复后</td>
+<td><strong>738</strong></td>
+</tr>
+<tr>
+<td>净减少</td>
+<td><strong>210</strong>（= 实际修复数）✅</td>
+</tr>
+</tbody>
+</table>
+<h2>三、逐份明细（只列有改动的 22 份）</h2>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th style="text-align: right;">报告</th>
+<th style="text-align: right;">修复</th>
+<th style="text-align: right;">跳过标题</th>
+<th style="text-align: right;">跳过列表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>08_市场调查与分析大赛-调查方案与问卷.docx</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;"><strong>42</strong></td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>02_计算机设计大赛作品文档-法考智练.docx</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;"><strong>28</strong></td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td>26_TRAE大学生创造力大赛-参赛包.docx</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;"><strong>20</strong></td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr>
+<td>38_蓝桥杯_解决方案.docx</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;"><strong>18</strong></td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td>25_TRAE好应用大赏赛-参赛材料.docx</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;"><strong>15</strong></td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>07_互联网+项目计划书.docx</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;"><strong>14</strong></td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td>23_美赛论文仿写示范_2024C.docx</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;"><strong>11</strong></td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td>09_挑战杯学术论文-法考备考者学习工具使用研究.docx</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;"><strong>10</strong></td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>06_服务外包创新创业大赛-项目说明书.docx</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;"><strong>9</strong></td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>12_挑战杯创业计划书.docx</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;"><strong>8</strong></td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>63_附录_题库审计与2025反不正当竞争法更正记录.docx</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;"><strong>7</strong></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>05_Qoder大赛12天执行手册.docx</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;"><strong>6</strong></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>01_项目简介-法考智练.docx</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;"><strong>4</strong></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>11_问卷投放包.docx</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;"><strong>4</strong></td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td>15_AI解析模块开发方案.docx</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;"><strong>4</strong></td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>19_问卷投放渠道与文案包.docx</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;"><strong>2</strong></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>21_数学建模近五年真题分类表.docx</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;"><strong>2</strong></td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>22_美赛O奖论文拆解_2021A.docx</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;"><strong>2</strong></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>13_AI创意赛作品方案.docx</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;"><strong>1</strong></td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>16_数学建模论文模板.docx</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;"><strong>1</strong></td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>45b_挑战杯_作品简介_严格版.docx</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>1</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>46_挑战杯_答辩高频质询应答.docx</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><strong>1</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<h2>四、未改动的 19 份（本就无需修）</h2>
+<p>这些文档工具报了缩进问题，但逐段核查后<strong>全部是标题、小标题或列表项</strong>，本就不该缩进，故一字未动：</p>
+<p>10_三创赛报名指引与准备清单、14_演示视频脚本文档、17_剩余赛事作战包、24_项目最终验收清单、41_大创2027_项目申报书、44_挑战杯论文_Neon终版、45_挑战杯_作品简介、48_作品简介_AWSQuick-Smart优化版、49_项目简介_AWSQuick-Smart优化版、50_服务外包项目说明书_AWSQuick-Smart优化版、51_AI创意赛方案_AWSQuick-Smart优化版、52_互联网+项目计划书_AWSQuick-Smart优化版、53_市场调查方案_AWSQuick-Smart优化版、54_AI解析模块开发方案_AWSQuick-Smart优化版、55_演示视频脚本_AWSQuick-Smart优化版、56_计算机设计作品文档_AWSQuick-Smart优化版、57_论文摘要结论_AWSQuick-Smart优化版、58_TRAE好应用参赛材料_AWSQuick-Smart优化版、59_TRAE大学生参赛包_AWSQuick-Smart优化版</p>
+<h2>五、为什么剩余 738 条不修</h2>
+<p>修复后复扫仍报 738 条「缺首行缩进」，这些是：</p>
+<ul>
+<li><strong>标题/小标题</strong>：加粗、字号≥12pt、居中、或极短（≤12 字）——<strong>中文排版规范里标题不缩进</strong></li>
+<li><strong>列表项</strong>：以 ● • · ① 或数字编号开头的条目——靠列表缩进，不靠首行缩进</li>
+<li><strong>关键词/摘要/链接/作者行</strong>：按规范顶格</li>
+</ul>
+<p><strong>所以不要追求 issues 归零</strong>——归零意味着你把标题也缩进了，版式反而错。</p>
+<h2>六、回滚方法</h2>
+<p>备份目录保留了修改前的全部 41 份原件（含 <code>_备份清单.json</code> 记录每份 SHA256）：</p>
+<pre><code># 全部回滚
+Copy-Item -Path 'C:/Users/Krilenxs/Documents/职业规划大赛/out/赛事作品_备份_20261209_缩进修复/*.docx'  `
+          -Destination 'C:/Users/Krilenxs/Documents/职业规划大赛/out/赛事作品' -Force
+
+# 单份回滚（示例）
+Copy-Item -Path '.../赛事作品_备份_20261209_缩进修复/02_计算机设计大赛作品文档-法考智练.docx'  `
+          -Destination '.../赛事作品/02_计算机设计大赛作品文档-法考智练.docx' -Force
+</code></pre>
+<h2>七、执行方法（可复现）</h2>
+<p>过滤规则（<strong>这是本次的核心，缺一条就会改坏文档</strong>）：</p>
+<table>
+<thead>
+<tr>
+<th>判定</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跳过·标题</td>
+<td>字号 ≥ 12pt ／ 居中或右对齐 ／ 文本 ≤ 12 字 ／ 加粗且 ≤ 20 字</td>
+</tr>
+<tr>
+<td>跳过·列表</td>
+<td>以 ● • · ▪ ◦ - * ○ ◆ ■ □ ①-⑳ 开头 ／ 数字编号 <code>1.</code> <code>1、</code> ／ 括号编号 <code>（1）</code></td>
+</tr>
+<tr>
+<td>跳过·特殊行</td>
+<td><code>关键词：</code> <code>摘要：</code> <code>链接：</code> <code>作者：</code> 开头</td>
+</tr>
+<tr>
+<td>跳过·小标题</td>
+<td><code>（一）（二）</code> ／ <code>一、二、</code> ／ <code>1.1 / 2.3.4</code> ／ <code>表 3 / 图 2</code> ／ <code>【...】</code></td>
+</tr>
+<tr>
+<td><strong>执行·正文</strong></td>
+<td>以上都不命中</td>
+</tr>
+</tbody>
+</table>
+<p>缩进量 = <strong>2 × 该段字号</strong>（10.5pt → 21pt；9pt → 18pt），不是一律 21pt。</p>
+<p>执行流程：复制到可写临时区 → 逐份扫描+过滤+批量改 → python-docx 验证 → 验证通过才回写源目录。</p>
+<hr />
+<p><em>说明：本报告数据来自 OfficeCLI 的 issues 扫描与 python-docx 的独立比对，两侧互不依赖。缩进问题净减少数与实际修复数完全吻合，可交叉验证。</em></p></article></main></body></html>

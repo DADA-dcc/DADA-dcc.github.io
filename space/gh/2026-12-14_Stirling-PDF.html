@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-14 GitHub 每日精讲 · Stirling-PDF（GitHub 第 1 的 PDF 全能工具箱：合并 / 拆分 / 压缩 / OCR / 签名）</title><meta name="description" content="2026-12-14 GitHub 每日精讲 · Stirling-PDF（GitHub 第 1 的 PDF 全能工具箱：合并 / 拆分 / 压缩 / OCR / 签名）"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-14_Stirling-PDF.md · 生成视图</div><h1>2026-12-14 GitHub 每日精讲 · Stirling-PDF（GitHub 第 1 的 PDF 全能工具箱：合并 / 拆分 / 压缩 / OCR / 签名）</h1>
+<blockquote>
+<p>一句话：<strong>Stirling-PDF 是一个装在本机的「PDF 全能工作台」——50+ 个 PDF 工具（合并、拆分、压缩、旋转、水印、OCR、签名、脱敏、转格式）全都能本地跑、不上传云端；还带 142 个 REST 接口，DSH 可以写脚本批量干。</strong></p>
+</blockquote>
+<ul>
+<li>仓库：<a href="https://github.com/Stirling-Tools/Stirling-PDF">Stirling-Tools/Stirling-PDF</a></li>
+<li>指标：★98,809｜MIT（主许可，少数 proprietary 目录另附许可）｜TypeScript/Java｜2019-05 建｜最新 <strong>v3.6.1（2026-12-13 发布）</strong></li>
+<li>今日实测：<strong>Stirling-PDF v3.6.1 Server jar（229,056,459 B）+ Adoptium JRE 25.0.5.1（58.6MB）</strong>，本机 Windows，未安装</li>
+</ul>
+<hr />
+<h2>一、这是什么（大白话）</h2>
+<p>平时处理 PDF 的老大难：几个材料要合成一份 PDF、50MB 的扫描版要压小、要给材料加页码/水印、PDF 要转图片、扫描件要 OCR 成文字、要拆出某几页……以前不是开 WPS/Smallpdf 会员，就是装一堆小软件。</p>
+<p><strong>Stirling-PDF 全部包圆</strong>：跑起来是一个本地网页（默认 8080），左边一列 50+ 个工具，点一下就行。所有处理都在你自己电脑上完成、不上传云端——隐私敏感材料也能用。它还提供 API，可以让脚本/DSH 直接调。
+（你那份 199 页的《GitHub学习合集.pdf》，今天我就在本机压缩过：14.57MB → 12.20MB，少 16.2%，一页没少。）</p>
+<p>和已讲过的 <strong>liteparse</strong> 分工：liteparse 是「只读」——把 PDF 的文字层抠出来喂 AI；Stirling-PDF 是「动手改」——合并/拆/压/转/印。两者不冲突。</p>
+<hr />
+<h2>二、原理（它怎么做到的）</h2>
+<ul>
+<li>它是一个 <strong>Java（Spring Boot）本地 Web 服务</strong>：<code>java -jar Stirling-PDF-server.jar</code> 起一个网页服务（默认 8080），浏览器打开就是「PDF 工具箱」。处理全在本机，<strong>不上传</strong>。</li>
+<li><strong>每个工具就是一个 REST 接口</strong>：<code>/v1/api-docs</code> 里共 142 个接口——例如 <code>POST /api/v1/misc/compress-pdf</code>（form 字段 <code>optimizeLevel</code> 1–9，或 <code>expectedOutputSize='25KB'</code> 让它自动选档）、<code>POST /api/v1/general/rotate-pdf</code>（<code>angle</code>）、<code>POST /api/v1/general/merge-pdfs</code>。所以 DSH/计划任务可以直接用 curl 批处理。</li>
+<li><strong>三种形态</strong>：Windows msi 桌面版（234,655,744 B，v3.6.1）、server jar（229,056,459 B）、Docker 镜像。共 50+ 工具、40+ 语言界面。</li>
+<li><strong>依赖</strong>：Java——v3.6.1 的 jar 是 <strong>Java 25（class file 69.0）</strong> 编译的；本机原来的 Java 21 直接报 <code>UnsupportedClassVersionError</code>。</li>
+</ul>
+<hr />
+<h2>三、实测效果（本机 Windows，真跑真数）</h2>
+<p>环境：<code>_tmp_stirling/Stirling-PDF-server.jar</code>（229,056,459 B，v3.6.1）+ Adoptium JRE 25.0.5.1（58.6MB，临时放到项目目录，没装到系统）
+启动命令：<code>java -Djava.io.tmpdir=…/_tmp_stirling/jtmp -jar Stirling-PDF-server.jar --server.port=8081</code></p>
+<table>
+<thead>
+<tr>
+<th>实测项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动</td>
+<td><strong>7–10 秒</strong>启动，<code>GET /api/v1/info/status</code> → <code>{"version":"3.6.1","status":"UP"}</code></td>
+</tr>
+<tr>
+<td>接口面</td>
+<td><code>/v1/api-docs</code> = <strong>142 个接口</strong>（api.json 503,722 B）</td>
+</tr>
+<tr>
+<td>旋转 90°</td>
+<td><code>POST /api/v1/general/rotate-pdf</code>，a.pdf <strong>7 页</strong> → HTTP 200，634,397 B，<strong>7 页</strong>✅</td>
+</tr>
+<tr>
+<td>压缩</td>
+<td><code>POST /api/v1/misc/compress-pdf</code>（optimizeLevel=5）：<code>GitHub学习合集.pdf</code> <strong>14,569,879 → 12,201,928 B（−16.25%）</strong>，<strong>199 → 199 页</strong>，<strong>9.3 秒</strong> ✅</td>
+</tr>
+<tr>
+<td>合并</td>
+<td>✗ <strong>本机 500</strong>：<code>{"error":"Job failed: java.io.IOException: JPDFium merge failed"}</code>，堆栈到 <code>IO error - docSave: …jtmp\stirling-pdf\.jpdfium-save-….pdf</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>踩到的坑（如实说）</strong>：
+1. <strong>Java 21 跑不了</strong> → <code>UnsupportedClassVersionError: ... class file version 69.0</code>；要 Java 25（我临时下了 Adoptium JRE 25.0.5.1，58.6MB）。
+2. <strong>默认 java.io.tmpdir 被 Windows 拒</strong>（TEMP 目录 AccessDenied）→ 必须 <code>-Djava.io.tmpdir</code> 指到项目内可写目录才起得来（我试 C:\spdf_tmp、用户目录也被 ACL 拒）。
+3. <strong>合并（JPDFium）报 IO error</strong>——大概率和临时目录的中文路径（…\默认项目\…）或权限有关；我想把 tmpdir 换到纯 ASCII 路径被 ACL 挡住，没法验证。<strong>不能把它算成「能用」</strong>。
+4. <strong>默认同时监听 0.0.0.0:8081</strong>（netstat 见到 0.0.0.0 与 [::]）→ 只自己用就加 <code>--server.address=127.0.0.1</code> 或防火墙。</p>
+<hr />
+<h2>四、代价与边界（不吹）</h2>
+<ul>
+<li><strong>大</strong>：server jar 229MB / Windows 安装包 234MB，<code>-Xmx1g</code> 起步。</li>
+<li><strong>Java 25 门槛</strong>：本机 Java 21 不行；要另下 JRE 25 或装 Windows msi（自带运行时）。</li>
+<li><strong>要起服务</strong>：不是双击小工具，要起一个 200MB+ 的 Java 服务；临时用一次显得重。</li>
+<li><strong>质量参差</strong>：50+ 工具不是每个都打磨过——我实测「压缩、旋转」可用，「合并」在本机报错。</li>
+<li><strong>默认 0.0.0.0 监听</strong>：局域网别人也能访问，注意。</li>
+<li>许可证 MIT（个别 proprietary 目录另有条款）；付费企业版/登录版是另一套 jar，日常用不上。</li>
+</ul>
+<hr />
+<h2>五、适配度评估（逐条，明确给高/中/低）</h2>
+<table>
+<thead>
+<tr>
+<th>熊帅的真实需求</th>
+<th>适配度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>赛事/申报材料 PDF 合并、拆页、加水印/页码</td>
+<td><strong>高</strong></td>
+<td>50+ 工具齐全，本地 API 可批处理</td>
+</tr>
+<tr>
+<td>压缩大 PDF</td>
+<td><strong>高</strong></td>
+<td>实测 14.57→12.20MB（−16.2%），199 页不变，9.3s</td>
+</tr>
+<tr>
+<td>扫描件 OCR 转文字</td>
+<td><strong>中</strong></td>
+<td>有 OCR 工具；但已装 Umi-OCR 更专业（且无需起服务）</td>
+</tr>
+<tr>
+<td>PDF 文字层解析（喂 AI）</td>
+<td><strong>低（重叠）</strong></td>
+<td>已装 liteparse 更轻更快</td>
+</tr>
+<tr>
+<td>批量自动化（DSH / 计划任务）</td>
+<td><strong>中高</strong></td>
+<td>142 个 REST 接口，curl 即可；但要先起 java 服务</td>
+</tr>
+<tr>
+<td>隐私敏感 PDF</td>
+<td><strong>高</strong></td>
+<td>本地处理，不上传云端</td>
+</tr>
+<tr>
+<td>平时随手用一下</td>
+<td><strong>中</strong></td>
+<td>每次要起 200MB 服务 + Java 25，偏重</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总评：适配度【中高】</strong> —— 功能大而全、本地免费；但体积大、要 Java 25、要起服务，适合「要批量干活」时用，不适合随手开。</p>
+<hr />
+<h2>六、安装（还没装，先问你）</h2>
+<p>要不要我装？两条路：
+- <strong>Windows 桌面版（推荐）</strong>：<code>Stirling-PDF-windows-x86_64.msi</code>（234,655,744 B，v3.6.1 release）——自带运行时，不用另装 Java。
+- <strong>Server jar（我测的那套）</strong>：<code>Stirling-PDF-server.jar</code> + Adoptium JRE 25 放 <code>C:\Tools\Stirling-PDF\</code>，写个启动脚本 + <code>--server.address=127.0.0.1</code>。</p>
+<p>Release 页：https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.1</p>
+<hr />
+<h2>七、为什么不和前几天的重复</h2>
+<p>近两周已讲：OfficeCLI / genoffice（Office 读写）、liteparse（PDF 文字层解析）、Buzz（语音转字幕）、Umi-OCR（图片 OCR）、pygwalker（数据看板）、marimo（notebook）、gstack / ruflo / TokenEconomizer / ponytail（agent 工作流）、chrome-devtools-mcp、firecrawl 等。</p>
+<p><strong>Stirling-PDF 是「PDF 编辑/加工工具箱」——合并、拆分、压缩、水印、签名、转换；此前只讲过 liteparse（只读文字层），从没讲过 PDF 加工。</strong> 不重复。</p></article></main></body></html>

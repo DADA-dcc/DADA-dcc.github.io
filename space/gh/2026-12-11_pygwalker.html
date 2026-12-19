@@ -1,0 +1,197 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）</title><meta name="description" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-11_pygwalker.md · 生成视图</div><h1>2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）</h1>
+<blockquote>
+<p>一句话：<strong>PyGWalker 能把一份 Excel/CSV 表格，一行代码变成一个像 Tableau 一样的可视化分析台——不用学 SQL、不用写代码、不用联网、数据不出本机。</strong> 特别适合把问卷、题库、赛事汇总表这种"一行一个样本"的表，直接拖几下就出图、出结论、截图进材料。</p>
+</blockquote>
+<ul>
+<li>仓库：Kanaries/pygwalker（https://github.com/Kanaries/pygwalker）</li>
+<li>指标：★16,013（16k 星）｜Apache-2.0｜TypeScript+Python｜2026-12-08 仍在更新｜平台：Windows/Mac/Linux，纯本地</li>
+<li>今日实测版本：<strong>pygwalker 0.5.0.4</strong>（pip 安装）｜pandas 3.1.2｜Python 3.12.10｜独立 venv：<code>_venvs/pygwalker</code></li>
+</ul>
+<hr />
+<h2>一、这是什么（用大白话讲）</h2>
+<p>你现在做完问卷、导出一份 Excel，如果要看"不同身份的人选答案有没有差别""哪道题答案最集中""用时和分数有没有关系"，通常得：先在 Excel 里数数 → 挑列 → 插透视表 → 画图 → 改轴 → 截图，来回折腾半小时。</p>
+<p><strong>PyGWalker 把这一整套变成一个"能拖来拖去的分析台"</strong>：</p>
+<ol>
+<li>你把表格读进来（一行代码）；</li>
+<li>它生成一个网页，左边列出你表里所有的列；</li>
+<li>你把"您目前的身份"拖到<strong>横轴</strong>、把"人数"拖到<strong>纵轴</strong>，立刻出一张柱状图；</li>
+<li>换个字段、换个颜色、换个图型（柱状/折线/散点/饼图），全部鼠标拖拽，<strong>不用写一个公式</strong>；</li>
+<li>看中的图可以截图，整页还可以存成一个独立 HTML 文件发给别人看。</li>
+</ol>
+<p>它本质上是把开源可视化工具 <strong>Graphic Walker</strong>（一个网页版的"迷你 Tableau"）包装成了 Python 一行调用，并且<strong>把数据、程序、界面全部塞进一个 HTML 文件</strong>，所以离线、断网、换电脑都能打开。</p>
+<p><img alt="PyGWalker 交互界面" src="_evidence_2026-12-11_pygwalker/01_pygwalker界面.png" /></p>
+<hr />
+<h2>二、原理（它是怎么做到的）</h2>
+<p>打个比方：<strong>PyGWalker = "搬运工" + "看图软件"</strong>。</p>
+<ul>
+<li><strong>搬运工（Python 端）</strong>：你给它一个 pandas 表格，它把这张表<strong>序列化成数据</strong>，连同 Graphic Walker 的整套前端程序，一起写进一个 HTML 文件里。所以你拿到的不是一个链接，而是一个"自带数据、自带程序"的自包含网页。</li>
+<li><strong>看图软件（浏览器端）</strong>：你用浏览器打开这个 HTML，里面的 Graphic Walker 在<strong>你自己的电脑上</strong>把数据变成图——计算、渲染都在本地浏览器完成，<strong>不上传、不联网、不需要服务器</strong>。</li>
+</ul>
+<p>所以它有三个天然属性：
+1. <strong>零后端</strong>：不需要数据库、不需要装服务、不需要配环境（只要能跑 Python 生成 HTML 就行）；
+2. <strong>隐私</strong>：原始数据只在你本机，适合问卷这种不方便外发的数据；
+3. <strong>可分享</strong>：一个 HTML 文件拷给别人，对方双击就能看、能拖，不需要装任何东西。</p>
+<hr />
+<h2>三、实测效果（用你真实的数据跑的，不是演示玩具）</h2>
+<p>我在独立临时虚拟环境（<code>_venvs/pygwalker</code>）里，直接拿你两个真实文件实测：</p>
+<h3>实测 1：问卷原始答卷（112 份）</h3>
+<ul>
+<li>源文件：<code>职业规划大赛/out/赛事作品/问卷分析/原始答卷_112份_全量.json</code>（112 行 × 46 列）</li>
+<li>读取 → 选 20 个有分析价值的字段（身份/背景/年级/备考阶段/学习时长/量表题/付费意愿…）</li>
+<li><code>pyg.to_html(df)</code> 一行生成：<strong>耗时 0.1 秒，产出 2,843,481 字节（约 2.7 MB）的单文件 HTML</strong></li>
+<li>校验：<strong>外部链接 0 个（完全离线自包含）</strong>；中文列名在界面里完整正常显示（见上图左侧 Field List）</li>
+<li>效果：打开就是上面那张图，左边 20 个中文字段随便拖，右边即刻出图</li>
+</ul>
+<h3>实测 2：题库矛盾核对清单（106 行）</h3>
+<ul>
+<li>源文件：<code>20_疑似题目矛盾核对清单.xlsx</code>（3 个 sheet，取第一个 sheet：106 行 × 9 列）</li>
+<li>生成：<strong>2,887,813 字节</strong>交互看板，中文列（核对结论/科目/题号/题型…）完整保留</li>
+<li>证明它<strong>不是只能做问卷</strong>——任何"一行一条记录"的 Excel/CSV 都能直接变看板</li>
+</ul>
+<blockquote>
+<p>证据文件都在 <code>GitHub每日精讲/_evidence_2026-12-11_pygwalker/</code>：
+- <code>问卷112份_交互式透视.html</code>（2.84 MB）
+- <code>题库矛盾核对_交互看板.html</code>（2.89 MB）
+- <code>01_pygwalker界面.png</code> / <code>02_ydata对比报告.png</code></p>
+</blockquote>
+<hr />
+<h2>四、代价与边界（必须说清楚，别被"一键"忽悠）</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>真实情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>安装门槛</strong></td>
+<td>低。<code>pip install pygwalker</code> 或 <code>uv pip install pygwalker</code> 一条命令，依赖自动装好（实测一次成功）</td>
+</tr>
+<tr>
+<td><strong>文件体积</strong></td>
+<td>交互 HTML 约 2.8 MB/个（因为把前端程序也打包进去了）。多份会占空间，但不影响打开速度</td>
+</tr>
+<tr>
+<td><strong>需要浏览器</strong></td>
+<td>是。用 Chrome / Edge 双击打开即可；手机上体验一般</td>
+</tr>
+<tr>
+<td><strong>中文</strong></td>
+<td>界面/字段名中文完全正常（用系统字体渲染，无乱码）</td>
+</tr>
+<tr>
+<td><strong>它不做的事</strong></td>
+<td>只做<strong>可视化探索</strong>：拖拽看分布、看关系、看构成。<strong>不做</strong>显著性检验、回归、信度分析这些统计推断；也<strong>不直接产出文字报告</strong>（要报告得自己截图或导出图）</td>
+</tr>
+<tr>
+<td><strong>小坑</strong></td>
+<td>有若干列时建议先筛掉"序号/时间/IP"这类噪声列；首次生成会尝试联网检查更新（失败也不影响结果，纯后台线程）；pip 当前装到 0.5.x，新版 0.6 的 <code>Walker</code> 高级 API 暂时没有，但 <code>to_html</code> 够用</td>
+</tr>
+<tr>
+<td><strong>许可</strong></td>
+<td>Apache-2.0，商用/自用都宽松，可放心装</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>五、逐条评估：是否适配你目前的工作流</h2>
+<table>
+<thead>
+<tr>
+<th>你的工作流环节</th>
+<th>适配度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>问卷分析</strong>（问卷星 112 回收 / 52 有效）</td>
+<td><strong>高</strong></td>
+<td>正是它的主场：把原始答卷拖成"身份分布/专业背景/备考阶段/量表题相关性"图，几分钟出齐，截图进赛事材料。省掉在 Excel 里反复插透视表</td>
+</tr>
+<tr>
+<td><strong>赛事数据材料</strong>（汇总表、核对清单）</td>
+<td><strong>高</strong></td>
+<td>任意 xlsx/csv 一行变看板，现场给评委演示"拖一下就看到规律"很加分；也能快速自查看有没有分布异常</td>
+</tr>
+<tr>
+<td><strong>题库维护</strong>（9647 题的结构化数据）</td>
+<td><strong>中</strong></td>
+<td>能用来看"各科目题量、题型分布、解析字数分布"；但题库是 JSON 分层结构，需要先摊平成"一行一题"的表格</td>
+</tr>
+<tr>
+<td><strong>文档生产</strong>（Word/PPT/Excel/PDF）</td>
+<td><strong>低</strong></td>
+<td>它不管文档排版与生成，文档类仍靠你现有的 python-docx / GenOffice / OfficeCLI</td>
+</tr>
+<tr>
+<td><strong>法考 PWA（纯前端）</strong></td>
+<td><strong>低</strong></td>
+<td>它是"分析工具"，不是"网页组件"，不适合直接嵌进 PWA 前端；两者定位不同</td>
+</tr>
+<tr>
+<td><strong>Windows 自动化 / 浏览器自动化</strong></td>
+<td><strong>低</strong></td>
+<td>不涉及</td>
+</tr>
+<tr>
+<td><strong>日常 DSH 多智能体干活</strong></td>
+<td><strong>中</strong></td>
+<td>可以作为 DSH 里的一个"数据看图"小工具：任何分析数据先甩给它出图，比人肉插透视表快</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总体结论：适配度＝中高。</strong> 它是一个"<strong>数据分析可视化</strong>"的补位工具，补的正是你现在最手工、最耗时的一环——问卷/表格的数据探索与出图；不改动你现有的文档生产与 PWA 主链路。</p>
+<hr />
+<h2>六、我顺手对比过的另一个候选：ydata-profiling（为什么最终没选它当主推）</h2>
+<p>我同时实测了同类工具 <strong>ydata-profiling（现改名 fg-data-profiling）</strong>，它也能对表格出报告（我拿同一份 112 份问卷跑出了 38 变量 / 112 观测 / 缺失 0 / 重复 0 的"数据体检报告"，2.6 MB）：</p>
+<ul>
+<li>优点：一键出<strong>正式体检报告</strong>（分布、相关性、缺失、重复、样例），适合留档。</li>
+<li>但对你不友好，有 <strong>3 个坑</strong>：① 官方已改名 <code>fg-data-profiling</code>，老名字 <code>ydata-profiling</code> 会提示弃用；② 必须配 <code>setuptools&lt;81</code> 才能跑（新版 setuptools 删了它依赖的 <code>pkg_resources</code>）；③ <strong>图表里的中文会变成方块</strong>（matplotlib 缺中文字体），对"赛事材料"是硬伤。</li>
+<li>结论：<strong>你要的是"快速看懂 + 出图进材料"，PyGWalker 更顺手；ydata-profiling 更适合"要一份正式 PDF/HTML 体检报告且愿意配中文字体"的场景。</strong> 需要的话我可以两个都给你装，各司其职。</li>
+</ul>
+<p><img alt="ydata-profiling 对比报告（中文图表需额外配字体）" src="_evidence_2026-12-11_pygwalker/02_ydata对比报告.png" /></p>
+<hr />
+<h2>七、建议怎么用（如果你同意安装）</h2>
+<p>建议装在<strong>独立虚拟环境</strong>里，不污染你的主 Python：</p>
+<pre><code class="language-powershell">cd C:UsersKrilenxsDocuments默认项目
+uv venv _venvs/pygwalker --python 3.12
+uv pip install --python _venvs/pygwalker/Scripts/python.exe pygwalker pandas openpyxl
+</code></pre>
+<p>用法（3 行）：</p>
+<pre><code class="language-python">import pandas as pd, pygwalker as pyg
+df = pd.read_excel(r&quot;你的表.xlsx&quot;)          # 或 pd.read_csv(...)
+html = pyg.to_html(df)                        # 一行生成看板
+open(&quot;看板.html&quot;,&quot;w&quot;,encoding=&quot;utf-8&quot;).write(html)
+</code></pre>
+<p>打开 <code>看板.html</code>，左边拖字段到 X/Y 轴即可出图。</p>
+<hr />
+<h2>八、是否安装？</h2>
+<ul>
+<li>如果你觉得有用，回我一句"<strong>装</strong>"，我就按上面的方式装进 <code>_venvs/pygwalker</code>（不动主环境），并顺手给你把 112 份问卷做成一个打开就带图的默认看板。</li>
+<li>如果你更想要"一份正式的问卷数据体检报告（HTML/PDF）"，回"<strong>要体检报告</strong>"，我改给你上 ydata-profiling 并配好中文字体。</li>
+<li>不想装也完全没问题，这个工具属于"锦上添花"，不影响你现有任何流程。</li>
+</ul>
+<hr />
+<p><strong>证据清单（可复查）</strong>
+1. 环境：<code>pygwalker==0.5.0.4 / pandas==3.1.2 / Python 3.12.10</code>，venv <code>_venvs/pygwalker</code>
+2. 问卷：112 行 × 46 列 → 选 20 列 → <code>to_html</code> 0.1 秒 → 2,843,481 字节，外部链接 0
+3. 题库：106 行 × 9 列 → 2,887,813 字节
+4. 截图：<code>_evidence_2026-12-11_pygwalker/01_pygwalker界面.png</code>、<code>02_ydata对比报告.png</code>
+5. 对比工具：fg-data-profiling 4.20.0 实测可跑，但中文图表缺字体、需 setuptools&lt;81</p></article></main></body></html>

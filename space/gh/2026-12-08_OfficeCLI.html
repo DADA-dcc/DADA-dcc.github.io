@@ -1,0 +1,496 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI</title><meta name="description" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-08_OfficeCLI.md · 生成视图</div><h1>2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI</h1>
+<blockquote>
+<p><strong>日期</strong>：2026-12-08（当日第二篇，与上午的 ponytail 不同赛道，不重复）
+<strong>仓库</strong>：https://github.com/iOfficeAI/OfficeCLI
+<strong>Star</strong>：33,843（<code>gh api repos/iOfficeAI/OfficeCLI</code> 实测，2026-12-08）
+<strong>语言</strong>：C#（.NET 单文件自包含二进制）
+<strong>许可</strong>：Apache-2.0
+<strong>创建</strong>：2026-03-15；<strong>最近推送</strong>：2026-12-08（当天仍在更新）
+<strong>Fork</strong>：2,323；<strong>Open Issues</strong>：150；<strong>仓库体积</strong>：315 MB
+<strong>最新版本</strong>：v1.0.164（2026-12-07 发布，win-x64 二进制 <strong>33,604,581 字节</strong>）
+<strong>安装形态</strong>：单文件 exe，零依赖、<strong>不需要装 Office</strong></p>
+</blockquote>
+<p><strong>它怎么优化你的工作（一句话）</strong>：你现在改 docx 全靠 python-docx，它<strong>只能读结构、看不见版式</strong>——缩进歪了、中英标点混了、表格串行了，你根本不知道；OfficeCLI 是一个<strong>单文件命令行工具</strong>，能把 Word/Excel/PPT <strong>当数据库一样逐节点读写</strong>，还能<strong>自动体检出格式问题</strong>、<strong>渲染成 HTML/PNG 让你亲眼看</strong>，等于给 AI 装了一双"看版式的眼睛"。</p>
+<hr />
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<h3>说白了就是……</h3>
+<p><strong>它像一台"Office 文档的 X 光机 + 手术刀"：能透视 Word 里第 5 段第 3 个字的字体字号颜色，能一句话把 75 处缩进全改掉，还能把文档"拍照"成图片给你看它到底长啥样。</strong></p>
+<h3>展开说</h3>
+<p>你手上现在有 <strong>44 份 docx</strong> 的赛事材料，日常流程是：改内容 → 存盘 → 打开 Word 肉眼看 → 发现不对再改。这条链条上有三个真痛点：</p>
+<ol>
+<li><strong>看不见</strong>：python-docx 只能拿到"段落文字 + 少量属性"，<strong>排版歪没歪它不知道</strong>。你上次发现"首行缩进全丢"，是怎么发现的？大概是打开 Word 用眼睛扫出来的。</li>
+<li><strong>改不动</strong>：想批量改 75 处格式，得写一段 python-docx 循环，还得自己维护路径映射，改错一处整篇崩。</li>
+<li><strong>验不了</strong>：改完没法自动验证"看起来对不对"，只能再开 Word 看一眼。</li>
+</ol>
+<p>OfficeCLI 对着这三点各给了一刀：</p>
+<ul>
+<li><strong>看得见</strong>：<code>view issues</code> 自动扫出格式/内容/结构问题（首行缩进缺失、中英标点混用、连续空格、空段落……），带路径和建议。</li>
+<li><strong>改得动</strong>：<code>set</code>/<code>add</code>/<code>remove</code>/<code>batch</code> 用 <strong>CSS 式路径</strong>（<code>/body/p[5]</code>、<code>/slide[1]/shape[@id=100000]</code>）直接改，一次 batch 改 75 处。</li>
+<li><strong>验得了</strong>：<code>view html</code> 渲染成网页、<code>view screenshot</code> 渲染成 PNG，<strong>AI 能真的"看"一眼</strong>。</li>
+</ul>
+<h3>为什么选它</h3>
+<ul>
+<li><strong>★★★★ 命中真实短板</strong>：你有 44 份 docx + 大量 pptx/xlsx，<strong>格式一致性</strong>是赛事材料的硬指标（评委真会看排版），而这块恰恰是 python-docx 的盲区。</li>
+<li><strong>单文件、零依赖、不装 Office</strong>：33 MB 一个 exe，拷到哪都能跑，和你"不污染全局环境"的习惯一致。</li>
+<li><strong>可脚本化</strong>：纯 CLI，能直接塞进 Windows 计划任务、批处理、DSH 的 <code>ops_bash</code>——不像 Univer 那样必须挂在 DSH 插件里。</li>
+<li><strong>官方基准/工程健康</strong>：Apache-2.0、当天还在推、150 个 open issue 对 33k 星属正常活跃度。</li>
+</ul>
+<hr />
+<h2>2) 整体架构与模块划分</h2>
+<h3>说白了就是……</h3>
+<p><strong>它把"文档"当成一棵 XML 树来操作：上面一层是给人用的命令（create/add/set/get/query），中间一层是路径寻址，底下直接落到 OpenXML 的 XML 节点。</strong></p>
+<h3>文字架构图（据仓库 <code>src/officecli/</code> 实际文件结构重绘）</h3>
+<pre><code>输入：docx / xlsx / pptx（也支持 docm/xlsm/pptm）
+        │
+        ▼
+┌──────────────────────────────────────────────┐
+│ 命令层  CommandBuilder.*.cs                   │
+│  Add / Set / GetQuery / View / Batch /        │
+│  Dump / Import / Merge / Raw / Save /         │
+│  Validate / Refresh / Watch / Plugins         │
+└──────────────────────────────────────────────┘
+        │
+        ▼
+┌──────────────────────────────────────────────┐
+│ 寻址层  路径解析                               │
+│  /body/p[5]  /slide[1]/shape[@id=...]        │
+│  /Sheet1/A1  /赛事材料对应表/A1               │
+└──────────────────────────────────────────────┘
+        │
+        ▼
+┌──────────────────────────────────────────────┐
+│ 核心层  Core/ + Handlers/                     │
+│  各格式的读/写/校验处理器 + OpenXML 操作       │
+└──────────────────────────────────────────────┘
+        │
+        ▼
+┌──────────────────────────────────────────────┐
+│ 输出层                                        │
+│  text / outline / stats / issues /           │
+│  html / screenshot / svg / json / dump       │
+└──────────────────────────────────────────────┘
+</code></pre>
+<h3>模块怎么分工</h3>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>干什么</th>
+<th>对你的意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>命令层</strong></td>
+<td>24 个 CommandBuilder，一个子命令一个文件</td>
+<td>命令边界清晰，<code>help &lt;格式&gt; &lt;元素&gt;</code> 能查到每个属性的准确名字和取值</td>
+</tr>
+<tr>
+<td><strong>寻址层</strong></td>
+<td>位置索引 <code>/body/p[5]</code> 或<strong>稳定 ID</strong> <code>/body/p[@paraId=00100016]</code></td>
+<td><strong>稳定 ID 是多步修改的关键</strong>——插入/删除后位置会漂移，ID 不会</td>
+</tr>
+<tr>
+<td><strong>核心层</strong></td>
+<td>按格式分派到 Handlers</td>
+<td>docx/xlsx/pptx 各自独立处理，互不干扰</td>
+</tr>
+<tr>
+<td><strong>渲染层</strong></td>
+<td>内置 HTML 渲染引擎</td>
+<td>这是它区别于 python-docx 的核心：<strong>能出图</strong></td>
+</tr>
+<tr>
+<td><strong>插件层</strong></td>
+<td><code>plugins/</code> 协议（当前只有协议文档，无内置插件）</td>
+<td>PDF 导出要靠插件，<strong>本机实测没有可用插件 → 导不出 PDF</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3) 核心机制与关键代码</h2>
+<h3>说白了就是……</h3>
+<p><strong>它不"读文档"，它"改文档"——每次命令都是对 XML 树的一次外科手术，做完立刻能看到结果。</strong></p>
+<h3>机制一：路径寻址 + 稳定 ID</h3>
+<p>两种寻址方式，<strong>多步修改必须用后者</strong>：</p>
+<pre><code># 位置索引：简单，但插入/删除后会漂移
+officecli get report.docx "/body/p[5]" --depth 2 --json
+
+# 稳定 ID：文档自带 paraId，改多少遍都不漂
+officecli get report.docx "/body/p[@paraId=00100016]" --json
+</code></pre>
+<p>实测：<code>02_计算机设计大赛作品文档</code> 的段落都带 <code>paraId</code>（如 <code>00100016</code>），这是 Word 自己写进 XML 的，<strong>跨会话稳定</strong>。</p>
+<h3>机制二：batch —— 一次调用改 N 处</h3>
+<p>这是它最实用的命令。JSON 数组，<strong>原子执行</strong>（要么全成、要么全不动）：</p>
+<pre><code>officecli batch report.docx --input cmds.json
+</code></pre>
+<p><code>cmds.json</code>：</p>
+<pre><code>[
+  {"command":"set","path":"/body/p[5]","props":{"firstLineIndent":"21pt"}},
+  {"command":"set","path":"/body/p[6]","props":{"firstLineIndent":"21pt"}}
+]
+</code></pre>
+<p><strong>实测：75 条一次性执行，输出 <code>Batch complete: 75 succeeded, 0 failed, 75 total</code>。</strong></p>
+<h3>机制三：resident 常驻进程</h3>
+<p>第一次命令自动拉起一个常驻进程（60 秒空闲超时），后续命令走内存：</p>
+<pre><code>officecli open report.docx     # 显式常驻（12 分钟空闲）
+officecli set  report.docx ... # 无文件 IO 开销
+officecli close report.docx    # 刷盘并释放
+</code></pre>
+<p><strong>关键坑</strong>：<code>save</code>/<code>close</code> 之前，<strong>外部程序（python-docx、Word、渲染器）读到的是旧文件</strong>。批量改完必须 <code>close</code>。</p>
+<h3>机制四：issues —— 自动体检</h3>
+<p>不是通用 lint，而是针对<strong>中文学术/公文排版</strong>定制的规则集。实测对 <code>02_计算机设计大赛作品文档.docx</code> 输出 <strong>83 条</strong>：</p>
+<pre><code>Found 83 issue(s):
+
+Format Issues (75):
+  [F1] /body/p[5]: Body paragraph missing first-line indent
+       Suggestion: Set first-line indent to 2 characters
+  ...
+Content Issues (8):
+  [C1] /body/p[@paraId=0010000C]/r[1]: Mixed CJK/Latin punctuation
+       Context: "三个关键数字：题库 9647 题 / 12 科目；..."
+</code></pre>
+<p><strong>"首行缩进 2 字符"正是中文学位论文/公文的标准要求</strong>——这条规则直接对上你的赛事文档规范。</p>
+<h3>机制五：渲染 —— 让 AI 有眼睛</h3>
+<p>三种渲染方式：</p>
+<pre><code>officecli view doc.docx  html  -o out.html      # 静态网页
+officecli view doc.docx  screenshot -o p1.png --page 1   # PNG
+officecli view deck.pptx screenshot --page 1    # PPT 单页
+officecli watch doc.docx                        # 实时预览（localhost:26315）
+</code></pre>
+<p><strong>实测</strong>：<code>09_挑战杯学术论文.docx</code> 第 1 页渲染成 <strong>816×1056 PNG / 99,002 字节</strong>，标题、作者栏、摘要、表格边框、页码全部还原；<code>03_路演PPT</code> 第 1 页渲染成 <strong>1280×720 PNG / 47,324 字节</strong>，深蓝底、金色分隔线、白色标题一字不差。</p>
+<hr />
+<h2>4) 数据流 / 调用时序</h2>
+<h3>说白了就是……</h3>
+<p><strong>一条命令 = 定位节点 → 改属性 → 写回 XML；一次体检 = 遍历全文 → 按规则打分 → 出报告。</strong></p>
+<h3>实测：批量体检 8 份赛事文档</h3>
+<pre><code>$ ./scan.sh
+01_项目简介-法考智练.docx -&gt; issues=31
+05_Qoder大赛12天执行手册.docx -&gt; issues=25
+06_服务外包创新创业大赛-项目说明书.docx -&gt; issues=36
+07_互联网+项目计划书.docx -&gt; issues=63
+08_市场调查与分析大赛-调查方案与问卷.docx -&gt; issues=75
+09_挑战杯学术论文-法考备考者学习工具使用研究.docx -&gt; issues=77
+12_挑战杯创业计划书.docx -&gt; issues=38
+13_AI创意赛作品方案.docx -&gt; issues=14
+TOTAL_ISSUES=359 ELAPSED=11s
+</code></pre>
+<p><strong>8 份文档、359 个问题、11 秒扫完。</strong> 换成人工肉眼核对，一份至少 5 分钟。</p>
+<p>（这只是抽样。后来我把 <strong>44 份全扫了一遍</strong>：1956 个问题 / 113 秒，见第 6 节。）</p>
+<h3>实测：一次 batch 全改 vs 只修正文（<strong>关键对照实验</strong>）</h3>
+<p><strong>先说结论：不能照它报的全改。</strong> 我做了两组对照：</p>
+<pre><code># 做法 A：把 75 条"缺缩进"全改（我一开始就是这么干的，是错的）
+Batch complete: 75 succeeded, 0 failed, 75 total
+--- after ---
+Found 8 issue(s):        ← issues 几乎清零，看起来"完美"
+
+# 做法 B：只改真正该缩进的正文段落
+Batch complete: 28 succeeded, 0 failed, 28 total
+--- after ---
+Found 55 issue(s):       ← 还剩 47 条缩进，但那些是标题
+</code></pre>
+<p><strong>为什么 A 是错的？</strong> 用 python-docx 回头核对做法 A 的产物，发现 <strong>44 个标题被加了首行缩进</strong>：</p>
+<pre><code>p[5]  indent=21.0pt size=13.0 bold=True | 摘要
+p[9]  indent=21.0pt size=13.0 bold=True | 一　作品概述
+p[10] indent=21.0pt size=11.0 bold=True | （一）开发背景
+...
+</code></pre>
+<p><strong>标题本来就不该缩进</strong>——OfficeCLI 这条规则不区分段落角色，把标题、小标题、列表项一视同仁全报成"缺缩进"。<strong>按它全改，issues 归零了，版式却被我改坏了。</strong></p>
+<p><strong>正确做法</strong>：先按格式属性过滤（排除 加粗 / 字号≥12pt / 居中 / 长度≤12字 / 以 ●•·- 开头的列表项），剩下的才是正文，再批量修。02 文档 75 条里，真正该修的只有 <strong>28 条</strong>。</p>
+<p><strong>已按正确做法落地</strong>：41 份文档共修 <strong>210 处</strong>正文缩进（948 报告 − 576 标题 − 162 列表 = 210），python-docx 逐段验证 41/41 文字零改动，Word 全部可打开，渲染确认标题顶格、正文缩进 2 字符。详见 <a href="44份赛事文档缩进修复报告.md">44份赛事文档缩进修复报告.md</a>。</p>
+<h3>实测：文字零改动的交叉验证</h3>
+<p>用 python-docx 独立核对修复前后：</p>
+<pre><code>paras 79 79 same_text True
+tables 9 9
+chars 4036 4036
+</code></pre>
+<p><strong>段落数、表格数、总字符数完全一致，文字内容逐段相等</strong>——证明 batch 只改了格式属性，没碰正文。</p>
+<hr />
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<h3>说白了就是……</h3>
+<p><strong>它的护城河不是"能改 docx"（python-docx 也能），而是"能看见"+"能体检"+"能批量"，而且这三件事是连在一起的。</strong></p>
+<h3>巧思一：把"看不见"变成"看得见"</h3>
+<p>python-docx 改完文档，你<strong>只能相信它改对了</strong>。OfficeCLI 改完能立刻出图：</p>
+<pre><code>officecli view fix02.docx screenshot -o fix02_p1.png --page 1
+</code></pre>
+<p>渲染出来的 PNG 上，标题居中、摘要首行缩进 2 字符、表格 4 列表头蓝底白字——<strong>这才是"验证"，不是"相信"</strong>。这条对你交付赛事材料是刚需。</p>
+<h3>巧思二：issues 规则是"中文排版视角"的，但<strong>不区分段落角色</strong></h3>
+<p>它报的不是"XML 语法错误"，而是：</p>
+<ul>
+<li>Body paragraph missing first-line indent（缺首行缩进）</li>
+<li>Mixed CJK/Latin punctuation（中英标点混用）</li>
+<li>Consecutive spaces（连续空格）</li>
+<li>Empty Paragraphs（空段落）</li>
+</ul>
+<p><strong>但它有个大坑</strong>：这四条规则都<strong>只看"有没有"，不看"该不该"</strong>。</p>
+<ul>
+<li>标题、小标题本来就不缩进，它也报"缺缩进"——44 份文档实测 <strong>948 条里有 617 条是标题</strong>。</li>
+<li>中文夹数字（"回收 112 份""均值 3.67""¥68/年"）是规范排版，它报"中英标点混用"——<strong>293 条几乎全是误报</strong>。</li>
+<li>英文标题 <code>Problem Chosen:  C</code> 的双空格是排版需要，它报"连续空格"。</li>
+</ul>
+<p><strong>所以：它是"发现问题的探照灯"，不是"一键修复的自动挡"。</strong> 看到问题清单后，必须自己按段落角色过滤一遍再动手。</p>
+<p><strong>这四条确实是你 44 份赛事文档的通用病灶。</strong> 但要注意：全库实测 1956 条里，<strong>缩进类 948 条只有 223 条是真该修的正文</strong>，其余是标题和列表项——<strong>规则对，但判定粒度太粗</strong>。</p>
+<h3>巧思三：稳定 ID 让"批量改"变安全</h3>
+<p>位置索引 <code>p[5]</code> 在第 3 段插入内容后就变成第 6 段了；<code>paraId</code> 不会。批量改 75 处时，<strong>一旦中途有一处插入，位置索引方案会全线错位</strong>。它把两种寻址都给你，让你自己选。</p>
+<h3>巧思四：单二进制，可脱离 DSH 独立运行</h3>
+<p>你的 DSH 已经装了 <code>dsh-univer-office</code>（v0.6.2）插件，也能读写 Office。但 Univer 是<strong>插件形态</strong>，只能在 DSH 会话里用；OfficeCLI 是<strong>一个 exe</strong>，能塞进：</p>
+<ul>
+<li>Windows 计划任务（每天自动体检赛事文档）</li>
+<li>批处理脚本</li>
+<li>任何语言的子进程调用</li>
+<li>DSH 的 <code>ops_bash</code></li>
+</ul>
+<p><strong>定位互补，不重复</strong>：Univer 管"生成/编辑结构化内容"，OfficeCLI 管"体检 + 渲染 + 批量修"。</p>
+<hr />
+<h2>6) 如何自己复现 / 上手</h2>
+<h3>说白了就是……</h3>
+<p><strong>下载一个 33 MB 的 exe，设个临时目录，就能开始用。不用装、不用配、不用 Office。</strong></p>
+<h3>实测踩到的坑（必须先看）</h3>
+<ol>
+<li>
+<p><strong>临时目录权限坑（必踩）</strong>：直接运行会报
+   <code>Error: Access to the path 'C:\Users\Krilenxs\AppData\Local\Temp\tmpXXXX.tmp' is denied.</code>
+   <strong>解决</strong>：把 <code>TEMP</code>/<code>TMP</code> 重定向到项目内目录：</p>
+<p>export TEMP="C:/Users/Krilenxs/Documents/默认项目/_tmp/officecli/tmp"
+   export TMP="$TEMP"</p>
+</li>
+<li>
+<p><strong><code>firstLineChars</code> 不生效坑（最重要）</strong>：设 <code>firstLineChars=200</code>（Word 的字符单位）<strong>issues 照样报</strong>，必须用 <code>firstLineIndent=21pt</code> 才清零。21pt ≈ 2 字符（10.5pt 字号）。</p>
+</li>
+<li>
+<p><strong><code>skills install</code> 权限 bug</strong>：<code>officecli skills install word dsh</code> 报
+   <code>UnauthorizedAccessException: Access to the path 'C:\Users\Krilenxs\.dsh\skills\officecli-docx' is denied</code>
+   —— 但手动 <code>mkdir</code> 同一路径是成功的，说明是它 <code>Directory.CreateDirectory</code> 传 securityDescriptor 的实现问题，<strong>不是真没权限</strong>。绕法：手动建目录后拷 SKILL.md。</p>
+</li>
+<li>
+<p><strong>PDF 导不出</strong>：<code>view docx pdf</code> 报 <code>No exporter plugin found</code>。<strong>要继续用 Word COM 或 LibreOffice</strong>。</p>
+</li>
+<li>
+<p><strong>老格式不支持</strong>：<code>.ppt</code> 报 <code>Unsupported file type</code>（你有 <code>03_路演PPT-法考智练.ppt</code>），需先转 <code>.pptx</code>。</p>
+</li>
+<li>
+<p><strong>常驻进程要清</strong>：实测跑完残留 <strong>12 个 officecli.exe</strong>，需
+   <code>Get-Process officecli | Stop-Process -Force</code>。</p>
+</li>
+</ol>
+<h3>安装（<strong>不要自动执行，等你确认</strong>）</h3>
+<pre><code># 1. 建目录并下载（我实测：HTTP 200，33,604,581 字节，3.86 秒）
+mkdir -p C:\Users\Krilenxs\Documents\默认项目\_tools\officecli
+cd C:\Users\Krilenxs\Documents\默认项目\_tools\officecli
+curl -L -o officecli.exe https://github.com/iOfficeAI/OfficeCLI/releases/download/v1.0.164/officecli-win-x64.exe
+
+# 2. 设临时目录（每次运行都要）
+$env:TEMP="C:\Users\Krilenxs\Documents\默认项目\_tools\officecli\tmp"
+$env:TMP=$env:TEMP
+
+# 3. 验证
+.\officecli.exe --version    # =&gt; 1.0.164
+</code></pre>
+<h3>常用命令（实测可用）</h3>
+<pre><code># 体检：扫出所有格式/内容问题
+officecli view "文档.docx" issues --limit 200
+
+# 统计：段落/字数/字体分布
+officecli view "文档.docx" stats
+
+# 读结构：某个节点 + 子节点，带格式属性
+officecli get "文档.docx" "/body/p[5]" --depth 2 --json
+
+# 批量改：JSON 数组，原子执行
+officecli batch "文档.docx" --input cmds.json
+
+# 渲染：出 HTML / PNG，让 AI 看见
+officecli view "文档.docx" html -o out.html
+officecli view "文档.docx" screenshot -o p1.png --page 1
+
+# Excel 读取（注意 sheet 名要用中文原名）
+officecli get "表.xlsx" "/赛事材料对应表/A1" --json
+
+# CSV 导入
+officecli import "表.xlsx" "/Sheet1" "data.csv"
+
+# 模板合并：{{key}} 占位替换
+officecli merge "模板.docx" "输出.docx" --data data.json
+</code></pre>
+<h3>实测验证结果（真实赛事材料，非造的数据）</h3>
+<table>
+<thead>
+<tr>
+<th>用例</th>
+<th>输入</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>抽样体检</td>
+<td>8 份赛事 docx</td>
+<td><strong>359 个问题 / 11 秒</strong>，最快 14 条、最多 77 条</td>
+</tr>
+<tr>
+<td>批量修复（对照）</td>
+<td>02_计算机设计大赛作品文档（75 处报缩进）</td>
+<td>全改 75 条 → 83→8 但<strong>误伤 44 个标题</strong>；只修正文 28 条 → 55 问题、版式正确</td>
+</tr>
+<tr>
+<td>全库体检</td>
+<td><strong>44 份赛事 docx</strong></td>
+<td><strong>1956 个问题 / 113 秒</strong>；其中真该修的正文缩进仅 <strong>223 条</strong></td>
+</tr>
+<tr>
+<td>文字零改动核对</td>
+<td>修复前后 python-docx 对比</td>
+<td>段落 <strong>79=79</strong>、表格 <strong>9=9</strong>、字符 <strong>4036=4036</strong>、文字逐段相等</td>
+</tr>
+<tr>
+<td>文档渲染</td>
+<td>09_挑战杯学术论文 第 1 页</td>
+<td><strong>816×1056 PNG / 99,002 字节</strong>，标题/作者栏/摘要/表格边框全还原</td>
+</tr>
+<tr>
+<td>PPT 渲染</td>
+<td>03_路演PPT 第 1 页</td>
+<td><strong>1280×720 PNG / 47,324 字节</strong>，深蓝底+金色分隔线+白色标题一字不差，14 页全渲染</td>
+</tr>
+<tr>
+<td>HTML 渲染</td>
+<td>02 文档</td>
+<td><strong>185,644 字节</strong>，<strong>10 个 <code>&lt;table&gt;</code></strong>，字体 <code>黑体/宋体/Consolas</code> 全部保留</td>
+</tr>
+<tr>
+<td>结构读取</td>
+<td>01_项目简介.docx</td>
+<td>26 段 / 122 词 / 1308 字符；宋体 30 次、黑体 10 次；字号 10.5pt×20、13pt×9、8pt×9</td>
+</tr>
+<tr>
+<td>Excel 读取</td>
+<td>04_赛事材料对应表.xlsx</td>
+<td>正确读出 sheet 名、冻结窗格、自动筛选、单元格字体/填充/边框/对齐</td>
+</tr>
+<tr>
+<td>PPT 统计</td>
+<td>03_路演PPT.pptx</td>
+<td>14 页 / 316 形状 / 3 图片 / 466 词 / 微软雅黑 239 次</td>
+</tr>
+<tr>
+<td>CSV 导入</td>
+<td>3 行 3 列</td>
+<td><code>Imported 3 rows x 3 cols into /Sheet1</code></td>
+</tr>
+<tr>
+<td>模板合并</td>
+<td><code>{{count}}</code> <code>{{subjects}}</code></td>
+<td><code>Replaced keys: 2</code> → <code>题库 9647 题，覆盖 12 科目</code></td>
+</tr>
+</tbody>
+</table>
+<h3>实测的短板（必须说清楚）</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>实测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>速度</strong></td>
+<td>冷启动 <strong>1502ms</strong>，resident 热调用 <strong>~400ms/次</strong>；对比 python-docx：读 <strong>11.7ms</strong>、改 47 段 <strong>7.2ms</strong>、存 <strong>11.3ms</strong>。<strong>慢 30~130 倍</strong></td>
+</tr>
+<tr>
+<td><strong>PDF 导出</strong></td>
+<td>❌ <code>No exporter plugin found</code></td>
+</tr>
+<tr>
+<td><strong>.ppt 老格式</strong></td>
+<td>❌ <code>Unsupported file type</code></td>
+</tr>
+<tr>
+<td><strong>OpenXML 校验</strong></td>
+<td>原文件就有 <strong>37 个 schema 错误</strong>（如 <code>w:shd</code> 缺 <code>val</code>），修复后<strong>仍是 37 个</strong>（未新增，但也修不了）</td>
+</tr>
+<tr>
+<td><strong>skills 安装</strong></td>
+<td>❌ <code>UnauthorizedAccessException</code>（见坑 3）</td>
+</tr>
+<tr>
+<td><strong>MCP 注册</strong></td>
+<td>支持 lms/claude/cursor/vscode/opencode，<strong>不支持 dsh 一键注册</strong>（需手写 cordis.patch.yml）</td>
+</tr>
+<tr>
+<td><strong>进程残留</strong></td>
+<td>实测跑完残留 12 个 exe，需手动清</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>7) 一句话总结</h2>
+<p><strong>OfficeCLI 是"给 AI 装眼睛"的 Office 命令行——它把 Word/Excel/PPT 当 XML 树逐节点读写，能 113 秒扫完 44 份文档报出 1956 个问题、能渲染成 PNG 让你亲眼看版式，正好补上 python-docx "只能读结构、看不见版式"的盲区。但它报的问题</strong>大部分是误报<strong>（948 条缩进里 617 条是标题、293 条标点几乎全误），</strong>它是一盏探照灯，不是自动挡<strong>——发现靠它，动手还得自己按段落角色过滤。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH / 你工作流的具体用法</h3>
+<ul>
+<li><strong>赛事材料批量体检（最高价值）</strong>：44 份 docx 一键扫，113 秒出 1956 条问题清单——<strong>这是你现在完全没有的环节</strong>。但清单必须<strong>再过滤一遍</strong>：缩进类 948 条里只有 223 条是正文。</li>
+<li><strong>批量格式修复</strong>：只改过滤后的正文段落（排除加粗/大字号/居中/短标题/列表项），python-docx 核对文字零改动。<strong>不要照 issues 全改</strong>。</li>
+<li><strong>渲染验证</strong>：每次交付前 <code>view screenshot</code> 出一页图，肉眼/让 AI 确认版式没崩——比"相信 python-docx 改对了"强得多。</li>
+<li><strong>与已有工具分工</strong>：</li>
+<li><strong>python-docx</strong>：批量生成、按模板填充、复杂逻辑（快、免费、你已熟练）</li>
+<li><strong>Univer（已装 v0.6.2）</strong>：DSH 会话内生成/编辑结构化 Office 内容</li>
+<li><strong>OfficeCLI</strong>：体检 + 渲染 + 跨格式批量修（<strong>补前两者的盲区，不重复</strong>）</li>
+<li><strong>markitdown / liteparse</strong>：转文本、PDF 结构化（昨天讲的）</li>
+</ul>
+<h3>适配度：<strong>中高</strong></h3>
+<ul>
+<li><strong>加分项</strong>：① 精准命中"看不见版式"这个真短板，44 份 docx 是现成靶子；② 实测 44 份 113 秒扫出 1956 条、过滤后确有 <strong>223 条真该修的正文缩进</strong>，<strong>效果可量化</strong>；③ 单文件零依赖，能脱离 DSH 独立跑计划任务；④ 渲染能力 DSH 现有工具链完全没有。</li>
+<li><strong>减分项</strong>：① <strong>误报率极高</strong>——缩进 948 条里 617 条是标题（本不该缩进）、标点 293 条几乎全误报，<strong>照它全改会把文档改坏</strong>（我实测误伤 44 个标题）；② <strong>慢</strong>——比 python-docx 慢 30~130 倍，大批量改文本还是 python-docx 更合适；③ <strong>PDF 导不出</strong>，最终出 PDF 仍要走 Word COM（本机已验证可用，见下方勘误）；④ skills 安装有权限 bug、临时目录要手工重定向，<strong>开箱体验不够顺</strong>。</li>
+</ul>
+<h3>上手成本：<strong>低</strong></h3>
+<p>下载一个 33 MB exe + 设两个环境变量即可。但<strong>第一次跑必然踩临时目录坑</strong>，需要知道解法。</p>
+<h3>建议动作：<strong>可选安装（不自动装）</strong></h3>
+<p><strong>建议装，但只当"探照灯"用</strong>——理由不是"它能改 docx"（python-docx 也能），而是<strong>"体检 + 渲染"这两件事你现在完全空白</strong>。它已经帮你扫完了 44 份（见 <a href="44份赛事文档体检清单.md">44份赛事文档体检清单.md</a>），里面 <strong>223 条正文缩进是真该修的</strong>。是否长期留着，看你觉得"每季度体检一次"值不值 33 MB。</p>
+<h3>安装命令（<strong>不要自动执行，等你确认</strong>）</h3>
+<pre><code># 1. 下载到独立目录（不动 PATH）
+mkdir -p C:\Users\Krilenxs\Documents\默认项目\_tools\officecli
+cd C:\Users\Krilenxs\Documents\默认项目\_tools\officecli
+curl -L -o officecli.exe https://github.com/iOfficeAI/OfficeCLI/releases/download/v1.0.164/officecli-win-x64.exe
+
+# 2. 建临时目录（必须，否则报 Access denied）
+mkdir -p tmp
+
+# 3. 每次运行前设环境变量
+$env:TEMP="C:\Users\Krilenxs\Documents\默认项目\_tools\officecli\tmp"
+$env:TMP=$env:TEMP
+
+# 4. 试跑：扫一份你的赛事文档
+.\officecli.exe view "C:\Users\Krilenxs\Documents\职业规划大赛\out\赛事作品\02_计算机设计大赛作品文档-法考智练.docx" issues --limit 20
+</code></pre>
+<p><strong>若想接入 DSH 作为 MCP</strong>（可选，不推荐先做——会增加每轮工具 schema 开销）：
+在 <code>C:\Users\Krilenxs\.dsh\profiles\desktop\cordis.patch.yml</code> 的 insert 段加一条 <code>dsh-mcp-client</code>，<code>command</code> 指向 <code>officecli.exe</code>，<code>args: ["mcp"]</code>。</p>
+<h2>你可以怎么玩 / 试一下</h2>
+<ol>
+<li><code>view issues</code> 扫你 44 份赛事文档，统计"首行缩进缺失"占总问题比例（我已扫完：948 条缩进里 617 条是标题、只有 223 条是正文，详见体检清单）。</li>
+<li>挑一份文档 <code>view screenshot --page 1</code>，和 Word 里打开对比，看渲染保真度够不够当"交付前肉眼检查"的替代。</li>
+<li>把 <code>view html</code> 的输出丢进浏览器，看表格边框、字体、分页还原得怎么样——这是它"内置渲染引擎"的真实水平。</li>
+<li>用 <code>merge</code> 做一个赛事文档模板：把"项目名称/题库数/科目数/问卷份数"做成 <code>{{key}}</code>，以后换赛事一键出稿。</li>
+</ol>
+<h2>附：本文的事实与推断分界</h2>
+<ul>
+<li><strong>实测事实</strong>：仓库元数据（star/fork/许可/创建与推送时间/体积）、release 版本与二进制大小、下载耗时、<strong>44 份真实赛事 docx 全库体检（1956 问题 / 113 秒）</strong>、逐段格式分类（缩进 948 条 → 正文 223 / 列表 108 / 标题 617）、对照修复实验（全改 75 条误伤 44 个标题 vs 只改 28 条正文版式正确）、python-docx 交叉核对（79/9/4036 全等）、文档与 PPT 渲染 PNG 尺寸字节、HTML 渲染字节与 table 数、Excel/PPT 结构读取结果、CSV 导入、模板合并、性能计时（冷 1502ms / 热 ~400ms / python-docx 11.7ms）、OfficeCLI 内置 <code>view pdf</code> 导出失败原文、.ppt 不支持原文、skills 安装异常原文、进程残留 12 个；另经 Word COM 实测导出本次合集 PDF（157 页）。</li>
+<li><strong>勘误（重要，我已自查并改正）</strong>：本文初稿曾写"本机 Word COM 不可用"，<strong>这是错的</strong>。真实原因是我的 PowerShell 脚本含中文路径但<strong>没存成 UTF-8 带 BOM</strong>，PowerShell 5.1 按 GBK 解码把路径弄乱，才报"文档打开失败"。补上 BOM（首字节 239,187,191）后，Word COM <strong>一次成功导出 _GitHub学习合集.docx → GitHub学习合集.pdf（157 页 / 1,381,938 字节）</strong>，并经 pypdf 校验含本文"OfficeCLI"16 次、"33,843"1 次、"359"9 次。<strong>结论：Word COM 可用，PDF 出稿链路没问题，OfficeCLI 不支持的只是它自己的内置 PDF 导出。</strong></li>
+<li><strong>推断</strong>：适配度"中高"的判断，基于你现有 44 份 docx 的规模、赛事材料对排版一致性的要求、以及 python-docx/Univer 覆盖不到"体检+渲染"这一事实做的推断，非项目方声明。项目自报的"全球首个/最好"属营销措辞，本文未采信。</li>
+</ul></article></main></body></html>
