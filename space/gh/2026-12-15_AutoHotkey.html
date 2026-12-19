@@ -1,0 +1,180 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）</title><meta name="description" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-15_AutoHotkey.html"><meta property="og:title" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><meta property="og:description" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-15_AutoHotkey.md · 生成视图</div><h1>2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）</h1>
+<blockquote>
+<p>一句话：<strong>AutoHotkey（AHK）是 Windows 上的「自动化魔杖」——把你每天重复的手工操作（批量改文本、改文件名、填表格、按热键开软件、给一堆文档统一处理）写成一段小脚本，双击就跑，还能绑到任意快捷键上；纯本地、免安装运行、免费开源。</strong></p>
+</blockquote>
+<ul>
+<li>仓库：<a href="https://github.com/AutoHotkey/AutoHotkey">AutoHotkey/AutoHotkey</a></li>
+<li>指标：★13,643｜GPL-2.0｜C++｜建仓 2009-11｜<strong>今天（2026-12-15）仍在提交</strong>｜最新 v2.0.34（2026-12-11 发布，3,738,648 B）</li>
+<li>今日实测：<strong>AutoHotkey v2.0.34 便携版</strong>（解压 6MB，AutoHotkey64.exe + AutoHotkey32.exe），Windows 本机未安装，只解压实测</li>
+</ul>
+<hr />
+<h2>一、这是什么（大白话）</h2>
+<p>你平时最烦的「琐碎手工活」：几十份文件要把「法考智练」统一改成「法考智练 Pro」；材料里《民法典》书名号经常错了要批量修；每天要把某几个软件一起打开；复制一段文字总是要去空格、去空行……</p>
+<p><strong>AutoHotkey 就是干这个的</strong>：你写一段几行的小脚本告诉它「把文件 A 里的 XX 全部换成 YY，存成文件 B」，它立刻照做；你还可以定义一个快捷键（比如 Ctrl+Alt+Q），以后按一下它就自动干完。</p>
+<p>它和 Excel 的「查找替换」不一样的地方：<strong>AHK 能一次处理整个文件夹的文本文件</strong>（Excel 只能管一个表格），还能操作窗口（把窗口切到前台、按钮、移动）。v2 是全新重写的第二版，语法更干净、中文支持更好。</p>
+<hr />
+<h2>二、原理（它怎么做到的）</h2>
+<ol>
+<li><strong>它是个脚本解释器</strong>：<code>.ahk</code> 文本文件里的指令，由 <code>AutoHotkey64.exe</code> 解释执行——不需要编译，双击就跑，改一行就能生效。</li>
+<li><strong>v2 的核心语法</strong>：读文件 <code>FileRead(路径, "UTF-8")</code>、批量替换 <code>StrReplace(文本, 旧词, 新词, , &amp;计数)</code>、写文件 <code>FileAppend(内容, 路径, "UTF-8")</code>、命令行参数 <code>A_Args[1]</code>。和 C/Python 差不多，但专门为「Windows 自动化」设计。</li>
+<li><strong>快捷键（Hotkey）</strong>：脚本里写 <code>^!q::</code> 就代表 Ctrl+Alt+Q，后面接动作——按下去就执行，像装了个「宏按钮」。</li>
+<li><strong>窗口自动化</strong>：<code>WinActivate("标题")</code> 切换窗口、<code>Send("文字")</code> 模拟键盘输入——所以它能「替你操作别的软件」。</li>
+<li><strong>完全本地</strong>：不联网、不上传，读你电脑上的文件、改你电脑上的文件，处理完就退出。</li>
+</ol>
+<hr />
+<h2>三、实测效果（本机 Windows，真跑真数）</h2>
+<p>环境：AutoHotkey v2.0.34 便携版（解压 6MB，未安装）+ PowerShell 包装运行（GUI 程序在 bash 里不等待，用 <code>Start-Process -Wait</code> 拿退出码）。</p>
+<h3>实测：批量文本替换（模拟你给 40 份赛事材料统一改名词）</h3>
+<p>输入文件（模拟材料片段，含《著作权法》法条 + 你的 PWA 名）：</p>
+<pre><code>根据《中华人民共和国著作权法》第十条，著作权人享有发表权。法考智练是一款法考刷题工具，法考智练题库共9647题。
+改编权属于著作权法第二十五条列举的权利。
+</code></pre>
+<p>脚本 <code>test2.ahk</code>（12 行）：读入 → 把「法考智练」全部替换成「法考智练 Pro」→ 写回新文件，并统计替换次数。运行结果：</p>
+<table>
+<thead>
+<tr>
+<th>实测项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>退出码</td>
+<td><strong>0（成功）</strong></td>
+</tr>
+<tr>
+<td>原文长度</td>
+<td>78 字符</td>
+</tr>
+<tr>
+<td>替换次数</td>
+<td><strong>2 次</strong>（两处「法考智练」都替换了）</td>
+</tr>
+<tr>
+<td>输出长度</td>
+<td>86 字符 = 78 + 2×4（加「 Pro」×2）✅ 数学对得上</td>
+</tr>
+<tr>
+<td>中文无损</td>
+<td>《著作权法》、「改编权」、全角括号全部原样保留</td>
+</tr>
+<tr>
+<td>产物</td>
+<td><code>_tmp_ahk/output.txt</code>（可读、UTF-8）</td>
+</tr>
+<tr>
+<td>耗时</td>
+<td>秒级</td>
+</tr>
+</tbody>
+</table>
+<p>输出文件内容（可直接到 <code>GitHub每日精讲/_evidence_2026-12-15_autohotkey/output.txt</code> 看）：</p>
+<pre><code>INPUT_CHARS=78
+REPLACED=2
+OUTPUT_CHARS=86
+根据《中华人民共和国著作权法》第十条，著作权人享有发表权。法考智练 Pro是一款法考刷题工具，法考智练 Pro题库共9647题。
+改编权属于著作权法第二十五条列举的权利。
+</code></pre>
+<p><strong>踩到的 3 个坑（如实说，都是真实教训）</strong>：
+1. <strong>AHK 脚本里的中文注释必须加 UTF-8 BOM</strong>，否则按 ANSI 解码乱码、甚至语法崩——这和你家 PowerShell 5.1 脚本缺 BOM 报「哈希文本缺少=」是同一个坑（AGENTS.md 第四节早记过）。
+2. <strong>v2 语法和网上老教程（v1）完全不同</strong>：<code>StrReplace</code> 第 4 个参数是 CaseSense，计数要写 <code>, , &amp;count</code>；字符串连接用 <code>.</code> 不用 <code>+</code>；读写字数要显式 <code>"UTF-8"</code>——抄老教程必然报错。
+3. <strong>GUI 程序在 bash 里不等待</strong>：直接 <code>./AutoHotkey64.exe</code> 调用会立刻返回、拿不到退出码，要用 PowerShell <code>Start-Process -Wait</code> 或 <code>cmd start /wait</code>。</p>
+<hr />
+<h2>四、代价与边界（不吹）</h2>
+<ul>
+<li><strong>要写脚本</strong>：不是点两下就完，每个用途要写几行注释+代码；不过 v2 语法对新手友好，网上文档和 AI 都能帮你写。</li>
+<li><strong>中文编码要小心</strong>：脚本存 UTF-8 带 BOM；读写文件要显式 <code>"UTF-8"</code>，否则碰到中文会乱。</li>
+<li><strong>窗口自动化脆弱</strong>：模拟键盘/鼠标属于「黑盒操作」，目标软件一改版可能失效；但处理「文件内容」这类是完全可靠的（我实测的就是这种）。</li>
+<li><strong>权限</strong>：你给它的权限和你自己一样大——能读你所有文件、能替你操作屏幕；所以要写清只处理指定路径，别乱点。</li>
+<li><strong>GPL-2.0</strong>：个人用毫无影响（本来就不分发），商用要考虑许可证。</li>
+<li>不会主动「统管计划任务」——定时执行还是 Windows 计划任务（AHK 只负责「动作」那部分）。</li>
+</ul>
+<hr />
+<h2>五、适配度评估（逐条，明确给高/中/低）</h2>
+<table>
+<thead>
+<tr>
+<th>熊帅的真实需求</th>
+<th>适配度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>40 份赛事材料批量改文本/统一措辞</td>
+<td><strong>高</strong></td>
+<td>实测「法考智练→法考智练 Pro」2 处全替换、中文无损；一份脚本跑整个文件夹</td>
+</tr>
+<tr>
+<td>法条/材料里书名号、错别字批量修正</td>
+<td><strong>高</strong></td>
+<td>与上面同一个机制，正则 <code>RegexReplace</code> 也能用</td>
+</tr>
+<tr>
+<td>统一快捷键（截图 OCR 等现有热键由它管理）</td>
+<td><strong>中高</strong></td>
+<td><code>^!q::</code> 一行绑定热键；你已有 Umi-OCR 的 Ctrl+Alt+Q，可统一管理不冲突</td>
+</tr>
+<tr>
+<td>每天打开同一组软件/文件</td>
+<td><strong>中</strong></td>
+<td>几条 <code>Run()</code> 脚本 + 计划任务即可</td>
+</tr>
+<tr>
+<td>Windows 计划任务日常巡检（法考体检等）</td>
+<td><strong>中</strong></td>
+<td>巡检逻辑你家已有 PowerShell 体系；AHK 只在需要「模拟点击/按键」时补位</td>
+</tr>
+<tr>
+<td>法考智练 PWA 开发</td>
+<td><strong>低</strong></td>
+<td>无关（它是桌面自动化，不是前端）</td>
+</tr>
+<tr>
+<td>问卷数据分析</td>
+<td><strong>低</strong></td>
+<td>无关</td>
+</tr>
+<tr>
+<td>隐私（材料不泄露）</td>
+<td><strong>高</strong></td>
+<td>完全本地处理，不联网不上传</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总评：适配度【高】</strong>——直击你「大量文档要批量改/批量处理」的日常，免费、本地、一次脚本永久复用。</p>
+<hr />
+<h2>六、安装（还没装，先问你）</h2>
+<p><strong>推荐装便携版（绿色，不写注册表）</strong>，放 <code>C:\Tools\AutoHotkey\</code>：</p>
+<pre><code class="language-powershell"># 1. 下载 v2.0.34 便携版（3MB）
+curl.exe -L -o C:\Tools\AutoHotkey_2.0.34.zip https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.34/AutoHotkey_2.0.34.zip
+# 2. 解压（7-Zip）
+&amp; 'C:\Program Files\7-Zip\7z.exe' x -oC:\Tools\AutoHotkey C:\Tools\AutoHotkey_2.0.34.zip
+# 3. 以后写个 xxx.ahk（存 UTF-8 带 BOM），双击即运行
+</code></pre>
+<p>或装官方安装包（<code>AutoHotkey_2.0.34_setup.exe</code>，3.7MB，会集成右键「新建 .ahk 脚本」和语法高亮编辑器）：</p>
+<pre><code class="language-powershell">winget install --id AutoHotkey.AutoHotkey -e
+</code></pre>
+<p>Release 页：https://github.com/AutoHotkey/AutoHotkey/releases/tag/v2.0.34</p>
+<blockquote>
+<p><strong>要不要我帮你装到 <code>C:\Tools\AutoHotkey</code>（便携版），再写一个「批量把文件夹里所有 .txt 里的老词统一替换成新词」的通用脚本？</strong>（涉及安装，需你同意再动手）</p>
+</blockquote>
+<hr />
+<h2>七、为什么不和前几天的重复</h2>
+<p>近两周已讲：OfficeCLI / genoffice（Office 读写）、liteparse（PDF 文字解析）、Buzz（语音转字幕，12-11）、Umi-OCR（图片 OCR，12-13）、Stirling-PDF（PDF 加工，12-14）、pygwalker（数据看板）、marimo（notebook）、gstack / ruflo / TokenEconomizer / ponytail（agent 工作流）、chrome-devtools-mcp、firecrawl 等。</p>
+<p><strong>AutoHotkey 是「Windows 桌面自动化/脚本」——之前从没讲过，和已装链完全不重叠</strong>：它管的是「在 Windows 上批量干活」，和文档格式、PDF、OCR 都不同层面；和计划任务（定时）互补，它管「动作」。</p></article></main></body></html>

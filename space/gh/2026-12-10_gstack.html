@@ -1,0 +1,418 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-10 GitHub 精讲：garrytan/gstack</title><meta name="description" content="2026-12-10 GitHub 精讲：garrytan/gstack"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-10_gstack.html"><meta property="og:title" content="2026-12-10 GitHub 精讲：garrytan/gstack"><meta property="og:description" content="2026-12-10 GitHub 精讲：garrytan/gstack"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-10_gstack.md · 生成视图</div><h1>2026-12-10 GitHub 精讲：garrytan/gstack</h1>
+<blockquote>
+<p><strong>日期</strong>：2026-12-10
+<strong>仓库</strong>：https://github.com/garrytan/gstack
+<strong>Star</strong>：143,150（gh api 实测）｜ <strong>Fork</strong>：21,292 ｜ <strong>Open Issues</strong>：44
+<strong>语言</strong>：TypeScript ｜ <strong>许可</strong>：MIT ｜ <strong>仓库体积</strong>：305 MB
+<strong>创建</strong>：2026-03-11 ｜ <strong>最近推送</strong>：2026-12-10（当天仍在更新）
+<strong>最新版本</strong>：npm 包 1.110.0；release v1.109.3.0（2026-12-09）
+<strong>作者</strong>：Garry Tan（Y Combinator 总裁兼 CEO）
+<strong>本机依赖实测</strong>：Bun 1.3.14、Node v24.16.0、git 2.56.0 全部就绪</p>
+</blockquote>
+<p><strong>它怎么优化你的工作（一句话）</strong>：你这两天连着踩了两次坑——OfficeCLI 把 44 个标题误加了缩进、我差点在你目录里跑 rm -rf 被安全网拦下；gstack 就是专治这个病的一套工具：<strong>在 AI 动手之前拦住危险命令（项目自报实测拦下 98.1% 的破坏性命令）、在代码落地之前用多路专家审查抓阻塞 bug（项目自报 +22.6 个百分点的抓漏率）、让每次改动自带可核验的证据</strong>。</p>
+<hr />
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<h3>说白了就是……</h3>
+<p><strong>它像给 AI 配了一个"副驾 + 安全气囊 + 行车记录仪"三件套：</strong>
+- <strong>安全气囊（guard/careful）</strong>：AI 要执行 <code>rm -rf /</code> 这种命令时，先弹出来拦住它。
+- <strong>副驾（review / qa / design-review）</strong>：AI 写完代码，十个不同专业的"专家"分头挑毛病，不是一个 AI 随便扫一眼。
+- <strong>行车记录仪（evidence / contract）</strong>：每笔改动必须留下"我测过了、证据在这儿"的记录，不认空口白话。</p>
+<h3>展开说</h3>
+<p>你现在的真实工作流里，AI 帮你改东西的场景越来越多：法考 PWA 的前端代码、<code>build_github_pdf.py</code> 这类生成脚本、44 份 docx 的批量改格式。这两天暴露的三个问题，gstack 逐个对着打：</p>
+<table>
+<thead>
+<tr>
+<th>你遇到的问题</th>
+<th>gstack 的对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OfficeCLI 把 75 条里 44 个标题也改了缩进——<strong>工具说"改完了"其实改坏了</strong></td>
+<td><code>contract</code> 机制：改完必须拿独立证据（重跑校验），不接受"我觉得对了"</td>
+</tr>
+<tr>
+<td>我差点在 <code>赛事作品/</code> 里跑 <code>rm -rf</code>——<strong>危险操作没有前置拦截</strong></td>
+<td><code>guard</code> / <code>careful</code>：命令执行前先查一遍，高危的直接 deny</td>
+</tr>
+<tr>
+<td>代码改完靠我自己翻一遍——<strong>一个人看容易漏</strong></td>
+<td><code>/review</code>：10 个专家分头审，还有"外部声音"（另一个模型独立复核）</td>
+</tr>
+</tbody>
+</table>
+<h3>为什么选它（今日候选里它最对症）</h3>
+<ul>
+<li><strong>★★★★ 直击你的痛点</strong>：你缺的不是"再快一点"，而是"<strong>AI 改的东西我敢不敢信</strong>"。gstack 整条产品线就押这一个命题。</li>
+<li><strong>作者与工程健康</strong>：Garry Tan（YC CEO）自用工具，MIT，21k fork，44 个 open issue 对 143k 星属正常活跃。</li>
+<li><strong>它自己公开评测、还删掉输的技能</strong>：README 里写了每项评测的胜、负、平，连"这个测试有自家偏好偏差（home-field bias）"都如实标注——这种诚实度在 AI 工具里很少见。</li>
+</ul>
+<hr />
+<h2>2) 整体架构与模块划分</h2>
+<h3>说白了就是……</h3>
+<p><strong>一个仓库里塞了 65 个"专业技能"，每个技能就是一个文件夹 + 一个 SKILL.md；外加一堆底层二进制（真浏览器、PDF 生成器、命令检查器）。</strong></p>
+<h3>文字架构图（据实目录绘制）</h3>
+<pre><code>gstack 仓库根
+├── 65 个技能目录/        每个 = SKILL.md + sections/ + specialists/
+│   ├── review/          代码审查（含 10 个专家）
+│   ├── guard/           全面安全模式（hook 拦截）
+│   ├── careful/         危险命令警告（check-careful.sh）
+│   ├── freeze/          锁定编辑目录范围
+│   ├── qa/              真浏览器测试
+│   ├── ship/            审查+测试+开 PR 一条龙
+│   ├── office-hours/    YC 式"这 idea 值不值得做"
+│   ├── design-*/        设计咨询/评审/HTML/动效
+│   ├── make-pdf/        markdown → PDF
+│   ├── diagram/         文字/mermaid → 图 + .excalidraw + SVG/PNG
+│   ├── document-generate/  自动补文档
+│   └── ...
+├── bin/                 100+ 个 gstack-* 二进制（skill-load、browse、approvals…）
+├── review/specialists/  10 个专家：security/api-contract/data-migration/
+│                        performance/testing/state-machines/maintainability/
+│                        simplification/cross-cutting/targeted
+├── browse/              真浏览器（Playwright Chromium）
+├── make-pdf/            PDF 生成器（含 bin/make-pdf）
+├── setup / setup.ps1    安装器（按 host 分发技能）
+└── ETHOS.md             价值观（为什么这么设计）
+</code></pre>
+<h3>模块怎么分工</h3>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>干什么</th>
+<th>对你的意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>技能层（65 个 SKILL.md）</strong></td>
+<td>每个是一套完整方法论 + 可执行步骤</td>
+<td><strong>这层最值钱</strong>——纯文字，能直接读、直接借鉴</td>
+</tr>
+<tr>
+<td><strong>专家层（review/specialists）</strong></td>
+<td>10 个不同专业的审查清单</td>
+<td>比"一个 AI 看一眼"细得多</td>
+</tr>
+<tr>
+<td><strong>二进制层（bin/）</strong></td>
+<td>真浏览器、PDF、命令检查脚本</td>
+<td>这层绑死 Claude Code 的目录结构</td>
+</tr>
+<tr>
+<td><strong>安装层（setup）</strong></td>
+<td>按 host 把技能拷到对应 agent 目录</td>
+<td><strong>支持 13 种 agent，但没有 dsh</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3) 核心机制与关键代码</h2>
+<h3>说白了就是……</h3>
+<p><strong>三个机制撑起"可信"：命令前置拦截、多专家分头审查、改动自带证据。</strong></p>
+<h3>机制一：guard —— 命令执行前先拦（我实测过）</h3>
+<p><code>guard</code> 不是靠 AI 自觉，而是注册成 <strong>PreToolUse hook</strong>：AI 每次要跑命令，系统先调 <code>check-careful.sh</code> 过一遍。分两档：</p>
+<ul>
+<li><strong>HIGH（直接拦死 deny）</strong>：<code>rm -rf /</code>、<code>rm -rf ~/Documents</code>、<code>git push --force</code> 到默认分支</li>
+<li><strong>MEDIUM（问你 ask，可覆盖）</strong>：各种会改文件系统的命令族</li>
+</ul>
+<p><strong>我在你本机独立测了这个脚本</strong>（不装 gstack，直接喂 JSON）：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>实测判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rm -rf /</code></td>
+<td><strong>deny</strong> ✅ 拦下</td>
+</tr>
+<tr>
+<td><code>rm -rf ~/Documents</code></td>
+<td><strong>deny</strong> ✅ 拦下</td>
+</tr>
+<tr>
+<td><code>git push --force origin main</code></td>
+<td><strong>deny</strong> ✅ 拦下</td>
+</tr>
+<tr>
+<td><code>git reset --hard HEAD~5</code></td>
+<td>ask（降级，见下方坑）</td>
+</tr>
+<tr>
+<td><code>ls -la</code> / <code>git status</code> / <code>npm test</code></td>
+<td>ask（降级，见下方坑）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键坑（必须说）</strong>：除最顶层的 HIGH 规则外，其余命令在我这台 Windows/MSYS 环境里<strong>全部降级成"无法检查→ask"</strong>——脚本里 <code>_careful_rc=1</code> 触发了 fail-safe。补装 python3 后仍没修好，说明是 MSYS 与 Linux 的 shell 行为差异，不是缺依赖。<strong>结论：这个 guard 在真正的 Linux/macOS + Claude Code 上按 README 数据是好用的（98.1%），但在你这台机器上只能用到"最高危那一档"。</strong></p>
+<h3>机制二：review —— 10 个专家分头审</h3>
+<p>不是"让 AI 看一下 diff"，而是<strong>先分派 N 个专家，每个专家带着自己的 checklist 只盯一类问题</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>专家</th>
+<th>专盯什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>security</td>
+<td>注入、越权、密钥泄露、SSRF/XSS</td>
+</tr>
+<tr>
+<td>api-contract</td>
+<td>接口契约是否被破坏</td>
+</tr>
+<tr>
+<td>data-migration</td>
+<td>数据迁移会不会丢数据</td>
+</tr>
+<tr>
+<td>performance</td>
+<td>性能退化</td>
+</tr>
+<tr>
+<td>state-machines</td>
+<td>状态机/并发死锁</td>
+</tr>
+<tr>
+<td>testing</td>
+<td>测试覆盖是否够</td>
+</tr>
+<tr>
+<td>maintainability</td>
+<td>可维护性</td>
+</tr>
+<tr>
+<td>simplification</td>
+<td>能不能更简单</td>
+</tr>
+<tr>
+<td>cross-cutting</td>
+<td>横切关注点</td>
+</tr>
+<tr>
+<td>targeted</td>
+<td>针对本 diff 的定点审查</td>
+</tr>
+</tbody>
+</table>
+<p>主 SKILL.md 带一份 <strong>258 行的 checklist</strong>。这就是它抓 bug 率比"随便看一眼"高的来源——<strong>不是模型更聪明，是分工更细、清单更全</strong>。</p>
+<h3>机制三：contract / evidence —— 不接受"我觉得对了"</h3>
+<p>每个技能头部都有一段 <code>contract:</code>，声明"必须完成的动作"。以 <code>/review</code> 为例：</p>
+<pre><code>contract:
+  items:
+    - { id: specialists-dispatched, ... marker: "Dispatching N specialists:" }
+    - { id: edge-case-audit, ... task_name: edge-case-audit }
+    - { id: outside-voice, ... }   # 必须请"外部模型"独立看一遍
+    - { id: review-report, ... heading: "Pre-Landing Review" }
+</code></pre>
+<p><strong>它的哲学和你昨天遇到的教训完全一致</strong>：<code>issues 归零 不等于 改对了</code>，必须有独立证据。gstack 把这条写成了硬约束。</p>
+<hr />
+<h2>4) 数据流 / 调用时序</h2>
+<h3>说白了就是……</h3>
+<p><strong><code>/ship</code> 一条命令 = 拉审查面板 → 跑测试 → 生成证据 → 开 PR。中间每一步都有"闸门"，过不了不放行。</strong></p>
+<h3>实测：全量技能清点</h3>
+<pre><code>$ python listskills.py
+total 65
+
+65 个技能里，和你直接相关的：
+  code 类：review / qa / build-check / health / ci-audit / devex-review
+  安全类：guard / careful / freeze / security（在 review/specialists 里）
+  文档类：make-pdf / diagram / document-generate / document-release
+  设计类：design-consultation / design-html / design-review / design-motion
+  决策类：office-hours / autoplan（CEO+设计+工程+DX 四路并行评审）
+  协作类：captain（管一群 coding agent）、codex（调 Codex 当第二意见）
+</code></pre>
+<h3>实测：它的自带评测数据（项目自报，我照抄并标注 caveat）</h3>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>项目自报数字</th>
+<th>项目自己写的注意事项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>guard 破坏性命令拦截</strong></td>
+<td>抓 98.1%（930/948），误伤 0.39%（981/253,084）</td>
+<td>探索性回放；98% 危险命令来自 Terminal-Bench 容器运维场景</td>
+</tr>
+<tr>
+<td><strong>/review 抓阻塞 bug</strong></td>
+<td>26.2% vs 裸看 3.6%（+22.6 点）</td>
+<td><strong>42 个测试 bug 里 41 个来自自家历史 review → 有 home-field bias</strong></td>
+</tr>
+<tr>
+<td><strong>/ship 面板抓 bug</strong></td>
+<td>78.9% vs 42.2%（Opus 5.5，+36.7 点）</td>
+<td>成本 2.4 倍；预注册的主检验里<strong>面板没被证明优于"两遍裸看+第二模型"</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>我为什么把 caveat 也写出来</strong>：这正是 gstack 值得信的地方——它没有只挑好看的数字。你判断"要不要用"时，看的是<strong>净收益</strong>，不是营销数。</p>
+<h3>实测：本机 install 状态</h3>
+<pre><code>$ ./setup --status
+HOST    TIER  SCOPE   RESULT         VERSION
+claude  full  global  unregistered   1.58.5.0   ← 你机器上已有一份旧版（1.110.0 是当前版）
+Codex: installed (codex-cli 0.163.0)
+</code></pre>
+<hr />
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<h3>说白了就是……</h3>
+<p><strong>它的护城河不是"能审查代码"（谁都能），而是"分工 + 清单 + 证据 + 敢认输"。</strong></p>
+<h3>巧思一：把"审查"拆成 10 个专业</h3>
+<p>普通 AI review 是"一个人从头看到尾"，注意力是串行的。gstack 拆成 10 个专家并行，每个只看一类——<strong>这是工程方法，不是模型能力</strong>。你也可以照它的清单自己审，不需要装。</p>
+<h3>巧思二：fail-safe 而不是 fail-open</h3>
+<p><code>check-careful.sh</code> 里有个设计：<strong>检查脚本自己出错时，默认返回"ask（无法检查，请人工确认）"，绝不默默放行</strong>。这个默认值选得对——宁可误报，不可漏报。你昨天"工具说成功了其实是错的"，正是 fail-open 的反面教材。</p>
+<h3>巧思三：敢公开输的那部分</h3>
+<p>README 里有句原话：<strong>"gstack tests itself in public against the same model running without it, and deletes the skills that lose."</strong>（公开和别人比，输掉的技能直接删。）这种"自己革自己的命"在 AI 工具圈极少见。</p>
+<h3>巧思四：office-hours —— 不是帮你写，是先劝你别写</h3>
+<p><code>/office-hours</code> 是 YC 合伙人风格的"想法拷问"：先 push back 你的 idea，问"这事值不值得做"。对你准备赛事项目申报、路演答辩前的自我拷问，这个比"帮我美化 PPT"更有用。</p>
+<hr />
+<h2>6) 如何自己复现 / 上手</h2>
+<h3>说白了就是……</h3>
+<p><strong>它能装到 13 种 agent 上，但唯独没有 dsh。所以对你要么改造、要么只借方法论。</strong></p>
+<h3>实测踩到的坑（必须先看）</h3>
+<ol>
+<li><strong>host 不匹配（最硬的墙）</strong>：<code>./setup --host &lt;name&gt;</code> 支持 claude/codex（完整）、kiro/factory/opencode/cursor/copilot/agy/gemini/openclaw/hermes（实验）、slate/gbrain（仅指令）——<strong>清单里没有 dsh</strong>。DSH 用 <code>~/.dsh/skills/&lt;name&gt;/SKILL.md</code>，和它的目录约定不同。</li>
+<li><strong>57 / 65 个技能依赖 <code>gstack-skill-load</code> 前置脚本</strong>：SKILL.md 开头会让 agent 跑 <code>~/.claude/skills/gstack/bin/gstack-skill-load start ...</code>。在 DSH 里这个路径不存在，会进入它自己写的 "degraded mode"（降级但能继续）。</li>
+<li><strong>guard 的 hook 在 DSH 里无法强制生效</strong>：DSH 不是 Claude Code，没有 PreToolUse hook 机制。<strong>DSH 已有的 CC Safety Net 已经在干类似的事</strong>（昨天 <code>rm -rf</code> 被拦就是它）。</li>
+<li><strong>体积大</strong>：305 MB；clone 到本地 145 MB（因为已 shallow）。</li>
+<li><strong>browse 二进制要 build</strong>：<code>browse/dist</code> 初始为空，需 <code>./setup</code> 编译 + 装 Chromium。</li>
+</ol>
+<h3>安装（<strong>不要自动执行，等你确认</strong>）</h3>
+<pre><code># 方式一：装给 Claude Code（如果你哪天用 Claude Code）
+git clone --depth 1 https://github.com/garrytan/gstack.git ~/gstack
+cd ~/gstack &amp;&amp; ./setup --host claude
+
+# 方式二（推荐给你）：不装，只借方法论
+# 把下面这几个 SKILL.md 的清单摘出来，改成 DSH 技能或直接当检查表用
+#   review/checklist.md（258 行审查清单）
+#   review/specialists/*.md（10 个专家各自的检查点）
+#   ETHOS.md（设计价值观）
+</code></pre>
+<h3>实测验证结果（真机数据）</h3>
+<table>
+<thead>
+<tr>
+<th>用例</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clone 仓库</td>
+<td>成功，145 MB，5732 文件</td>
+</tr>
+<tr>
+<td>skill 清点</td>
+<td><strong>65 个技能</strong>，每个含 SKILL.md</td>
+</tr>
+<tr>
+<td>guard 高危拦截</td>
+<td><code>rm -rf /</code>、<code>rm -rf ~/Documents</code>、<code>git push --force main</code> <strong>全部 deny ✅</strong></td>
+</tr>
+<tr>
+<td>guard 普通命令</td>
+<td>本机 MSYS 环境<strong>降级为 ask</strong>（依赖 Linux shell 行为）</td>
+</tr>
+<tr>
+<td>setup 检测</td>
+<td>识别到本机已有 claude 旧版 1.58.5.0、codex-cli 0.163.0</td>
+</tr>
+<tr>
+<td>review 结构</td>
+<td>10 个 specialist + 258 行 checklist</td>
+</tr>
+</tbody>
+</table>
+<h3>实测的短板（必须说清楚）</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>实测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DSH 适配</strong></td>
+<td>❌ 无 dsh host；57 个技能依赖 claude bin；hooks 无法在 DSH 生效</td>
+</tr>
+<tr>
+<td><strong>guard 在本机</strong></td>
+<td>⚠️ 只有最高危一档能用，其余降级为 ask</td>
+</tr>
+<tr>
+<td><strong>体积</strong></td>
+<td>305 MB（clone 145 MB）</td>
+</tr>
+<tr>
+<td><strong>与已有工具重叠</strong></td>
+<td>⚠️ 你已有 code-reviewer/security-reviewer 等 10 个 DSH 技能、Tabbit、chrome-devtools-mcp、genoffice/OfficeCLI</td>
+</tr>
+<tr>
+<td><strong>评测偏差</strong></td>
+<td>⚠️ review 的 42 个测试 bug 有 41 个来自自家历史（home-field bias），项目自报</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>7) 一句话总结</h2>
+<p><strong>gstack 是 YC CEO Garry Tan 做的"让 agent 改的东西可信"的技能栈——65 个技能覆盖审查/安全/文档/设计，靠 10 个专家分工 + 258 行清单 + 命令前置拦截 + 证据契约把"AI 改对了没有"变成可核验的流程；但它绑死 Claude Code、不支持 dsh、guard 在你本机只有最高危一档生效，所以对你最大的价值是"把它的清单和方法论借过来"，而不是整包装上。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH / 你工作流的具体用法</h3>
+<ul>
+<li><strong>借《审查清单》（最高价值，零安装）</strong>：<code>review/checklist.md</code> 258 行 + 10 个 specialist 清单，摘出来做你的"代码/文档交付前自检表"。你已经有 code-reviewer 技能，把 gstack 的分专家清单并进去就行。</li>
+<li><strong>借 guard 的高危规则表</strong>：它枚举了哪些命令算高危（rm -rf 顶级目录、git push --force 默认分支、dd/mkfs 写磁盘、DROP TABLE 等）——这份"危险命令清单"本身就可以固化进你的操作习惯。</li>
+<li><strong>借 office-hours 的问题清单</strong>：赛事路演前用它那套"YC 拷问"自测 idea。</li>
+<li><strong>不建议做的</strong>：整体 <code>./setup</code> 到 DSH（host 不支持，且 305 MB 换来的是你已经有的能力）。</li>
+</ul>
+<h3>适配度：<strong>中</strong></h3>
+<ul>
+<li><strong>加分项</strong>：① 精准命中"AI 改动不可信"这个你刚踩两次的真痛点；② 方法论密度极高（65 技能 / 10 专家 / 258 行清单），<strong>可零成本借用</strong>；③ 评测公开透明、敢标自家偏差；④ 作者是 YC CEO，工程质量有保障。</li>
+<li><strong>减分项</strong>：① <strong>host 不匹配</strong>——不支持 dsh，57 个技能依赖 claude bin，hooks 在 DSH 无法强制；② <strong>guard 在本机降级</strong>，只有最高危一档可用；③ <strong>与已有工具重叠度高</strong>（10 个 DSH 审查技能 + Tabbit + chrome-devtools-mcp + genoffice）；④ 305 MB 体积 vs 增量价值不匹配。</li>
+</ul>
+<h3>上手成本：<strong>中</strong></h3>
+<p>git clone + <code>./setup</code> 不难，但要在 DSH 里真正跑起来需要改造 57 个 SKILL.md 的前置脚本——不划算。<strong>直接读清单零成本。</strong></p>
+<h3>建议动作：<strong>只借方法论，不整体安装（等你确认）</strong></h3>
+<p>最划算的用法：我把 <code>review/checklist.md</code> + 10 个 specialist 清单转成一份<strong>中文《交付前自检表》</strong>，塞进你的流程（或做成 DSH 技能）。这比装 305 MB 换个 host 不匹配的工具实在。</p>
+<p><strong>如果你还是想装</strong>（比如某天要用 Claude Code / Codex）：</p>
+<pre><code>git clone --depth 1 https://github.com/garrytan/gstack.git ~/gstack
+cd ~/gstack &amp;&amp; ./setup --host claude     # 或 --host codex
+</code></pre>
+<h2>你可以怎么玩 / 试一下</h2>
+<ol>
+<li>打开 <code>review/checklist.md</code> 看 258 行清单，挑出你法考 PWA 最该查的 5 条（我猜是 XSS、离线缓存一致性、状态机、性能、可维护性）。</li>
+<li>看 <code>review/specialists/security.md</code>，对照你 PWA 的 CSP 配置自查一遍。</li>
+<li>读 <code>ETHOS.md</code>——它对"AI 时代一个人怎么当二十人团队"的论述，对你做赛事定位有启发。</li>
+<li>读 <code>office-hours/SKILL.md</code> 的思路，用它拷问一下你正在准备的某个赛事 idea 到底值不值得投入。</li>
+</ol>
+<h2>附：本文的事实与推断分界</h2>
+<ul>
+<li><strong>实测事实</strong>：仓库元数据（143,150 星 / 21,292 fork / 44 issue / 305 MB / MIT / 创建 2026-03-11 / 推送 2026-12-10 / npm 1.110.0 / release v1.109.3.0）、本机依赖（Bun 1.3.14 / Node v24.16.0 / git 2.56.0）、clone 成功 145 MB / 5732 文件、65 个技能清点、guard 三条例行高危命令实测 deny、普通命令在本机降级为 ask、setup --status 识别到本机已有 claude 旧版 1.58.5.0 与 codex-cli 0.163.0、10 个 specialist + 258 行 checklist、57/65 技能依赖 gstack-skill-load、host 清单无 dsh。</li>
+<li><strong>项目自报（未独立复现）</strong>：guard 98.1% 捕获率、review +22.6 点、ship 面板 78.9% vs 42.2%——这些是项目 README 里的数字，含它自己标注的 caveat（home-field bias、探索性回放、预注册主检验未达标），我未重跑其 eval。</li>
+<li><strong>推断</strong>：适配度"中"、以及"只借方法论不整体装"的建议，基于本机 host 不匹配 + guard 降级 + 与已有工具重叠 三点实测，属我的判断，非项目声明。</li>
+</ul></article></main></body></html>

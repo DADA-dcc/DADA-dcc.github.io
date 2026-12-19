@@ -1,0 +1,205 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）</title><meta name="description" content="2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-18_wrangler.html"><meta property="og:title" content="2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）"><meta property="og:description" content="2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-18_wrangler.md · 生成视图</div><h1>2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）</h1>
+<blockquote>
+<p>一句话：<strong>Cloudflare 官方命令行——在你电脑上把「法考智练」整站 + <code>/api/*</code> Functions 原样跑起来（不用 push 等部署），还能部署、看线上日志、管密钥。</strong></p>
+</blockquote>
+<ul>
+<li>仓库：<a href="https://github.com/cloudflare/workers-sdk">cloudflare/workers-sdk</a></li>
+<li>指标：<strong>★4,826</strong>｜Apache-2.0｜TypeScript｜2026-12-18 还在推｜未归档</li>
+<li>npm：<code>wrangler</code> <strong>4.176.0</strong>（MIT OR Apache-2.0，9.3MB），engines <code>node &gt;=22.19.0</code>；近 30 天下载 <strong>222,575,327</strong></li>
+<li>今日实测（<code>_tmp_fakao</code>：临时 clone 的 fakao-pwa）：<strong><code>npx wrangler pages dev .</code> 起站成功 → 首页 HTTP 200 / 77,050 字节；POST <code>/api/structure</code> 本地执行返回 <code>{"error":"缺少 markdown（网页正文）"}</code></strong></li>
+</ul>
+<hr />
+<h2>一、这是什么（大白话）</h2>
+<p>法考智练部署在 <strong>Cloudflare Pages</strong>，AI 解析走同源 <code>/api/*</code>（<code>functions/api/ai.js</code>、<code>structure.js</code>、<code>grade.js</code>、<code>extract.js</code> 四个 Pages Functions）。平时改完 <code>functions/api/*.js</code>，只能 push 上去等 Cloudflare 构建完再测——慢，而且出错不好查。</p>
+<p><strong>Wrangler 就是 Cloudflare 的「本地遥控器」</strong>：它在你电脑上起一个迷你 Cloudflare 运行时（Miniflare），把静态页面和 <code>functions/</code> 里的函数一起跑起来，<code>http://127.0.0.1:8788</code> 就能像线上一样刷题、调接口。同一套工具还能 <code>deploy</code> 部署、<code>tail</code> 看线上日志、<code>secret put</code> 管密钥。</p>
+<hr />
+<h2>二、原理（靠什么机制工作）</h2>
+<ul>
+<li><code>wrangler</code> 是 <code>cloudflare/workers-sdk</code> 仓库里的 CLI（npm 包 <code>wrangler</code>）。</li>
+<li><code>wrangler pages dev &lt;目录&gt;</code>：本地启动 Miniflare（Workers 运行时模拟），读 <code>&lt;目录&gt;/functions/</code> 下的导出（如 <code>onRequestPost</code>），按路由把 <code>/api/structure</code> 映射到 <code>functions/api/structure.js</code>；静态文件直接由本地 HTTP 服务发出。</li>
+<li>本地密钥从 <code>.dev.vars</code> 读（fakao-pwa 的 <code>.gitignore</code> 已经忽略它）；线上密钥用 <code>wrangler pages secret put</code>。</li>
+<li>其它子命令（<code>wrangler pages --help</code> 实测）：<code>deploy</code>（部署目录）、<code>deployment</code>（部署记录/日志 tail）、<code>project</code>（项目）、<code>functions</code>（函数工具）、<code>secret</code>（密钥）、<code>download</code>（拉线上配置）。</li>
+<li>配置走 <code>wrangler.toml/jsonc</code>（compatibility_date、D1/KV/R2/AI 等绑定）；不写时默认用当天兼容日期（本次警告用 <code>2026-12-16</code>）。</li>
+</ul>
+<hr />
+<h2>三、今日实测（在 <code>_tmp_fakao</code> 里跑）</h2>
+<table>
+<thead>
+<tr>
+<th>实测项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>环境</td>
+<td>node v24.16.0（engines 要 ≥22.19.0 ✓）、npm 11.13.0</td>
+</tr>
+<tr>
+<td><code>npx wrangler@4.176.0 --version</code></td>
+<td>✅ <code>4.176.0</code></td>
+</tr>
+<tr>
+<td>克隆 fakao-pwa 临时目录</td>
+<td>35MB；含 <code>functions/api/{ai,extract,grade,structure}.js</code></td>
+</tr>
+<tr>
+<td><code>npx wrangler pages dev . --port 8788 --ip 127.0.0.1</code></td>
+<td>✅ <code>[wrangler:info] Ready on http://127.0.0.1:8788</code></td>
+</tr>
+<tr>
+<td><code>GET http://127.0.0.1:8788/</code></td>
+<td>✅ <strong>HTTP 200，77,050 字节</strong>，返回法考智练首页</td>
+</tr>
+<tr>
+<td><code>GET /api/structure</code></td>
+<td>405（路由存在，只是方法不对）</td>
+</tr>
+<tr>
+<td><code>POST /api/structure {}</code></td>
+<td>✅ <strong><code>{"error":"缺少 markdown（网页正文）"}</code></strong> → Pages Function 真在本地执行了</td>
+</tr>
+<tr>
+<td>未测</td>
+<td><code>wrangler login</code> / <code>deploy</code> / <code>secret</code>（要动你的 Cloudflare 账号，没碰）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>四、代价与边界（不吹）</h2>
+<ul>
+<li><strong>要 Node ≥22.19.0</strong>（本机 24.16 ✓）；首次 <code>npx wrangler</code> 要下载包（npm 报 9.3MB，含依赖更大），之后走缓存。</li>
+<li><strong>本地跑不需要登录</strong>（实测直接 Ready）；<strong>部署/看日志/设密钥要 <code>wrangler login</code></strong>（浏览器 OAuth）——没测，没动你账号。</li>
+<li>本地没配 <code>DEEPSEEK_API_KEY</code> → 真调 AI 会失败；在 fakao-pwa 根建 <code>.dev.vars</code> 写 key 即可（已被 <code>.gitignore</code> 忽略）。</li>
+<li>两个警告无害：没指定 compatibility_date（默认当天）；检测到代理环境变量。</li>
+<li><strong>不改站点代码、不给站点加依赖</strong>——只是你本机的开发/运维 CLI。</li>
+<li>与已装工具不重叠：DSH / Tabbit / genoffice 都不管 Cloudflare 本地调试。若你只用 CF Pages 的 Git 自动部署、从不本地调 Functions，那它对你没用。</li>
+</ul>
+<hr />
+<h2>五、适配度评估</h2>
+<table>
+<thead>
+<tr>
+<th>熊帅的场景</th>
+<th>适配度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>法考 PWA 本地起整站 + <code>/api/*</code> 调试</td>
+<td><strong>高</strong></td>
+<td>实测首页 200、<code>/api/structure</code> 本地执行</td>
+</tr>
+<tr>
+<td>改 <code>functions/api/*.js</code> 后立刻验证</td>
+<td><strong>高</strong></td>
+<td>不用 push 等 Cloudflare 构建</td>
+</tr>
+<tr>
+<td>部署 / 回滚 / 看线上日志 / 设密钥</td>
+<td><strong>高</strong></td>
+<td>官方命令（登录部分未测）</td>
+</tr>
+<tr>
+<td>文档 / PPT / Excel 工作流</td>
+<td>无关</td>
+<td>不是办公工具</td>
+</tr>
+<tr>
+<td>不写代码的日常</td>
+<td><strong>低</strong></td>
+<td>命令行工具，需要 Node</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总评：适配度【高（对法考 PWA 开发）】</strong></p>
+<hr />
+<h2>六、安装（还没装，先问你）</h2>
+<pre><code class="language-powershell">cd C:\Users\Krilenxs\Desktop\fakao-pwa
+npx wrangler@latest pages dev . --port 8788 --ip 127.0.0.1
+# 浏览器开 http://127.0.0.1:8788
+</code></pre>
+<p>要调 AI 解析，在 <code>fakao-pwa</code> 根建 <code>.dev.vars</code>（已在 .gitignore）：</p>
+<pre><code>DEEPSEEK_API_KEY=sk-...
+</code></pre>
+<p>想全局装：<code>npm i -g wrangler</code>。要部署：<code>npx wrangler login</code> → <code>npx wrangler pages deploy .</code>。</p>
+<hr />
+<h2>七、备选对比（都不重复）</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>★ / 许可</th>
+<th>是什么</th>
+<th>适配度</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lighthouse</strong></td>
+<td>31,391 / Apache-2.0</td>
+<td>网页体检（性能/PWA/SEO 打分）</td>
+<td>中</td>
+<td>chrome-devtools MCP 已带 <code>lighthouse_audit</code> → 重叠</td>
+</tr>
+<tr>
+<td><strong>PowerToys</strong></td>
+<td>142,454 / MIT</td>
+<td>Windows 效率工具箱（FancyZones/PowerRename/Text Extractor…）</td>
+<td>中</td>
+<td>12-15 刚讲 AutoHotkey；不便在临时环境实测</td>
+</tr>
+<tr>
+<td><strong>Fuse.js</strong></td>
+<td>20,555 / Apache-2.0</td>
+<td>JS 模糊搜索库</td>
+<td>中</td>
+<td>fakao-pwa 已有 search 功能，重合</td>
+</tr>
+<tr>
+<td><strong>markmap</strong></td>
+<td>13,381 / MIT</td>
+<td>Markdown → 思维导图</td>
+<td>中</td>
+<td>学习整理向，不直接改 PWA</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>八、为什么不和前几天重复</h2>
+<p>近期已讲：Slidev（12-17，Markdown 幻灯片）、PDFMathTranslate（12-16，PDF 翻译）、AutoHotkey（12-15，Windows 自动化）、Stirling-PDF（12-14）、Umi-OCR（12-13）、marimo（12-12）、pygwalker（12-11）、gstack（12-10）、genoffice（12-09）、OfficeCLI（12-08）、liteparse（12-07）、free-claude-code（12-06）、chrome-devtools-mcp（12-05）。</p>
+<p><strong>「Cloudflare / 部署调试」这条线此前没讲过</strong>。</p>
+<hr />
+<h2>九、数据来源</h2>
+<ul>
+<li>GitHub：https://github.com/cloudflare/workers-sdk</li>
+<li>npm：https://www.npmjs.com/package/wrangler （4.176.0）</li>
+<li>npm 月下载：https://api.npmjs.org/downloads/point/last-month/wrangler</li>
+<li>官方文档：https://developers.cloudflare.com/workers/wrangler/</li>
+<li>实测目录：<code>_tmp_fakao/</code>（fakao-pwa 克隆）、<code>_tmp_wrangler.log</code>（wrangler 启动日志）</li>
+</ul>
+<hr />
+<h2>十、已安装（2026-12-18）✅</h2>
+<ul>
+<li>全局装：<code>npm i -g wrangler@4.176.0</code> → <code>C:\Users\Krilenxs\AppData\Roaming\npm\wrangler.cmd</code>（<code>wrangler --version</code> → 4.176.0）</li>
+<li>已给 <code>C:\Users\Krilenxs\Desktop\fakao-pwa</code> 建 <code>.dev.vars</code>（<code>DEEPSEEK_API_KEY</code>，已在 .gitignore 第 14 行）</li>
+<li>实测 <code>wrangler pages dev . --port 8789</code> → Ready；<code>GET /</code> 200；<code>POST /api/structure</code> 返回<strong>完整法考题目 JSON</strong>（真调通 DeepSeek）</li>
+<li>用法：<code>cd C:\Users\Krilenxs\Desktop\fakao-pwa</code> → <code>wrangler pages dev . --port 8789</code> → 浏览器开 http://127.0.0.1:8789</li>
+</ul></article></main></body></html>

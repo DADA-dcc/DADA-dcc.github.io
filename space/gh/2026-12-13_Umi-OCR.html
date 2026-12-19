@@ -1,0 +1,180 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）</title><meta name="description" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-13_Umi-OCR.html"><meta property="og:title" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><meta property="og:description" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-13_Umi-OCR.md · 生成视图</div><h1>2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）</h1>
+<blockquote>
+<p>一句话：<strong>Umi-OCR 是一个免费开源的离线 OCR（文字识别）软件——把一张截图、一堆照片、甚至整个 PDF 扔给它，它就把里面的中文文字「抠」出来变成能复制、能编辑的纯文本；全程不联网、不上传、解压即用。</strong></p>
+</blockquote>
+<ul>
+<li>仓库：<a href="https://github.com/hiroi-sora/Umi-OCR">hiroi-sora/Umi-OCR</a></li>
+<li>指标：★49,413｜MIT｜Python｜2022-03 建｜最后更新 2025-11-20（近一年主要是翻译/维护，主功能 v2.1.5 于 2025-03 发布）｜平台 Windows 7+ x64 / Linux x64</li>
+<li>今日实测：<strong>Umi-OCR Rapid 便携版 v2.1.5（98.58MB）</strong>，Windows 本机，未安装、仅 7z 解压</li>
+</ul>
+<hr />
+<h2>一、这是什么（大白话）</h2>
+<p>法学生天天遇到「图片里的字」：法条截图、老师发的试卷照片、扫描的纸质问卷、拍的合同/证明材料、PPT 截图、书页拍照。这些字不能直接复制，只能手打或用收费软件。</p>
+<p><strong>Umi-OCR 就是一台「图片识字机」</strong>：框选屏幕一块区域 → 立刻出文字；把一批图片丢进去 → 批量出文字；给一个 PDF → 逐页抠字。四个标签页：<strong>截图OCR / 批量OCR / PDF识别 / 二维码</strong>。</p>
+<p>它最大的特点：<strong>离线、免费、中文强、解压即用</strong>。内置多国语言库，中文识别在开源里第一梯队，还能「排除水印/页眉页脚」——对扫描版赛事材料、论文特别省事。</p>
+<hr />
+<h2>二、原理（它怎么做到的）</h2>
+<p>打个比方，OCR 就是让电脑「看图识字」，分两步：
+1. <strong>找字</strong>：先在图上把「哪一块是文字」框出来（像用荧光笔把每一行字圈出来）；
+2. <strong>认字</strong>：把每个框里的笔画形状，和软件内置的「字库形状」做比对，猜出是哪个字。</p>
+<p>Umi-OCR 用的是<strong>离线深度学习 OCR 引擎</strong>（Rapid 版内置 RapidOCR/ONNX 引擎，Paddle 版内置 PaddleOCR）。模型随软件打包，直接跑在你本机 CPU 上——所以<strong>不联网、不上传，问卷和个人信息不会外泄</strong>。</p>
+<ul>
+<li>「排除页眉页脚/水印」：识别后按位置和重复度，把每页固定位置、反复出现的行过滤掉。</li>
+<li>「命令行/HTTP 调用」：主程序会在本机开一个本地服务（127.0.0.1:1224），命令行或别的脚本把「图片路径」发给它，它识别完把结果写回文件。这就是为什么第一次直接发命令会报「已在运行 / 连接被拒」——要先让主程序起来，服务就绪后再发指令。</li>
+</ul>
+<hr />
+<h2>三、实测效果（本机 Windows，真实中文，不是演示玩具）</h2>
+<p>环境：便携版 <code>Umi-OCR_Rapid_v2.1.5.7z.exe</code>（98.58MB），7z 解压<strong>未安装</strong>，命令行实测。</p>
+<h3>实测 1：单张中文图（含《民法典》第577条 + 法考题干）</h3>
+<ul>
+<li>测试图：1000×540 白底黑字（微软雅黑），见 <code>../_tmp_umiocr/test_zh.png</code>；原文见 <code>../_tmp_umiocr/original.txt</code>。</li>
+<li>结果：<strong>4 秒</strong>出结果，逐字比对（去空白）<strong>104 / 104 字全对，字符准确率 100.0%</strong>——书名号《》、"第五百七十七条"、全角括号（）全部正确。</li>
+<li>原始识别输出（<code>../_tmp_umiocr/out.txt</code>）：</li>
+</ul>
+<pre><code>《中华人民共和国民法典》第五百七十七条：当事人一方不履行合同义务或者履行合同义务
+不符合约定的，应当承担继续履行、采取补救措施
+或者赔偿损失等违约责任。法考智练·客观题第42题
+下列关于善意取得的说法，正确的是（）
+</code></pre>
+<blockquote>
+<p>说明：OCR 会把多行合并、去掉空格（正常现象），文字内容零错。需要保留原排版时要心里有数。</p>
+</blockquote>
+<h3>实测 2：批量识别（2 张图一次搞定）</h3>
+<ul>
+<li>把《刑法》第20条、、《宪法》第33条两张图丢进一个文件夹，<code>--path 文件夹</code> 一次识别，<strong>7 秒</strong>全部完成，两条法条零错（<code>../_tmp_umiocr/out_batch.txt</code>）。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>实测项</th>
+<th>结果</th>
+<th>证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单图字符准确率</td>
+<td>100.0%（104/104）</td>
+<td><code>_tmp_umiocr/out.txt</code></td>
+</tr>
+<tr>
+<td>单图耗时</td>
+<td>4 秒</td>
+<td>脚本计时</td>
+</tr>
+<tr>
+<td>批量 2 图</td>
+<td>7 秒全对</td>
+<td><code>_tmp_umiocr/out_batch.txt</code></td>
+</tr>
+<tr>
+<td>是否联网</td>
+<td>否，纯本地 CPU</td>
+<td>断网可跑</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>四、代价与边界（不吹）</h2>
+<ul>
+<li><strong>主功能停更约一年</strong>：v2.1.5 是 2025-03，最后提交 2025-11（翻译）。软件成熟稳定，日常够用；但别指望新特性。</li>
+<li><strong>纯 CPU</strong>：长文档、大批量识别会吃 CPU、偏慢；清晰印刷体最准，<strong>模糊/手写/复杂公式</strong>识别有限（有公式识别功能，但精度看图片质量）。</li>
+<li><strong>命令行要先起主程序</strong>、默认开本地 HTTP 服务；纯脚本/计划任务调用要写个小包装脚本。</li>
+<li><strong>只 Win7+/Linux x64，无官方 Mac 包</strong>；以 GUI 为主，批量自动化需命令行。</li>
+<li>只做「图→字」，不做排版还原、不做翻译。</li>
+</ul>
+<hr />
+<h2>五、适配度评估（逐条，明确给高/中/低）</h2>
+<table>
+<thead>
+<tr>
+<th>熊帅的真实需求</th>
+<th>适配度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>法条 / 试卷 / PPT 截图取字</td>
+<td><strong>高</strong></td>
+<td>截图OCR 一键框选出字，法学日常最常用</td>
+</tr>
+<tr>
+<td>扫描/拍照的纸质问卷、证明材料转文字</td>
+<td><strong>高</strong></td>
+<td>批量OCR + PDF识别 + 排除水印页眉页脚</td>
+</tr>
+<tr>
+<td>赛事 PDF 提取文字喂 AI / 做检索</td>
+<td><strong>中高</strong></td>
+<td>PDF识别能抠字；但<strong>带文字层的 PDF</strong> 用已装的 liteparse 更快更准更保结构</td>
+</tr>
+<tr>
+<td>隐私（问卷、个人信息不外泄）</td>
+<td><strong>高</strong></td>
+<td>全程本地离线，不上传</td>
+</tr>
+<tr>
+<td>批量自动化（Windows 计划任务里跑 OCR）</td>
+<td><strong>中</strong></td>
+<td>能做，但要命令行包装 + 先起服务，非开箱即用</td>
+</tr>
+<tr>
+<td>手写体 / 复杂公式识别</td>
+<td><strong>低-中</strong></td>
+<td>印刷体强，手写/公式精度一般</td>
+</tr>
+<tr>
+<td>PWA / 前端开发</td>
+<td><strong>低</strong></td>
+<td>不相关</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总评：适配度【高】</strong>——对「图片/扫描件转文字」这个刚需，免费、离线、解压即用、代价极低。</p>
+<hr />
+<h2>六、已安装（2026-12-13）</h2>
+<blockquote>
+<p>✅ <strong>已安装到 <code>C:\Tools\Umi-OCR</code></strong>（便携解压、未写注册表，220MB）。桌面快捷方式：<code>Umi-OCR</code>（启动主程序）、<code>Umi-OCR 截图OCR</code>（<strong>热键 Ctrl+Alt+Q</strong>）；批量脚本 <code>C:\Tools\Umi-OCR\ocr.ps1</code>。实测 <code>ocr.ps1</code> 识别中文图 315 字节全对、exit 0。</p>
+</blockquote>
+<details><summary>安装前说明（保留备查）</summary>
+
+建议装**便携版**（绿色，不写注册表、不需管理员）。我刚才只下载解压实测、**测完已清理临时文件，没有给你装**。
+
+安装三步（你自己或让我来）：
+1. 下载 `Umi-OCR_Rapid_v2.1.5.7z.exe`（103MB，中文/复杂版更准选 Paddle 版 134MB）：
+   - 官方 https://github.com/hiroi-sora/Umi-OCR/releases/latest
+   - 国内蓝奏云（免注册免限速）https://hiroi-sora.lanzoul.com/s/umi-ocr
+2. 双击自解压到如 `C:\Tools\Umi-OCR`；
+3. 运行 `Umi-OCR.exe`，「全局设置」里确认 HTTP 服务=仅本地、已开启，即可用。
+
+命令行长这样（先运行一次主程序让服务起来）：
+
+<pre><code>Umi-OCR.exe --path &quot;D:\图片或文件夹或xxx.pdf&quot; --output &quot;D:\结果.txt&quot;
+</code></pre>
+
+可封装成 `ocr.ps1`，交给 DSH / Windows 计划任务批处理。
+
+> **要不要我现在帮你装到 `C:\Tools\Umi-OCR`，配好截图快捷键，再写一个 `ocr.ps1` 批量脚本？**（涉及安装，需你同意再动手）
+
+</details>
+
+<hr />
+<h2>七、为什么不和前几天的重复</h2>
+<p>近两周已讲：OfficeCLI / genoffice（Office 读写）、liteparse（PDF 文字层解析）、Buzz（语音转字幕）、pygwalker（数据看板）、marimo（notebook）、gstack / ruflo / TokenEconomizer（agent 工作流）、ponytail、firecrawl 等。</p>
+<p><strong>Umi-OCR 是「图片/扫描件 OCR」，此前从未涉及。</strong> 与 liteparse 分工：有文字层的 PDF 用 liteparse 直取（快、准、保结构），纯图片/扫描件才用 Umi-OCR。</p></article></main></body></html>

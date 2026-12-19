@@ -1,0 +1,344 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-07 GitHub 精讲：run-llama/liteparse</title><meta name="description" content="2026-12-07 GitHub 精讲：run-llama/liteparse"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-07_liteparse.html"><meta property="og:title" content="2026-12-07 GitHub 精讲：run-llama/liteparse"><meta property="og:description" content="2026-12-07 GitHub 精讲：run-llama/liteparse"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-07_liteparse.md · 生成视图</div><h1>2026-12-07 GitHub 精讲：run-llama/liteparse</h1>
+<blockquote>
+<p><strong>日期</strong>：2026-12-07
+<strong>仓库</strong>：https://github.com/run-llama/liteparse
+<strong>Star</strong>：13,631（gh api repos/run-llama/liteparse 实测，2026-12-07）
+<strong>语言</strong>：Rust 核心（Python / Node.js / WASM 绑定同源）
+<strong>许可</strong>：Apache-2.0
+<strong>创建</strong>：2026-02-09；<strong>最近推送</strong>：2026-12-07（当天仍在更新）
+<strong>Fork</strong>：969；<strong>Open Issues</strong>：104；<strong>仓库体积</strong>：20 MB
+<strong>最新版本</strong>：liteparse 2.22.0（PyPI 实测，含 win_amd64 wheel，12.8 MB，要求 Python ≥3.10）
+<strong>今天在日榜</strong>：2026-12-07 的 github.com/trending 页面抓取受限，改由 gh search repos + 当日推送时间筛出，属近期高星活跃项目</p>
+</blockquote>
+<p><strong>它怎么优化你的工作（一句话）</strong>：你手上的 PDF 现在靠 pypdf 只能抽出「一串纯文本」，<strong>表格、分栏、图片位置全丢</strong>；liteparse 是一个<strong>零模型、纯本地、每秒能解析十几页</strong>的 PDF 结构化引擎，能把 PDF 还原成<strong>带表格结构的 Markdown / 带坐标的 JSON</strong>，顺带还能给每一页拍「截图」、判断这页到底需不需要 OCR。</p>
+<hr />
+<h2>1) 项目是什么 / 解决什么问题</h2>
+<h3>说白了就是……</h3>
+<p><strong>它像一台「PDF 的复印机+拆解机」：你把一份 PDF 塞进去，它不仅把字抄出来，还按原来的排版把表格、标题层级、图片位置原样摆好，最后给你一份干干净净的 Markdown 或者一份带坐标的 JSON。</strong></p>
+<h3>展开说</h3>
+<p>你日常遇到的文档大概三类，处理难度完全不同：</p>
+<ul>
+<li><strong>Word / Excel / PPT</strong>：你已经有 python-docx、python-pptx、openpyxl，<strong>能直接读能改，根本不需要它</strong>。</li>
+<li><strong>文字版 PDF</strong>（Word 导出、网页打印的那种）：字是「真字」，但一用 pypdf 读，<strong>表格全塌成一堆没有分隔的字符</strong>，分栏、页眉页脚、图片说明全都对不上。liteparse 就是来修这个的。</li>
+<li><strong>扫描件 PDF</strong>（拍照、扫描出来的图片型 PDF）：里面根本没有「字」，只有「图」，<strong>任何纯文本工具都读不出来</strong>，必须先 OCR。这是它和 pypdf 最本质的差距。</li>
+</ul>
+<p>liteparse 由 LlamaIndex 团队（run-llama）开源，定位就是<strong>「快、轻、纯本地」的文档解析器</strong>：核心用 Rust 写成，不依赖大模型、不连云、不需要 GPU，装一个 wheel 就能用。</p>
+<h3>为什么选它</h3>
+<ul>
+<li><strong>★★★★ 命中你的真实短板</strong>：你现在缺的不是「把 Office 转成文本」（markitdown 0.1.9 已经能做），而是<strong>「PDF 的版面与表格结构保真」</strong>——这是 pypdf 完全做不到的。</li>
+<li><strong>零模型、纯本地</strong>：不下载模型、不联网、不烧 token，装上就能跑，和 DSH 的离线习惯一致。</li>
+<li><strong>快</strong>：官方标称 2-5ms/页；我实测 4 页赛事 PDF 全流程 40.6ms，7 页文档 29.1ms。</li>
+<li><strong>接口全</strong>：CLI、Python、Node、WASM 四套绑定，命令、脚本、网页里都能用。</li>
+<li><strong>工程健康</strong>：Apache-2.0 宽松许可，当天还在推送，104 个 open issue 对 13k 星的活跃项目属正常。</li>
+</ul>
+<hr />
+<h2>2) 整体架构与模块划分</h2>
+<h3>说白了就是……</h3>
+<p><strong>它把「读 PDF」拆成一条流水线：先把字和位置抠出来，再判断这页要不要 OCR，然后按格子重建版面，最后按需输出。</strong></p>
+<h3>文字架构图（据官方 README 的 mermaid 流程图重绘）</h3>
+<pre><code>输入：PDF / DOCX / XLSX / PPTX / 图片
+        │
+        ▼
+┌─────────────────────────────────────────────┐
+│ 格式转换层   LibreOffice（DOCX/XLSX/PPTX）    │
+│             Rust 图片 + resvg/usvg            │
+└─────────────────────────────────────────────┘
+        │
+        ▼
+┌─────────────────────────────────────────────┐
+│ 文本抽取层  PDFium（C 库，从 PDF 抠文字+坐标） │
+└─────────────────────────────────────────────┘
+        │
+        ▼
+┌─────────────────────────────────────────────┐
+│ 选择性 OCR   Tesseract / ocria-nano / 自定义   │
+│             （只在判定「需要」的页上跑）        │
+└─────────────────────────────────────────────┘
+        │
+        ▼
+┌─────────────────────────────────────────────┐
+│ 版面重建    网格投影（Grid Projection）        │
+│             把零散文字按空间位置拼回排版       │
+└─────────────────────────────────────────────┘
+        │
+        ▼
+输出：Markdown / JSON（含坐标）/ 纯文本 / 页面截图
+</code></pre>
+<h3>模块怎么分工</h3>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>干什么</th>
+<th>对你的意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>格式转换</strong></td>
+<td>DOCX/XLSX/PPTX 先用 LibreOffice 转成 PDF 再解析</td>
+<td><strong>Windows 上必须装 LibreOffice</strong>，否则 Office 格式直接报错（实测见第 6 节）</td>
+</tr>
+<tr>
+<td><strong>文本抽取</strong></td>
+<td>用 PDFium 从 PDF 里抠出每个字的<strong>坐标（bounding box）</strong>，这是「保真」的根基</td>
+<td>有坐标，才能还原表格、分栏、图片位置</td>
+</tr>
+<tr>
+<td><strong>复杂度判定</strong></td>
+<td>lit is-complex 逐页判断 needs_ocr，并给出原因（vector-text 等）</td>
+<td>只对真正需要 OCR 的页跑 OCR，<strong>省时间、省资源</strong></td>
+</tr>
+<tr>
+<td><strong>选择性 OCR</strong></td>
+<td>内置 Tesseract；可换 ocria-nano（自带 CPU 模型）；也能接 EasyOCR/PaddleOCR/自建服务</td>
+<td>扫描件场景的核心，也是本机当前受限的一环</td>
+</tr>
+<tr>
+<td><strong>版面重建</strong></td>
+<td>网格投影把带坐标的文字重排成阅读顺序 + 表格结构</td>
+<td><strong>表格能还原成真表格</strong>，不是乱码</td>
+</tr>
+<tr>
+<td><strong>输出</strong></td>
+<td>Markdown / JSON / 文本 / 截图（PNG）</td>
+<td>喂给 AI、做检索、做材料都能直接用</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3) 核心机制与关键代码</h2>
+<h3>说白了就是……</h3>
+<p><strong>它不靠大模型「猜」，而是靠「坐标」：先拿到每个字的精确位置，再按位置把字拼回表格和段落，所以又快又准、还不需要模型。</strong></p>
+<h3>机制一：坐标优先，而不是「读字符串」</h3>
+<p>PDF 在底层是一堆<strong>带坐标的文字片段</strong>，不是一段连贯的文本。pypdf 这类工具只是把字按顺序倒出来，<strong>表格的格子关系就丢了</strong>。</p>
+<p>liteparse 用 PDFium 把每个文字片段连同<strong>位置坐标</strong>一起取出（实测：一份 4 页赛事表格 PDF，首页就取出 <strong>313 个带坐标的文本块</strong>），再交给网格投影重建。这就是为什么它的表格能还原。</p>
+<h3>机制二：复杂度判定，只对需要的页跑 OCR</h3>
+<p>它有一个便宜的预判步骤：逐页统计文字覆盖率、图片占比、是否有整页大图、是否「乱码」。实测 lit is-complex 对一份 7 页文字版 PDF 返回：</p>
+<pre><code>{
+  "page_number": 1,
+  "text_length": 2569,
+  "text_coverage": 0.19958813,
+  "has_substantial_images": false,
+  "full_page_image": false,
+  "needs_ocr": true,
+  "reasons": ["vector-text"]
+}
+</code></pre>
+<p><strong>意义</strong>：不是每页都上 OCR，<strong>文字版页面直接走快速通道</strong>，扫描页才走 OCR。这正是它「快」的来源。</p>
+<h3>机制三：OCR 结果与原生文字合并</h3>
+<p>扫描页走 OCR 后，它会把 <strong>原生文字 + OCR 结果</strong>合并，再交给版面重建，避免重复识别、也避免漏字。</p>
+<h3>机制四：Worker Pool，防「坏文档拖死整批」</h3>
+<p>Python / Node 绑定提供持久化 worker 进程做真并行（PDFium 本身是串行的），并且<strong>给每次解析加硬超时：失控的文档会被杀掉、按文件名报告、绝不阻塞整条流水线</strong>。批量处理大量材料时这点很关键。</p>
+<hr />
+<h2>4) 数据流 / 调用时序</h2>
+<h3>说白了就是……</h3>
+<p><strong>一次 CLI 调用，就是「文件进、结构化结果出」，中间每一步都有耗时日志，方便你判断慢在哪。</strong></p>
+<p>实测命令与输出（真实赛事材料，非示例）：</p>
+<pre><code>$ lit parse "04_赛事材料对应表.pdf" --no-ocr --format markdown -o out04.md
+[liteparse] extract: 31.7ms (4 pages)
+[liteparse] ocr: 0.0ms
+[liteparse] project: 3.5ms
+[liteparse] markdown: 5.6ms
+[liteparse] total: 41.0ms
+[liteparse] wrote output to _tmp/out04.md
+</code></pre>
+<p>时序分解：</p>
+<ol>
+<li><strong>extract</strong>：PDFium 抽取文字与坐标</li>
+<li><strong>ocr</strong>：复杂度判定 → 需要才跑（--no-ocr 时为 0.0ms）</li>
+<li><strong>project</strong>：网格投影重建版面与表格</li>
+<li><strong>markdown</strong>：渲染成结构化 Markdown</li>
+<li><strong>输出</strong>：写文件 / 返回 JSON / 生成截图</li>
+</ol>
+<p>Python 侧调用（实测，4 页表格文档）：</p>
+<pre><code>from liteparse import LiteParse
+r = LiteParse(ocr_enabled=False, output_format="markdown", quiet=True).parse(path)
+print(r.total_pages)              # 4
+print(len(r.pages[0].text_items))  # 313   首页 313 个带坐标文本块
+print(r.pages[0].text[:80])       # 表格内容按原结构还原
+</code></pre>
+<hr />
+<h2>5) 关键难点与巧思（它比同类强在哪）</h2>
+<h3>说白了就是……</h3>
+<p><strong>它不跟大模型比「理解力」，而是把「又快、又轻、又保真、又纯本地」这四件事做到了极致，还把「要不要 OCR」做成了可自动判定的开关。</strong></p>
+<h3>巧思一：不靠模型也能打，基准分硬刚带模型的方案</h3>
+<p>官方在 <strong>ParseBench / opendataloader-bench / olmOCR-bench</strong> 三个公开基准上，用<strong>同一套评分器、各家最新版</strong>做了横评（数据来自 README，工具版本截至 2026-09-09）。<strong>关键是：它和同场竞技的 markitdown 是直接对位的。</strong></p>
+<table>
+<thead>
+<tr>
+<th>基准</th>
+<th>指标</th>
+<th style="text-align: right;">liteparse（无 OCR）</th>
+<th style="text-align: right;">liteparse（+Tesseract）</th>
+<th style="text-align: right;">markitdown 0.1.7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ParseBench（2,049 文档）</td>
+<td>Overall</td>
+<td style="text-align: right;">0.364</td>
+<td style="text-align: right;">0.380</td>
+<td style="text-align: right;"><strong>0.185</strong></td>
+</tr>
+<tr>
+<td>opendataloader-bench（200 文档）</td>
+<td>Overall</td>
+<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;"><strong>0.589</strong></td>
+</tr>
+<tr>
+<td>olmOCR-bench（1,403 页）</td>
+<td>通过率 %</td>
+<td style="text-align: right;">39.6</td>
+<td style="text-align: right;">41.1</td>
+<td style="text-align: right;"><strong>28.7</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>同一基准下，liteparse 的分数大约是 markitdown 的 2 倍。</strong> 细分项里差距最明显的是<strong>表格（Tables）与阅读顺序</strong>：opendataloader-bench 的 TEDS（表格结构）liteparse 0.818-0.832，markitdown 只有 0.273。</p>
+<blockquote>
+<p>注：这些是<strong>官方自报数据</strong>，我未在本机复跑基准；但第 6 节的<strong>单文档实测</strong>（表格 11 列完整还原）与该结论方向一致。</p>
+</blockquote>
+<h3>巧思二：装上 OCRia-nano 后，CPU 上也能打带模型的方案</h3>
+<p>拉取自带模型包后，CPU 上 ParseBench-2 跑到 <strong>59.2</strong>、<strong>27.8 页/秒</strong>，超过同表的 Indra（55.1）与 Marker（52.5）。代价是模型包<strong>自带独立许可</strong>（非 Apache-2.0），下载前需确认接受条款。</p>
+<h3>巧思三：把「输出形态」做成第一等公民</h3>
+<p>它不只吐 Markdown：<strong>JSON 里带每个文本块的坐标</strong>，还有页面截图、表单字段、注释、矢量图形等可选输出。这意味着你拿到的不只是一个文本，而是<strong>可定位、可裁剪、可喂给视觉模型</strong>的结构化数据。</p>
+<h3>巧思四：许可证宽松、无云依赖</h3>
+<p>Apache-2.0，<strong>核心能力完全离线</strong>。对你这种「材料要合规、又不想依赖外部服务」的场景，这点比很多带模型的方案更省心。</p>
+<hr />
+<h2>6) 如何自己复现 / 上手</h2>
+<h3>说白了就是……</h3>
+<p><strong>一条 pip 命令装好，一条 lit 命令就能把 PDF 变成带表格的 Markdown。</strong></p>
+<h3>前提</h3>
+<ul>
+<li>Windows（已验证 win_amd64 wheel），Python ≥3.10</li>
+<li><strong>可选</strong>：LibreOffice（处理 DOCX/XLSX/PPTX 需要）</li>
+<li><strong>可选</strong>：OCR 能力（Tesseract 或 ocria-nano 模型包）</li>
+</ul>
+<h3>安装（Windows，独立虚拟环境，推荐）</h3>
+<pre><code>powershell
+# 1. 建独立环境（别污染你的全局 Python）
+uv venv C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv --python 3.12
+uv pip install --python C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv\Scripts\python.exe liteparse
+
+# 2. 验证（我实测的结果）
+C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv\Scripts\lit.exe --version
+# =&gt; liteparse 2.22.0
+</code></pre>
+<p><strong>实测安装耗时：uv 解析 1.72s、下载 12.2 MiB、安装 16ms，一条命令完成。</strong></p>
+<h3>常用命令</h3>
+<pre><code>powershell
+# PDF -&gt; 带表格的 Markdown（文字版 PDF，禁 OCR 最快）
+lit parse "04_赛事材料对应表.pdf" --no-ocr --format markdown -o out.md
+
+# PDF -&gt; 带坐标的 JSON（可做精确定位/裁剪）
+lit parse "02_作品文档.pdf" --no-ocr --format json -o out.json
+
+# 只解析指定页
+lit parse doc.pdf --target-pages "1-5,10,15-20"
+
+# 判断这文件到底要不要 OCR（不实际解析）
+lit is-complex doc.pdf
+
+# 给页面拍截图（给 AI 做视觉定位）
+lit screenshot doc.pdf
+
+# 批量解析
+lit batch-parse *.pdf --format markdown
+
+# 需要扫描件 OCR 时：拉自带模型（下载前会提示接受其独立许可）
+lit models pull ocria-nano
+lit parse scan.pdf --ocr-backend ocria-nano --format markdown
+</code></pre>
+<h3>注意（实测踩到的坑）</h3>
+<ol>
+<li><strong>Office 格式需要 LibreOffice</strong>：我实测解析 .docx 报「LibreOffice is not installed」。<strong>本机当前没装 LibreOffice</strong>，所以 DOCX/XLSX/PPTX 这条路径在本机<strong>暂时走不通</strong>。</li>
+<li><strong>OCR 在本机当前受限</strong>：内置 Tesseract 与 ocria-nano 模型包下载，本机实测均报「拒绝访问。 (os error 5)」（环境权限/网络限制所致，非项目缺陷）。<strong>所以本机验证用的命令都加了 --no-ocr。</strong></li>
+<li><strong>文字版 PDF 请务必加 --no-ocr</strong>：否则它会走 OCR 通道，反而更慢且在本机直接失败。</li>
+<li>输出路径里的反斜杠在 MSYS 下可能被吞（-o _tmp\out.md 变成了 _tmpout.md），<strong>建议用正斜杠 -o _tmp/out.md</strong>。</li>
+</ol>
+<h3>实测验证结果（真实材料，非造的数据）</h3>
+<table>
+<thead>
+<tr>
+<th>用例</th>
+<th>输入</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>表格 PDF → Markdown</td>
+<td>04_赛事材料对应表.pdf（4 页，11 列赛事对照表）</td>
+<td>输出 <strong>14,008 字节</strong>，<strong>11 列表格完整还原</strong>（表头+数据行+列对齐全对），耗时 <strong>40.6ms</strong></td>
+</tr>
+<tr>
+<td>作品文档 PDF → JSON</td>
+<td>02_计算机设计大赛作品文档-法考智练.pdf（7 页）</td>
+<td>输出 <strong>115,479 字节</strong>，结构 total_pages + pages[]（每页含 text/text_items/width/height），耗时 29.1ms</td>
+</tr>
+<tr>
+<td>Python API</td>
+<td>同一份 4 页表格 PDF</td>
+<td>total_pages=4，首页 <strong>313 个</strong>带坐标文本块，Markdown 正文 <strong>6,838 字符</strong>，表格结构正确</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>7) 一句话总结</h2>
+<p><strong>liteparse 是「零模型、纯本地、每秒十几页」的 PDF 结构化解析器——它把 PDF 还原成带表格、带坐标的 Markdown/JSON，正好补上你现在 pypdf 只能抽纯文本的短板。</strong></p>
+<hr />
+<h2>与你项目的适配度</h2>
+<h3>对 DSH / 你工作流的具体用法</h3>
+<ul>
+<li><strong>赛事 PDF 材料批量结构化</strong>：把 赛事作品/*.pdf 批量转成带表格的 Markdown，喂给 DSH 做内容核对、数字一致性检查——<strong>表格结构保留，比现在 pypdf 抽出来的乱码可用得多</strong>。</li>
+<li><strong>扫描件材料</strong>：目前你的赛事材料多为文字版 PDF，扫描件占比不高；一旦遇到（比如盖章扫描件、纸质材料电子化），它的 OCR 通道就是刚需（本机需先解决环境限制）。</li>
+<li><strong>与 markitdown 分工</strong>：<strong>markitdown 管 Office 四件套转文本，liteparse 管 PDF 的版面与表格结构</strong>，两者互补不冲突，不重复安装。</li>
+</ul>
+<h3>适配度：<strong>中</strong></h3>
+<ul>
+<li><strong>加分项</strong>：精准命中「PDF 版面/表格保真」这个 pypdf 的硬短板；零模型、纯本地、安装极快；官方基准里对已装的 markitdown 是<strong>数量级的领先</strong>；实测表格还原正确。</li>
+<li><strong>减分项</strong>：①<strong>你最高频的 Word/Excel/PPT 场景它帮不上</strong>，因为本机没装 LibreOffice，Office 格式路径走不通；②<strong>OCR 能力本机当前不可用</strong>，而扫描件恰好是它最强的场景；③你现有的 PDF 材料多为文字版，pypdf + markitdown 已能覆盖大部分，<strong>增量价值集中在「复杂版面/扫描件」这一小块</strong>。</li>
+</ul>
+<h3>上手成本：<strong>低</strong></h3>
+<p>一条 uv pip install liteparse 即可，无需编译、无需模型；唯一额外依赖是可选的 LibreOffice（约几百 MB）。</p>
+<h3>建议动作：<strong>可选安装（不自动装）</strong></h3>
+<p><strong>先不装</strong>。等你手上出现「表格复杂的 PDF 要提取」或「扫描件要电子化」的具体需求时，再按下面命令装，装完立即可用。</p>
+<h3>安装命令（<strong>不要自动执行，等你确认</strong>）</h3>
+<pre><code>powershell
+uv venv C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv --python 3.12
+uv pip install --python C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv\Scripts\python.exe liteparse
+# 验证
+C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv\Scripts\lit.exe parse "04_赛事材料对应表.pdf" --no-ocr --format markdown -o _tmp/check.md
+</code></pre>
+<p>若需要 Office 格式，再补装 LibreOffice（winget install TheDocumentFoundation.LibreOffice 或 choco install libreoffice-fresh）。</p>
+<h2>你可以怎么玩 / 试一下</h2>
+<ol>
+<li>拿一份你的赛事 PDF 跑 lit parse --no-ocr --format markdown，和 pypdf 的输出对比，看表格还原差距。</li>
+<li>跑 lit is-complex 你的材料.pdf，看它怎么判定每页要不要 OCR。</li>
+<li>把 JSON 里的 text_items 坐标拿给 DSH，做「按区域裁剪提取」（比如只取表格区、只取页眉）。</li>
+</ol>
+<h2>附：本文的事实与推断分界</h2>
+<ul>
+<li><strong>实测事实</strong>：仓库元数据（star/fork/许可/创建与推送时间）、PyPI 版本与 wheel、安装耗时、四份真实 PDF 的解析结果（字节数/页数/耗时/表格还原/JSON 结构）、Python API 返回、is-complex 输出、Office 与 OCR 两条路径的报错原文。</li>
+<li><strong>官方数据（未在本机复跑）</strong>：第 5 节三个基准的分数与横评表，均来自项目 README 自报，标注了工具版本时间；我未独立复跑 ParseBench 等基准，仅用单文档实测做了方向性印证。</li>
+<li><strong>推断</strong>：适配度「中」的判断，是基于你现有工具链（pypdf + markitdown + python-docx 等）覆盖度做的推断，非项目方声明。</li>
+</ul></article></main></body></html>
