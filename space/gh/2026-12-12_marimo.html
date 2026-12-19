@@ -1,8 +1,7 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>2026-12-12_marimo.md</title><style>
-:root{color-scheme:light}
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）</title><meta name="description" content="2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-12_marimo.md"><meta property="og:title" content="2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）"><meta property="og:description" content="2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
 body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
 article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
 h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
 h3{font-size:1.15em;margin-top:1.3em}
 code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
@@ -14,8 +13,7 @@ th{background:#eef1f6}
 blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
 a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
 hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#64748b;font-size:.85em;margin-bottom:1em}
-</style></head><body><article><div class="meta">来源：2026-12-12_marimo.md · 生成视图</div><h1>2026-12-12 GitHub 每日精讲 · marimo（把"一次性脚本"变成"能点能拖的分析台"）</h1>
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-12_marimo.md · 生成视图</div><h1>2026-12-12 GitHub 每日精讲 · marimo（把"一次性脚本"变成"能点能拖的分析台"）</h1>
 <blockquote>
 <p>一句话：<strong>marimo 是一个"会自己重算"的 Python 笔记本——你把一份问卷/题库数据喂进去，改一个筛选条件（比如"只算用时≥60 秒的答卷"），下面所有表格、图表、文字结论会自动跟着变，不用重跑脚本、不用手动改数。它还能一键发布成一个网页应用给别人看。存储格式就是普通 <code>.py</code> 文件，能进 Git。</strong></p>
 </blockquote>
@@ -36,7 +34,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <li>想给别人看，一键导出成网页，对方打开就能自己拖。</li>
 </ol>
 <p>它跟 Jupyter 最大的区别：<strong>Jupyter 是"你点一次跑一段"，格子之间有隐藏状态，跑乱顺序结果就对不上；marimo 会自动算出"谁依赖谁"，永远按正确顺序、从干净状态重算</strong>，所以不会出现"我这个数怎么和图对不上"的坑。</p>
-<p><img alt="marimo 交互台（用时下限=60 秒，有效 36 份）" src="../_evidence_2026-12-12_marimo/01_60s_36份.png" /></p>
+<p><img alt="marimo 交互台（用时下限=60 秒，有效 36 份）" src="_evidence_2026-12-12_marimo/01_60s_36份.png" /></p>
 <hr />
 <h2>二、原理（它是怎么做到的）</h2>
 <p>打个比方：<strong>marimo 像一个"自动排班的厨房"。</strong></p>
@@ -126,11 +124,11 @@ CELL-2-EXECUTED x=112 derived=52.0
 </tbody>
 </table>
 <p>也就是说，基准表里那个 <strong>52</strong>，实际等于<strong>"只算 Q23 一道注意力题"</strong>的结果，而不是文档里写的"两题都对 + 用时≥60 秒"。这是一个需要你拍板的口径问题——要么修正文档描述的规则，要么修正计算。<strong>这个坑不是 marimo 的锅，是它逼着我把规则写成显式代码时，矛盾自己浮出来了。</strong></p>
-<p><img alt="marimo 交互台（用时下限=140 秒，有效 15 份，图表同步重排）" src="../_evidence_2026-12-12_marimo/02_140s_15份.png" /></p>
+<p><img alt="marimo 交互台（用时下限=140 秒，有效 15 份，图表同步重排）" src="_evidence_2026-12-12_marimo/02_140s_15份.png" /></p>
 <hr />
 <h2>四、代价与边界（不吹，讲清楚）</h2>
 <ol>
-<li><strong>体积</strong>：<code>_venvs/marimo</code> 干净安装 <strong>295 MB / 52 个包</strong>（marimo 本体 127 MB、pandas 49 MB、numpy 25 MB）。比 pygwalker 重，但一次装好长期用。</li>
+<li><strong>体积</strong>：<code>_venvs/marimo</code> 装 marimo+pandas+altair 后 <strong>295 MB / 52 个包</strong>（marimo 本体 127 MB、pandas 49 MB、numpy 25 MB）；若再装 PDF 导出四件套（nbformat/nbconvert/playwright）会涨到 <strong>424 MB</strong>。比 pygwalker 重，但一次装好长期用。</li>
 <li><strong>导出网页分两种，差别很大</strong>：
    - <code>marimo export html</code> → 54 KB 的 HTML，但<strong>图片/JS 从 CDN 加载</strong>（实测含 138 个 jsdelivr 外部链接），<strong>断网打不开</strong>，不适合发给评委当离线附件。
    - <code>marimo export html-wasm</code> → 才能真离线（自带 Python 运行时），但<strong>必须额外装 Playwright + Chromium</strong>，且实测在本机报了一个 <code>ruff</code> 未找到的错（<code>AttributeError: 'NoneType' object has no attribute 'strip'</code>），<strong>要修环境才能稳定出包</strong>。</li>
@@ -202,4 +200,4 @@ _venvs\marimo\Scripts\marimo.exe run survey_app.py --port 8823
 <li>实测笔记本：<code>_marimo_test/survey_app.py</code>（94 行，可直接 <code>marimo edit</code> 打开）</li>
 <li>截图证据：<code>GitHub每日精讲/_evidence_2026-12-12_marimo/01_60s_36份.png</code>、<code>02_140s_15份.png</code></li>
 <li>服务实跑：<code>http://127.0.0.1:8823</code>（当前仍在运行，可直接在浏览器看）</li>
-</ul></article></body></html>
+</ul></article></main></body></html>

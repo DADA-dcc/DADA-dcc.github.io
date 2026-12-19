@@ -70,104 +70,160 @@
       "lastmod": "2026-12-16"
     },
     "/space/gh/": {
-      "hash": "sha256-2dc00fa5c4af2f402cd17a2f41a9344d038ed94db24952493dbdfb7d12ab22b9",
-      "lastmod": "2026-12-17"
+      "hash": "sha256-71d65b11a52e58fa6ef7dd2896b18aad6211aa5f559b9d195dc7997d44279f5a",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W46.html": {
-      "hash": "sha256-449de8e2ffc46e2ec7df14bc086600c67eb2ffa8c099e96497db58fca489dce3",
-      "lastmod": "2026-11-15"
+      "hash": "sha256-e7a3274630bad676c6b587f7d9029bbe48d3117b899e43cc498e5804a7c3f963",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W47.html": {
-      "hash": "sha256-932eb4636aade780f7e24bdf860dc4a186da9a4a1514fa2a3d0b31ce92be5e7a",
-      "lastmod": "2026-11-22"
+      "hash": "sha256-0e94f0a683b000c1d8e06ab2bd2d88d6fad1d7714b01ff8033a5cd93c98bf6cd",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W48.html": {
-      "hash": "sha256-5eb11b96d1121cf2bbd9de3b17bfa87279a3f1ae58f675673d5e8fbb9dc65542",
-      "lastmod": "2026-11-29"
+      "hash": "sha256-fd5b352a713782e4acaa539a1183ffe8dc2d322db85822915716946644d2952f",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-15_craft-anything.html": {
-      "hash": "sha256-ef4673c2a8c1cb6c8fc10dfc8baaaa2bf367577b717913aba6952e98f06a5ffc",
-      "lastmod": "2026-11-15"
+      "hash": "sha256-b46f9cbd25ef61e6c9cb6929d433e2e679d0bd20276f548b3ee38eeb430ed06d",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-16_yogurt.html": {
-      "hash": "sha256-5b53c056bba8decc3bac65a7e6f78cc91a4e9df2b2f6c3d8b641d9ebde172870",
-      "lastmod": "2026-11-16"
+      "hash": "sha256-0e0e29e660f26967ab5cb90bbca8a2f31aff89c7d1572ed98eff73df48e90d94",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-17_abyssal-garden.html": {
-      "hash": "sha256-746eb9256b93b630522d29220971c07b2bbc5918d1b46c88e07280fa5e640d27",
-      "lastmod": "2026-11-17"
+      "hash": "sha256-339d29f61171e5933dabe94a208218aa8ffa2ee518756f48760080dadf6e5716",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-18_rust-anything.html": {
-      "hash": "sha256-0e28fd3800d9962f19224a4cc740c03ac8a9a558db346d46d47ae7bae6af5f1c",
-      "lastmod": "2026-11-18"
+      "hash": "sha256-473a457b404f1715473ed3997a03c385dad243fbc84511b03ec9ae451e8b2a25",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-19_BatteryHub.html": {
-      "hash": "sha256-c9afb6835b17728cc6987880b3921a707a391622fbcf0bb32349ce3d20b23580",
-      "lastmod": "2026-11-19"
+      "hash": "sha256-8016459110fe833bdf38c1172d379d7091cd7926a07cb08f826768d0024cd5f0",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-20_SkillEvaluator.html": {
-      "hash": "sha256-d1d3be6dffe6b9e1462e373a9f49048da8bc7f36a3c65147775ce7301672796f",
-      "lastmod": "2026-11-20"
+      "hash": "sha256-4d8385f25f2bf3be7271ca79922109db57acf614d262fb3401852898ea6cf5cc",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-21_CLI-Anything.html": {
-      "hash": "sha256-fb69c48bd7adaf4a64be1b92c15d7f140748d85fce7d5dce18e677dced5aa2cf",
-      "lastmod": "2026-11-21"
+      "hash": "sha256-1828414ab304543bbc266f01d1381e1cf02cd2c54234e7b5c3e92e191a97f9f5",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-22_firecrawl.html": {
-      "hash": "sha256-f99ecdbcfad5e5826c342cbe0baf064200509cba28e95d75b0adabe18e70f8d7",
-      "lastmod": "2026-11-22"
+      "hash": "sha256-da7e0123f45b191fe4e7c7d02e930292330724a6c1842dfef9e3bce3758cc3c3",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-23_superpowers.html": {
-      "hash": "sha256-6dc77ffa7c2c497c7d133fd477ac39e51b7fd0c154b33da8c3e2f87048210286",
-      "lastmod": "2026-11-23"
+      "hash": "sha256-2f12532ab4257cb2bdaa9f3be88fad80d17387946a1cdba9f9b3d4aa788d85d3",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-24_stitch-skills.html": {
-      "hash": "sha256-d72ac43c27ce09344440721c22bb484e433e3b18a6309d75c3f1ed747bcfa735",
-      "lastmod": "2026-11-24"
+      "hash": "sha256-c7628549682f98964dc50bc64a7f7f5291ce6dff54d490d859735bf4107b6ea6",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-26_last30days.html": {
-      "hash": "sha256-d5184c3508c6b13fc350a02621f845aafafb64676ef3ca8668efc045e8617f84",
-      "lastmod": "2026-11-26"
+      "hash": "sha256-7ec2f7e381d103818a9fcae1f7778ee6080de16ab592e3c9ac3a2651a881b77b",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-27_cursor-plugins.html": {
-      "hash": "sha256-5ed97f6677dfa808158f297c432aac2e542519b38d21274393fea7de6d83aeff",
-      "lastmod": "2026-11-27"
+      "hash": "sha256-08740705461bce60a585d1932ce62000d565dc65f6934383e10cb93bfdc1d649",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-28_opensre.html": {
-      "hash": "sha256-bfc0347a85bd68a0d0b495ec9e117dbe78d42dbfd44bdd34475b757d654f0235",
-      "lastmod": "2026-11-28"
+      "hash": "sha256-600326494253556d742bfa2282a9f33acd96b01028e07c929d3c967fd282ee1a",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-29_Claude-BugHunter.html": {
-      "hash": "sha256-fe6d293cde06bb046b6e870d0b4ce1e008463467dae3c3d2951b582db69a63dd",
-      "lastmod": "2026-11-29"
+      "hash": "sha256-701a11762f14d160e1515daeeeea91fd94a6605ec29792def96329342e1dc280",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-11-30_MemOS.html": {
-      "hash": "sha256-0daee93408b1e23acad8ca3f2b5207e2433e43681ba34135c8480431a8e6beb2",
-      "lastmod": "2026-11-30"
+      "hash": "sha256-93b46a0b20852be868bc2ab0ac3fafca84dc1363465f7ce711f084c434c9a43f",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-12-01_rtk.html": {
-      "hash": "sha256-097f54a4aec04c8732b2e2e746c73468ce0ae3ebea7a9d28470f7b7d7085346d",
-      "lastmod": "2026-12-01"
+      "hash": "sha256-9dae65bfc0b22b92ace209c246e6a54ce98d198d8190119eead0623171d42e4c",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-12-02_ruflo.html": {
-      "hash": "sha256-0b281874a430896b5d6fe7b018a6c68d8ab0bfb49093c59ce1f5ec264afeb840",
-      "lastmod": "2026-12-02"
+      "hash": "sha256-1752b7c8e3e804b1fc83ef94af40f82d985419961c5437900d720f0dcf156dd5",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-12-03_TokenEconomizer.html": {
-      "hash": "sha256-e1083e896b8a3136e8456ef287984cd89f16748d2f0b611cc3b12e1a4c64ae58",
-      "lastmod": "2026-12-03"
+      "hash": "sha256-0809b98f61cb332c9e35fbeac91e43bfcbaf783bd4761a26d4320f01ef46c209",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-12-05_chrome-devtools-mcp.html": {
-      "hash": "sha256-6dd59d1db9f370d10bd0f28b7378be0865a468b81411dd2c4c3f59a3656602ed",
-      "lastmod": "2026-12-05"
+      "hash": "sha256-f1814e05d3f3b8a16f0553f7f6d0b77a783bfb7f3c02fe9d92e6672bc9dd8301",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-12-06_free-claude-code.html": {
-      "hash": "sha256-b49db313a6127db2c5ae73bcc9479ba8b74b83759ccb7091a4e0cc282ca93438",
-      "lastmod": "2026-12-06"
+      "hash": "sha256-ce62786b3681f407425b898da58abd75a18aee115595265e0d97238ec8f246e7",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-07_liteparse.html": {
+      "hash": "sha256-863098847b501e925c26d4db2e85ba7e0ed246627dca2b5c6d84e354c37048bd",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-08_OfficeCLI.html": {
+      "hash": "sha256-f297826def2cc0d312d36535be37a5dc0f33805aff15525f6f1c1374fffe6773",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-08_ponytail.html": {
+      "hash": "sha256-f2eceba9fc91a56d30d7f189f94bf4a7dad0b87fe0ae4f21f95ac844efb7ab0b",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-09_genoffice.html": {
+      "hash": "sha256-d7821bf710b9e238990993b8f94816400973cac6661e43712336b2d39572ce4f",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-10_gstack.html": {
+      "hash": "sha256-f6bb6f692158df7a0429f9336d49848bd578d8126c969499a592f3cf80f529ac",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-11_pygwalker.html": {
+      "hash": "sha256-32bba34bc85aedb17f2a36235c9c82ca9f2b8d4ae9f784ff197b4e99e99e2c82",
+      "lastmod": "2026-12-19"
     },
     "/space/gh/2026-12-12_marimo.html": {
-      "hash": "sha256-0ddcb805763edc8b215661230c8c3db19c3947bbc738e21597f8a3de0516b8fe",
-      "lastmod": "2026-12-12"
+      "hash": "sha256-14870b0284135a5163b3922207eff36c443610134a62b5be026a4299b0dfd42d",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-13_Umi-OCR.html": {
+      "hash": "sha256-611fdfc2f0a82982e7d0bf86d9cc955bdf034d3ccb02aaedb09c7b9fdce8969f",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-14_Stirling-PDF.html": {
+      "hash": "sha256-96c35cf2095fa78a497d4527588ab200ade468410e8fa349b7972fd1cd4729ca",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-15_AutoHotkey.html": {
+      "hash": "sha256-b84ff84f28be719050f6cc5b3a506e83610ef7e1a97ebcfd493ba587743785a0",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-16_PDFMathTranslate.html": {
+      "hash": "sha256-30330702dbc5ccb66de7f3eaa86742eb1ee43f682ae721cdbc93951e78fb71fd",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-17_Slidev.html": {
+      "hash": "sha256-4b21bb8b7a3b258604b1391accb70ab738a02f97f4fa3ab6feb4c1a7320d2e23",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/2026-12-18_wrangler.html": {
+      "hash": "sha256-9f43c9ef1646a5c25a63c3fbb995ad2643e29720b33cce8347e5f37fc4e002a8",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/44%E4%BB%BD%E8%B5%9B%E4%BA%8B%E6%96%87%E6%A1%A3%E4%BD%93%E6%A3%80%E6%B8%85%E5%8D%95.html": {
+      "hash": "sha256-4b657d97fb76aaecb12feb0dba89ca576205e1665302be58d21f5b6fe814ee9f",
+      "lastmod": "2026-12-19"
+    },
+    "/space/gh/44%E4%BB%BD%E8%B5%9B%E4%BA%8B%E6%96%87%E6%A1%A3%E7%BC%A9%E8%BF%9B%E4%BF%AE%E5%A4%8D%E6%8A%A5%E5%91%8A.html": {
+      "hash": "sha256-a512c0f28fe916ead2974baf35769ddd66cd6a53ab132836e76ba8293b0d2e68",
+      "lastmod": "2026-12-19"
     },
     "/space/law/": {
       "hash": "sha256-c69b46208c12af6104d34c94361f972cb2a4241f17bcafa4e6ccfa2ae7171196",
