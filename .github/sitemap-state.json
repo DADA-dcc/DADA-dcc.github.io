@@ -6,8 +6,8 @@
       "lastmod": "2026-12-04"
     },
     "/games/2048/": {
-      "hash": "sha256-3ba5de06d8f82bb6800c3f2d3b548f9a19dba4f6ed22f72df0498461606b08f6",
-      "lastmod": "2026-12-04"
+      "hash": "sha256-42d1af9b4526a1627d32371cd97c121f9e0fe3fbae5ff7794e5129ca29e44060",
+      "lastmod": "2026-12-19"
     },
     "/games/3d-park/": {
       "hash": "sha256-4643a83033a1eb8f14b4567404b6d423485afb9da2636b818d2be013ac7463f6",
@@ -26,16 +26,16 @@
       "lastmod": "2026-12-04"
     },
     "/games/gomoku/": {
-      "hash": "sha256-bfcb9233aeca3554f433e37ee873e25f18f03a4cf8550600804421ebe4b4ba36",
-      "lastmod": "2026-12-04"
+      "hash": "sha256-95747b90eb83d84b318cc7a26f0104b37b1967bf4b86a900d52cf570a3c297f1",
+      "lastmod": "2026-12-19"
     },
     "/games/match3/": {
       "hash": "sha256-1c3f17736948ec7ff156b9ac342feafe32478d7119090658e0fe04abb5f3e4ad",
       "lastmod": "2026-12-04"
     },
     "/games/memory/": {
-      "hash": "sha256-3db6871686c77d429024c15134f1542a443355d4a71a5df0d47a5838ca16eff4",
-      "lastmod": "2026-12-04"
+      "hash": "sha256-ec1e0c8117862f70cd0d54ea2fb3d008570fb4c6f26b602057471ef6dce59bdf",
+      "lastmod": "2026-12-19"
     },
     "/games/puzzle/": {
       "hash": "sha256-f40ea154649a82a90ba521f101295cacc36f35972df71ee0a65dc057174c38e2",
@@ -46,12 +46,12 @@
       "lastmod": "2026-12-04"
     },
     "/games/snake/": {
-      "hash": "sha256-a5db2f0e18d430820734d8f74d30930eee4bafdfe5e9bd28fe501c4aff9caf68",
-      "lastmod": "2026-12-04"
+      "hash": "sha256-b9bc728ece74c45857ec6dda21511dc37bccc19224c33dde219049a62326aa88",
+      "lastmod": "2026-12-19"
     },
     "/games/starfighter/": {
-      "hash": "sha256-9efd33a759350baac6188c8a733aa64513de75a48d08c9a33c50ecb858f7f0d0",
-      "lastmod": "2026-12-04"
+      "hash": "sha256-2198c59284025056e884dd40aa897874d4f6a1782f63e124ef777c0d1834a551",
+      "lastmod": "2026-12-19"
     },
     "/games/tetris/": {
       "hash": "sha256-0400affb3d1ad00e5dc15eda61ad2a81a6b2750db7884a7befc4a27ed46386c6",
@@ -62,8 +62,8 @@
       "lastmod": "2026-12-04"
     },
     "/games/xiangqi/": {
-      "hash": "sha256-ca38bb4fc0de49cf2c3c79612ba3984d9dd982ccb2f5dc10ccfb5a08d3eeb9b9",
-      "lastmod": "2026-12-04"
+      "hash": "sha256-b78b726cf59ff2513dfa87bd925e30eda0baf6306c59901e9cf4222257161cf5",
+      "lastmod": "2026-12-19"
     },
     "/space/": {
       "hash": "sha256-5e6e719e9f58626e3fc05ec5ef4b8f7ffb23381c0454071af4f41c880ad00869",
@@ -226,8 +226,8 @@
       "lastmod": "2026-12-19"
     },
     "/space/law/": {
-      "hash": "sha256-c69b46208c12af6104d34c94361f972cb2a4241f17bcafa4e6ccfa2ae7171196",
-      "lastmod": "2026-12-04"
+      "hash": "sha256-731bc80c09b14068132ae2b61f429f68f95216fbb71dacaa8027679aab862d85",
+      "lastmod": "2026-12-19"
     },
     "/space/mecha/": {
       "hash": "sha256-0673befdfcf22db243919cb513c5b22fb76a2260596ea656e8e06359d2fddb9c",
