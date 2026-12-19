@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）</title><meta name="description" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-11_pygwalker.html"><meta property="og:title" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><meta property="og:description" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-11_pygwalker.md · 生成视图</div><h1>2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）</title><meta name="description" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-11_pygwalker.html"><meta property="og:title" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><meta property="og:description" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-11_pygwalker.md · 生成视图</div><h1>2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）</h1>
 <blockquote>
 <p>一句话：<strong>PyGWalker 能把一份 Excel/CSV 表格，一行代码变成一个像 Tableau 一样的可视化分析台——不用学 SQL、不用写代码、不用联网、数据不出本机。</strong> 特别适合把问卷、题库、赛事汇总表这种"一行一个样本"的表，直接拖几下就出图、出结论、截图进材料。</p>
 </blockquote>
@@ -71,7 +56,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 </blockquote>
 <hr />
 <h2>四、代价与边界（必须说清楚，别被"一键"忽悠）</h2>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>项目</th>
@@ -108,10 +93,10 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>Apache-2.0，商用/自用都宽松，可放心装</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <hr />
 <h2>五、逐条评估：是否适配你目前的工作流</h2>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>你的工作流环节</th>
@@ -156,7 +141,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>可以作为 DSH 里的一个"数据看图"小工具：任何分析数据先甩给它出图，比人肉插透视表快</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>总体结论：适配度＝中高。</strong> 它是一个"<strong>数据分析可视化</strong>"的补位工具，补的正是你现在最手工、最耗时的一环——问卷/表格的数据探索与出图；不改动你现有的文档生产与 PWA 主链路。</p>
 <hr />
 <h2>六、我顺手对比过的另一个候选：ydata-profiling（为什么最终没选它当主推）</h2>

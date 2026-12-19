@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Check library export
+        run: node .github/scripts/enhance-library.mjs --check
       - name: 检查 description / canonical / og
         run: node .github/scripts/check-meta.cjs
       - name: 检查 sitemap / canonical / robots

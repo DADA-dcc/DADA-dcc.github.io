@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code</title><meta name="description" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-06_free-claude-code.html"><meta property="og:title" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><meta property="og:description" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-06_free-claude-code.md · 生成视图</div><h1>2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code</title><meta name="description" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-06_free-claude-code.html"><meta property="og:title" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><meta property="og:description" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-06_free-claude-code.md · 生成视图</div><h1>2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code</h1>
 <blockquote>
 <p><strong>日期</strong>：2026-12-06
 <strong>仓库</strong>：https://github.com/Alishahryar1/free-claude-code
@@ -73,7 +58,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
    Kimi / OpenRouter / DeepSeek…） llama.cpp / Ollama）
 </code></pre>
 <h3>模块怎么分工（对应真实目录 <code>src/free_claude_code/</code>）</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>模块</th>
@@ -106,7 +91,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>配置、命令行、Discord/Telegram 消息接入</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <hr />
 <h2>3) 核心机制与关键代码</h2>
 <h3>说白了就是……</h3>
@@ -192,7 +177,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <hr />
 <h2>与你项目的适配度</h2>
 <h3>对 DSH 的具体用法</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>项</th>
@@ -221,11 +206,11 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>它会<strong>临时关掉 DSH 原生的 deepseek 连接</strong>（在它的隔离覆盖里）；如果你要用回 magpie，切回原配置即可。</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h3>适配度：<strong>高</strong></h3>
 <p><strong>理由</strong>：它是少数<strong>明确、且真的写了代码</strong>支持 DSH 的项目（<code>dsh_config.py</code>/<code>dsh_files.py</code> 可查），主业正是 ★★★★ 最硬的"模型路由 + 免费额度 + 省 token"；唯一减分项是它与你的 magpie 功能重叠。</p>
 <h3>上手成本：<strong>中</strong></h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>路径</th>
@@ -246,7 +231,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td><strong>半天起</strong>，要自己设计两套路由的关系</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h3>建议动作：<strong>clone（读 DSH 覆盖写法）或 只读参考</strong></h3>
 <p>不建议直接覆盖现有 magpie 配置。推荐：clone 下来重点读 <code>harnesses/dsh_config.py</code>、<code>harnesses/dsh_files.py</code>、<code>providers/attempt_loop/</code> 三处——<strong>这三处是"怎么优雅地给别人的工具接路由"的最佳范本</strong>。</p>
 <h3>clone 命令（<strong>不要自动执行</strong>）</h3>

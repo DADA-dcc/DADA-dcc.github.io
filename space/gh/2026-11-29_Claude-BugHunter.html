@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter</title><meta name="description" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-29_Claude-BugHunter.html"><meta property="og:title" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><meta property="og:description" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-11-29_Claude-BugHunter.md · 生成视图</div><h1>2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter</title><meta name="description" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-29_Claude-BugHunter.html"><meta property="og:title" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><meta property="og:description" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-29_Claude-BugHunter.md · 生成视图</div><h1>2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter</h1>
 <ul>
 <li>日期：2026-11-29</li>
 <li>链接：https://github.com/elementalsouls/Claude-BugHunter</li>
@@ -104,7 +89,7 @@ python3 eval/run_eval.py --limit 2
 <p><strong>关键</strong>：真正在"干活"的是<strong>技能卡片里的经验</strong>；<code>engine</code> 只负责"<strong>把话听懂、把技能找对、把第一步命令给你</strong>"。README 原话："引擎不自己测一切，它把面映射出来，然后告诉你哪个技能用在哪、第一条 curl 怎么发。"</p>
 <h2>5) 关键难点与巧思（它比同类强在哪）</h2>
 <p><strong>说白了就是：</strong> 难点不在"会不会用 AI"，而在"<strong>技能一多，怎么不乱、怎么证明有用、怎么跨平台复用</strong>"。</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>难点</th>
@@ -141,7 +126,7 @@ python3 eval/run_eval.py --limit 2
 <td><code>memory.py</code> + <strong>专门的"记忆写入门"单测</strong>，状态机把关</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>最妙的两个"软性设计"</strong>（都能直接学）：
 1. <strong>技能=卡片，不是代码</strong>：技能是给人读的 Markdown，AI 按需加载——所以非程序员也能写、也能改、也能跨平台用。
 2. <strong>给"技能的价值"造了一把尺子</strong>：不是"我觉得有用"，而是"开卷比闭卷多考几分"。<strong>这是评估 AI 能力最朴素也最靠谱的方法。</strong></p>

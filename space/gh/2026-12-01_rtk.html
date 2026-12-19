@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）</title><meta name="description" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-01_rtk.html"><meta property="og:title" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><meta property="og:description" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-01_rtk.md · 生成视图</div><h1>2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）</title><meta name="description" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-01_rtk.html"><meta property="og:title" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><meta property="og:description" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-01_rtk.md · 生成视图</div><h1>2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）</h1>
 <ul>
 <li>日期：2026-12-01</li>
 <li>链接：https://github.com/rtk-ai/rtk ｜ 官网/文档：https://www.rtk-ai.app/docs/</li>
@@ -111,7 +96,7 @@ AI 只看到&quot;精简输出&quot;（如 40 行→3 行）
 </code></pre>
 <h2>5) 关键难点与巧思（它比同类强在哪）</h2>
 <p><strong>说白了就是：</strong> 难点不是"砍字"，而是"<strong>砍得懂、砍得稳、砍完 AI 还看得懂、还省钱</strong>"。</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>难点</th>
@@ -144,7 +129,7 @@ AI 只看到&quot;精简输出&quot;（如 40 行→3 行）
 <td><code>rtk gain</code> 省 token 看板；<code>rtk discover</code> 找"漏掉的命令"</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>最妙的两个设计</strong>：
 1. <strong>"透明代理"</strong>——用户零配置、零改习惯，这是它能在各种 AI 编程工具里铺开的关键。
 2. <strong>"按命令懂语义地瘦"</strong>——不是通用文本压缩，而是"<code>git diff</code> 该去表头、<code>git log</code> 该只留三样"这种<strong>领域知识</strong>，同类工具很少做到这么细。</p>

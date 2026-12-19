@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）</title><meta name="description" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-13_Umi-OCR.html"><meta property="og:title" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><meta property="og:description" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-13_Umi-OCR.md · 生成视图</div><h1>2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）</title><meta name="description" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-13_Umi-OCR.html"><meta property="og:title" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><meta property="og:description" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-13_Umi-OCR.md · 生成视图</div><h1>2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）</h1>
 <blockquote>
 <p>一句话：<strong>Umi-OCR 是一个免费开源的离线 OCR（文字识别）软件——把一张截图、一堆照片、甚至整个 PDF 扔给它，它就把里面的中文文字「抠」出来变成能复制、能编辑的纯文本；全程不联网、不上传、解压即用。</strong></p>
 </blockquote>
@@ -58,7 +43,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <ul>
 <li>把《刑法》第20条、、《宪法》第33条两张图丢进一个文件夹，<code>--path 文件夹</code> 一次识别，<strong>7 秒</strong>全部完成，两条法条零错（<code>../_tmp_umiocr/out_batch.txt</code>）。</li>
 </ul>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>实测项</th>
@@ -88,7 +73,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>断网可跑</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <hr />
 <h2>四、代价与边界（不吹）</h2>
 <ul>
@@ -100,7 +85,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 </ul>
 <hr />
 <h2>五、适配度评估（逐条，明确给高/中/低）</h2>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>熊帅的真实需求</th>
@@ -145,7 +130,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>不相关</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>总评：适配度【高】</strong>——对「图片/扫描件转文字」这个刚需，免费、离线、解压即用、代价极低。</p>
 <hr />
 <h2>六、已安装（2026-12-13）</h2>

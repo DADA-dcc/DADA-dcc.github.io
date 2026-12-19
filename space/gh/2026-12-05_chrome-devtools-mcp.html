@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-05 GitHub 精讲：ChromeDevTools/chrome-devtools-mcp</title><meta name="description" content="2026-12-05 GitHub 精讲：ChromeDevTools/chrome-devtools-mcp"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-05_chrome-devtools-mcp.html"><meta property="og:title" content="2026-12-05 GitHub 精讲：ChromeDevTools/chrome-devtools-mcp"><meta property="og:description" content="2026-12-05 GitHub 精讲：ChromeDevTools/chrome-devtools-mcp"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-05_chrome-devtools-mcp.md · 生成视图</div><h1>2026-12-05 GitHub 精讲：ChromeDevTools/chrome-devtools-mcp</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-05 GitHub 精讲：ChromeDevTools/chrome-devtools-mcp</title><meta name="description" content="2026-12-05 GitHub 精讲：ChromeDevTools/chrome-devtools-mcp"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-05_chrome-devtools-mcp.html"><meta property="og:title" content="2026-12-05 GitHub 精讲：ChromeDevTools/chrome-devtools-mcp"><meta property="og:description" content="2026-12-05 GitHub 精讲：ChromeDevTools/chrome-devtools-mcp"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-05_chrome-devtools-mcp.md · 生成视图</div><h1>2026-12-05 GitHub 精讲：ChromeDevTools/chrome-devtools-mcp</h1>
 <blockquote>
 <p><strong>日期</strong>：2026-12-05
 <strong>仓库</strong>：https://github.com/ChromeDevTools/chrome-devtools-mcp
@@ -78,7 +63,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
    真正的 Chrome 浏览器  ←→  打开的网页
 </code></pre>
 <h3>模块怎么分工（对应真实目录 <code>src/</code>）</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>模块</th>
@@ -119,7 +104,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>63 个工具箱，按类别分（输入/导航/性能/网络/调试/内存…）</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <hr />
 <h2>3) 核心机制与关键代码</h2>
 <h3>说白了就是……</h3>
@@ -200,7 +185,7 @@ chrome-devtools navigate_page 1 --url &quot;https://example.com&quot;
 <hr />
 <h2>与你项目的适配度</h2>
 <h3>对 DSH 的具体用法</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>项</th>
@@ -225,11 +210,11 @@ chrome-devtools navigate_page 1 --url &quot;https://example.com&quot;
 <td>它会把浏览器内容（含敏感信息）暴露给 AI；官方只保证支持 Chrome / Chrome for Testing。</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h3>适配度：<strong>高</strong></h3>
 <p><strong>理由</strong>：它是纯正 MCP 服务器（DSH 原生能接），主业"观测与调试"正中 ★★★★；而且你的两个项目——DSH 工作台、法考 PWA（网页）——它<strong>一个工具能同时帮两边</strong>，这种"一鱼两吃"很少见。</p>
 <h3>上手成本：<strong>低</strong></h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>路径</th>
@@ -250,7 +235,7 @@ chrome-devtools navigate_page 1 --url &quot;https://example.com&quot;
 <td><strong>按需</strong>，用到哪个读哪个</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h3>建议动作：<strong>clone（想改/读源码）或直接接 MCP（想立即用）</strong></h3>
 <ul>
 <li><strong>只想用</strong>：不用 clone，直接配 MCP 即可。</li>
