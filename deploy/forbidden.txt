@@ -60,6 +60,12 @@ space/gh/2026-12-03_TokenEconomizer.html	[A-Za-z]:\\Users\\
 space/gh/2026-12-05_chrome-devtools-mcp.html	[A-Za-z]:\\Users\\
 space/gh/2026-12-06_free-claude-code.html	[A-Za-z]:\\Users\\
 space/gh/2026-12-12_marimo.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-07_liteparse.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-08_OfficeCLI.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-08_ponytail.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-17_Slidev.html	[A-Za-z]:\\Users\\
+space/gh/2026-12-18_wrangler.html	[A-Za-z]:\\Users\\
+space/gh/44份赛事文档缩进修复报告.html	[A-Za-z]:\\Users\\
 
 [allow]
 # 搜索平台验证文件可以包含固定密钥；新增 IndexNow 文件时在此补充文件名。
