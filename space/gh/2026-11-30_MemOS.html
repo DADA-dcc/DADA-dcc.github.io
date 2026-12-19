@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-30 GitHub 精讲：MemTensor/MemOS</title><meta name="description" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-30_MemOS.html"><meta property="og:title" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><meta property="og:description" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-11-30_MemOS.md · 生成视图</div><h1>2026-11-30 GitHub 精讲：MemTensor/MemOS</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-30 GitHub 精讲：MemTensor/MemOS</title><meta name="description" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-30_MemOS.html"><meta property="og:title" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><meta property="og:description" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-30_MemOS.md · 生成视图</div><h1>2026-11-30 GitHub 精讲：MemTensor/MemOS</h1>
 <ul>
 <li>日期：2026-11-30</li>
 <li>链接：https://github.com/MemTensor/MemOS</li>
@@ -101,7 +86,7 @@ POST /search {&quot;query&quot;:&quot;What do I like?&quot;}
 <p><strong>关键</strong>：<strong>"召回"在调模型之前（省得重复问）、"存回"在一轮成功之后（只存有用的）</strong>——这条时序正是 DSH 插件该挂的点。</p>
 <h2>5) 关键难点与巧思（它比同类强在哪）</h2>
 <p><strong>说白了就是：</strong> 难点不在"存东西"，而在"<strong>记得准、分得清、能改、不拖慢</strong>"。</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>难点</th>
@@ -138,7 +123,7 @@ POST /search {&quot;query&quot;:&quot;What do I like?&quot;}
 <td><strong>插件化、不改核心、fail-open</strong>（挂了不阻塞）</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>最妙的两个设计</strong>：
 1. <strong>"记忆=可编辑的图"</strong>——不像大多数方案把记忆做成黑盒，它让你能<strong>看见、能改</strong>（还有本地 Memory Viewer 看板）。
 2. <strong>"从痕迹到技能"的进化链</strong>——记忆不只是"记住事实"，还能<strong>沉淀成可复用的技能</strong>，让 Agent 越用越强。</p>

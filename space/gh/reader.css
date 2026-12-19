@@ -1,0 +1,33 @@
+:root{color-scheme:light}
+body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
+h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
+h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
+h3{font-size:1.15em;margin-top:1.3em}
+code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f6}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
+.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}
+/* XS additions */
+.xs-nav{max-width:900px;margin:auto;padding:18px 28px 0;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
+.xs-nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px}
+article,.xs-nav{overflow-wrap:anywhere}
+article a{text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,.xs-table:focus-visible,pre:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
+.xs-table{max-width:100%;overflow-x:auto;margin:1em 0}
+.xs-table table{margin:0}
+.xs-table th,.xs-table td{min-width:6em}
+@media(max-width:640px){
+  .xs-nav{padding:10px 16px 0;gap:0 16px}
+  article{padding:16px 16px 48px}
+  h1{font-size:1.5em}h2{font-size:1.25em}
+  ul,ol{padding-inline-start:1.4em}
+  pre,blockquote{padding:10px 12px}
+}
+@media print{.xs-nav{display:none}.xs-table,pre{overflow:visible}pre{white-space:pre-wrap}.xs-table th,.xs-table td{min-width:0}}

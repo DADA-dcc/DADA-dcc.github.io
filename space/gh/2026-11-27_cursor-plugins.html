@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-27 GitHub 精讲：cursor/plugins</title><meta name="description" content="2026-11-27 GitHub 精讲：cursor/plugins"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-27_cursor-plugins.html"><meta property="og:title" content="2026-11-27 GitHub 精讲：cursor/plugins"><meta property="og:description" content="2026-11-27 GitHub 精讲：cursor/plugins"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-11-27_cursor-plugins.md · 生成视图</div><h1>2026-11-27 GitHub 精讲：cursor/plugins</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-27 GitHub 精讲：cursor/plugins</title><meta name="description" content="2026-11-27 GitHub 精讲：cursor/plugins"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-27_cursor-plugins.html"><meta property="og:title" content="2026-11-27 GitHub 精讲：cursor/plugins"><meta property="og:description" content="2026-11-27 GitHub 精讲：cursor/plugins"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-27_cursor-plugins.md · 生成视图</div><h1>2026-11-27 GitHub 精讲：cursor/plugins</h1>
 <ul>
 <li>日期：2026-11-27</li>
 <li>链接：https://github.com/cursor/plugins</li>
@@ -38,7 +23,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 </ul>
 <h3>它里面都装了什么（挑几个跟我们有关的）</h3>
 <p><strong>说白了就是：</strong> 160 个插件里，大部分是"接第三方服务"（Gmail、Google 表格、Slack、Salesforce、特斯拉、八爪鱼睡眠床……），但真正值钱的是那十几个<strong>"管 AI 自己怎么干活"</strong>的元插件。</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>插件</th>
@@ -75,7 +60,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td><strong>深挖式代码审查</strong>：安全与正确性双重体检，多个子 agent 并行查</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>推断</strong>（不是 README 明说的）：这十几个"元插件"其实是 Cursor 团队在<strong>用自家插件体系教用户"我们内部是怎么干活的"</strong>——把内部工作流当成公开模板放出来了。这也解释了为什么它们的文档写得比功能插件细得多。</p>
 <h2>2) 整体架构与模块划分（文字架构图）</h2>
 <p><strong>说白了就是：</strong> 一个大抽屉（仓库），抽屉里放着 160 个小盒子（插件），每个小盒子都有自己的标签（<code>plugin.json</code>）；抽屉门口还贴了一张总目录（<code>marketplace.json</code>）。</p>
@@ -143,7 +128,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 <h3>柱子三：质检闸门（<code>plugin-quality-gates.mdc</code>）</h3>
 <p><strong>说白了就是：</strong> 一张 6 条的"出厂检查表"，写完插件必须过。</p>
 <p>真实内容（全文 6 条，逐条翻译）：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>原文（节选）</th>
@@ -176,7 +161,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 <td>新插件默认存到"本地插件目录"，存完立刻能用</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>巧在哪</strong>：第 3 条和第 6 条最狠。<strong>第 3 条治"吹牛"</strong>（清单说有、实际没有）；<strong>第 6 条治"装不上"</strong>（存对位置，立刻生效，不需要安装步骤）。这两条正好是"插件生态"最容易烂掉的地方。</p>
 <h3>额外柱子：钩子（hooks）—— 让插件能"自己醒过来"</h3>
 <p><strong>说白了就是：</strong> 钩子 = 在"某个时刻"自动触发一段程序。<code>continual-learning</code> 挂的是"对话结束"这个时刻。</p>
@@ -185,7 +170,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 </code></pre>
 <p><strong>这行在干嘛</strong>：<code>"stop"</code> 表示"对话一结束就跑"；<code>${CURSOR_PLUGIN_ROOT}</code> 是个占位符，会自动替换成"这个插件自己的文件夹路径"，这样插件搬到哪都能跑。</p>
 <p><strong>它靠什么决定"该不该记笔记"</strong>（README 实测的节奏控制）：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>条件</th>
@@ -210,7 +195,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 <td>必须</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>推断</strong>：这三个条件是为了<strong>防止"记太勤"</strong>——每聊一句就往 <code>AGENTS.md</code> 里塞一行，文件很快就变成垃圾场。这套"轮数 + 时间 + 文件确实变了"的三重闸门，是可以直接搬到自己项目里的经验。</p>
 <h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
 <p><strong>说白了就是：</strong> 拿 <code>orchestrate</code>（多 agent 并行）当例子走一遍，因为它最能说明"这套东西怎么转起来"。</p>
@@ -249,7 +234,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 </blockquote>
 <p><strong>说白了就是：</strong> 别指望 AI 自己记着"我干到第几步了"——它会忘、会绕圈。<strong>把进度写在磁盘文件里，让脚本去推进</strong>，AI 只负责"想"和"写交接单"。这就是它和"让一个大模型硬扛到底"的根本区别。</p>
 <h3>它的六条"铁律"（README 原文的六条原则，逐条大白话）</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>原则</th>
@@ -282,7 +267,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 <td>不许横向对齐，只许纵向汇报——省掉最难的那部分协调</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h2>5) 关键难点与巧思（它比同类强在哪）</h2>
 <p><strong>说白了就是：</strong> 它解决的真正难题不是"让 AI 写代码"，而是"<strong>让一群 AI 不打架、不跑偏、还能收得住</strong>"。</p>
 <h3>难点一：一群 AI 同时干活，怎么不互相踩脚？</h3>
@@ -312,7 +297,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 </code></pre>
 <p>（<strong>这条我不会自动执行</strong>，等你确认。）</p>
 <h3>第二步：只想抄规范？看这 5 个文件就够了</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>想看什么</th>
@@ -341,7 +326,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 <td><code>orchestrate/skills/orchestrate/SKILL.md</code> + <code>references/planner.md</code></td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>这 5 个文件加起来不到 20 KB，半小时能读完</strong>——这是投入产出比最高的读法。</p>
 <h3>第三步：最小可跑的"自己的插件"（纯手写，5 分钟）</h3>
 <p><strong>说白了就是：</strong> 建个文件夹、放两行字的说明书，就算一个插件了。</p>
@@ -355,7 +340,7 @@ description: 当我需要XXX的时候用我
 </code></pre>
 <p><strong>完事。</strong> 不用注册、不用编译、不用装依赖——这就是"文件夹即插件"的威力。</p>
 <h3>第四步：依赖与环境</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>项</th>
@@ -380,14 +365,14 @@ description: 当我需要XXX的时候用我
 <td><strong>只读参考：30 分钟</strong>；真跑 orchestrate：半天以上且要付费</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h2>7) 一句话总结</h2>
 <p><strong>它不是一个插件，而是一本"插件该长什么样"的官方教科书，还附了 160 个照着教科书做出来的样品。</strong></p>
 <hr />
 <h2>与你项目的适配度</h2>
 <h3>对 DSH 的具体用法</h3>
 <p><strong>说白了就是：</strong> DSH 有插件体系（Cordis），但"插件该怎么写"一直是你自己摸索；这个仓库把答案摊开了，<strong>四条能直接抄</strong>：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>抄什么</th>
@@ -417,7 +402,7 @@ description: 当我需要XXX的时候用我
 <td>替代"靠对话历史记进度"，防跑偏</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>另外三个现成思路可以直接搬</strong>：</p>
 <ol>
 <li><strong><code>continual-learning</code> 的"三重闸门记笔记"</strong> → 你已经有 <code>mem.py</code> + ChromaDB 记忆库，但<strong>没有"什么时候该写记忆"的节奏控制</strong>。它的"轮数 + 时间 + 文件确实变了"三条件，正好补上这个缺口，防止记忆库被灌水。</li>
@@ -427,7 +412,7 @@ description: 当我需要XXX的时候用我
 <h3>适配度：<strong>高</strong></h3>
 <p><strong>一句话理由</strong>：DSH 本身就有插件/技能/任务板/记忆库这四套东西，而这份仓库<strong>恰好把这四套的"写法规范"全公开了</strong>——不是"能参考"，是"能直接照抄结构"。</p>
 <h3>上手成本：<strong>低</strong></h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>项</th>
@@ -452,7 +437,7 @@ description: 当我需要XXX的时候用我
 <td>半天以上，且需要 Cursor 付费 key（<strong>不建议</strong>，我们要的是设计思路不是跑它）</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h3>建议动作：<strong>clone（只读参考）</strong></h3>
 <p>理由：这仓库 160 个插件、体量不小，但<strong>你真正需要的只有 5 个文件</strong>。clone 下来本地 grep 比在线翻页面快得多，而且以后想抄哪个样板随时能查。<strong>不建议安装</strong>（它是 Cursor 专用格式，DSH 用不了原版，只能借结构）。</p>
 <h3>clone 命令（<strong>我不会自动执行</strong>，等你回话）</h3>

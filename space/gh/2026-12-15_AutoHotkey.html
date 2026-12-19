@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）</title><meta name="description" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-15_AutoHotkey.html"><meta property="og:title" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><meta property="og:description" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-15_AutoHotkey.md · 生成视图</div><h1>2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）</title><meta name="description" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-15_AutoHotkey.html"><meta property="og:title" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><meta property="og:description" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-15_AutoHotkey.md · 生成视图</div><h1>2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）</h1>
 <blockquote>
 <p>一句话：<strong>AutoHotkey（AHK）是 Windows 上的「自动化魔杖」——把你每天重复的手工操作（批量改文本、改文件名、填表格、按热键开软件、给一堆文档统一处理）写成一段小脚本，双击就跑，还能绑到任意快捷键上；纯本地、免安装运行、免费开源。</strong></p>
 </blockquote>
@@ -45,7 +30,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 改编权属于著作权法第二十五条列举的权利。
 </code></pre>
 <p>脚本 <code>test2.ahk</code>（12 行）：读入 → 把「法考智练」全部替换成「法考智练 Pro」→ 写回新文件，并统计替换次数。运行结果：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>实测项</th>
@@ -82,7 +67,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>秒级</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p>输出文件内容（可直接到 <code>GitHub每日精讲/_evidence_2026-12-15_autohotkey/output.txt</code> 看）：</p>
 <pre><code>INPUT_CHARS=78
 REPLACED=2
@@ -106,7 +91,7 @@ OUTPUT_CHARS=86
 </ul>
 <hr />
 <h2>五、适配度评估（逐条，明确给高/中/低）</h2>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>熊帅的真实需求</th>
@@ -156,7 +141,7 @@ OUTPUT_CHARS=86
 <td>完全本地处理，不联网不上传</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>总评：适配度【高】</strong>——直击你「大量文档要批量改/批量处理」的日常，免费、本地、一次脚本永久复用。</p>
 <hr />
 <h2>六、安装（还没装，先问你）</h2>

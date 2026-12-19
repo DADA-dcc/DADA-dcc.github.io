@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>44 份赛事文档格式体检清单</title><meta name="description" content="44 份赛事文档格式体检清单 · GitHub 项目每日精讲"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/44%E4%BB%BD%E8%B5%9B%E4%BA%8B%E6%96%87%E6%A1%A3%E4%BD%93%E6%A3%80%E6%B8%85%E5%8D%95.html"><meta property="og:title" content="44 份赛事文档格式体检清单"><meta property="og:description" content="44 份赛事文档格式体检清单 · GitHub 项目每日精讲"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：44份赛事文档体检清单.md · 生成视图</div><h1>44 份赛事文档格式体检清单</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>44 份赛事文档格式体检清单</title><meta name="description" content="44 份赛事文档格式体检清单 · GitHub 项目每日精讲"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/44%E4%BB%BD%E8%B5%9B%E4%BA%8B%E6%96%87%E6%A1%A3%E4%BD%93%E6%A3%80%E6%B8%85%E5%8D%95.html"><meta property="og:title" content="44 份赛事文档格式体检清单"><meta property="og:description" content="44 份赛事文档格式体检清单 · GitHub 项目每日精讲"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：44份赛事文档体检清单.md · 生成视图</div><h1>44 份赛事文档格式体检清单</h1>
 <blockquote>
 <p><strong>⚠️ 状态说明</strong>：本清单是 <strong>2026-12-08 修复前</strong> 的扫描结果。<strong>2026-12-09 已完成修复</strong>：22 份文档共修 210 处正文缩进，缩进问题 948 → 738。修复结果见 <a href="44份赛事文档缩进修复报告.html">44份赛事文档缩进修复报告.md</a>。</p>
 <p>生成时间：2026-12-08 22:00:43 ｜ 工具：OfficeCLI v1.0.164（<code>view issues</code>）
@@ -21,7 +6,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 总耗时：<strong>113.0 秒</strong></p>
 </blockquote>
 <h2>一、先看这个：工具报的问题有一大半是误报</h2>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>问题类</th>
@@ -61,12 +46,12 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>不自动改</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>最关键的发现</strong>：948 条「首行缩进缺失」里，<strong>617 条是标题、108 条是列表项，只有 223 条是真该缩进的正文</strong>。</p>
 <p>OfficeCLI 的这条规则<strong>不区分段落角色</strong>——标题、小标题、带 ● 的列表项它一视同仁报「缺缩进」。按它全改，issues 会归零，但<strong>标题会被缩进，版式反而被破坏</strong>。</p>
 <h2>二、我实测验证了这个判断（对照实验）</h2>
 <p>拿 <code>02_计算机设计大赛作品文档.docx</code> 做了两组对照：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>做法</th>
@@ -89,10 +74,10 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>✅ 版式正确，标题保持原样</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>这就是「体检工具 ≠ 一键修复工具」的实证</strong>：issues 归零不代表改对了。</p>
 <h2>三、主文件逐份明细（按「正文应修」降序）</h2>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th style="text-align: right;">#</th>
@@ -559,9 +544,9 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td style="text-align: right;">62</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h2>四、备份文件（可忽略）</h2>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>文档</th>
@@ -590,7 +575,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td style="text-align: right;">2</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h2>五、建议动作</h2>
 <ol>
 <li><strong>只批量修这 223 条正文缩进</strong>，过滤规则：排除 加粗 / 字号≥12pt / 居中 / 长度≤12字 / 以 ●•·- 开头的段落。</li>

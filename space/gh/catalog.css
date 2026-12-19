@@ -1,0 +1,31 @@
+.xs-home,.xs-search label{font-weight:650;color:#9fcfff}
+.xs-home,.card .go{display:inline-flex;align-items:center;min-height:44px}
+.xs-home{margin-bottom:8px}
+.xs-search{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px}
+.xs-search[hidden]{visibility:hidden}
+@media(scripting:none){.xs-search[hidden]{display:none}}
+.xs-search input,.xs-search button{box-sizing:border-box;font:inherit;min-height:44px;border:1px solid #687485;border-radius:10px;padding:6px 12px;background:var(--card);color:var(--txt)}
+.xs-search input{width:100%;color-scheme:dark}
+.xs-search input::placeholder{color:#a6b1c0}
+.xs-search button{color:#9fcfff;cursor:pointer}
+.xs-search output{font-size:14px;color:#c6d2df;font-variant-numeric:tabular-nums;min-width:10ch}
+.grid[hidden],.sec[hidden]{display:none}
+.card,.hero{min-width:0;overflow-wrap:anywhere}
+.card p,.hero p,.stat span,.sec .n,footer{color:#aab6c4}
+.card:focus-within{border-color:var(--pri)}
+:focus-visible{outline:3px solid #91caff;outline-offset:4px}
+@media(max-width:640px){
+  .wrap{padding:12px 16px 40px}
+  .hero{padding:18px}
+  .hero h1{font-size:23px}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{min-width:0;padding:8px 10px}
+  .stat b{font-size:19px}
+  .pdfbtn{padding:10px 12px}
+  .xs-search{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .xs-search output{grid-area:1/2;text-align:right}
+  .xs-search input{grid-area:2/1}
+  .xs-search button{grid-area:2/2}
+}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+@media(forced-colors:active){.hero h1{background:none;color:CanvasText}}

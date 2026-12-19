@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI</title><meta name="description" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-08_OfficeCLI.html"><meta property="og:title" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><meta property="og:description" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-08_OfficeCLI.md · 生成视图</div><h1>2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI</title><meta name="description" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-08_OfficeCLI.html"><meta property="og:title" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><meta property="og:description" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-08_OfficeCLI.md · 生成视图</div><h1>2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI</h1>
 <blockquote>
 <p><strong>日期</strong>：2026-12-08（当日第二篇，与上午的 ponytail 不同赛道，不重复）
 <strong>仓库</strong>：https://github.com/iOfficeAI/OfficeCLI
@@ -86,7 +71,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 └──────────────────────────────────────────────┘
 </code></pre>
 <h3>模块怎么分工</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>层</th>
@@ -121,7 +106,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>PDF 导出要靠插件，<strong>本机实测没有可用插件 → 导不出 PDF</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <hr />
 <h2>3) 核心机制与关键代码</h2>
 <h3>说白了就是……</h3>
@@ -328,7 +313,7 @@ officecli import "表.xlsx" "/Sheet1" "data.csv"
 officecli merge "模板.docx" "输出.docx" --data data.json
 </code></pre>
 <h3>实测验证结果（真实赛事材料，非造的数据）</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>用例</th>
@@ -398,9 +383,9 @@ officecli merge "模板.docx" "输出.docx" --data data.json
 <td><code>Replaced keys: 2</code> → <code>题库 9647 题，覆盖 12 科目</code></td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h3>实测的短板（必须说清楚）</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>项目</th>
@@ -437,7 +422,7 @@ officecli merge "模板.docx" "输出.docx" --data data.json
 <td>实测跑完残留 12 个 exe，需手动清</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <hr />
 <h2>7) 一句话总结</h2>
 <p><strong>OfficeCLI 是"给 AI 装眼睛"的 Office 命令行——它把 Word/Excel/PPT 当 XML 树逐节点读写，能 113 秒扫完 44 份文档报出 1956 个问题、能渲染成 PNG 让你亲眼看版式，正好补上 python-docx "只能读结构、看不见版式"的盲区。但它报的问题</strong>大部分是误报<strong>（948 条缩进里 617 条是标题、293 条标点几乎全误），</strong>它是一盏探照灯，不是自动挡<strong>——发现靠它，动手还得自己按段落角色过滤。</strong></p>

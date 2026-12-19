@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-10 GitHub 精讲：garrytan/gstack</title><meta name="description" content="2026-12-10 GitHub 精讲：garrytan/gstack"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-10_gstack.html"><meta property="og:title" content="2026-12-10 GitHub 精讲：garrytan/gstack"><meta property="og:description" content="2026-12-10 GitHub 精讲：garrytan/gstack"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-10_gstack.md · 生成视图</div><h1>2026-12-10 GitHub 精讲：garrytan/gstack</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-10 GitHub 精讲：garrytan/gstack</title><meta name="description" content="2026-12-10 GitHub 精讲：garrytan/gstack"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-10_gstack.html"><meta property="og:title" content="2026-12-10 GitHub 精讲：garrytan/gstack"><meta property="og:description" content="2026-12-10 GitHub 精讲：garrytan/gstack"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-10_gstack.md · 生成视图</div><h1>2026-12-10 GitHub 精讲：garrytan/gstack</h1>
 <blockquote>
 <p><strong>日期</strong>：2026-12-10
 <strong>仓库</strong>：https://github.com/garrytan/gstack
@@ -34,7 +19,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 - <strong>行车记录仪（evidence / contract）</strong>：每笔改动必须留下"我测过了、证据在这儿"的记录，不认空口白话。</p>
 <h3>展开说</h3>
 <p>你现在的真实工作流里，AI 帮你改东西的场景越来越多：法考 PWA 的前端代码、<code>build_github_pdf.py</code> 这类生成脚本、44 份 docx 的批量改格式。这两天暴露的三个问题，gstack 逐个对着打：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>你遇到的问题</th>
@@ -55,7 +40,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td><code>/review</code>：10 个专家分头审，还有"外部声音"（另一个模型独立复核）</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h3>为什么选它（今日候选里它最对症）</h3>
 <ul>
 <li><strong>★★★★ 直击你的痛点</strong>：你缺的不是"再快一点"，而是"<strong>AI 改的东西我敢不敢信</strong>"。gstack 整条产品线就押这一个命题。</li>
@@ -91,7 +76,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 └── ETHOS.md             价值观（为什么这么设计）
 </code></pre>
 <h3>模块怎么分工</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>层</th>
@@ -121,7 +106,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td><strong>支持 13 种 agent，但没有 dsh</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <hr />
 <h2>3) 核心机制与关键代码</h2>
 <h3>说白了就是……</h3>
@@ -133,7 +118,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <li><strong>MEDIUM（问你 ask，可覆盖）</strong>：各种会改文件系统的命令族</li>
 </ul>
 <p><strong>我在你本机独立测了这个脚本</strong>（不装 gstack，直接喂 JSON）：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>命令</th>
@@ -162,11 +147,11 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>ask（降级，见下方坑）</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>关键坑（必须说）</strong>：除最顶层的 HIGH 规则外，其余命令在我这台 Windows/MSYS 环境里<strong>全部降级成"无法检查→ask"</strong>——脚本里 <code>_careful_rc=1</code> 触发了 fail-safe。补装 python3 后仍没修好，说明是 MSYS 与 Linux 的 shell 行为差异，不是缺依赖。<strong>结论：这个 guard 在真正的 Linux/macOS + Claude Code 上按 README 数据是好用的（98.1%），但在你这台机器上只能用到"最高危那一档"。</strong></p>
 <h3>机制二：review —— 10 个专家分头审</h3>
 <p>不是"让 AI 看一下 diff"，而是<strong>先分派 N 个专家，每个专家带着自己的 checklist 只盯一类问题</strong>：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>专家</th>
@@ -215,7 +200,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>针对本 diff 的定点审查</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p>主 SKILL.md 带一份 <strong>258 行的 checklist</strong>。这就是它抓 bug 率比"随便看一眼"高的来源——<strong>不是模型更聪明，是分工更细、清单更全</strong>。</p>
 <h3>机制三：contract / evidence —— 不接受"我觉得对了"</h3>
 <p>每个技能头部都有一段 <code>contract:</code>，声明"必须完成的动作"。以 <code>/review</code> 为例：</p>
@@ -244,7 +229,7 @@ total 65
   协作类：captain（管一群 coding agent）、codex（调 Codex 当第二意见）
 </code></pre>
 <h3>实测：它的自带评测数据（项目自报，我照抄并标注 caveat）</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>能力</th>
@@ -269,7 +254,7 @@ total 65
 <td>成本 2.4 倍；预注册的主检验里<strong>面板没被证明优于"两遍裸看+第二模型"</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>我为什么把 caveat 也写出来</strong>：这正是 gstack 值得信的地方——它没有只挑好看的数字。你判断"要不要用"时，看的是<strong>净收益</strong>，不是营销数。</p>
 <h3>实测：本机 install 状态</h3>
 <pre><code>$ ./setup --status
@@ -313,7 +298,7 @@ cd ~/gstack &amp;&amp; ./setup --host claude
 #   ETHOS.md（设计价值观）
 </code></pre>
 <h3>实测验证结果（真机数据）</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>用例</th>
@@ -346,9 +331,9 @@ cd ~/gstack &amp;&amp; ./setup --host claude
 <td>10 个 specialist + 258 行 checklist</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h3>实测的短板（必须说清楚）</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>项目</th>
@@ -377,7 +362,7 @@ cd ~/gstack &amp;&amp; ./setup --host claude
 <td>⚠️ review 的 42 个测试 bug 有 41 个来自自家历史（home-field bias），项目自报</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <hr />
 <h2>7) 一句话总结</h2>
 <p><strong>gstack 是 YC CEO Garry Tan 做的"让 agent 改的东西可信"的技能栈——65 个技能覆盖审查/安全/文档/设计，靠 10 个专家分工 + 258 行清单 + 命令前置拦截 + 证据契约把"AI 改对了没有"变成可核验的流程；但它绑死 Claude Code、不支持 dsh、guard 在你本机只有最高危一档生效，所以对你最大的价值是"把它的清单和方法论借过来"，而不是整包装上。</strong></p>

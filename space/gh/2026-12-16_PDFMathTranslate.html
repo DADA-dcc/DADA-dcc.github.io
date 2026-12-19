@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）</title><meta name="description" content="2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-16_PDFMathTranslate.html"><meta property="og:title" content="2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）"><meta property="og:description" content="2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-16_PDFMathTranslate.md · 生成视图</div><h1>2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）</title><meta name="description" content="2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-16_PDFMathTranslate.html"><meta property="og:title" content="2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）"><meta property="og:description" content="2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-16_PDFMathTranslate.md · 生成视图</div><h1>2026-12-16 GitHub 每日精讲 · PDFMathTranslate（AI 翻译英文 PDF，保留原版排版：公式/图表/目录）</h1>
 <blockquote>
 <p>一句话：<strong>PDFMathTranslate（<code>pdf2zh</code>）把一篇英文 PDF 论文整篇翻译成中文，同时尽量把原版排版原样保留——公式、图表、目录、脚注都在原位，还能出「原文/译文左右对照」的双语版。</strong></p>
 </blockquote>
@@ -42,7 +27,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <hr />
 <h2>三、实测效果（本机 Windows，如实记录：一半成功、一半卡住）</h2>
 <p>环境：<code>_tmp_pdf2zh/venv</code>（独立 venv，Python 3.12.10），<code>pip install pdf2zh</code>（清华镜像，<strong>venv 1.1GB</strong>）。</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>实测项</th>
@@ -75,7 +60,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>❌ 没拿到翻译后的 PDF（卡在翻译服务这一步）</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>踩到的坑（顺手排掉了，写出来给你省时间）</strong>：
 1. <code>NO_PROXY</code> 里含 <code>[::1]</code> → 导入 httpx 时直接崩（<code>invalid literal for int(): ':1]'</code>）→ 跑前 <code>env -u NO_PROXY</code>。
 2. <code>~/.cache/pdf2zh</code> 建目录被 Windows ACL 拒（PermissionError）→ 把 <code>USERPROFILE</code> 指到一个可写目录。
@@ -94,7 +79,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 </ul>
 <hr />
 <h2>五、适配度评估（逐条，明确给高/中/低）</h2>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>熊帅的真实需求</th>
@@ -134,7 +119,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>可用 Ollama 本地模型，但模型大</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>总评：适配度【中高】</strong> —— 对「读英文文献」的法学专业是真需求，排版保留是硬实力；但装完 1.1GB + 要自备翻译服务，门槛不低。</p>
 <hr />
 <h2>六、安装（还没装，先问你）</h2>
@@ -154,7 +139,7 @@ C:\Tools\pdf2zh-venv\Scripts\pdf2zh.exe 你的文件.pdf -li en -lo zh -s deepse
 <hr />
 <h2>八、已安装（2026-12-16）✅</h2>
 <p>已装到 <strong><code>C:\Tools\pdf2zh-venv</code></strong>（独立 venv 1.1GB，不动系统 Python）。用 <code>~/.dsh/.credentials.yaml</code> 的 DEEPSEEK_API_KEY 跑通了真实翻译：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>验证项</th>
@@ -179,6 +164,6 @@ C:\Tools\pdf2zh-venv\Scripts\pdf2zh.exe 你的文件.pdf -li en -lo zh -s deepse
 <td><code>C:\Tools\pdf2zh-venv\run_pdf2zh.py</code>（自动读 key、设 HOME、去 NO_PROXY）</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>用法</strong>：<code>C:\Tools\pdf2zh-venv\Scripts\python.exe C:\Tools\pdf2zh-venv\run_pdf2zh.py 你的.pdf -li en -lo zh -s deepseek</code>
 （直接调 <code>C:\Tools\pdf2zh-venv\Scripts\pdf2zh.exe</code> 也行，但须自己设 USERPROFILE、DEEPSEEK_API_KEY、去 NO_PROXY）</p></article></main></body></html>

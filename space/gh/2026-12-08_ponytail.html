@@ -1,19 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-08 GitHub 精讲：DietrichGebert/ponytail</title><meta name="description" content="2026-12-08 GitHub 精讲：DietrichGebert/ponytail"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-08_ponytail.html"><meta property="og:title" content="2026-12-08 GitHub 精讲：DietrichGebert/ponytail"><meta property="og:description" content="2026-12-08 GitHub 精讲：DietrichGebert/ponytail"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><style>:root{color-scheme:light}
-body{margin:0;background:#f6f7fb;color:#1f2328;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-article{max-width:900px;margin:0 auto;padding:36px 28px 80px}
-h1{font-size:1.9em;border-bottom:2px solid #e5e7eb;padding-bottom:.3em;margin-top:.2em;line-height:1.35}
-h2{font-size:1.4em;border-bottom:1px solid #eceef2;padding-bottom:.2em;margin-top:1.6em}
-h3{font-size:1.15em;margin-top:1.3em}
-code{background:#eef1f5;padding:.15em .4em;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
-pre{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
-th,td{border:1px solid #dcdfe4;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eef1f6}
-blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #94a3b8;background:#f1f5f9;color:#334155}
-a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
-.meta{color:#5f6d82;font-size:.85em;margin-bottom:1em}</style></head><body><main><article><div class="meta">来源：2026-12-08_ponytail.md · 生成视图</div><h1>2026-12-08 GitHub 精讲：DietrichGebert/ponytail</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-08 GitHub 精讲：DietrichGebert/ponytail</title><meta name="description" content="2026-12-08 GitHub 精讲：DietrichGebert/ponytail"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-08_ponytail.html"><meta property="og:title" content="2026-12-08 GitHub 精讲：DietrichGebert/ponytail"><meta property="og:description" content="2026-12-08 GitHub 精讲：DietrichGebert/ponytail"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-08_ponytail.md · 生成视图</div><h1>2026-12-08 GitHub 精讲：DietrichGebert/ponytail</h1>
 <blockquote>
 <p><strong>日期</strong>：2026-12-08
 <strong>仓库</strong>：https://github.com/DietrichGebert/ponytail
@@ -66,7 +51,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
    └──► ponytail-help     速查：档位、技能、命令
 </code></pre>
 <h3>模块怎么分工</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>技能</th>
@@ -106,7 +91,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>忘了怎么用</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <hr />
 <h2>3) 核心机制与关键代码</h2>
 <h3>说白了就是……</h3>
@@ -131,7 +116,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 </ul>
 <p>而且：<strong>新写的非平凡逻辑必须配一个小测试或 assert 自检</strong>（分支、循环、解析器、涉及钱或安全、整个新脚本/新应用）。琐碎改动不需要。</p>
 <h3>机制三：三档力度</h3>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>档位</th>
@@ -152,7 +137,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td>连需求本身都质疑：动手前先反驳「这需求真的需要吗」</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <h3>机制四：shortcut: 注释 = 可追溯的偷懒</h3>
 <p>如果必须走一个有已知局限的捷径，代码里要留这种注释：</p>
 <pre><code>shortcut: &lt;局限是什么&gt;, &lt;什么时候该升级&gt;
@@ -183,7 +168,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <li><strong>统计</strong>：取 5 次中位数，算几何平均，<strong>带 95% bootstrap 区间</strong></li>
 </ul>
 <p><strong>结果（Ponytail 5 vs 不用技能）</strong>：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>指标</th>
@@ -220,11 +205,11 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td><strong>30 个</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p>单次会话平均成本：不用技能 $0.200 → ponytail $0.142。</p>
 <h3>巧思二：少写代码，正确率和安全性没掉</h3>
 <p>这是最反直觉、也最重要的一条。在 18 个带隐藏检查的任务上：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -239,7 +224,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <td style="text-align: right;"><strong>87/90（96.7%）</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p>6 个安全任务（SQL 注入、路径穿越、伪造 token、限流、畸形 CSV、缓存）<strong>三档全部 30/30 通过</strong>。</p>
 <p><strong>作者的结论写得很克制</strong>：代码少并没有牺牲正确性和安全性，「它也没有增加——三档持平」。</p>
 <h3>巧思三：审查读「关联代码」，不只读 diff</h3>
@@ -275,7 +260,7 @@ foreach ($n in "ponytail","ponytail-audit","ponytail-debt","ponytail-gain","pony
 <li>表格单元格 cell.text = "" 后再取 paragraphs[0] 的绕路写法</li>
 </ul>
 <p><strong>按 ponytail 规则重写后</strong>：</p>
-<table>
+<div class="xs-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>指标</th>
@@ -310,7 +295,7 @@ foreach ($n in "ponytail","ponytail-audit","ponytail-debt","ponytail-gain","pony
 <td>无退化</td>
 </tr>
 </tbody>
-</table>
+</table></div><!--xs-table-->
 <p><strong>过程中它真的帮我抓到一个 bug</strong>：重写版第一稿在代码块分支里写成 line[:4] in ("    ", "\t")——这个判断<strong>恒为假</strong>，导致 continue 后 i 不推进，<strong>死循环</strong>。按 ponytail「新逻辑必须配检查」的规则，我用 2 篇小样本限时跑，立刻定位到「打印 found 21 articles 后卡住」，改成 line.startswith(...) 后通过。</p>
 <blockquote>
 <p><strong>这就是它和「少写代码」口号的区别</strong>：它要求你给新逻辑配检查，所以偷懒偷出的 bug 会被自己的检查抓住。</p>
