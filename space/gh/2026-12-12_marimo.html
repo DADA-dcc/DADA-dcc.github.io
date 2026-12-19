@@ -34,7 +34,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <li>想给别人看，一键导出成网页，对方打开就能自己拖。</li>
 </ol>
 <p>它跟 Jupyter 最大的区别：<strong>Jupyter 是"你点一次跑一段"，格子之间有隐藏状态，跑乱顺序结果就对不上；marimo 会自动算出"谁依赖谁"，永远按正确顺序、从干净状态重算</strong>，所以不会出现"我这个数怎么和图对不上"的坑。</p>
-<p><img alt="marimo 交互台（用时下限=60 秒，有效 36 份）" src="_evidence_2026-12-12_marimo/01_60s_36份.png" /></p>
+<p></p>
 <hr />
 <h2>二、原理（它是怎么做到的）</h2>
 <p>打个比方：<strong>marimo 像一个"自动排班的厨房"。</strong></p>
@@ -124,7 +124,7 @@ CELL-2-EXECUTED x=112 derived=52.0
 </tbody>
 </table>
 <p>也就是说，基准表里那个 <strong>52</strong>，实际等于<strong>"只算 Q23 一道注意力题"</strong>的结果，而不是文档里写的"两题都对 + 用时≥60 秒"。这是一个需要你拍板的口径问题——要么修正文档描述的规则，要么修正计算。<strong>这个坑不是 marimo 的锅，是它逼着我把规则写成显式代码时，矛盾自己浮出来了。</strong></p>
-<p><img alt="marimo 交互台（用时下限=140 秒，有效 15 份，图表同步重排）" src="_evidence_2026-12-12_marimo/02_140s_15份.png" /></p>
+<p></p>
 <hr />
 <h2>四、代价与边界（不吹，讲清楚）</h2>
 <ol>

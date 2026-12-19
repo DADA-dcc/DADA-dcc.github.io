@@ -212,7 +212,7 @@ p[10] indent=21.0pt size=11.0 bold=True | （一）开发背景
 </code></pre>
 <p><strong>标题本来就不该缩进</strong>——OfficeCLI 这条规则不区分段落角色，把标题、小标题、列表项一视同仁全报成"缺缩进"。<strong>按它全改，issues 归零了，版式却被我改坏了。</strong></p>
 <p><strong>正确做法</strong>：先按格式属性过滤（排除 加粗 / 字号≥12pt / 居中 / 长度≤12字 / 以 ●•·- 开头的列表项），剩下的才是正文，再批量修。02 文档 75 条里，真正该修的只有 <strong>28 条</strong>。</p>
-<p><strong>已按正确做法落地</strong>：41 份文档共修 <strong>210 处</strong>正文缩进（948 报告 − 576 标题 − 162 列表 = 210），python-docx 逐段验证 41/41 文字零改动，Word 全部可打开，渲染确认标题顶格、正文缩进 2 字符。详见 <a href="44份赛事文档缩进修复报告.md">44份赛事文档缩进修复报告.md</a>。</p>
+<p><strong>已按正确做法落地</strong>：41 份文档共修 <strong>210 处</strong>正文缩进（948 报告 − 576 标题 − 162 列表 = 210），python-docx 逐段验证 41/41 文字零改动，Word 全部可打开，渲染确认标题顶格、正文缩进 2 字符。详见 <a href="44份赛事文档缩进修复报告.html">44份赛事文档缩进修复报告.md</a>。</p>
 <h3>实测：文字零改动的交叉验证</h3>
 <p>用 python-docx 独立核对修复前后：</p>
 <pre><code>paras 79 79 same_text True
@@ -462,7 +462,7 @@ officecli merge "模板.docx" "输出.docx" --data data.json
 <h3>上手成本：<strong>低</strong></h3>
 <p>下载一个 33 MB exe + 设两个环境变量即可。但<strong>第一次跑必然踩临时目录坑</strong>，需要知道解法。</p>
 <h3>建议动作：<strong>可选安装（不自动装）</strong></h3>
-<p><strong>建议装，但只当"探照灯"用</strong>——理由不是"它能改 docx"（python-docx 也能），而是<strong>"体检 + 渲染"这两件事你现在完全空白</strong>。它已经帮你扫完了 44 份（见 <a href="44份赛事文档体检清单.md">44份赛事文档体检清单.md</a>），里面 <strong>223 条正文缩进是真该修的</strong>。是否长期留着，看你觉得"每季度体检一次"值不值 33 MB。</p>
+<p><strong>建议装，但只当"探照灯"用</strong>——理由不是"它能改 docx"（python-docx 也能），而是<strong>"体检 + 渲染"这两件事你现在完全空白</strong>。它已经帮你扫完了 44 份（见 <a href="44份赛事文档体检清单.html">44份赛事文档体检清单.md</a>），里面 <strong>223 条正文缩进是真该修的</strong>。是否长期留着，看你觉得"每季度体检一次"值不值 33 MB。</p>
 <h3>安装命令（<strong>不要自动执行，等你确认</strong>）</h3>
 <pre><code># 1. 下载到独立目录（不动 PATH）
 mkdir -p C:\Users\Krilenxs\Documents\默认项目\_tools\officecli

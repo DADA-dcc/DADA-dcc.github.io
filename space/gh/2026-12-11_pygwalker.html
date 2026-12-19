@@ -34,7 +34,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <li>看中的图可以截图，整页还可以存成一个独立 HTML 文件发给别人看。</li>
 </ol>
 <p>它本质上是把开源可视化工具 <strong>Graphic Walker</strong>（一个网页版的"迷你 Tableau"）包装成了 Python 一行调用，并且<strong>把数据、程序、界面全部塞进一个 HTML 文件</strong>，所以离线、断网、换电脑都能打开。</p>
-<p><img alt="PyGWalker 交互界面" src="_evidence_2026-12-11_pygwalker/01_pygwalker界面.png" /></p>
+<p></p>
 <hr />
 <h2>二、原理（它是怎么做到的）</h2>
 <p>打个比方：<strong>PyGWalker = "搬运工" + "看图软件"</strong>。</p>
@@ -166,7 +166,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:2em 0}
 <li>但对你不友好，有 <strong>3 个坑</strong>：① 官方已改名 <code>fg-data-profiling</code>，老名字 <code>ydata-profiling</code> 会提示弃用；② 必须配 <code>setuptools&lt;81</code> 才能跑（新版 setuptools 删了它依赖的 <code>pkg_resources</code>）；③ <strong>图表里的中文会变成方块</strong>（matplotlib 缺中文字体），对"赛事材料"是硬伤。</li>
 <li>结论：<strong>你要的是"快速看懂 + 出图进材料"，PyGWalker 更顺手；ydata-profiling 更适合"要一份正式 PDF/HTML 体检报告且愿意配中文字体"的场景。</strong> 需要的话我可以两个都给你装，各司其职。</li>
 </ul>
-<p><img alt="ydata-profiling 对比报告（中文图表需额外配字体）" src="_evidence_2026-12-11_pygwalker/02_ydata对比报告.png" /></p>
+<p></p>
 <hr />
 <h2>七、建议怎么用（如果你同意安装）</h2>
 <p>建议装在<strong>独立虚拟环境</strong>里，不污染你的主 Python：</p>
