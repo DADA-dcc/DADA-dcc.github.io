@@ -92,6 +92,8 @@
   }
   .proj .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:12.5px}
 
+  .endpoint{user-select:all;overflow-wrap:anywhere;font-family:var(--mono)}
+
   /* skills */
   .skills{display:flex;flex-wrap:wrap;gap:8px}
   .skills span{
@@ -128,22 +130,22 @@
   <div class="grid two">
 
     <article class="proj">
-      <h3>法考刷题助手 <span class="tag">PWA</span></h3>
+      <h3 id="project-fakao">法考刷题助手 <span class="tag">PWA</span></h3>
       <p>面向法考备考的刷题应用：多科目题库、错题本、智能复习调度、模拟考试、学习报告看板、语音朗读，以及<strong>主观题 AI 批改</strong>。离线可用，数据跨设备同步。</p>
       <div class="stack"><span>JavaScript</span><span>Service Worker</span><span>Cloudflare Workers</span><span>Supabase</span></div>
       <div class="acts">
         <a href="https://xs06.de5.net" target="_blank" rel="noopener">线上地址 →</a>
-        <a href="https://github.com/DADA-dcc/fakao-pwa" target="_blank" rel="noopener">源码 →</a>
+        <a id="repo-fakao" aria-labelledby="repo-fakao project-fakao" href="https://github.com/DADA-dcc/fakao-pwa" target="_blank" rel="noopener">源码 →</a>
       </div>
     </article>
 
     <article class="proj">
-      <h3>XS 空间站 <span class="tag">Web App</span></h3>
+      <h3 id="project-space">XS 空间站 <span class="tag">Web App</span></h3>
       <p>个人站点应用：小游戏合集、云端资料库（分类 / 搜索 / 文件上传）、访客留言板、访问统计，以及接在自建 Worker 上的 AI 助手。单文件 SPA，无框架。</p>
       <div class="stack"><span>HTML/CSS/JS</span><span>Supabase REST</span><span>Workers</span><span>Canvas</span></div>
       <div class="acts">
         <a href="/space/">进入站点 →</a>
-        <a href="https://github.com/DADA-dcc/DADA-dcc.github.io" target="_blank" rel="noopener">源码 →</a>
+        <a id="repo-space" aria-labelledby="repo-space project-space" href="https://github.com/DADA-dcc/DADA-dcc.github.io" target="_blank" rel="noopener">源码 →</a>
       </div>
     </article>
 
@@ -161,7 +163,7 @@
       <p>自建的无服务器 AI 网关：以 OpenAI 兼容的 <code>/v1/chat/completions</code> 对外提供模型转发，绑定自定义域名保证国内可达，被法考 App 与空间站共用。</p>
       <div class="stack"><span>Cloudflare Workers</span><span>REST</span><span>LLM API</span></div>
       <div class="acts">
-        <a href="https://ai.xs06.de5.net/" target="_blank" rel="noopener">网关地址 →</a>
+        <code class="endpoint">POST https://ai.xs06.de5.net/v1/chat/completions</code>
       </div>
     </article>
 
