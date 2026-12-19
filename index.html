@@ -54,7 +54,7 @@
   .links{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
   .links a{
     font-size:12.5px;padding:7px 13px;border:1px solid var(--line);border-radius:9px;
-    background:var(--panel);color:var(--txt);transition:.18s
+    background:var(--panel);color:var(--txt);transition:border-color .18s,color .18s
   }
   .links a:hover{border-color:var(--cyan);color:var(--cyan);text-decoration:none}
 
@@ -75,9 +75,9 @@
   @media(min-width:720px){ .grid.two{grid-template-columns:1fr 1fr} }
   .proj{
     border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel);
-    transition:.18s; display:flex; flex-direction:column; gap:8px;
+    transition:border-color .18s,box-shadow .18s; display:flex; flex-direction:column; gap:8px;
   }
-  .proj:hover{border-color:rgba(73,230,255,.5);transform:translateY(-2px);box-shadow:0 14px 32px -20px rgba(73,230,255,.6)}
+  .proj:hover{border-color:rgba(73,230,255,.5);box-shadow:0 14px 32px -20px rgba(73,230,255,.6)}
   .proj h3{font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .proj h3 .tag{
     font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.4px;
@@ -190,5 +190,52 @@
   </footer>
 
 </div>
+<script>
+/* 苹果风弹簧动效（数值规范见 docs/design/ui-motion-spec.md）：一个组件一个动词 */
+(() => {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!document.body.animate) return;
+  const spring = (from, to, w0, z, dur) => {
+    const out = []; const dt = 1 / 120;
+    for (let t = 0; t <= dur; t += dt) {
+      let x;
+      if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); x = 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)); }
+      else { x = 1 - Math.exp(-w0 * t) * (1 + w0 * t); }
+      out.push(from + (to - from) * x);
+    }
+    out.push(to);
+    return out;
+  };
+  const states = new WeakMap();
+  const anims = new WeakMap();
+  const move = (el, patch, opt) => {
+    const from = states.get(el) || { x: 0, y: 0, s: 1 };
+    const to = Object.assign({}, from, patch);
+    states.set(el, to);
+    const dur = 0.7;
+    const xs = spring(from.x, to.x, opt.wx || 17, opt.zx || 0.42, dur);
+    const ys = spring(from.y, to.y, opt.wy || 12, opt.zy || 0.34, dur);
+    const ss = spring(from.s, to.s, 16, 0.6, dur);
+    const frames = xs.map((v, i) => ({ transform: `translate3d(${v.toFixed(2)}px, ${ys[i].toFixed(2)}px, 0) scale(${ss[i].toFixed(4)})` }));
+    const prev = anims.get(el); if (prev) prev.cancel();
+    anims.set(el, el.animate(frames, { duration: dur * 1000, easing: 'linear', fill: 'forwards' }));
+  };
+  const bind = (sel, hoverPatch, opt) => {
+    document.querySelectorAll(sel).forEach((el) => {
+      el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') move(el, hoverPatch, opt); });
+      el.addEventListener('pointerleave', () => move(el, { x: 0, y: 0, s: 1 }, opt));
+    });
+  };
+  bind('.proj', { y: -4 }, { wx: 17, zx: 0.42, wy: 12, zy: 0.34 });
+  document.querySelectorAll('.proj').forEach((el) => {
+    el.addEventListener('pointerdown', () => move(el, { s: 0.985 }, { wx: 16, zx: 0.6, wy: 16, zy: 0.6 }));
+    el.addEventListener('pointerup', () => move(el, { s: 1 }, { wx: 16, zx: 0.6, wy: 16, zy: 0.6 }));
+    el.addEventListener('pointercancel', () => move(el, { s: 1 }, { wx: 16, zx: 0.6, wy: 16, zy: 0.6 }));
+  });
+  bind('.links a', { x: 2, y: -1 }, { wx: 17, zx: 0.42, wy: 12, zy: 0.34 });
+  bind('.acts a', { x: 3 }, { wx: 17, zx: 0.42, wy: 12, zy: 0.34 });
+  bind('.skills span', { y: -2 }, { wx: 17, zx: 0.42, wy: 12, zy: 0.34 });
+})();
+</script>
 </body>
 </html>
