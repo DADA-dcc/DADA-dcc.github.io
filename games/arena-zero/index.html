@@ -95,6 +95,7 @@
   <script type="module" crossorigin src="./assets/index-CuAIIH91.js"></script>
 </head>
 <body>
+<main id="app">
   <canvas id="game"></canvas>
   <div id="flash"></div>
 
@@ -180,5 +181,6 @@ document.addEventListener('pointermove',function(e){if(e.pointerType==='mouse')r
 shoot.addEventListener('pointerdown',function(e){e.preventDefault();try{shoot.setPointerCapture(e.pointerId);}catch(_){}fd();});
 shoot.addEventListener('pointerup',fu);shoot.addEventListener('pointercancel',fu);shoot.addEventListener('lostpointercapture',fu);
 })();</script>
+</main>
 </body>
 </html>
