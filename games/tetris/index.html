@@ -27,12 +27,26 @@
         width: 100%;
         height: 100%;
       }
+      /* Fit all four counters and both controls even at 320 CSS pixels. */
+      @media (max-width: 639px) {
+        #root header { gap: 4px; padding-inline: 5px; }
+        #root header > div:nth-child(2) {
+          min-width: 0;
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: clamp(2px, 1vw, 6px);
+        }
+        #root header .hud-chip { min-width: 0; padding-inline: 1px; }
+        #root header .hud-chip span { letter-spacing: normal; }
+        #root header .hud-chip span:last-child { font-size: clamp(10px, 3.1vw, 16px); }
+        #root header > div:last-child { flex-shrink: 0; gap: 4px; }
+      }
     </style>
-    <script type="module" crossorigin src="./assets/index-CjN4agi_.js"></script>
+    <script type="module" crossorigin src="./assets/index-42a951e041.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-D8OJ0BX-.css">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>
   <body>
-    <div id="root"></div>
+    <main id="root"></main>
   
       </body>
 </html>
