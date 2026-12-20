@@ -2,7 +2,7 @@
 /**
  * 将 space/notes.json 拆成轻量目录页与分页正文。
  *
- * 用法：node space/tools/build-notes.mjs
+ * 用法：node space/tools/build-notes.mjs [--check] [--pages-only]
  * 约束：Node.js 20+，仅使用内置模块；重复运行不产生内容差异。
  */
 import fs from "node:fs";
@@ -11,6 +11,11 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const flags = new Set(process.argv.slice(2));
+for (const flag of flags) {
+  if (!["--check", "--pages-only"].includes(flag)) throw new Error("未知参数 " + flag);
+}
+const checkOnly = flags.has("--check");
 const SPACE = path.resolve(__dirname, "..");
 const SOURCE = path.join(SPACE, "notes.json");
 const ENTRY = path.join(SPACE, "notes.html");
@@ -59,6 +64,13 @@ const CSS = "body{margin:0;background:#0b0f14;color:#e7eef7;"
   + ".pager{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;"
   + "margin:16px 0;font-size:14px}"
   + ".card section+section{border-top:1px solid #22304a;margin-top:16px;padding-top:6px}";
+
+// Apply navigation affordances to detail pages independently of the index.
+const PAGE_CSS = CSS
+  + ".crumb a,.pager a,.sub a{display:inline-flex;align-items:center;min-height:44px;"
+  + "text-decoration:underline;text-underline-offset:3px}"
+  + ".pager a{padding:0 6px;border-radius:6px}"
+  + "a:focus-visible{outline:2px solid #49e6ff;outline-offset:2px}";
 
 const bytes = (value) => Buffer.byteLength(value, "utf8");
 const hash = (value) => createHash("sha256").update(value, "utf8").digest("hex");
@@ -377,7 +389,7 @@ function renderPage(page, previous, next, pageNumber) {
       structuredData: articleJsonLd(title, description, canonical),
     }),
     `<title>${escapeHtml(`${title} · ${SITE_NAME}`)}</title>`,
-    `<style>${CSS}</style></head><body><main>`,
+    `<style>${PAGE_CSS}</style></head><body><main>`,
     '<nav class="crumb" aria-label="面包屑"><a href="../notes.html">法考总纲</a>',
     '<span aria-hidden="true"> / </span>',
     `<span>${escapeHtml(note.title)}</span></nav>`,
@@ -385,7 +397,7 @@ function renderPage(page, previous, next, pageNumber) {
     '<div class="sub">按日期与推送标记分节 · 正文直接展开</div>',
     `<article class="card">${sections}</article>`,
     `<nav class="pager" aria-label="分页导航">${previousLink}`,
-    `<a href="../notes.html#${note.id}">返回目录</a>${nextLink}</nav>`,
+    `<a href="../notes.html">返回目录</a>${nextLink}</nav>`,
     '<p class="sub" style="margin-top:18px">',
     '<a href="../" style="color:#49e6ff">← 返回空间站</a></p>',
     '</main></body></html>\n',
@@ -437,6 +449,11 @@ function renderEntry(notes, pagesByNote, anchorMap, pages) {
 
 function writeIfChanged(file, content) {
   if (fs.existsSync(file) && fs.readFileSync(file, "utf8") === content) return false;
+  if (checkOnly) {
+    console.error("待重新生成", path.relative(SPACE, file));
+    process.exitCode = 1;
+    return true;
+  }
   fs.writeFileSync(file, content, "utf8");
   return true;
 }
@@ -475,7 +492,7 @@ for (const note of notes) {
   }
 }
 
-fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+if (!checkOnly) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 let changed = 0;
 for (let index = 0; index < allPages.length; index++) {
   const page = allPages[index];
@@ -499,6 +516,7 @@ for (let index = 0; index < allPages.length; index++) {
 const entry = renderEntry(notes, pagesByNote, anchorMap, allPages);
 const entrySize = bytes(entry);
 if (entrySize > ENTRY_LIMIT) throw new Error(`notes.html ${kib(entrySize)}，超过 100 KiB`);
-changed += Number(writeIfChanged(ENTRY, entry));
+if (!flags.has("--pages-only")) changed += Number(writeIfChanged(ENTRY, entry));
 console.log(`notes.html: ${kib(entrySize)}；${notes.length} 组，${allPages.length} 个子页面，${sectionIds.size} 个稳定小节锚点`);
-console.log(changed ? `✅ 构建完成，更新 ${changed} 个文件` : "✅ 构建完成，所有文件均已是最新");
+if (checkOnly) console.log(`笔记检查完成，${changed} 个文件有差异`);
+else console.log(changed ? `✅ 构建完成，更新 ${changed} 个文件` : "✅ 构建完成，所有文件均已是最新");
