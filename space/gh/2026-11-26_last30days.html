@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-26 GitHub 精讲：mvanhorn/last30days-skill</title><meta name="description" content="2026-11-26 GitHub 精讲：mvanhorn/last30days-skill"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-26_last30days.html"><meta property="og:title" content="2026-11-26 GitHub 精讲：mvanhorn/last30days-skill"><meta property="og:description" content="2026-11-26 GitHub 精讲：mvanhorn/last30days-skill"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-26_last30days.md · 生成视图</div><h1>2026-11-26 GitHub 精讲：mvanhorn/last30days-skill</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-26 GitHub 精讲：mvanhorn/last30days-skill</title><meta name="description" content="2026-11-26 GitHub 精讲：mvanhorn/last30days-skill"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-26_last30days.html"><meta property="og:title" content="2026-11-26 GitHub 精讲：mvanhorn/last30days-skill"><meta property="og:description" content="2026-11-26 GitHub 精讲：mvanhorn/last30days-skill"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-11-26_last30days.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-26_last30days.md · 生成视图</div><h1>2026-11-26 GitHub 精讲：mvanhorn/last30days-skill</h1>
 <ul>
 <li>日期：2026-11-26</li>
 <li>链接：https://github.com/mvanhorn/last30days-skill</li>
@@ -23,7 +23,7 @@
 </ul>
 <h2>2) 整体架构与模块划分（文字架构图）</h2>
 <p><strong>说白了就是：</strong> 一个"总指挥 + 一堆各管一个网站的小分队 + 一个会写总结的秘书 + 一个仓库"。</p>
-<pre><code>last30days-skill/
+<pre tabindex="0"><code>last30days-skill/
 ├── skills/last30days/SKILL.md      ← 「说明书」：告诉 AI 怎么用这个技能（最重要）
 │   └── scripts/
 │       ├── last30days.py           ← 「总指挥+引擎」：6407 行、278KB 的主程序
@@ -51,7 +51,7 @@
 <p><strong>说白了就是：</strong> 它干活分五步——<strong>选源 → 各平台分头抓 → 打分排序 → 合并重复话题 → AI 写总结</strong>。</p>
 <p>几个关键点（都能在代码里看到痕迹）：</p>
 <p><strong>① 先决定"这次去哪几个平台搜"。</strong> 看 <code>last30days.py</code> 这个函数（这 4 行在干嘛：优先用你命令里指定的平台；没指定就看你配置文件里写死的默认平台；都没有就交给后面按话题自动定）：</p>
-<pre><code class="language-python">def resolve_requested_sources(args_search, config):
+<pre tabindex="0"><code class="language-python">def resolve_requested_sources(args_search, config):
     if args_search:
         return parse_search_flag(args_search)      # 你在命令里写了 --search x,reddit 就听你的
     default_search = (config.get(&quot;LAST30DAYS_DEFAULT_SEARCH&quot;) or &quot;&quot;).strip()

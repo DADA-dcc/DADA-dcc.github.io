@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）</title><meta name="description" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-01_rtk.html"><meta property="og:title" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><meta property="og:description" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-01_rtk.md · 生成视图</div><h1>2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）</title><meta name="description" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-01_rtk.html"><meta property="og:title" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><meta property="og:description" content="2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-01_rtk.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-01_rtk.md · 生成视图</div><h1>2026-12-01 GitHub 精讲：rtk-ai/rtk（Rust Token Killer）</h1>
 <ul>
 <li>日期：2026-12-01</li>
 <li>链接：https://github.com/rtk-ai/rtk ｜ 官网/文档：https://www.rtk-ai.app/docs/</li>
@@ -24,7 +24,7 @@
 </ul>
 <h2>2) 整体架构与模块划分（文字架构图）</h2>
 <p><strong>说白了就是：</strong> 一个"钩子（hook）"在 AI 每次要执行命令时<strong>悄悄把命令改道经过 RTK</strong>，RTK 里为每种命令配了专门的"过滤器"，过滤完再交回去。</p>
-<pre><code>你的 AI 助手
+<pre tabindex="0"><code>你的 AI 助手
    │  想跑： Bash &quot;ls -la&quot;        ← 你照常工作
    ▼
 [Hook 钩子 · PreToolUse]         ← 装一次，之后自动拦截
@@ -47,7 +47,7 @@ AI 只看到&quot;精简输出&quot;（如 40 行→3 行）
 <p><strong>说白了就是：</strong> 四招——透明改写、每命令定制过滤、失败能退、原始可查。</p>
 <h3>机制 A：透明改写（你不用改任何习惯）</h3>
 <p>官方 pipeline 文档（看到的事实）描述的改写流：</p>
-<pre><code>Bash &quot;ls -la&quot;   →   hook.before_tool.shell 命中   →   rtk-rewrite   →   rtk ls -la
+<pre tabindex="0"><code>Bash &quot;ls -la&quot;   →   hook.before_tool.shell 命中   →   rtk-rewrite   →   rtk ls -la
 </code></pre>
 <p><strong>这行在干嘛</strong>：AI 以为自己在跑 <code>ls -la</code>，其实被钩子悄悄改成了 <code>rtk ls -la</code>——多套了一层"瘦身过滤器"，你完全无感。</p>
 <h3>机制 B：每个命令配一个"专属过滤器"（不是粗暴截断）</h3>
@@ -77,7 +77,7 @@ AI 只看到&quot;精简输出&quot;（如 40 行→3 行）
 </blockquote>
 <h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
 <p><strong>说白了就是：</strong> AI 一说要跑命令 → 钩子改道 → 跑出原始输出 → 瘦身 → AI 只看精华。</p>
-<pre><code>① AI：Bash &quot;git status&quot;
+<pre tabindex="0"><code>① AI：Bash &quot;git status&quot;
         │
         ▼
 ② Hook(before_tool.shell) 命中 → 改写为 `rtk git status`
@@ -136,19 +136,19 @@ AI 只看到&quot;精简输出&quot;（如 40 行→3 行）
 <h2>6) 如何自己复现 / 上手</h2>
 <p><strong>说白了就是：</strong> 一条安装命令装个单文件小工具，初始化一次装好钩子，之后正常用 AI 写代码就行。</p>
 <p><strong>安装（看到的事实，官方提供多种）</strong></p>
-<pre><code class="language-bash">brew install rtk                                  # macOS/Linux（推荐）
+<pre tabindex="0"><code class="language-bash">brew install rtk                                  # macOS/Linux（推荐）
 curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh   # 一键脚本
 cargo install --git https://github.com/rtk-ai/rtk rtk                                       # 用 cargo 装
 </code></pre>
 <p><strong>验证装对了（重要，有两个同名 rtk！）</strong></p>
-<pre><code class="language-bash">rtk --version    # 打印 rtk x.y.z
+<pre tabindex="0"><code class="language-bash">rtk --version    # 打印 rtk x.y.z
 rtk gain         # 显示&quot;省 token 看板&quot; —— 能显示就是对的 Rust Token Killer
 </code></pre>
 <blockquote>
 <p>⚠️ 名字冲突：<code>rtk-ai/rtk</code>（本项目，Token Killer）≠ <code>reachingforthejack/rtk</code>（Rust Type Kit，生成类型）。用 <code>rtk gain</code> 能不能出看板来区分。</p>
 </blockquote>
 <p><strong>初始化钩子 + 最小体验</strong></p>
-<pre><code class="language-bash">rtk init            # 把钩子装进你的 AI 工具（Claude Code / Cursor / Gemini CLI 等）
+<pre tabindex="0"><code class="language-bash">rtk init            # 把钩子装进你的 AI 工具（Claude Code / Cursor / Gemini CLI 等）
 rtk git status      # 手动包一条命令，直接看&quot;瘦身后&quot;的输出
 rtk gain            # 看至今省了多少 token / 钱
 rtk discover        # 找出&quot;你常跑但还没用 rtk 包&quot;的命令
@@ -174,7 +174,7 @@ rtk discover        # 找出&quot;你常跑但还没用 rtk 包&quot;的命令
 </ul>
 <h3>建议动作：<strong>只读参考</strong>（当前网络受限，clone 可稍后）</h3>
 <p>理由：你想要的是它"按命令语义瘦身 + fail-safe + 缓存友好"的思路；clone 下来重点看 <code>src/</code>（各命令过滤器）、<code>engine/</code>、<code>hooks/</code>、<code>ARCHITECTURE.md</code>。<strong>今天是网络问题拉不了源码，只基于官方文档 + 架构摘要写成</strong>——这点如实标注。</p>
-<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/rtk-ai/rtk
+<pre tabindex="0"><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/rtk-ai/rtk
 </code></pre>
 <p>（<strong>这条我不会自动执行</strong>，等你回话；本机代理恢复后可正常 clone。）</p>
 <hr />

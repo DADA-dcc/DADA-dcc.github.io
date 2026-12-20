@@ -50,6 +50,17 @@ function catalog(html) {
   return html.replace(/(<a class="pdfbtn"[^>]*target="_blank")(?: rel="noopener")?>/, '$1 rel="noopener">');
 }
 
+function shareMeta(html, type) {
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
+  if (!canonical) throw new Error('Missing library canonical URL');
+  for (const [key, value] of [['url', canonical], ['type', type]]) {
+    const tag = '<meta property="og:' + key + '" content="' + value + '">';
+    const old = html.match(new RegExp('<meta property="og:' + key + '"[^>]*>'))?.[0];
+    html = old ? once(html, old, tag) : once(html, '</head>', tag + '</head>');
+  }
+  return html;
+}
+
 function reader(html) {
   if (!html.includes('href="./reader.css"')) {
     const style = html.match(/<style>[\s\S]*?<\/style>/)?.[0];
@@ -58,6 +69,15 @@ function reader(html) {
     html = once(html, style, '<link rel="stylesheet" href="./reader.css">');
     html = once(html, '<main><article>', '<main>' + readerNav + '<article>');
   }
+  // A static tab stop also works without scripting. Remove redundant ones at runtime.
+  html = html.replace(/<pre>/g, '<pre tabindex="0">');
+  if (html.includes('<pre tabindex="0">') && !html.includes('src="./reader.js"')) {
+    html = once(html, '</head>', '<script defer src="./reader.js"></script></head>');
+  }
+  // An empty corner cell labels no column. Promote the first cell of each row.
+  html = html.replace(/<table>\s*<thead>\s*<tr>\s*<th><\/th>[\s\S]*?<\/table>/g, table =>
+    table.replace('<th></th>', '<td></td>')
+      .replace(/(<tbody>\s*|<\/tr>\s*)(<tr>\s*)<td>([^<]+)<\/td>/g, '$1$2<th scope="row">$3</th>'));
   // Wrapping the actual table preserves its table semantics on narrow screens.
   return html.replace(/(?:<div class="xs-table" tabindex="0">)?(<table>[\s\S]*?<\/table>)(?:<\/div><!--xs-table-->)?/g,
     '<div class="xs-table" tabindex="0">$1</div><!--xs-table-->');
@@ -69,6 +89,7 @@ for (const name of files) {
   const file = path.join(dir, name);
   const original = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   let html = name === 'index.html' ? catalog(original) : reader(original);
+  html = shareMeta(html, name === 'index.html' ? 'website' : 'article');
   if (!html.includes('rel="icon"')) html = once(html, '</head>', icon + '</head>');
   if (html !== original) pending.push([file, html]);
 }

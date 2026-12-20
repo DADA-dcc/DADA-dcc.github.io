@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 热门项目精讲 · 2026-11-19</title><meta name="description" content="GitHub 热门项目精讲 · 2026-11-19"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-19_BatteryHub.html"><meta property="og:title" content="GitHub 热门项目精讲 · 2026-11-19"><meta property="og:description" content="GitHub 热门项目精讲 · 2026-11-19"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-19_BatteryHub.md · 生成视图</div><h1>GitHub 热门项目精讲 · 2026-11-19</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 热门项目精讲 · 2026-11-19</title><meta name="description" content="GitHub 热门项目精讲 · 2026-11-19"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-19_BatteryHub.html"><meta property="og:title" content="GitHub 热门项目精讲 · 2026-11-19"><meta property="og:description" content="GitHub 热门项目精讲 · 2026-11-19"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-11-19_BatteryHub.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-19_BatteryHub.md · 生成视图</div><h1>GitHub 热门项目精讲 · 2026-11-19</h1>
 <ul>
 <li>项目：<code>krisgfx9/Wireless-Device-Battery-Monitor</code>（应用名 <strong>BatteryHub</strong>）</li>
 <li>链接：https://github.com/krisgfx9/Wireless-Device-Battery-Monitor</li>
@@ -13,7 +13,7 @@
 <p>就像在任务栏贴了一排小标签：<code>🎧 30%  🖱 93%</code>。低于 15% 变红，充电时旁边出现蓝色闪电，充满变绿色对勾。</p>
 <p>它解决的问题：想知道罗技/雷蛇/海盗船的电量，通常得<strong>打开厂商那一大坨软件</strong>（G HUB、Synapse、iCUE…）。这个小工具<strong>不用装任何厂商软件</strong>，自己直接去问设备。</p>
 <h2>2) 它由哪几块组成（像一个"抄表员小队"）</h2>
-<pre><code>BatteryHub.exe（一个 350KB 的小程序）
+<pre tabindex="0"><code>BatteryHub.exe（一个 350KB 的小程序）
  ├─ 各品牌&quot;抄表员&quot;（src/drivers/）
  │    罗技、雷蛇、赛睿、海盗船、HyperX、PS/Xbox 手柄…
  │    每家按&quot;厂商ID+产品ID&quot;认设备，只发&quot;只读&quot;的电量查询
@@ -47,7 +47,7 @@
 <li>想查历史：右键设备 → <strong>Battery history…</strong>（24 小时 / 7 天 / 30 天）。</li>
 </ol>
 <p>命令行也好用：</p>
-<pre><code>BatteryHub.exe --list    # 列出所有设备和电量
+<pre tabindex="0"><code>BatteryHub.exe --list    # 列出所有设备和电量
 BatteryHub.exe --json    # 输出 JSON，给脚本/状态栏用
 BatteryHub.exe --dump    # 导出所有 HID/USB/蓝牙信息（提 issue 用）
 </code></pre>

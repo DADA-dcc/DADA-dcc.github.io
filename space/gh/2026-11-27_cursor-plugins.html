@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-27 GitHub 精讲：cursor/plugins</title><meta name="description" content="2026-11-27 GitHub 精讲：cursor/plugins"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-27_cursor-plugins.html"><meta property="og:title" content="2026-11-27 GitHub 精讲：cursor/plugins"><meta property="og:description" content="2026-11-27 GitHub 精讲：cursor/plugins"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-27_cursor-plugins.md · 生成视图</div><h1>2026-11-27 GitHub 精讲：cursor/plugins</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-27 GitHub 精讲：cursor/plugins</title><meta name="description" content="2026-11-27 GitHub 精讲：cursor/plugins"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-27_cursor-plugins.html"><meta property="og:title" content="2026-11-27 GitHub 精讲：cursor/plugins"><meta property="og:description" content="2026-11-27 GitHub 精讲：cursor/plugins"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-11-27_cursor-plugins.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-27_cursor-plugins.md · 生成视图</div><h1>2026-11-27 GitHub 精讲：cursor/plugins</h1>
 <ul>
 <li>日期：2026-11-27</li>
 <li>链接：https://github.com/cursor/plugins</li>
@@ -64,7 +64,7 @@
 <p><strong>推断</strong>（不是 README 明说的）：这十几个"元插件"其实是 Cursor 团队在<strong>用自家插件体系教用户"我们内部是怎么干活的"</strong>——把内部工作流当成公开模板放出来了。这也解释了为什么它们的文档写得比功能插件细得多。</p>
 <h2>2) 整体架构与模块划分（文字架构图）</h2>
 <p><strong>说白了就是：</strong> 一个大抽屉（仓库），抽屉里放着 160 个小盒子（插件），每个小盒子都有自己的标签（<code>plugin.json</code>）；抽屉门口还贴了一张总目录（<code>marketplace.json</code>）。</p>
-<pre><code>cursor/plugins/                          ← 整个&quot;应用商店&quot;
+<pre tabindex="0"><code>cursor/plugins/                          ← 整个&quot;应用商店&quot;
 ├── .cursor-plugin/
 │   └── marketplace.json                 ← 【总目录】160 个插件全登记在这
 │
@@ -110,7 +110,7 @@
 <h3>柱子一：身份证（<code>plugin.json</code>）</h3>
 <p><strong>说白了就是：</strong> 每个插件必须有张"身份证"，写清我是谁、谁做的、我的说明书在哪。</p>
 <p>真实内容（<code>create-plugin</code> 的身份证，节选）：</p>
-<pre><code class="language-json">&quot;name&quot;: &quot;create-plugin&quot;,
+<pre tabindex="0"><code class="language-json">&quot;name&quot;: &quot;create-plugin&quot;,
 &quot;skills&quot;: &quot;./skills/&quot;,
 &quot;rules&quot;: &quot;./rules/&quot;,
 &quot;agents&quot;: &quot;./agents/&quot;
@@ -120,7 +120,7 @@
 <h3>柱子二：固定布局 + 说明书格式</h3>
 <p><strong>说白了就是：</strong> 说明书（<code>SKILL.md</code>）开头必须先填一张"小卡片"（frontmatter），写明<strong>我叫什么、什么情况下该用我</strong>。</p>
 <p>真实内容（<code>cli-for-agents</code> 技能的开头）：</p>
-<pre><code class="language-yaml">name: cli-for-agents
+<pre tabindex="0"><code class="language-yaml">name: cli-for-agents
 description: Designs or reviews CLIs so coding agents can run them reliably...
 </code></pre>
 <p><strong>这行在干嘛</strong>：<code>name</code> 是技能名，<code>description</code> 是"触发条件"——AI 就是<strong>靠这句话判断"现在该不该用这个技能"</strong>。所以描述写得准不准，直接决定这个技能会不会被想起来用。</p>
@@ -166,7 +166,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 <h3>额外柱子：钩子（hooks）—— 让插件能"自己醒过来"</h3>
 <p><strong>说白了就是：</strong> 钩子 = 在"某个时刻"自动触发一段程序。<code>continual-learning</code> 挂的是"对话结束"这个时刻。</p>
 <p>真实内容（<code>continual-learning/hooks/hooks.json</code> 全文）：</p>
-<pre><code class="language-json">{&quot;version&quot;:1,&quot;hooks&quot;:{&quot;stop&quot;:[{&quot;command&quot;:&quot;bun run ${CURSOR_PLUGIN_ROOT}/hooks/continual-learning-stop.ts&quot;}]}}
+<pre tabindex="0"><code class="language-json">{&quot;version&quot;:1,&quot;hooks&quot;:{&quot;stop&quot;:[{&quot;command&quot;:&quot;bun run ${CURSOR_PLUGIN_ROOT}/hooks/continual-learning-stop.ts&quot;}]}}
 </code></pre>
 <p><strong>这行在干嘛</strong>：<code>"stop"</code> 表示"对话一结束就跑"；<code>${CURSOR_PLUGIN_ROOT}</code> 是个占位符，会自动替换成"这个插件自己的文件夹路径"，这样插件搬到哪都能跑。</p>
 <p><strong>它靠什么决定"该不该记笔记"</strong>（README 实测的节奏控制）：</p>
@@ -208,7 +208,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 <ol start="3">
 <li>规划者写一个 <strong><code>plan.json</code></strong>，长这样（README 里的真实示例，节选）：</li>
 </ol>
-<pre><code class="language-json">{&quot;name&quot;:&quot;frontend-toggle&quot;,&quot;type&quot;:&quot;worker&quot;,&quot;scopedGoal&quot;:&quot;Add a Settings UI toggle that flips useDarkMode in localStorage.&quot;,&quot;pathsAllowed&quot;:[&quot;packages/ui/src/settings/**&quot;],&quot;acceptance&quot;:[&quot;Toggle renders in Settings &gt; Appearance&quot;]}
+<pre tabindex="0"><code class="language-json">{&quot;name&quot;:&quot;frontend-toggle&quot;,&quot;type&quot;:&quot;worker&quot;,&quot;scopedGoal&quot;:&quot;Add a Settings UI toggle that flips useDarkMode in localStorage.&quot;,&quot;pathsAllowed&quot;:[&quot;packages/ui/src/settings/**&quot;],&quot;acceptance&quot;:[&quot;Toggle renders in Settings &gt; Appearance&quot;]}
 </code></pre>
 <p><strong>这行在干嘛</strong>：一条任务，写清四件事——<strong>任务名、类型（工人）、具体目标、只准改哪个文件夹</strong>（<code>pathsAllowed</code>）、<strong>怎么算做完</strong>（<code>acceptance</code>）。那个"只准改哪个文件夹"是防冲突的关键。</p>
 <ol start="4">
@@ -293,7 +293,7 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 <h2>6) 如何自己复现 / 上手</h2>
 <p><strong>说白了就是：</strong> 你不需要"运行"它（它是给 Cursor 用的），你需要的是<strong>把它的文件结构抄到自己项目里</strong>。</p>
 <h3>第一步：看一眼它长什么样（只读，不改任何东西）</h3>
-<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/cursor/plugins
+<pre tabindex="0"><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/cursor/plugins
 </code></pre>
 <p>（<strong>这条我不会自动执行</strong>，等你确认。）</p>
 <h3>第二步：只想抄规范？看这 5 个文件就够了</h3>
@@ -330,12 +330,12 @@ description: Designs or reviews CLIs so coding agents can run them reliably...
 <p><strong>这 5 个文件加起来不到 20 KB，半小时能读完</strong>——这是投入产出比最高的读法。</p>
 <h3>第三步：最小可跑的"自己的插件"（纯手写，5 分钟）</h3>
 <p><strong>说白了就是：</strong> 建个文件夹、放两行字的说明书，就算一个插件了。</p>
-<pre><code>my-plugin/
+<pre tabindex="0"><code>my-plugin/
 ├── .cursor-plugin/plugin.json     ← 身份证
 └── skills/my-skill/SKILL.md       ← 说明书
 </code></pre>
 <p><code>SKILL.md</code> 里只写两行开头小卡片：</p>
-<pre><code class="language-yaml">name: my-skill
+<pre tabindex="0"><code class="language-yaml">name: my-skill
 description: 当我需要XXX的时候用我
 </code></pre>
 <p><strong>完事。</strong> 不用注册、不用编译、不用装依赖——这就是"文件夹即插件"的威力。</p>
@@ -441,12 +441,12 @@ description: 当我需要XXX的时候用我
 <h3>建议动作：<strong>clone（只读参考）</strong></h3>
 <p>理由：这仓库 160 个插件、体量不小，但<strong>你真正需要的只有 5 个文件</strong>。clone 下来本地 grep 比在线翻页面快得多，而且以后想抄哪个样板随时能查。<strong>不建议安装</strong>（它是 Cursor 专用格式，DSH 用不了原版，只能借结构）。</p>
 <h3>clone 命令（<strong>我不会自动执行</strong>，等你回话）</h3>
-<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/cursor/plugins
+<pre tabindex="0"><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/cursor/plugins
 </code></pre>
 <hr />
 <h2>你可以怎么玩 / 试一下</h2>
 <p><strong>最简单的一步（5 分钟，不用装任何东西）</strong>：在你任意一个项目文件夹里，建 <code>my-plugin/skills/hello/SKILL.md</code>，里面写两行——</p>
-<pre><code class="language-yaml">name: hello
+<pre tabindex="0"><code class="language-yaml">name: hello
 description: 当我需要跟人打招呼时用我
 </code></pre>
 <p>然后在下面写一句"要说的话"。<strong>这就是一个插件了</strong>。你会发现"给 AI 加能力"这件事，门槛比想象的低得多——难的不是写，是<strong>定规矩</strong>，而这个仓库把规矩给你了。</p>

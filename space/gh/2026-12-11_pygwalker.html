@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）</title><meta name="description" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-11_pygwalker.html"><meta property="og:title" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><meta property="og:description" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-11_pygwalker.md · 生成视图</div><h1>2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）</title><meta name="description" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-11_pygwalker.html"><meta property="og:title" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><meta property="og:description" content="2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-11_pygwalker.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-11_pygwalker.md · 生成视图</div><h1>2026-12-11 GitHub 每日精讲 · PyGWalker（把表格一键变成可拖拽的分析看板）</h1>
 <blockquote>
 <p>一句话：<strong>PyGWalker 能把一份 Excel/CSV 表格，一行代码变成一个像 Tableau 一样的可视化分析台——不用学 SQL、不用写代码、不用联网、数据不出本机。</strong> 特别适合把问卷、题库、赛事汇总表这种"一行一个样本"的表，直接拖几下就出图、出结论、截图进材料。</p>
 </blockquote>
@@ -155,12 +155,12 @@
 <hr />
 <h2>七、建议怎么用（如果你同意安装）</h2>
 <p>建议装在<strong>独立虚拟环境</strong>里，不污染你的主 Python：</p>
-<pre><code class="language-powershell">cd C:UsersKrilenxsDocuments默认项目
+<pre tabindex="0"><code class="language-powershell">cd C:UsersKrilenxsDocuments默认项目
 uv venv _venvs/pygwalker --python 3.12
 uv pip install --python _venvs/pygwalker/Scripts/python.exe pygwalker pandas openpyxl
 </code></pre>
 <p>用法（3 行）：</p>
-<pre><code class="language-python">import pandas as pd, pygwalker as pyg
+<pre tabindex="0"><code class="language-python">import pandas as pd, pygwalker as pyg
 df = pd.read_excel(r&quot;你的表.xlsx&quot;)          # 或 pd.read_csv(...)
 html = pyg.to_html(df)                        # 一行生成看板
 open(&quot;看板.html&quot;,&quot;w&quot;,encoding=&quot;utf-8&quot;).write(html)

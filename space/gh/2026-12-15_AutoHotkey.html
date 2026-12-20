@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）</title><meta name="description" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-15_AutoHotkey.html"><meta property="og:title" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><meta property="og:description" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-15_AutoHotkey.md · 生成视图</div><h1>2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）</title><meta name="description" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-15_AutoHotkey.html"><meta property="og:title" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><meta property="og:description" content="2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-15_AutoHotkey.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-15_AutoHotkey.md · 生成视图</div><h1>2026-12-15 GitHub 每日精讲 · AutoHotkey v2（把 Windows 上重复的手工操作，录成一句脚本）</h1>
 <blockquote>
 <p>一句话：<strong>AutoHotkey（AHK）是 Windows 上的「自动化魔杖」——把你每天重复的手工操作（批量改文本、改文件名、填表格、按热键开软件、给一堆文档统一处理）写成一段小脚本，双击就跑，还能绑到任意快捷键上；纯本地、免安装运行、免费开源。</strong></p>
 </blockquote>
@@ -26,7 +26,7 @@
 <p>环境：AutoHotkey v2.0.34 便携版（解压 6MB，未安装）+ PowerShell 包装运行（GUI 程序在 bash 里不等待，用 <code>Start-Process -Wait</code> 拿退出码）。</p>
 <h3>实测：批量文本替换（模拟你给 40 份赛事材料统一改名词）</h3>
 <p>输入文件（模拟材料片段，含《著作权法》法条 + 你的 PWA 名）：</p>
-<pre><code>根据《中华人民共和国著作权法》第十条，著作权人享有发表权。法考智练是一款法考刷题工具，法考智练题库共9647题。
+<pre tabindex="0"><code>根据《中华人民共和国著作权法》第十条，著作权人享有发表权。法考智练是一款法考刷题工具，法考智练题库共9647题。
 改编权属于著作权法第二十五条列举的权利。
 </code></pre>
 <p>脚本 <code>test2.ahk</code>（12 行）：读入 → 把「法考智练」全部替换成「法考智练 Pro」→ 写回新文件，并统计替换次数。运行结果：</p>
@@ -69,7 +69,7 @@
 </tbody>
 </table></div><!--xs-table-->
 <p>输出文件内容（可直接到 <code>GitHub每日精讲/_evidence_2026-12-15_autohotkey/output.txt</code> 看）：</p>
-<pre><code>INPUT_CHARS=78
+<pre tabindex="0"><code>INPUT_CHARS=78
 REPLACED=2
 OUTPUT_CHARS=86
 根据《中华人民共和国著作权法》第十条，著作权人享有发表权。法考智练 Pro是一款法考刷题工具，法考智练 Pro题库共9647题。
@@ -146,14 +146,14 @@ OUTPUT_CHARS=86
 <hr />
 <h2>六、安装（还没装，先问你）</h2>
 <p><strong>推荐装便携版（绿色，不写注册表）</strong>，放 <code>C:\Tools\AutoHotkey\</code>：</p>
-<pre><code class="language-powershell"># 1. 下载 v2.0.34 便携版（3MB）
+<pre tabindex="0"><code class="language-powershell"># 1. 下载 v2.0.34 便携版（3MB）
 curl.exe -L -o C:\Tools\AutoHotkey_2.0.34.zip https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.34/AutoHotkey_2.0.34.zip
 # 2. 解压（7-Zip）
 &amp; 'C:\Program Files\7-Zip\7z.exe' x -oC:\Tools\AutoHotkey C:\Tools\AutoHotkey_2.0.34.zip
 # 3. 以后写个 xxx.ahk（存 UTF-8 带 BOM），双击即运行
 </code></pre>
 <p>或装官方安装包（<code>AutoHotkey_2.0.34_setup.exe</code>，3.7MB，会集成右键「新建 .ahk 脚本」和语法高亮编辑器）：</p>
-<pre><code class="language-powershell">winget install --id AutoHotkey.AutoHotkey -e
+<pre tabindex="0"><code class="language-powershell">winget install --id AutoHotkey.AutoHotkey -e
 </code></pre>
 <p>Release 页：https://github.com/AutoHotkey/AutoHotkey/releases/tag/v2.0.34</p>
 <blockquote>

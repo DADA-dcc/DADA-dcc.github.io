@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter</title><meta name="description" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-29_Claude-BugHunter.html"><meta property="og:title" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><meta property="og:description" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-29_Claude-BugHunter.md · 生成视图</div><h1>2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter</title><meta name="description" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-29_Claude-BugHunter.html"><meta property="og:title" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><meta property="og:description" content="2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-11-29_Claude-BugHunter.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-29_Claude-BugHunter.md · 生成视图</div><h1>2026-11-29 GitHub 精讲：elementalsouls/Claude-BugHunter</h1>
 <ul>
 <li>日期：2026-11-29</li>
 <li>链接：https://github.com/elementalsouls/Claude-BugHunter</li>
@@ -25,7 +25,7 @@
 </ul>
 <h2>2) 整体架构与模块划分（文字架构图）</h2>
 <p><strong>说白了就是：</strong> 一个"书架（skills）+ 前台（engine 路由器）+ 考卷（eval 评估）+ 说明书（清单）"的组合。</p>
-<pre><code>Claude-BugHunter/
+<pre tabindex="0"><code>Claude-BugHunter/
 ├── skills/                ← 【书架】85 个技能，每个一个文件夹，内有 SKILL.md
 │   ├── bb-methodology/    ←   总调度技能（&quot;现在该干嘛&quot;）
 │   ├── hunt-idor/ hunt-sqli/ hunt-xss/ … ← 58 个&quot;按漏洞类型&quot;的技能
@@ -48,7 +48,7 @@
 <p><strong>说白了就是：</strong> 三个巧思——①卡片的开头写"什么时候用我"；②一张"症状→科室"对照表自动分诊；③一套"开卷考/闭卷考"来验证技能真的有用。</p>
 <h3>机制 A：SKILL.md 的"渐进披露"（每张卡片开头先写"何时用我"）</h3>
 <p>每张技能卡片最上面有一段"头信息"（frontmatter），<code>description</code> 就是<strong>触发条件</strong>。真实代码（<code>skills/bb-methodology/SKILL.md</code> 开头）：</p>
-<pre><code>---
+<pre tabindex="0"><code>---
 name: bb-methodology
 description: Use at the START of any bug bounty hunting session, when switching targets, or when feeling lost…
 ---
@@ -56,12 +56,12 @@ description: Use at the START of any bug bounty hunting session, when switching 
 <p><strong>这行在干嘛</strong>：告诉 AI"<strong>只要你在刚开始/换目标/不知道下一步时，就自动想到我</strong>"。AI 先只读这一行决定"要不要展开这张卡"，需要才读全文（这张卡全文 3 万字符）——这就叫<strong>渐进披露</strong>：先看目录，再翻正文，省 token。</p>
 <h3>机制 B：<code>skill_map.py</code>——"症状→科室"自动分诊表</h3>
 <p><code>engine/</code> 的核心是一张对照表，把"发现的攻击面类型"映射到"该用哪个技能"。真实代码：</p>
-<pre><code class="language-python">CLASS_SKILL = {&quot;sqli&quot;: [&quot;hunt-sqli&quot;], &quot;idor&quot;: [&quot;hunt-idor&quot;], &quot;xss&quot;: [&quot;hunt-xss&quot;, &quot;hunt-dom&quot;], …}
+<pre tabindex="0"><code class="language-python">CLASS_SKILL = {&quot;sqli&quot;: [&quot;hunt-sqli&quot;], &quot;idor&quot;: [&quot;hunt-idor&quot;], &quot;xss&quot;: [&quot;hunt-xss&quot;, &quot;hunt-dom&quot;], …}
 </code></pre>
 <p><strong>这行在干嘛</strong>：一张字典——"看到 SQL 注入风险 → 调 hunt-sqli 技能；看到越权（IDOR）→ 调 hunt-idor"。<strong>就像医院分诊台：你说头疼，护士就叫你挂神经内科</strong>。而且它会先扫描"你实际装了哪些技能"，只指向真实存在的（<code>_resolve_skills_dir</code>），避免指到不存在的技能。</p>
 <h3>机制 C：<code>eval/run_eval.py</code>——"开卷 vs 闭卷"消融评估</h3>
 <p>这是最值钱的一块：<strong>怎么证明"技能真的有用"，而不是自我感觉良好</strong>。真实代码（<code>eval/run_eval.py</code> 说明）：</p>
-<pre><code># 同一道题，跑两遍：--conditions skills（带技能） vs 关掉技能（ablation）
+<pre tabindex="0"><code># 同一道题，跑两遍：--conditions skills（带技能） vs 关掉技能（ablation）
 python3 eval/run_eval.py --limit 2
 </code></pre>
 <p><strong>这行在干嘛</strong>：让"带技能锦囊的 AI"和"不带技能锦囊的 AI"各答同一套题（题库 <code>challenges.json</code>，每题标注该用哪个技能），用目标自带的判分器（oracle）打分，<strong>两者分差 = 技能到底贡献了多少</strong>。作者还很诚实地写了"Juice Shop 这题太出名，会被模型背过，只能证明流程、不能证明技能增量"——<strong>这种"自己戳穿自己的评估局限"的态度，就是好工程</strong>。</p>
@@ -69,7 +69,7 @@ python3 eval/run_eval.py --limit 2
 <p><code>description</code> 里一句话说清"装了什么、怎么用"，还带 <code>userConfig</code>（可选填 API key）。→ 这就是"打包成别人能一键安装的插件"的标配。</p>
 <h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
 <p><strong>说白了就是：</strong> 你说一句人话 → 前台分诊 → 翻出对口技能 → 按技能里的套路一步步干。</p>
-<pre><code>① 你说：&quot;Testing acme.com — 帮我摸一遍它的攻击面&quot;
+<pre tabindex="0"><code>① 你说：&quot;Testing acme.com — 帮我摸一遍它的攻击面&quot;
         │
         ▼
 ② 前台(engine)：理解&quot;这是要侦察 + 找洞&quot; → 查 skill_map 表
@@ -133,17 +133,17 @@ python3 eval/run_eval.py --limit 2
 <h2>6) 如何自己复现 / 上手</h2>
 <p><strong>说白了就是：</strong> 三种装法，最快的一种是"插件市场两条命令"。</p>
 <p><strong>① 作为 Claude Code 插件（推荐，最省事）</strong></p>
-<pre><code class="language-text">/plugin marketplace add elementalsouls/Claude-BugHunter
+<pre tabindex="0"><code class="language-text">/plugin marketplace add elementalsouls/Claude-BugHunter
 /plugin install claude-bughunter@elementalsouls
 </code></pre>
 <p>（技能会以 <code>claude-bughunter:</code> 前缀命名空间加载，升级插件就跟着更新。）</p>
 <p><strong>② 复制安装（克隆后本地装）</strong></p>
-<pre><code class="language-bash">git clone https://github.com/elementalsouls/Claude-BugHunter.git
+<pre tabindex="0"><code class="language-bash">git clone https://github.com/elementalsouls/Claude-BugHunter.git
 cd Claude-BugHunter
 bash scripts/install.sh          # macOS/Linux；Windows 用 pwsh ./scripts/install.ps1
 </code></pre>
 <p><strong>③ 只想要技能知识层、装到多家 harness</strong></p>
-<pre><code class="language-bash">bash scripts/install.sh --all --burp-mcp   # 自动检测已装的 harness，各拷一份
+<pre tabindex="0"><code class="language-bash">bash scripts/install.sh --all --burp-mcp   # 自动检测已装的 harness，各拷一份
 </code></pre>
 <p><strong>依赖/门槛</strong>：要一个支持 Agent Skills 的 harness（Claude Code 等）+ Python（跑 engine/eval）；HackerOne API key <strong>可选</strong>（不填也能用公开技能）。</p>
 <h2>7) 一句话总结</h2>
@@ -168,7 +168,7 @@ bash scripts/install.sh          # macOS/Linux；Windows 用 pwsh ./scripts/inst
 </ul>
 <h3>建议动作：<strong>clone（只读参考为主）</strong></h3>
 <p>理由：你真想要的是它的<strong>技能组织方式 + 评估台</strong>，不是它的攻击技能内容；clone 下来 <code>grep</code> <code>skills/*/SKILL.md</code> 的 frontmatter、看 <code>engine/skill_map.py</code> 和 <code>eval/run_eval.py</code> 最划算。（注意：内容偏红队，别拿去做未授权测试。）</p>
-<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/elementalsouls/Claude-BugHunter
+<pre tabindex="0"><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/elementalsouls/Claude-BugHunter
 </code></pre>
 <p>（<strong>这条我不会自动执行</strong>，等你回话。）</p>
 <hr />

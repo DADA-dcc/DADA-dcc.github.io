@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）</title><meta name="description" content="2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-12_marimo.html"><meta property="og:title" content="2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）"><meta property="og:description" content="2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-12_marimo.md · 生成视图</div><h1>2026-12-12 GitHub 每日精讲 · marimo（把"一次性脚本"变成"能点能拖的分析台"）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）</title><meta name="description" content="2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-12_marimo.html"><meta property="og:title" content="2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）"><meta property="og:description" content="2026-12-12 GitHub 每日精讲 · marimo（把&quot;一次性脚本&quot;变成&quot;能点能拖的分析台&quot;）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-12_marimo.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-12_marimo.md · 生成视图</div><h1>2026-12-12 GitHub 每日精讲 · marimo（把"一次性脚本"变成"能点能拖的分析台"）</h1>
 <blockquote>
 <p>一句话：<strong>marimo 是一个"会自己重算"的 Python 笔记本——你把一份问卷/题库数据喂进去，改一个筛选条件（比如"只算用时≥60 秒的答卷"），下面所有表格、图表、文字结论会自动跟着变，不用重跑脚本、不用手动改数。它还能一键发布成一个网页应用给别人看。存储格式就是普通 <code>.py</code> 文件，能进 Git。</strong></p>
 </blockquote>
@@ -68,7 +68,7 @@
 <p>两张截图对照：<code>01_60s_36份.png</code> 与 <code>02_140s_15份.png</code>。拖动滑块的一瞬间，表格 6 行、柱状图 6 根、文字里的"有效份数/有效率"<strong>全部同步刷新</strong>，不需要任何刷新页面、重跑命令。</p>
 </blockquote>
 <h3>实测 2：同一个文件，命令行也能批处理</h3>
-<pre><code>$ python survey_app.py
+<pre tabindex="0"><code>$ python survey_app.py
 CELL-1-EXECUTED
 CELL-2-EXECUTED x=112 derived=52.0
 </code></pre>
@@ -163,7 +163,7 @@ CELL-2-EXECUTED x=112 derived=52.0
 <hr />
 <h2>六、装不装（给具体命令，不擅自安装）</h2>
 <p>我<strong>没有</strong>把它装进你的主环境，只在临时 venv <code>_venvs/marimo</code> 里做了实测。若要正式用：</p>
-<pre><code class="language-powershell"># 1) 建独立环境（已建好，可复用）
+<pre tabindex="0"><code class="language-powershell"># 1) 建独立环境（已建好，可复用）
 cd C:\Users\Krilenxs\Documents\默认项目
 uv venv _venvs/marimo --python 3.12
 uv pip install --python _venvs/marimo/Scripts/python.exe marimo pandas altair
