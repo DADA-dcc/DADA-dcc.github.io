@@ -40,3 +40,20 @@ node patrol/audit_site.mjs --out patrol/site_audit_YYYYMMDD
 - 新增/改动任何 HTML 页 → 必须跑 `node .github/scripts/build-sitemap.mjs` 并提交 `sitemap.xml` + `.github/sitemap-state.json`（`check-meta` 会拦）
 - 新增静态资源目录 → 确认 `deploy/manifest.txt` 覆盖（`games/**` 已覆盖 `games/_shared/`）
 - 新增文件必须先 `git add` 再 `assemble.py`（它按 `git ls-files` 收集）
+
+## 6. 12-20 本地回归与维护
+
+在仓库根目录执行。下列检查均只读，适合提交前复查。
+
+```sh
+node space/tools/build-notes.mjs --check
+node .github/scripts/enhance-library.mjs --check
+node .github/scripts/check-station.mjs
+node .github/scripts/build-sitemap.mjs --check
+```
+
+- 笔记分页模板变化时，`node space/tools/build-notes.mjs --pages-only` 只生成子页面。笔记源或目录变动需要完整生成。导出精讲后先运行 `node .github/scripts/enhance-library.mjs`。每次改动 HTML 都重新运行 `node .github/scripts/build-sitemap.mjs` 并提交实际内容变化。
+- `check-station.mjs` 逐帧检查桌宠 manifest，分别从仓库根目录和 space 解析资源清单，核对本地分享图和 og:url。3D 乐园首次补齐 og:url 后应移除临时豁免。
+- 拼图只在选关加载 384px 预览，文件名与原图一致，位于 `games/puzzle/previews/`。进入游戏后使用 `games/_shared/sprites/` 原图。预览总字节预算为原图的 20%。新导出游戏时检查预览映射、入口文件指纹及计分栏窄屏布局。
+- `tests/e2e/specs/works-mobile.spec.mjs` 覆盖拼图预览切换、方块游戏窄屏控制、代码块与笔记分页。`node tests/e2e/sw-e2e.js 5` 在安装浏览器依赖后验证法律工具缓存隔离、JSON 直达、未知资源和离线检索。
+- 本地 320px 检查仅覆盖首次呈现与选定交互。上线后继续用独立浏览器复测，单独记录 URL、提交和加载时刻。历史 Lighthouse 分数沿用原测量日期。
