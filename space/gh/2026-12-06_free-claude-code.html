@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code</title><meta name="description" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-06_free-claude-code.html"><meta property="og:title" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><meta property="og:description" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-06_free-claude-code.md · 生成视图</div><h1>2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code</title><meta name="description" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-06_free-claude-code.html"><meta property="og:title" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><meta property="og:description" content="2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-06_free-claude-code.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-06_free-claude-code.md · 生成视图</div><h1>2026-12-06 GitHub 精讲：Alishahryar1/free-claude-code</h1>
 <blockquote>
 <p><strong>日期</strong>：2026-12-06
 <strong>仓库</strong>：https://github.com/Alishahryar1/free-claude-code
@@ -35,7 +35,7 @@
 <h3>说白了就是……</h3>
 <p><strong>它像一个"海关中转站"：左边进来的是各种工具说的话（协议不同），中间统一翻译、按你的规则分流，右边再翻译成各家模型听得懂的话送出去。</strong></p>
 <h3>文字架构图（据官方 <code>how-it-works.mmd</code> 重绘）</h3>
-<pre><code>  各种编程工具（客户端）
+<pre tabindex="0"><code>  各种编程工具（客户端）
   ┌──────────────┬──────────────┐
   │ Claude Code  │  Codex CLI   │  …（共 12 种，含 DSH）
   └──────┬───────┴──────┬───────┘
@@ -102,7 +102,7 @@
 <p>不同模型的"流式输出、工具调用、思考过程"格式都不一样。它有一层 <code>Protocol Normalizer</code> 专门把这些抹平，<strong>让上层工具感觉不到背后换了模型</strong>。</p>
 <h3>机制三（最关键）：怎么接进 DSH——写"隔离覆盖"，不碰你的主配置</h3>
 <p>这是它最聪明的地方。<code>harnesses/dsh_config.py</code> 里有一段，直接把 FCC 的模型目录翻译成一份 <strong>DSH 覆盖配置</strong>：</p>
-<pre><code class="language-python">_configured_row(&quot;llm-pi-ai&quot;, &quot;@deepseek-ai/dsh-llm-pi-ai&quot;,
+<pre tabindex="0"><code class="language-python">_configured_row(&quot;llm-pi-ai&quot;, &quot;@deepseek-ai/dsh-llm-pi-ai&quot;,
                 {&quot;providers&quot;: {DSH_PROVIDER_ID: provider}})
 </code></pre>
 <blockquote>
@@ -149,7 +149,7 @@
 <li>至少一家的 API key（README 用 NVIDIA NIM 举例，免费注册）</li>
 </ul>
 <h3>安装（Windows）</h3>
-<pre><code class="language-powershell">&amp; ([scriptblock]::Create((irm &quot;https://raw.githubusercontent.com/Alishahryar1/free-claude-code/main/scripts/install.ps1&quot;)))
+<pre tabindex="0"><code class="language-powershell">&amp; ([scriptblock]::Create((irm &quot;https://raw.githubusercontent.com/Alishahryar1/free-claude-code/main/scripts/install.ps1&quot;)))
 </code></pre>
 <blockquote>
 <p>这行在干嘛：从官方仓库拉安装脚本并执行，装好后开始菜单会出现 "Free Claude Code"。</p>
@@ -161,7 +161,7 @@
 <li>想给代理加把锁：开 <strong>Proxy Authentication</strong>（bearer token）</li>
 </ol>
 <h3>用 DSH 跑</h3>
-<pre><code class="language-bash">fcc-dsh
+<pre tabindex="0"><code class="language-bash">fcc-dsh
 </code></pre>
 <blockquote>
 <p>这行在干嘛：用 FCC 的覆盖配置启动 DSH，DSH 的模型就走 FCC 了。</p>
@@ -235,7 +235,7 @@
 <h3>建议动作：<strong>clone（读 DSH 覆盖写法）或 只读参考</strong></h3>
 <p>不建议直接覆盖现有 magpie 配置。推荐：clone 下来重点读 <code>harnesses/dsh_config.py</code>、<code>harnesses/dsh_files.py</code>、<code>providers/attempt_loop/</code> 三处——<strong>这三处是"怎么优雅地给别人的工具接路由"的最佳范本</strong>。</p>
 <h3>clone 命令（<strong>不要自动执行</strong>）</h3>
-<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/Alishahryar1/free-claude-code.git
+<pre tabindex="0"><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/Alishahryar1/free-claude-code.git
 </code></pre>
 <p>要我帮你装到本机吗？回"装"我就 clone 到 <code>_repos</code>。</p>
 <hr />

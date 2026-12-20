@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）</title><meta name="description" content="2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-02_ruflo.html"><meta property="og:title" content="2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）"><meta property="og:description" content="2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-02_ruflo.md · 生成视图</div><h1>2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）</title><meta name="description" content="2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-02_ruflo.html"><meta property="og:title" content="2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）"><meta property="og:description" content="2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-02_ruflo.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-02_ruflo.md · 生成视图</div><h1>2026-12-02 GitHub 精讲：ruvnet/ruflo（Agent 元基座 meta-harness）</h1>
 <ul>
 <li>日期：2026-12-02</li>
 <li>链接：https://github.com/ruvnet/ruflo ｜ 官网：https://cognitum.one/</li>
@@ -30,7 +30,7 @@
 <h2>2) 整体架构与模块划分（文字架构图）</h2>
 <p><strong>说白了就是：</strong> 一个"总控 + 一堆专门工位 + 一个记事本 + 一堆插头（MCP）"。</p>
 <p><strong>看到的事实（浅克隆实测的顶层目录，9195 个文件）</strong>：</p>
-<pre><code>ruflo/
+<pre tabindex="0"><code>ruflo/
 ├── v3/                          ← 核心（TypeScript 单体仓库）
 │   ├── @claude-flow/            ← 25 个功能包（见下）
 │   ├── mcp/                     ← MCP 服务器实现
@@ -55,7 +55,7 @@
 <p><strong>推断（按包名）</strong>：<code>swarm</code>=蜂群调度、<code>memory</code>+<code>embeddings</code>=记忆与向量、<code>mcp</code>=对外工具面、<code>hooks</code>=生命周期钩子、<code>providers</code>=多模型适配、<code>security</code>/<code>aidefence</code>=护栏、<code>performance</code>=性能、<code>testing</code>=测试脚手架。</p>
 </blockquote>
 <p><strong>它跟你的 DSH 的关系（架构层面）</strong>：</p>
-<pre><code>你的 DSH（DeepSeek Harness）
+<pre tabindex="0"><code>你的 DSH（DeepSeek Harness）
    │  已具备：工具调用、子代理、任务板、上下文压缩、记忆库(mem.py)
    │  相对缺：跨会话长期记忆的&quot;自动学习&quot;、任务级 trace/回放、成本面板
    ▼
@@ -69,7 +69,7 @@ ruflo 的对应件（可直接借鉴/对接）
 <p><strong>说白了就是：</strong> 四招——<strong>装架子（init）</strong>、<strong>分活（swarm）</strong>、<strong>记事（memory）</strong>、<strong>看账（Mission Control）</strong>。</p>
 <h3>机制 A：一条命令把"架子"装进项目</h3>
 <p>官方快速开始（看到的事实）：</p>
-<pre><code class="language-bash">npx ruflo@latest init
+<pre tabindex="0"><code class="language-bash">npx ruflo@latest init
 </code></pre>
 <p><strong>这行在干嘛</strong>：在你项目目录里铺开 <code>.claude/</code>、<code>.claude-flow/</code>、<code>CLAUDE.md</code>、hooks 和 <strong>MCP 服务器注册</strong>——之后 Claude Code 下次启动就自动认领这些 agent/钩子/记忆。Codex 等其它 MCP 客户端也能用：<code>npx -y ruflo@latest mcp start</code>。</p>
 <p><strong>两条安装路径（官方表格，看到的事实）</strong>：
@@ -79,7 +79,7 @@ ruflo 的对应件（可直接借鉴/对接）
 | 往你工作区写文件 | <strong>零</strong> | <code>.claude/</code>、<code>.claude-flow/</code>、<code>CLAUDE.md</code>、helpers、settings |</p>
 <h3>机制 B：蜂群（swarm）——把任务分给多个专门 agent</h3>
 <p>官方示例（看到的事实）：</p>
-<pre><code class="language-text">Use a ruflo swarm to review this repo: find the riskiest module, write tests for it, and summarise what you changed.
+<pre tabindex="0"><code class="language-text">Use a ruflo swarm to review this repo: find the riskiest module, write tests for it, and summarise what you changed.
 </code></pre>
 <p><strong>这句在干嘛</strong>：不是让一个 AI 从头做到尾，而是<strong>拆成"找最危险模块 / 写测试 / 写总结"几个工位</strong>，由不同 agent 分工，最后汇总。</p>
 <h3>机制 C：自学习记忆——"下一次能复用这次的轨迹"</h3>
@@ -106,7 +106,7 @@ ruflo 的对应件（可直接借鉴/对接）
 </blockquote>
 <h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
 <p><strong>说白了就是：</strong> 你给一句话 → 总控拆活 → 工人干活（查记忆/调工具）→ 结果写回记忆 → 你在控制台看账。</p>
-<pre><code>① 你在项目目录执行： npx ruflo@latest init
+<pre tabindex="0"><code>① 你在项目目录执行： npx ruflo@latest init
         │  铺 .claude/ .claude-flow/ CLAUDE.md hooks + 注册 MCP server
         ▼
 ② 打开 Claude Code，给任务：
@@ -172,7 +172,7 @@ ruflo 的对应件（可直接借鉴/对接）
 2. <strong>ADR-150「可移除 / 无硬依赖 / 优雅降级」</strong>——<code>rm -rf plugins/xxx</code> 之后主程序照常工作。这是插件生态能长期活下来的关键工程纪律。</p>
 <h2>6) 如何自己复现 / 上手</h2>
 <p><strong>说白了就是：</strong> 一行 <code>npx</code> 装进项目，开 Claude Code 给个真任务就能看到效果。</p>
-<pre><code class="language-bash"># ① 在任意项目目录（Node 18+）
+<pre tabindex="0"><code class="language-bash"># ① 在任意项目目录（Node 18+）
 npx ruflo@latest init
 
 # ② 只想要 MCP 工具面（Codex / 其它 MCP 客户端）
@@ -234,7 +234,7 @@ npx -y ruflo@latest mcp start
 <blockquote>
 <p>不建议整仓 clone 到 <code>_repos</code> 长期占盘（9195 文件），要看就浅克隆。</p>
 </blockquote>
-<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/ruvnet/ruflo
+<pre tabindex="0"><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/ruvnet/ruflo
 </code></pre>
 <p>（<strong>这条我不会自动执行</strong>，等你回话。）</p>
 <hr />

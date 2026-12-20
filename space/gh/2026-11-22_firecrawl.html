@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 热门项目精讲 · 2026-11-22</title><meta name="description" content="GitHub 热门项目精讲 · 2026-11-22"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-22_firecrawl.html"><meta property="og:title" content="GitHub 热门项目精讲 · 2026-11-22"><meta property="og:description" content="GitHub 热门项目精讲 · 2026-11-22"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-22_firecrawl.md · 生成视图</div><h1>GitHub 热门项目精讲 · 2026-11-22</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 热门项目精讲 · 2026-11-22</title><meta name="description" content="GitHub 热门项目精讲 · 2026-11-22"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-22_firecrawl.html"><meta property="og:title" content="GitHub 热门项目精讲 · 2026-11-22"><meta property="og:description" content="GitHub 热门项目精讲 · 2026-11-22"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-11-22_firecrawl.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-22_firecrawl.md · 生成视图</div><h1>GitHub 热门项目精讲 · 2026-11-22</h1>
 <ul>
 <li>项目：<code>firecrawl/firecrawl</code></li>
 <li>链接：https://github.com/firecrawl/firecrawl</li>
@@ -16,7 +16,7 @@
 2. <strong>Firecrawl Cloud</strong>：官方托管服务，量大、还带搜索和 550+ 数据源；
 3. <strong>自托管</strong>：从 <code>apps/api</code> 部署完整服务（带队列、worker、数据库）。</p>
 <h2>2) 架构：四个核心动作 + 两条路</h2>
-<pre><code>            ┌──────────── 你/你的 AI ────────────┐
+<pre tabindex="0"><code>            ┌──────────── 你/你的 AI ────────────┐
             │                                   │
       Firecrawl Local (本机)            Firecrawl Cloud (托管)
       Rust 单文件，无依赖                firecrawl.dev API
@@ -51,7 +51,7 @@
    firecrawl-local serve        # 在 3002 端口提供 Firecrawl v2 API，本地不需要 key</code>
    现有 Firecrawl SDK 改个地址就能用：<code>Firecrawl(api_url="http://localhost:3002")</code>。</p>
 <p><strong>D. 一键接进 AI 工具（关键）</strong></p>
-<pre><code class="language-bash">firecrawl-local init
+<pre tabindex="0"><code class="language-bash">firecrawl-local init
 </code></pre>
 <p>它会自动找到你机器上的 <strong>Claude Code / Claude Desktop / Cursor / Windsurf / Gemini CLI / Codex</strong>，把 Firecrawl Local 注册成 <strong>MCP server</strong>，并且<strong>先备份</strong>每个配置文件（需要 Node.js 22+，注册后重启 AI 工具生效）。</p>
 <h2>4) 一次完整使用（走一遍）</h2>
@@ -105,7 +105,7 @@
 </table></div><!--xs-table-->
 <p><strong>建议动作：只读参考 + 试用 Cloud CLI</strong>（<code>npx firecrawl-cli scrape</code>），确认好用再考虑装 Local（需要 Rust）。</p>
 <p><strong>clone 命令</strong>（我不会自动执行）：</p>
-<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/firecrawl/firecrawl
+<pre tabindex="0"><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/firecrawl/firecrawl
 </code></pre>
 <h2>7) 一句话总结</h2>
 <blockquote>

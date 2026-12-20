@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-10 GitHub 精讲：garrytan/gstack</title><meta name="description" content="2026-12-10 GitHub 精讲：garrytan/gstack"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-10_gstack.html"><meta property="og:title" content="2026-12-10 GitHub 精讲：garrytan/gstack"><meta property="og:description" content="2026-12-10 GitHub 精讲：garrytan/gstack"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-10_gstack.md · 生成视图</div><h1>2026-12-10 GitHub 精讲：garrytan/gstack</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-10 GitHub 精讲：garrytan/gstack</title><meta name="description" content="2026-12-10 GitHub 精讲：garrytan/gstack"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-10_gstack.html"><meta property="og:title" content="2026-12-10 GitHub 精讲：garrytan/gstack"><meta property="og:description" content="2026-12-10 GitHub 精讲：garrytan/gstack"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-10_gstack.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-10_gstack.md · 生成视图</div><h1>2026-12-10 GitHub 精讲：garrytan/gstack</h1>
 <blockquote>
 <p><strong>日期</strong>：2026-12-10
 <strong>仓库</strong>：https://github.com/garrytan/gstack
@@ -52,7 +52,7 @@
 <h3>说白了就是……</h3>
 <p><strong>一个仓库里塞了 65 个"专业技能"，每个技能就是一个文件夹 + 一个 SKILL.md；外加一堆底层二进制（真浏览器、PDF 生成器、命令检查器）。</strong></p>
 <h3>文字架构图（据实目录绘制）</h3>
-<pre><code>gstack 仓库根
+<pre tabindex="0"><code>gstack 仓库根
 ├── 65 个技能目录/        每个 = SKILL.md + sections/ + specialists/
 │   ├── review/          代码审查（含 10 个专家）
 │   ├── guard/           全面安全模式（hook 拦截）
@@ -204,7 +204,7 @@
 <p>主 SKILL.md 带一份 <strong>258 行的 checklist</strong>。这就是它抓 bug 率比"随便看一眼"高的来源——<strong>不是模型更聪明，是分工更细、清单更全</strong>。</p>
 <h3>机制三：contract / evidence —— 不接受"我觉得对了"</h3>
 <p>每个技能头部都有一段 <code>contract:</code>，声明"必须完成的动作"。以 <code>/review</code> 为例：</p>
-<pre><code>contract:
+<pre tabindex="0"><code>contract:
   items:
     - { id: specialists-dispatched, ... marker: "Dispatching N specialists:" }
     - { id: edge-case-audit, ... task_name: edge-case-audit }
@@ -217,7 +217,7 @@
 <h3>说白了就是……</h3>
 <p><strong><code>/ship</code> 一条命令 = 拉审查面板 → 跑测试 → 生成证据 → 开 PR。中间每一步都有"闸门"，过不了不放行。</strong></p>
 <h3>实测：全量技能清点</h3>
-<pre><code>$ python listskills.py
+<pre tabindex="0"><code>$ python listskills.py
 total 65
 
 65 个技能里，和你直接相关的：
@@ -257,7 +257,7 @@ total 65
 </table></div><!--xs-table-->
 <p><strong>我为什么把 caveat 也写出来</strong>：这正是 gstack 值得信的地方——它没有只挑好看的数字。你判断"要不要用"时，看的是<strong>净收益</strong>，不是营销数。</p>
 <h3>实测：本机 install 状态</h3>
-<pre><code>$ ./setup --status
+<pre tabindex="0"><code>$ ./setup --status
 HOST    TIER  SCOPE   RESULT         VERSION
 claude  full  global  unregistered   1.58.5.0   ← 你机器上已有一份旧版（1.110.0 是当前版）
 Codex: installed (codex-cli 0.163.0)
@@ -287,7 +287,7 @@ Codex: installed (codex-cli 0.163.0)
 <li><strong>browse 二进制要 build</strong>：<code>browse/dist</code> 初始为空，需 <code>./setup</code> 编译 + 装 Chromium。</li>
 </ol>
 <h3>安装（<strong>不要自动执行，等你确认</strong>）</h3>
-<pre><code># 方式一：装给 Claude Code（如果你哪天用 Claude Code）
+<pre tabindex="0"><code># 方式一：装给 Claude Code（如果你哪天用 Claude Code）
 git clone --depth 1 https://github.com/garrytan/gstack.git ~/gstack
 cd ~/gstack &amp;&amp; ./setup --host claude
 
@@ -385,7 +385,7 @@ cd ~/gstack &amp;&amp; ./setup --host claude
 <h3>建议动作：<strong>只借方法论，不整体安装（等你确认）</strong></h3>
 <p>最划算的用法：我把 <code>review/checklist.md</code> + 10 个 specialist 清单转成一份<strong>中文《交付前自检表》</strong>，塞进你的流程（或做成 DSH 技能）。这比装 305 MB 换个 host 不匹配的工具实在。</p>
 <p><strong>如果你还是想装</strong>（比如某天要用 Claude Code / Codex）：</p>
-<pre><code>git clone --depth 1 https://github.com/garrytan/gstack.git ~/gstack
+<pre tabindex="0"><code>git clone --depth 1 https://github.com/garrytan/gstack.git ~/gstack
 cd ~/gstack &amp;&amp; ./setup --host claude     # 或 --host codex
 </code></pre>
 <h2>你可以怎么玩 / 试一下</h2>

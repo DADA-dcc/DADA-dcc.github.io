@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-09 GitHub 精讲：genspark-ai/genoffice</title><meta name="description" content="2026-12-09 GitHub 精讲：genspark-ai/genoffice"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-09_genoffice.html"><meta property="og:title" content="2026-12-09 GitHub 精讲：genspark-ai/genoffice"><meta property="og:description" content="2026-12-09 GitHub 精讲：genspark-ai/genoffice"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-09_genoffice.md · 生成视图</div><h1>2026-12-09 GitHub 精讲：genspark-ai/genoffice</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-09 GitHub 精讲：genspark-ai/genoffice</title><meta name="description" content="2026-12-09 GitHub 精讲：genspark-ai/genoffice"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-09_genoffice.html"><meta property="og:title" content="2026-12-09 GitHub 精讲：genspark-ai/genoffice"><meta property="og:description" content="2026-12-09 GitHub 精讲：genspark-ai/genoffice"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-09_genoffice.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-09_genoffice.md · 生成视图</div><h1>2026-12-09 GitHub 精讲：genspark-ai/genoffice</h1>
 <blockquote>
 <p><strong>日期</strong>：2026-12-09（当日 GitHub 推荐，与 12-08 的 OfficeCLI / ponytail 不同项目，不重复）
 <strong>仓库</strong>：https://github.com/genspark-ai/genoffice
@@ -40,7 +40,7 @@
 <hr />
 <h2>2) 整体架构与模块划分</h2>
 <p>仓库按"引擎"拆包（<code>packages/</code> 下 20+ 个），一套引擎，两个入口（GUI 应用 / 命令行），三种被调用方式（CLI / agent skill / MCP）：</p>
-<pre><code>genoffice/
+<pre tabindex="0"><code>genoffice/
 ├─ packages/
 │  ├─ docx-engine/   xlsx-gateway/   pptx-engine/    # 三大格式的真实读写引擎
 │  ├─ pdf2docx/      doc2docx/       odf2ooxml/      # 格式互转（PDF/老doc/ODF→OOXML）
@@ -208,7 +208,7 @@
 <h2>7) 要不要装？我的建议 + 具体命令</h2>
 <p><strong>建议：可选安装（值得装，但不必今天装）。</strong> 理由：它补齐的是"改完能证明、老格式能转、PPT 能体检、文件能一句造"四条真需求，且本地、免费、Apache-2.0、可商用。它和 12-08 的 OfficeCLI <strong>不是重复</strong>——OfficeCLI 是"看版式+批量修排版"的 X 光机，GenOffice 是"造文件+转格式+出修订红稿"的工作台，两者叠加正好覆盖你文档全流程。</p>
 <p><strong>安装命令（Windows，无需管理员，装到当前用户目录）</strong>：</p>
-<pre><code class="language-powershell"># 1) 下载已签名的 Windows x64 安装包（v0.14.559，约162MB）
+<pre tabindex="0"><code class="language-powershell"># 1) 下载已签名的 Windows x64 安装包（v0.14.559，约162MB）
 gh release download v0.14.559 --repo genspark-ai/genoffice --pattern &quot;GenOfficeSetup-v0.14.559-x64.exe&quot; --dir &quot;$env:USERPROFILE\Downloads&quot;
 # 2) 静默安装到当前用户（非系统级，不写管理员权限）
 Start-Process &quot;$env:USERPROFILE\Downloads\GenOfficeSetup-v0.14.559-x64.exe&quot; -ArgumentList &quot;/S&quot; -Wait

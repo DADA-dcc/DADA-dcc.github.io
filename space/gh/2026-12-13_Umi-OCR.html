@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）</title><meta name="description" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-13_Umi-OCR.html"><meta property="og:title" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><meta property="og:description" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-13_Umi-OCR.md · 生成视图</div><h1>2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）</title><meta name="description" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-13_Umi-OCR.html"><meta property="og:title" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><meta property="og:description" content="2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-13_Umi-OCR.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-13_Umi-OCR.md · 生成视图</div><h1>2026-12-13 GitHub 每日精讲 · Umi-OCR（截图/批量/PDF 一键转文字的离线 OCR）</h1>
 <blockquote>
 <p>一句话：<strong>Umi-OCR 是一个免费开源的离线 OCR（文字识别）软件——把一张截图、一堆照片、甚至整个 PDF 扔给它，它就把里面的中文文字「抠」出来变成能复制、能编辑的纯文本；全程不联网、不上传、解压即用。</strong></p>
 </blockquote>
@@ -31,7 +31,7 @@
 <li>结果：<strong>4 秒</strong>出结果，逐字比对（去空白）<strong>104 / 104 字全对，字符准确率 100.0%</strong>——书名号《》、"第五百七十七条"、全角括号（）全部正确。</li>
 <li>原始识别输出（<code>../_tmp_umiocr/out.txt</code>）：</li>
 </ul>
-<pre><code>《中华人民共和国民法典》第五百七十七条：当事人一方不履行合同义务或者履行合同义务
+<pre tabindex="0"><code>《中华人民共和国民法典》第五百七十七条：当事人一方不履行合同义务或者履行合同义务
 不符合约定的，应当承担继续履行、采取补救措施
 或者赔偿损失等违约责任。法考智练·客观题第42题
 下列关于善意取得的说法，正确的是（）
@@ -150,7 +150,7 @@
 
 命令行长这样（先运行一次主程序让服务起来）：
 
-<pre><code>Umi-OCR.exe --path &quot;D:\图片或文件夹或xxx.pdf&quot; --output &quot;D:\结果.txt&quot;
+<pre tabindex="0"><code>Umi-OCR.exe --path &quot;D:\图片或文件夹或xxx.pdf&quot; --output &quot;D:\结果.txt&quot;
 </code></pre>
 
 可封装成 `ocr.ps1`，交给 DSH / Windows 计划任务批处理。

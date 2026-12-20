@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-28 GitHub 精讲：Tracer-Cloud/opensre</title><meta name="description" content="2026-11-28 GitHub 精讲：Tracer-Cloud/opensre"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-28_opensre.html"><meta property="og:title" content="2026-11-28 GitHub 精讲：Tracer-Cloud/opensre"><meta property="og:description" content="2026-11-28 GitHub 精讲：Tracer-Cloud/opensre"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-28_opensre.md · 生成视图</div><h1>2026-11-28 GitHub 精讲：Tracer-Cloud/opensre</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-28 GitHub 精讲：Tracer-Cloud/opensre</title><meta name="description" content="2026-11-28 GitHub 精讲：Tracer-Cloud/opensre"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-28_opensre.html"><meta property="og:title" content="2026-11-28 GitHub 精讲：Tracer-Cloud/opensre"><meta property="og:description" content="2026-11-28 GitHub 精讲：Tracer-Cloud/opensre"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-11-28_opensre.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-28_opensre.md · 生成视图</div><h1>2026-11-28 GitHub 精讲：Tracer-Cloud/opensre</h1>
 <ul>
 <li>日期：2026-11-28</li>
 <li>链接：https://github.com/Tracer-Cloud/opensre</li>
@@ -23,7 +23,7 @@
 </ul>
 <h2>2) 整体架构与模块划分（文字架构图）</h2>
 <p><strong>说白了就是：</strong> 一个"总调度（main）+ 大脑（core）+ 一堆接线头（integrations 接各种云服务）+ 几个外壳（surfaces：命令行/网页/网关）"。</p>
-<pre><code>opensre/
+<pre tabindex="0"><code>opensre/
 ├── main.py                  ← 入口：`opensre` 启动交互壳 / 一次性命令 / 网关
 ├── core/                    ← 【大脑】不依赖外壳，纯逻辑
 │   ├── agent_harness/       ← 【Agent 骨架】一次会话怎么跑
@@ -68,10 +68,10 @@
 <h3>机制 B：上下文预算（最值得 DSH 抄的一段）</h3>
 <p><strong>说白了就是：</strong> 聊天记录越来越长会"撑爆"模型的记忆上限。它的办法是——<strong>先知道每个模型能装多少，再按重要程度丢旧的、留新的</strong>。</p>
 <p>真实代码（<code>core/context_budget.py</code>）：</p>
-<pre><code class="language-python">_MODEL_CONTEXT_WINDOWS = {&quot;claude&quot;: 200_000, &quot;gemini&quot;: 1_000_000, &quot;gpt-4o&quot;: 128_000, ...}
+<pre tabindex="0"><code class="language-python">_MODEL_CONTEXT_WINDOWS = {&quot;claude&quot;: 200_000, &quot;gemini&quot;: 1_000_000, &quot;gpt-4o&quot;: 128_000, ...}
 </code></pre>
 <p><strong>这行在干嘛</strong>：给每个模型记一个"记忆容量"（能装多少 token）。<code>claude</code> 20 万、<code>gemini</code> 100 万、<code>gpt-4o</code> 12.8 万——<strong>按模型名去匹配，匹配不到就用保守默认 12.8 万，宁可早裁也不撑爆</strong>。</p>
-<pre><code class="language-python">EVICTED_TOOL_RESULT_TEXT = &quot;[This tool call's output was removed to fit the context window. Call the tool again if you still need it.]&quot;
+<pre tabindex="0"><code class="language-python">EVICTED_TOOL_RESULT_TEXT = &quot;[This tool call's output was removed to fit the context window. Call the tool again if you still need it.]&quot;
 </code></pre>
 <p><strong>这行在干嘛</strong>：聊天太长时，它把<strong>旧的工具结果</strong>替换成这句"这段已移除，还需要就再调一次"。等于<strong>把"查过的旧资料"从桌上收走，腾地方，但留张便条说"要的话我再查"</strong>。它还会"钉住"最重要的开场消息（<code>_opensre_seed</code>）、给重复结果去重——这就是一套完整的"上下文压缩"。</p>
 <blockquote>
@@ -80,12 +80,12 @@
 <h3>机制 C：工具装饰器（怎么把普通函数变成 AI 能调的工具）</h3>
 <p><strong>说白了就是：</strong> 写个普通函数，头上盖个 <code>@tool</code> 章，它就变成 agent 能"点按钮"的工具了；而且这个章还能标注"这个工具有没有危险动作、要不要人工批准"。</p>
 <p>真实代码（<code>core/tool_framework/tool_decorator.py</code> 的签名）：</p>
-<pre><code class="language-python">@tool(name=..., description=..., side_effect_level=..., requires_approval=...)
+<pre tabindex="0"><code class="language-python">@tool(name=..., description=..., side_effect_level=..., requires_approval=...)
 </code></pre>
 <p><strong>这行在干嘛</strong>：<code>side_effect_level</code>（副作用等级）标明这工具会不会改东西；<code>requires_approval</code>（要不要批准）控制危险操作前先问人。<strong>这正是"给 AI 工具加安全闸门"的标准做法</strong>——DSH 设计工具时可直接照抄这套字段。</p>
 <h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
 <p><strong>说白了就是：</strong> 红灯一亮 → 它像侦探一样跑一遍 → 给你一份"结案报告+改好的代码"。</p>
-<pre><code>① CI 失败/告警/你在终端提问
+<pre tabindex="0"><code>① CI 失败/告警/你在终端提问
         │
         ▼
 ② 入口：main.py → surfaces（CLI/shell/gateway）把请求交给 core/agent_harness
@@ -152,13 +152,13 @@
 <h2>6) 如何自己复现 / 上手</h2>
 <p><strong>说白了就是：</strong> 它是个命令行工具，一条安装命令装上，进到你的代码仓库里敲 <code>opensre</code> 就能用。</p>
 <p><strong>安装（官方，二选一）</strong></p>
-<pre><code class="language-powershell"># Windows（PowerShell）
+<pre tabindex="0"><code class="language-powershell"># Windows（PowerShell）
 &amp; ([scriptblock]::Create((irm https://install.opensre.com/install.ps1))) -gh
 </code></pre>
 <p>macOS/Linux 用：<code>curl -fsSL https://install.opensre.com | bash -s -- -gh</code></p>
 <p><strong>启动</strong>：终端里敲 <code>opensre</code>（打开交互壳）；或 <code>opensre &lt;命令&gt;</code> 跑一次性命令。</p>
 <p><strong>开发者从源码跑</strong>（仓库根目录）：</p>
-<pre><code class="language-bash">make install          # 装环境 + push hook
+<pre tabindex="0"><code class="language-bash">make install          # 装环境 + push hook
 uv run opensre …      # 用 uv 跑这个 checkout
 </code></pre>
 <p><strong>最小试玩</strong>：在你的一个 Git 仓库里打开终端 → <code>opensre</code> → 让它"看看最近一次 CI 为什么挂"（前提是配好模型和一个可访问的 CI/日志源）。模型可接 Anthropic / OpenAI / Gemini / Ollama（本地）/ OpenRouter 等。</p>
@@ -184,7 +184,7 @@ uv run opensre …      # 用 uv 跑这个 checkout
 </ul>
 <h3>建议动作：<strong>clone（只读参考）</strong></h3>
 <p>理由：它是独立 CLI 产品（不是 DSH 插件），直接"装进 DSH"要自己做包装；但你真正想要的是它那套 <strong>context_budget + tool 安全 + agent 骨架</strong>，<strong>clone 下来 grep 这几个文件最划算</strong>，不建议现在就把 alpha 版接进生产流程。</p>
-<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/Tracer-Cloud/opensre
+<pre tabindex="0"><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/Tracer-Cloud/opensre
 </code></pre>
 <p>（<strong>这条我不会自动执行</strong>，等你回话。）</p>
 <hr />

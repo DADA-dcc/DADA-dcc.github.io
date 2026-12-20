@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 热门项目精讲 · 2026-11-18</title><meta name="description" content="GitHub 热门项目精讲 · 2026-11-18"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-18_rust-anything.html"><meta property="og:title" content="GitHub 热门项目精讲 · 2026-11-18"><meta property="og:description" content="GitHub 热门项目精讲 · 2026-11-18"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-18_rust-anything.md · 生成视图</div><h1>GitHub 热门项目精讲 · 2026-11-18</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 热门项目精讲 · 2026-11-18</title><meta name="description" content="GitHub 热门项目精讲 · 2026-11-18"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-18_rust-anything.html"><meta property="og:title" content="GitHub 热门项目精讲 · 2026-11-18"><meta property="og:description" content="GitHub 热门项目精讲 · 2026-11-18"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-11-18_rust-anything.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-18_rust-anything.md · 生成视图</div><h1>GitHub 热门项目精讲 · 2026-11-18</h1>
 <ul>
 <li>项目：<code>erkamyaman/rust-anything</code></li>
 <li>链接：https://github.com/erkamyaman/rust-anything</li>
@@ -12,7 +12,7 @@
 <p>就像装修老房子：不是一上来全砸了重来，而是<strong>先量好每个房间的尺寸、拍下水电位置</strong>，然后一间一间改；每改完一间，就拿卷尺去量——和原来的尺寸对得上，才继续下一间。</p>
 <p>它解决的问题：把老语言（TypeScript、Python、Go…）迁到 Rust 通常很危险——改着改着行为就变了。这个工具把"<strong>搬家 + 验收</strong>"做成了流水线。</p>
 <h2>2) 它由哪几块组成（像一支装修队）</h2>
-<pre><code>┌─ 测量员 profile：先看哪里最慢、谁在调用它
+<pre tabindex="0"><code>┌─ 测量员 profile：先看哪里最慢、谁在调用它
 ├─ 规划师 analyze：先搬哪块、按什么顺序、有什么风险
 ├─ 造桥工 bridge：搭一座&quot;桥&quot;，让老代码还能照原样调用新 Rust
 ├─ 录像机 record：把老程序对各种输入的反应录下来（cases.jsonl）
@@ -56,7 +56,7 @@
 <li><strong>真实数据</strong>：6 种语言、38,251 条用例、0 不匹配；Go 的 <code>path</code>、Ruby 的 <code>shellwords</code> 等真实代码都搬过。</li>
 </ol>
 <h2>6) 你可以怎么玩</h2>
-<pre><code class="language-bash">cargo install rust-anything
+<pre tabindex="0"><code class="language-bash">cargo install rust-anything
 rust-anything setup      # 注册到 Claude Code / Codex / Cursor / Gemini CLI
 </code></pre>
 <p>然后对你的 AI 助手说一句：</p>

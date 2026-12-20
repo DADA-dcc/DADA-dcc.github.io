@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-07 GitHub 精讲：run-llama/liteparse</title><meta name="description" content="2026-12-07 GitHub 精讲：run-llama/liteparse"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-07_liteparse.html"><meta property="og:title" content="2026-12-07 GitHub 精讲：run-llama/liteparse"><meta property="og:description" content="2026-12-07 GitHub 精讲：run-llama/liteparse"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-07_liteparse.md · 生成视图</div><h1>2026-12-07 GitHub 精讲：run-llama/liteparse</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-07 GitHub 精讲：run-llama/liteparse</title><meta name="description" content="2026-12-07 GitHub 精讲：run-llama/liteparse"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-07_liteparse.html"><meta property="og:title" content="2026-12-07 GitHub 精讲：run-llama/liteparse"><meta property="og:description" content="2026-12-07 GitHub 精讲：run-llama/liteparse"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-07_liteparse.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-07_liteparse.md · 生成视图</div><h1>2026-12-07 GitHub 精讲：run-llama/liteparse</h1>
 <blockquote>
 <p><strong>日期</strong>：2026-12-07
 <strong>仓库</strong>：https://github.com/run-llama/liteparse
@@ -36,7 +36,7 @@
 <h3>说白了就是……</h3>
 <p><strong>它把「读 PDF」拆成一条流水线：先把字和位置抠出来，再判断这页要不要 OCR，然后按格子重建版面，最后按需输出。</strong></p>
 <h3>文字架构图（据官方 README 的 mermaid 流程图重绘）</h3>
-<pre><code>输入：PDF / DOCX / XLSX / PPTX / 图片
+<pre tabindex="0"><code>输入：PDF / DOCX / XLSX / PPTX / 图片
         │
         ▼
 ┌─────────────────────────────────────────────┐
@@ -115,7 +115,7 @@
 <p>liteparse 用 PDFium 把每个文字片段连同<strong>位置坐标</strong>一起取出（实测：一份 4 页赛事表格 PDF，首页就取出 <strong>313 个带坐标的文本块</strong>），再交给网格投影重建。这就是为什么它的表格能还原。</p>
 <h3>机制二：复杂度判定，只对需要的页跑 OCR</h3>
 <p>它有一个便宜的预判步骤：逐页统计文字覆盖率、图片占比、是否有整页大图、是否「乱码」。实测 lit is-complex 对一份 7 页文字版 PDF 返回：</p>
-<pre><code>{
+<pre tabindex="0"><code>{
   "page_number": 1,
   "text_length": 2569,
   "text_coverage": 0.19958813,
@@ -135,7 +135,7 @@
 <h3>说白了就是……</h3>
 <p><strong>一次 CLI 调用，就是「文件进、结构化结果出」，中间每一步都有耗时日志，方便你判断慢在哪。</strong></p>
 <p>实测命令与输出（真实赛事材料，非示例）：</p>
-<pre><code>$ lit parse "04_赛事材料对应表.pdf" --no-ocr --format markdown -o out04.md
+<pre tabindex="0"><code>$ lit parse "04_赛事材料对应表.pdf" --no-ocr --format markdown -o out04.md
 [liteparse] extract: 31.7ms (4 pages)
 [liteparse] ocr: 0.0ms
 [liteparse] project: 3.5ms
@@ -152,7 +152,7 @@
 <li><strong>输出</strong>：写文件 / 返回 JSON / 生成截图</li>
 </ol>
 <p>Python 侧调用（实测，4 页表格文档）：</p>
-<pre><code>from liteparse import LiteParse
+<pre tabindex="0"><code>from liteparse import LiteParse
 r = LiteParse(ocr_enabled=False, output_format="markdown", quiet=True).parse(path)
 print(r.total_pages)              # 4
 print(len(r.pages[0].text_items))  # 313   首页 313 个带坐标文本块
@@ -219,7 +219,7 @@ print(r.pages[0].text[:80])       # 表格内容按原结构还原
 <li><strong>可选</strong>：OCR 能力（Tesseract 或 ocria-nano 模型包）</li>
 </ul>
 <h3>安装（Windows，独立虚拟环境，推荐）</h3>
-<pre><code>powershell
+<pre tabindex="0"><code>powershell
 # 1. 建独立环境（别污染你的全局 Python）
 uv venv C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv --python 3.12
 uv pip install --python C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv\Scripts\python.exe liteparse
@@ -230,7 +230,7 @@ C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv\Scripts\lit.exe --v
 </code></pre>
 <p><strong>实测安装耗时：uv 解析 1.72s、下载 12.2 MiB、安装 16ms，一条命令完成。</strong></p>
 <h3>常用命令</h3>
-<pre><code>powershell
+<pre tabindex="0"><code>powershell
 # PDF -&gt; 带表格的 Markdown（文字版 PDF，禁 OCR 最快）
 lit parse "04_赛事材料对应表.pdf" --no-ocr --format markdown -o out.md
 
@@ -308,7 +308,7 @@ lit parse scan.pdf --ocr-backend ocria-nano --format markdown
 <h3>建议动作：<strong>可选安装（不自动装）</strong></h3>
 <p><strong>先不装</strong>。等你手上出现「表格复杂的 PDF 要提取」或「扫描件要电子化」的具体需求时，再按下面命令装，装完立即可用。</p>
 <h3>安装命令（<strong>不要自动执行，等你确认</strong>）</h3>
-<pre><code>powershell
+<pre tabindex="0"><code>powershell
 uv venv C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv --python 3.12
 uv pip install --python C:\Users\Krilenxs\Documents\默认项目\_tmp\liteparse-venv\Scripts\python.exe liteparse
 # 验证

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>今日 GitHub 精讲：google-labs-code/stitch-skills</title><meta name="description" content="今日 GitHub 精讲：google-labs-code/stitch-skills"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-24_stitch-skills.html"><meta property="og:title" content="今日 GitHub 精讲：google-labs-code/stitch-skills"><meta property="og:description" content="今日 GitHub 精讲：google-labs-code/stitch-skills"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-24_stitch-skills.md · 生成视图</div><h1>今日 GitHub 精讲：google-labs-code/stitch-skills</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>今日 GitHub 精讲：google-labs-code/stitch-skills</title><meta name="description" content="今日 GitHub 精讲：google-labs-code/stitch-skills"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-24_stitch-skills.html"><meta property="og:title" content="今日 GitHub 精讲：google-labs-code/stitch-skills"><meta property="og:description" content="今日 GitHub 精讲：google-labs-code/stitch-skills"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-11-24_stitch-skills.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-24_stitch-skills.md · 生成视图</div><h1>今日 GitHub 精讲：google-labs-code/stitch-skills</h1>
 <ul>
 <li>日期：2026-11-24</li>
 <li>链接：https://github.com/google-labs-code/stitch-skills</li>
@@ -21,7 +21,7 @@
 <hr />
 <h2>2) 整体架构与模块划分（文字架构图）</h2>
 <p><strong>说白了就是：</strong> 一个大盒子按"干什么"分三个抽屉，每个抽屉里放若干个"小册子（SKILL.md）"，外面再放一张"目录牌（marketplace.json）"告诉 AI 去哪找。</p>
-<pre><code>stitch-skills/
+<pre tabindex="0"><code>stitch-skills/
 ├── .agents/plugins/marketplace.json     ← 目录牌：列出 3 个插件，告诉 Codex 怎么装
 ├── plugins/
 │   ├── stitch-design/                   ← 抽屉①：设计（画稿）
@@ -46,7 +46,7 @@
 <h3>机制一：靠"清单文件"让不同 AI 工具都能装</h3>
 <p><strong>说白了就是：</strong> 同一个技能包，写一张"目录牌"，Codex 看这张牌就知道去哪拿；Claude Code / Cursor 用 <code>npx plugins add</code> 也能读同一张牌。</p>
 <p><code>.agents/plugins/marketplace.json</code>（节选，真实内容）：</p>
-<pre><code class="language-json">{
+<pre tabindex="0"><code class="language-json">{
   &quot;name&quot;: &quot;stitch-skills&quot;,
   &quot;plugins&quot;: [
     { &quot;name&quot;: &quot;stitch-design&quot;,
@@ -62,7 +62,7 @@
 <h3>机制二：技能文件用 frontmatter 声明"我能用什么工具"</h3>
 <p><strong>说白了就是：</strong> 每个 SKILL.md 开头有一段"元信息"，写明这个技能允许 AI 用哪些工具（避免它乱调）。</p>
 <p><code>plugins/stitch-design/skills/generate-design/SKILL.md</code>（真实抬头）：</p>
-<pre><code class="language-yaml">---
+<pre tabindex="0"><code class="language-yaml">---
 name: stitch::generate-design
 description: &gt;-
   Generate new screens from text prompts or images, edit existing screens ...

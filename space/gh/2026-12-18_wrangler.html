@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）</title><meta name="description" content="2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-18_wrangler.html"><meta property="og:title" content="2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）"><meta property="og:description" content="2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-18_wrangler.md · 生成视图</div><h1>2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）</title><meta name="description" content="2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-18_wrangler.html"><meta property="og:title" content="2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）"><meta property="og:description" content="2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-18_wrangler.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-18_wrangler.md · 生成视图</div><h1>2026-12-18 GitHub 每日精讲 · Wrangler（Cloudflare Workers SDK）</h1>
 <blockquote>
 <p>一句话：<strong>Cloudflare 官方命令行——在你电脑上把「法考智练」整站 + <code>/api/*</code> Functions 原样跑起来（不用 push 等部署），还能部署、看线上日志、管密钥。</strong></p>
 </blockquote>
@@ -116,12 +116,12 @@
 <p><strong>总评：适配度【高（对法考 PWA 开发）】</strong></p>
 <hr />
 <h2>六、安装（还没装，先问你）</h2>
-<pre><code class="language-powershell">cd C:\Users\Krilenxs\Desktop\fakao-pwa
+<pre tabindex="0"><code class="language-powershell">cd C:\Users\Krilenxs\Desktop\fakao-pwa
 npx wrangler@latest pages dev . --port 8788 --ip 127.0.0.1
 # 浏览器开 http://127.0.0.1:8788
 </code></pre>
 <p>要调 AI 解析，在 <code>fakao-pwa</code> 根建 <code>.dev.vars</code>（已在 .gitignore）：</p>
-<pre><code>DEEPSEEK_API_KEY=sk-...
+<pre tabindex="0"><code>DEEPSEEK_API_KEY=sk-...
 </code></pre>
 <p>想全局装：<code>npm i -g wrangler</code>。要部署：<code>npx wrangler login</code> → <code>npx wrangler pages deploy .</code>。</p>
 <hr />

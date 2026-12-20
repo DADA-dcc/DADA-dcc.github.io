@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI</title><meta name="description" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-08_OfficeCLI.html"><meta property="og:title" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><meta property="og:description" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-08_OfficeCLI.md · 生成视图</div><h1>2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI</title><meta name="description" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-12-08_OfficeCLI.html"><meta property="og:title" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><meta property="og:description" content="2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-12-08_OfficeCLI.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-12-08_OfficeCLI.md · 生成视图</div><h1>2026-12-08 GitHub 精讲：iOfficeAI/OfficeCLI</h1>
 <blockquote>
 <p><strong>日期</strong>：2026-12-08（当日第二篇，与上午的 ponytail 不同赛道，不重复）
 <strong>仓库</strong>：https://github.com/iOfficeAI/OfficeCLI
@@ -40,7 +40,7 @@
 <h3>说白了就是……</h3>
 <p><strong>它把"文档"当成一棵 XML 树来操作：上面一层是给人用的命令（create/add/set/get/query），中间一层是路径寻址，底下直接落到 OpenXML 的 XML 节点。</strong></p>
 <h3>文字架构图（据仓库 <code>src/officecli/</code> 实际文件结构重绘）</h3>
-<pre><code>输入：docx / xlsx / pptx（也支持 docm/xlsm/pptm）
+<pre tabindex="0"><code>输入：docx / xlsx / pptx（也支持 docm/xlsm/pptm）
         │
         ▼
 ┌──────────────────────────────────────────────┐
@@ -113,7 +113,7 @@
 <p><strong>它不"读文档"，它"改文档"——每次命令都是对 XML 树的一次外科手术，做完立刻能看到结果。</strong></p>
 <h3>机制一：路径寻址 + 稳定 ID</h3>
 <p>两种寻址方式，<strong>多步修改必须用后者</strong>：</p>
-<pre><code># 位置索引：简单，但插入/删除后会漂移
+<pre tabindex="0"><code># 位置索引：简单，但插入/删除后会漂移
 officecli get report.docx "/body/p[5]" --depth 2 --json
 
 # 稳定 ID：文档自带 paraId，改多少遍都不漂
@@ -122,10 +122,10 @@ officecli get report.docx "/body/p[@paraId=00100016]" --json
 <p>实测：<code>02_计算机设计大赛作品文档</code> 的段落都带 <code>paraId</code>（如 <code>00100016</code>），这是 Word 自己写进 XML 的，<strong>跨会话稳定</strong>。</p>
 <h3>机制二：batch —— 一次调用改 N 处</h3>
 <p>这是它最实用的命令。JSON 数组，<strong>原子执行</strong>（要么全成、要么全不动）：</p>
-<pre><code>officecli batch report.docx --input cmds.json
+<pre tabindex="0"><code>officecli batch report.docx --input cmds.json
 </code></pre>
 <p><code>cmds.json</code>：</p>
-<pre><code>[
+<pre tabindex="0"><code>[
   {"command":"set","path":"/body/p[5]","props":{"firstLineIndent":"21pt"}},
   {"command":"set","path":"/body/p[6]","props":{"firstLineIndent":"21pt"}}
 ]
@@ -133,14 +133,14 @@ officecli get report.docx "/body/p[@paraId=00100016]" --json
 <p><strong>实测：75 条一次性执行，输出 <code>Batch complete: 75 succeeded, 0 failed, 75 total</code>。</strong></p>
 <h3>机制三：resident 常驻进程</h3>
 <p>第一次命令自动拉起一个常驻进程（60 秒空闲超时），后续命令走内存：</p>
-<pre><code>officecli open report.docx     # 显式常驻（12 分钟空闲）
+<pre tabindex="0"><code>officecli open report.docx     # 显式常驻（12 分钟空闲）
 officecli set  report.docx ... # 无文件 IO 开销
 officecli close report.docx    # 刷盘并释放
 </code></pre>
 <p><strong>关键坑</strong>：<code>save</code>/<code>close</code> 之前，<strong>外部程序（python-docx、Word、渲染器）读到的是旧文件</strong>。批量改完必须 <code>close</code>。</p>
 <h3>机制四：issues —— 自动体检</h3>
 <p>不是通用 lint，而是针对<strong>中文学术/公文排版</strong>定制的规则集。实测对 <code>02_计算机设计大赛作品文档.docx</code> 输出 <strong>83 条</strong>：</p>
-<pre><code>Found 83 issue(s):
+<pre tabindex="0"><code>Found 83 issue(s):
 
 Format Issues (75):
   [F1] /body/p[5]: Body paragraph missing first-line indent
@@ -153,7 +153,7 @@ Content Issues (8):
 <p><strong>"首行缩进 2 字符"正是中文学位论文/公文的标准要求</strong>——这条规则直接对上你的赛事文档规范。</p>
 <h3>机制五：渲染 —— 让 AI 有眼睛</h3>
 <p>三种渲染方式：</p>
-<pre><code>officecli view doc.docx  html  -o out.html      # 静态网页
+<pre tabindex="0"><code>officecli view doc.docx  html  -o out.html      # 静态网页
 officecli view doc.docx  screenshot -o p1.png --page 1   # PNG
 officecli view deck.pptx screenshot --page 1    # PPT 单页
 officecli watch doc.docx                        # 实时预览（localhost:26315）
@@ -164,7 +164,7 @@ officecli watch doc.docx                        # 实时预览（localhost:26315
 <h3>说白了就是……</h3>
 <p><strong>一条命令 = 定位节点 → 改属性 → 写回 XML；一次体检 = 遍历全文 → 按规则打分 → 出报告。</strong></p>
 <h3>实测：批量体检 8 份赛事文档</h3>
-<pre><code>$ ./scan.sh
+<pre tabindex="0"><code>$ ./scan.sh
 01_项目简介-法考智练.docx -&gt; issues=31
 05_Qoder大赛12天执行手册.docx -&gt; issues=25
 06_服务外包创新创业大赛-项目说明书.docx -&gt; issues=36
@@ -179,7 +179,7 @@ TOTAL_ISSUES=359 ELAPSED=11s
 <p>（这只是抽样。后来我把 <strong>44 份全扫了一遍</strong>：1956 个问题 / 113 秒，见第 6 节。）</p>
 <h3>实测：一次 batch 全改 vs 只修正文（<strong>关键对照实验</strong>）</h3>
 <p><strong>先说结论：不能照它报的全改。</strong> 我做了两组对照：</p>
-<pre><code># 做法 A：把 75 条"缺缩进"全改（我一开始就是这么干的，是错的）
+<pre tabindex="0"><code># 做法 A：把 75 条"缺缩进"全改（我一开始就是这么干的，是错的）
 Batch complete: 75 succeeded, 0 failed, 75 total
 --- after ---
 Found 8 issue(s):        ← issues 几乎清零，看起来"完美"
@@ -190,7 +190,7 @@ Batch complete: 28 succeeded, 0 failed, 28 total
 Found 55 issue(s):       ← 还剩 47 条缩进，但那些是标题
 </code></pre>
 <p><strong>为什么 A 是错的？</strong> 用 python-docx 回头核对做法 A 的产物，发现 <strong>44 个标题被加了首行缩进</strong>：</p>
-<pre><code>p[5]  indent=21.0pt size=13.0 bold=True | 摘要
+<pre tabindex="0"><code>p[5]  indent=21.0pt size=13.0 bold=True | 摘要
 p[9]  indent=21.0pt size=13.0 bold=True | 一　作品概述
 p[10] indent=21.0pt size=11.0 bold=True | （一）开发背景
 ...
@@ -200,7 +200,7 @@ p[10] indent=21.0pt size=11.0 bold=True | （一）开发背景
 <p><strong>已按正确做法落地</strong>：41 份文档共修 <strong>210 处</strong>正文缩进（948 报告 − 576 标题 − 162 列表 = 210），python-docx 逐段验证 41/41 文字零改动，Word 全部可打开，渲染确认标题顶格、正文缩进 2 字符。详见 <a href="44份赛事文档缩进修复报告.html">44份赛事文档缩进修复报告.md</a>。</p>
 <h3>实测：文字零改动的交叉验证</h3>
 <p>用 python-docx 独立核对修复前后：</p>
-<pre><code>paras 79 79 same_text True
+<pre tabindex="0"><code>paras 79 79 same_text True
 tables 9 9
 chars 4036 4036
 </code></pre>
@@ -211,7 +211,7 @@ chars 4036 4036
 <p><strong>它的护城河不是"能改 docx"（python-docx 也能），而是"能看见"+"能体检"+"能批量"，而且这三件事是连在一起的。</strong></p>
 <h3>巧思一：把"看不见"变成"看得见"</h3>
 <p>python-docx 改完文档，你<strong>只能相信它改对了</strong>。OfficeCLI 改完能立刻出图：</p>
-<pre><code>officecli view fix02.docx screenshot -o fix02_p1.png --page 1
+<pre tabindex="0"><code>officecli view fix02.docx screenshot -o fix02_p1.png --page 1
 </code></pre>
 <p>渲染出来的 PNG 上，标题居中、摘要首行缩进 2 字符、表格 4 列表头蓝底白字——<strong>这才是"验证"，不是"相信"</strong>。这条对你交付赛事材料是刚需。</p>
 <h3>巧思二：issues 规则是"中文排版视角"的，但<strong>不区分段落角色</strong></h3>
@@ -274,7 +274,7 @@ chars 4036 4036
 </li>
 </ol>
 <h3>安装（<strong>不要自动执行，等你确认</strong>）</h3>
-<pre><code># 1. 建目录并下载（我实测：HTTP 200，33,604,581 字节，3.86 秒）
+<pre tabindex="0"><code># 1. 建目录并下载（我实测：HTTP 200，33,604,581 字节，3.86 秒）
 mkdir -p C:\Users\Krilenxs\Documents\默认项目\_tools\officecli
 cd C:\Users\Krilenxs\Documents\默认项目\_tools\officecli
 curl -L -o officecli.exe https://github.com/iOfficeAI/OfficeCLI/releases/download/v1.0.164/officecli-win-x64.exe
@@ -287,7 +287,7 @@ $env:TMP=$env:TEMP
 .\officecli.exe --version    # =&gt; 1.0.164
 </code></pre>
 <h3>常用命令（实测可用）</h3>
-<pre><code># 体检：扫出所有格式/内容问题
+<pre tabindex="0"><code># 体检：扫出所有格式/内容问题
 officecli view "文档.docx" issues --limit 200
 
 # 统计：段落/字数/字体分布
@@ -449,7 +449,7 @@ officecli merge "模板.docx" "输出.docx" --data data.json
 <h3>建议动作：<strong>可选安装（不自动装）</strong></h3>
 <p><strong>建议装，但只当"探照灯"用</strong>——理由不是"它能改 docx"（python-docx 也能），而是<strong>"体检 + 渲染"这两件事你现在完全空白</strong>。它已经帮你扫完了 44 份（见 <a href="44份赛事文档体检清单.html">44份赛事文档体检清单.md</a>），里面 <strong>223 条正文缩进是真该修的</strong>。是否长期留着，看你觉得"每季度体检一次"值不值 33 MB。</p>
 <h3>安装命令（<strong>不要自动执行，等你确认</strong>）</h3>
-<pre><code># 1. 下载到独立目录（不动 PATH）
+<pre tabindex="0"><code># 1. 下载到独立目录（不动 PATH）
 mkdir -p C:\Users\Krilenxs\Documents\默认项目\_tools\officecli
 cd C:\Users\Krilenxs\Documents\默认项目\_tools\officecli
 curl -L -o officecli.exe https://github.com/iOfficeAI/OfficeCLI/releases/download/v1.0.164/officecli-win-x64.exe

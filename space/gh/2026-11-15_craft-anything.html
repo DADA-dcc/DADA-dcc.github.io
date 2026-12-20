@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 热门项目精讲 · 2026-11-15</title><meta name="description" content="GitHub 热门项目精讲 · 2026-11-15"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-15_craft-anything.html"><meta property="og:title" content="GitHub 热门项目精讲 · 2026-11-15"><meta property="og:description" content="GitHub 热门项目精讲 · 2026-11-15"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-15_craft-anything.md · 生成视图</div><h1>GitHub 热门项目精讲 · 2026-11-15</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub 热门项目精讲 · 2026-11-15</title><meta name="description" content="GitHub 热门项目精讲 · 2026-11-15"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-15_craft-anything.html"><meta property="og:title" content="GitHub 热门项目精讲 · 2026-11-15"><meta property="og:description" content="GitHub 热门项目精讲 · 2026-11-15"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-11-15_craft-anything.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-15_craft-anything.md · 生成视图</div><h1>GitHub 热门项目精讲 · 2026-11-15</h1>
 <ul>
 <li>项目：<code>storytold/craft-anything</code></li>
 <li>链接：https://github.com/storytold/craft-anything</li>
@@ -16,7 +16,7 @@
 <li>为什么选它：它是 AI + 逆向 + 编程三条线的交汇点，且与 REA 同属"证据驱动、工具化"路数。</li>
 </ul>
 <h2>2) 整体架构与模块划分</h2>
-<pre><code>┌─────────────── 三种入口(同一引擎) ───────────────┐
+<pre tabindex="0"><code>┌─────────────── 三种入口(同一引擎) ───────────────┐
 │ egui 桌面App  │  craft-anything-cli  │  MCP server │  (部分还编译成 WASM 跑浏览器)
 └───────┬───────────────┬─────────────────┬────────┘
         ▼               ▼                 ▼
@@ -57,7 +57,7 @@
 <li>构建安装依赖会真跑命令（npm/cargo…），对<strong>没见过的命令类型</strong>先弹"审批卡片"，可"本次允许/始终允许"。</li>
 </ul>
 <h2>4) 数据流 / 一次完整调用时序</h2>
-<pre><code class="language-bash">craft-anything-cli rebuild https://example.com &quot;Recreate this website&quot;
+<pre tabindex="0"><code class="language-bash">craft-anything-cli rebuild https://example.com &quot;Recreate this website&quot;
 </code></pre>
 <ol>
 <li>建项目目录 <code>Documents/Craft Anything/&lt;proj&gt;</code></li>
@@ -77,7 +77,7 @@
 <li><strong>证据账本</strong>：区分事实/置信度/局限，直接对抗大模型幻觉。</li>
 </ol>
 <h2>6) 如何自己复现 / 上手</h2>
-<pre><code class="language-bash"># 需要 Rust &gt;= 1.97
+<pre tabindex="0"><code class="language-bash"># 需要 Rust &gt;= 1.97
 rustup update
 git clone https://github.com/storytold/craft-anything &amp;&amp; cd craft-anything
 cargo run --release -p craft-anything          # 桌面 App

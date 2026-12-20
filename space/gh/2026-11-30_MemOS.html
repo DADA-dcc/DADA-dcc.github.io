@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-30 GitHub 精讲：MemTensor/MemOS</title><meta name="description" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-30_MemOS.html"><meta property="og:title" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><meta property="og:description" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-30_MemOS.md · 生成视图</div><h1>2026-11-30 GitHub 精讲：MemTensor/MemOS</h1>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-11-30 GitHub 精讲：MemTensor/MemOS</title><meta name="description" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><link rel="canonical" href="https://xs06.is-a.dev/space/gh/2026-11-30_MemOS.html"><meta property="og:title" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><meta property="og:description" content="2026-11-30 GitHub 精讲：MemTensor/MemOS"><meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png"><meta name="theme-color" content="#f6f7fb"><link rel="stylesheet" href="./reader.css"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script defer src="./reader.js"></script><meta property="og:url" content="https://xs06.is-a.dev/space/gh/2026-11-30_MemOS.html"><meta property="og:type" content="article"></head><body><main><nav class="xs-nav" aria-label="站点导航"><a class="xs-home" href="/space/">← XS 空间站</a><a href="./">GitHub 项目每日精讲 · 全集</a></nav><article><div class="meta">来源：2026-11-30_MemOS.md · 生成视图</div><h1>2026-11-30 GitHub 精讲：MemTensor/MemOS</h1>
 <ul>
 <li>日期：2026-11-30</li>
 <li>链接：https://github.com/MemTensor/MemOS</li>
@@ -24,7 +24,7 @@
 </ul>
 <h2>2) 整体架构与模块划分（文字架构图）</h2>
 <p><strong>说白了就是：</strong> 一个"大脑记忆系统"——外层是接口和插件，里层分好多"小科室"分别管记忆的存取、整理、纠错、检索。</p>
-<pre><code>MemOS/
+<pre tabindex="0"><code>MemOS/
 ├── src/memos/                 ← 【记忆核心，Python】一堆专职科室
 │   ├── mem_cube/              ← 记忆立方体：按&quot;谁/哪个项目&quot;隔离的记忆抽屉
 │   ├── mem_scheduler/         ← 异步摄取：记忆整理排队慢慢做（毫秒级不卡）
@@ -46,10 +46,10 @@
 <p><strong>说白了就是：</strong> 三个巧思——①记忆放在"分抽屉的立方体"里；②记忆是<strong>能查能改的图</strong>不是黑盒；③分四层越记越"高级"。</p>
 <h3>机制 A：记忆立方体（Memory Cube）——按人/项目分抽屉</h3>
 <p>每个"立方体"是一个隔离的记忆容器（可以按用户、项目、Agent 分开），互不串味，又能按需共享。真实接口（README 自建 API 示例）：</p>
-<pre><code>POST /create_cube  {&quot;cube_name&quot;:&quot;Alice's memory&quot;,&quot;owner_id&quot;:&quot;alice&quot;}
+<pre tabindex="0"><code>POST /create_cube  {&quot;cube_name&quot;:&quot;Alice's memory&quot;,&quot;owner_id&quot;:&quot;alice&quot;}
 </code></pre>
 <p><strong>这行在干嘛</strong>：给 Alice 建一个"专属记忆抽屉"，以后再往里存/取都只动这个抽屉。</p>
-<pre><code>POST /add  {&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;I like strawberry&quot;}]}
+<pre tabindex="0"><code>POST /add  {&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;I like strawberry&quot;}]}
 POST /search {&quot;query&quot;:&quot;What do I like?&quot;}
 </code></pre>
 <p><strong>这两行在干嘛</strong>：第一条往抽屉里塞一句"我喜欢草莓"；第二条问抽屉"我喜欢啥"——它能把"草莓"这条找回来。<strong>就像手机备忘录：先记，后搜。</strong></p>
@@ -66,7 +66,7 @@ POST /search {&quot;query&quot;:&quot;What do I like?&quot;}
 <p>官方插件的行为：<strong>每个用户请求、第一次调模型之前，先召回相关记忆</strong>；<strong>这一轮成功结束后，把新的用户/助手消息存回</strong>。<strong>fail-open</strong>——MemOS 临时挂了也不打断 DSH 当前任务。</p>
 <h2>4) 数据流 / 调用时序（一步步走一遍）</h2>
 <p><strong>说白了就是：</strong> 你提问 → 它先去"记忆抽屉"翻相关旧账 → 连同旧账一起交给 AI 想 → 答完再把这次的新内容存回抽屉 → 后台慢慢整理。</p>
-<pre><code>① 你问：&quot;帮我把上次那个法考题库的解析再改改&quot;
+<pre tabindex="0"><code>① 你问：&quot;帮我把上次那个法考题库的解析再改改&quot;
         │
         ▼
 ② DSH 插件在&quot;第一次调模型前&quot;介入 → 去 MemOS 检索&quot;用户 + 这个项目&quot;相关记忆
@@ -130,7 +130,7 @@ POST /search {&quot;query&quot;:&quot;What do I like?&quot;}
 <h2>6) 如何自己复现 / 上手</h2>
 <p><strong>说白了就是：</strong> 想给 DSH 加记忆——装官方云插件最省事（要个 API key）；想全本地就装本地插件；想自己搭服务就用 Docker。</p>
 <p><strong>A. 给 DeepSeek Harness 装"云插件"（最省事）</strong></p>
-<pre><code class="language-bash"># 1) 先到 MemOS 控制台拿 API Key（mpg- 开头）
+<pre tabindex="0"><code class="language-bash"># 1) 先到 MemOS 控制台拿 API Key（mpg- 开头）
 # 2) 装进 DSH 的 profile（README 写的是 web profile）
 npx @deepseek-ai/dsh plugin --profile web add @memtensor/memos-cloud-dsh-plugin@latest
 # 3) ~/.dsh/.credentials.yaml 写 MEMOS_API_KEY: mpg-你的key
@@ -141,10 +141,10 @@ npx @deepseek-ai/dsh plugin --profile web add @memtensor/memos-cloud-dsh-plugin@
 <p>⚠️ <strong>本机注意</strong>：本机 DSH 用的是 <strong>desktop profile</strong>（不是 web），真要装得把 <code>--profile web</code> 换成 <code>--profile desktop</code>，并确认该插件版本兼容；不确定就先别装，只读参考更稳。</p>
 </blockquote>
 <p><strong>B. 本地插件（100% 本机、SQLite）</strong></p>
-<pre><code>npm 包：@memtensor/memos-local-plugin（apps/memos-local-plugin）
+<pre tabindex="0"><code>npm 包：@memtensor/memos-local-plugin（apps/memos-local-plugin）
 </code></pre>
 <p><strong>C. 自建服务（重，适合团队）</strong></p>
-<pre><code class="language-bash">git clone https://github.com/MemTensor/MemOS.git &amp;&amp; cd MemOS
+<pre tabindex="0"><code class="language-bash">git clone https://github.com/MemTensor/MemOS.git &amp;&amp; cd MemOS
 cp docker/.env.example .env      # 填 API keys
 cd docker &amp;&amp; docker compose up   # 起 API + Neo4j + Qdrant，端口 8000
 </code></pre>
@@ -170,7 +170,7 @@ cd docker &amp;&amp; docker compose up   # 起 API + Neo4j + Qdrant，端口 800
 </ul>
 <h3>建议动作：<strong>clone（只读参考）</strong></h3>
 <p>理由：你真正想学的是它<strong>记忆怎么分层、混合检索怎么拼、DSH 插件挂在哪</strong>——clone 下来重点看 <code>apps/memos-local-plugin</code>（DSH/OpenClaw 插件）、<code>src/memos/mem_cube</code>（记忆立方体）、<code>src/memos/mem_scheduler</code>（异步）最划算。<strong>先别急着把 beta 插件接到你的主 DSH</strong>，确认兼容再说。</p>
-<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/MemTensor/MemOS
+<pre tabindex="0"><code class="language-powershell">powershell -ExecutionPolicy Bypass -File &quot;C:\Users\Krilenxs\Documents\默认项目\clone_repo.ps1&quot; -Url https://github.com/MemTensor/MemOS
 </code></pre>
 <p>（<strong>这条我不会自动执行</strong>，等你回话。）</p>
 <hr />
