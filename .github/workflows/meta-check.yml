@@ -25,5 +25,9 @@ jobs:
         run: node .github/scripts/check-sitemap.cjs
       - name: 校验 sitemap 内容 hash 与 lastmod
         run: node .github/scripts/build-sitemap.mjs --check
+      - name: Check note export and asset references
+        run: |
+          node space/tools/build-notes.mjs --check
+          node .github/scripts/check-station.mjs
       - name: 检查静态资源字节预算
         run: node .github/scripts/check-budget.cjs
