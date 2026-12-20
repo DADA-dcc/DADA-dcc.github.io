@@ -403,9 +403,29 @@ async function scenario5(browser, base) {
   });
   const lawKeptSpace = afterLaw.keys.some(k => k.startsWith('space-'));
   const lawKeptPark = afterLaw.keys.includes('park-core-v17-20261210') && afterLaw.keys.includes('park-vendor-v17-20261210');
-  const lawOwnOk = afterLaw.keys.includes('law-agent-v10') && !afterLaw.keys.includes('law-agent-v9');
+  const lawOwnOk = afterLaw.keys.includes('law-agent-v11') && !afterLaw.keys.includes('law-agent-v9');
   check('5.1 law SW activate 只清理旧 law-agent-*，保留 space-* 与 park-*', lawKeptSpace && lawKeptPark && lawOwnOk && afterLaw.keys.includes('space-shell-v1-20261217b') && afterLaw.keys.includes('space-assets'), JSON.stringify(afterLaw.keys));
   console.log('INFO law SW 激活后缓存：' + JSON.stringify(afterLaw.keys));
+
+  // Direct resource navigations must not fall back to the law HTML shell.
+  const probe = await ctx.newPage();
+  try {
+    const data = await probe.goto(base + '/space/law/data/laws.json');
+    check('5.1a 法条快照直达返回 JSON', data.status() === 200 && data.fromServiceWorker()
+      && (data.headers()['content-type'] || '').includes('application/json'), data.status());
+    const missing = await probe.goto(base + '/space/law/missing-probe.json');
+    check('5.1b 未知资源保留 404', missing.status() === 404, missing.status());
+    await ctx.setOffline(true);
+    const offline = await probe.goto(base + '/space/law/?source=offline');
+    await probe.locator('#live-region').filter({ hasText: '法条库已加载' }).waitFor({ state: 'attached' });
+    await probe.locator('#q').fill('第五百七十七条');
+    await probe.locator('#search-btn').click();
+    check('5.1c 法律入口离线加载', offline.fromServiceWorker()
+      && (await probe.locator('#search-results > li').count()) === 1, offline.status());
+  } finally {
+    await ctx.setOffline(false);
+    await probe.close();
+  }
 
   // 注销 law SW，恢复 space 缓存后测试 park SW
   await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration('/space/law/'); if (r) await r.unregister(); });

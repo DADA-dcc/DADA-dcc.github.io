@@ -20,6 +20,7 @@
 <meta property="og:title" content="法证 · 民法典智能助手">
 <meta property="og:description" content="纯前端离线法律智能体：1260 条民法典全文检索、文书生成、引用核验、可逆脱敏、BYOK 双模型互检。">
 <meta property="og:url" content="https://xs06.is-a.dev/space/law/">
+<meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png">
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#0b3d6b">
@@ -38,13 +39,15 @@
   </div>
 </header>
 
-<nav class="tabs wrap" role="tablist" aria-label="功能导航">
+<nav aria-label="功能导航">
+<div class="tabs wrap" role="tablist" aria-label="功能导航">
   <button type="button" role="tab" id="tab-search" aria-controls="panel-search" aria-selected="true" tabindex="0" data-tab="search">法条检索</button>
   <button type="button" role="tab" id="tab-draft" aria-controls="panel-draft" aria-selected="false" tabindex="-1" data-tab="draft">文书起草</button>
   <button type="button" role="tab" id="tab-cite" aria-controls="panel-cite" aria-selected="false" tabindex="-1" data-tab="cite">引用核验</button>
   <button type="button" role="tab" id="tab-redact" aria-controls="panel-redact" aria-selected="false" tabindex="-1" data-tab="redact">脱敏还原</button>
   <button type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1" data-tab="ai">AI 互检</button>
   <button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1" data-tab="about">关于与数据</button>
+</div>
 </nav>
 
 <p id="live-region" class="sr-only" role="status" aria-live="polite"></p>
