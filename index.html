@@ -15,6 +15,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta property="og:url" content="https://xs06.is-a.dev/" />
 <meta property="og:site_name" content="DADA-dcc Developer" />
+<meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png">
 <meta name="twitter:card" content="summary" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","name":"DADA-dcc · 开发者主页","url":"https://xs06.is-a.dev/","description":"独立开发者 DADA-dcc 的 Web 应用、PWA、Serverless 与图形程序项目档案。","author":{"@type":"Person","name":"DADA-dcc","url":"https://github.com/DADA-dcc"}}</script>
 <style>
@@ -92,6 +93,10 @@
   }
   .proj .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:12.5px}
 
+  .links a,.proj .acts a{display:inline-flex;align-items:center;min-height:44px}
+  .proj .acts a{padding:0 6px;border-radius:6px}
+  .proj .acts a:hover,.proj .acts a:focus-visible{background:var(--panel2)}
+  .intro a,footer a{text-decoration:underline;text-underline-offset:3px}
   .endpoint{user-select:all;overflow-wrap:anywhere;font-family:var(--mono)}
 
   /* skills */
@@ -126,7 +131,7 @@
     <p>这个页面是我的<strong>项目与技术档案</strong>，下面是实际在运行的东西 —— 源码、线上地址、所用技术栈都可查。</p>
   </div>
 
-  <h2 class="sec" id="projects">Projects · 项目</h2>
+  <h2 class="sec" id="projects" tabindex="-1">Projects · 项目</h2>
   <div class="grid two">
 
     <article class="proj">
