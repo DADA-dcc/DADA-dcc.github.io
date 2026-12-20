@@ -3,11 +3,11 @@
  *
  * 策略（design.md D8）：
  *  - 预缓存：index.html / app.css / app.js / modules/* / data/laws.json / manifest.webmanifest
- *  - 静态资源 cache-first + 版本号失效；laws.json stale-while-revalidate
+ *  - 仅预缓存清单内的资源使用 stale-while-revalidate，版本号控制失效
  *  - 只接管本站同源 GET 请求，不代理任何第三方请求
  */
 
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `law-agent-${VERSION}`;
 
 const PRECACHE = [
@@ -48,58 +48,46 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-async function cacheFirst(request, cacheKey) {
-  const cache = await caches.open(CACHE);
-  const cached = await cache.match(cacheKey || request);
-  if (cached) {
-    // 后台静默更新（不阻塞响应）
-    fetch(request).then((res) => {
-      if (res && res.ok) cache.put(cacheKey || request, res.clone());
-    }).catch(() => {});
-    return cached;
-  }
-  const res = await fetch(request);
-  if (res && res.ok) cache.put(cacheKey || request, res.clone());
-  return res;
-}
-
-async function staleWhileRevalidate(request) {
-  const cache = await caches.open(CACHE);
-  const cached = await cache.match(request);
-  const network = fetch(request).then((res) => {
-    if (res && res.ok) cache.put(request, res.clone());
-    return res;
-  }).catch(() => null);
-  if (cached) return cached;
-  const res = await network;
-  if (res) return res;
-  return new Response(JSON.stringify({ error: 'offline', message: '离线且无缓存' }), {
-    status: 503,
-    headers: { 'Content-Type': 'application/json; charset=utf-8' }
-  });
-}
+// A navigation can target a JSON or module URL. Only the two actual
+// entry points share the HTML cache key, including their query variants.
+const ROOT = new URL('./', self.location.href);
+const ASSETS = new Set(PRECACHE.map(path => new URL(path, ROOT).href));
+const ENTRY = new URL('index.html', ROOT).href;
+const SNAPSHOT = new URL('data/laws.json', ROOT).href;
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
+  if (request.method !== 'GET' || request.headers.has('range')) return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // 第三方请求一律不接管
+  if (url.origin !== ROOT.origin) return;
+  const path = url.origin + url.pathname;
+  const isPage = request.mode === 'navigate' && (path === ROOT.href || path === ENTRY);
+  const key = isPage ? ENTRY : url.href;
+  if (!ASSETS.has(key)) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(cacheFirst(request, './index.html').catch(async () => {
-      const cache = await caches.open(CACHE);
-      const fallback = await cache.match('./index.html');
-      if (fallback) return fallback;
-      return new Response('离线且无缓存', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-    }));
-    return;
-  }
+  const storage = caches.open(CACHE);
+  const cached = storage.then(cache => cache.match(key)).catch(() => undefined);
+  const network = fetch(request);
 
-  if (url.pathname.endsWith('/data/laws.json')) {
-    event.respondWith(staleWhileRevalidate(request));
-    return;
-  }
+  // Keep the refresh alive even when the cached response wins the race.
+  event.waitUntil(network.then(response => {
+    if (response.status !== 200 || response.redirected) return;
+    const type = response.headers.get('content-type') || '';
+    if (key === SNAPSHOT && !type.includes('application/json')) return;
+    if (key === ENTRY && !type.includes('text/html')) return;
+    const copy = response.clone();
+    return storage.then(cache => cache.put(key, copy));
+  }).catch(() => {}));
 
-  event.respondWith(cacheFirst(request).catch(() => new Response('', { status: 504 })));
+  event.respondWith(cached.then(hit => hit || network).catch(() => {
+    if (key === SNAPSHOT) {
+      return new Response(JSON.stringify({ error: 'offline', message: '离线且无缓存' }), {
+        status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' }
+      });
+    }
+    return new Response('离线且无缓存', {
+      status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }));
 });
