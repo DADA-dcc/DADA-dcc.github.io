@@ -135,7 +135,7 @@ async function scenario1(browser, base) {
   const shell = await cacheList(page, 'space-shell-v1-20261217b');
   const assets = await cacheList(page, 'space-assets');
   check('1.4 预缓存 shell 含 /space/ 与 offline.html', shell && shell.includes('/space/') && shell.includes('/space/offline.html'), JSON.stringify(shell));
-  check('1.5 预缓存 hashed 资源 3 个（新 MD5 文件名）', assets && assets.length === 3 && ['/space/assets/app.531cbb96.js', '/space/assets/app.96abb848.css', '/space/assets/shim.7d38af06.js'].every(p => assets.includes(p)), JSON.stringify(assets));
+  check('1.5 预缓存 hashed 资源 3 个（新 MD5 文件名）', assets && assets.length === 3 && ['/space/assets/app.e451d8c8.js', '/space/assets/app.20ea2ae2.css', '/space/assets/shim.7d38af06.js'].every(p => assets.includes(p)), JSON.stringify(assets));
   const bodyText = await page.evaluate(() => document.body.innerText.trim().length);
   const promptHidden = await page.evaluate(() => document.getElementById('swUpdate').hidden);
   check('1.6 首页渲染正常（非白屏、无 pageerror）且首次安装不误弹更新提示', bodyText > 100 && pageErrors.length === 0 && promptHidden, 'textLen=' + bodyText + ', pageErrors=' + pageErrors.length + ', promptHidden=' + promptHidden);
@@ -147,7 +147,7 @@ async function scenario1(browser, base) {
   // R4.1：带 ?r= 的重试请求不走 SW（T206 L289）——不命中、也不写入 space-assets。
   const rBefore = (await cacheList(page, 'space-assets')) || [];
   const rResp = await page.evaluate(async () => {
-    const res = await fetch('/space/assets/app.531cbb96.js?r=' + Date.now(), { cache: 'reload' });
+    const res = await fetch('/space/assets/app.e451d8c8.js?r=' + Date.now(), { cache: 'reload' });
     return { status: res.status };
   });
   const rAfter = (await cacheList(page, 'space-assets')) || [];
