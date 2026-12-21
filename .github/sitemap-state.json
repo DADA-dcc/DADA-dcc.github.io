@@ -37,6 +37,10 @@
       "hash": "sha256-186f5384ccfd8f9a85ef5f070d463cda156c21fe2ca7c863cdfd1c424fcf62c1",
       "lastmod": "2026-12-20"
     },
+    "/games/minesweeper/": {
+      "hash": "sha256-0ddec90d11834eebff2e9caecb4bc7d2c7f218b6c44b65215441379951b388cc",
+      "lastmod": "2026-12-21"
+    },
     "/games/puzzle/": {
       "hash": "sha256-aa2e77d2a7c6a42f56c8bb3977f0eb4eeace0d214581f16176dc3a0425167aa0",
       "lastmod": "2026-12-20"
@@ -66,8 +70,8 @@
       "lastmod": "2026-12-21"
     },
     "/space/": {
-      "hash": "sha256-5e6e719e9f58626e3fc05ec5ef4b8f7ffb23381c0454071af4f41c880ad00869",
-      "lastmod": "2026-12-16"
+      "hash": "sha256-88886bf54a21164b6b55f74f73d01081328ccd08e4332e159ac1857078e34fd5",
+      "lastmod": "2026-12-21"
     },
     "/space/gh/": {
       "hash": "sha256-118a8c845675fc7656829283a3a7af86ff56f91700b1d8e7cd33026d9e5f7a66",
