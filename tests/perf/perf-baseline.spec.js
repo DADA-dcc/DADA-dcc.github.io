@@ -271,6 +271,18 @@ function flattenRun(run) {
       if (Number.isFinite(value)) flattened[name] = value;
     });
   });
+  // Derived durations are summary-only. Pair timestamps within one run.
+  const marks = run.marks || {};
+  for (const [name, start, end] of [
+    ['decode-to-parse', 'glb-done', 'parse-done'],
+    ['boot-to-first-frame', 'boot', 'first-frame'],
+  ]) {
+    const a = marks['xs:mecha:' + start];
+    const b = marks['xs:mecha:' + end];
+    if (Number.isFinite(a) && Number.isFinite(b) && b >= a) {
+      flattened['xs:mecha:' + name] = b - a;
+    }
+  }
   return flattened;
 }
 
