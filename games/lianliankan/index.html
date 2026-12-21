@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>连连看 Lianliankan · XS 空间站</title>
+  <meta name="description" content="在 XS 空间站玩经典连连看：同图两块、最多两个折角就能连起来消除。180 秒倒计时，支持提示、洗牌、重开，鼠标、触屏和键盘都可玩。">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#050817">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="连连看 Lianliankan · XS 空间站">
+  <meta name="twitter:description" content="在 XS 空间站玩经典连连看：同图两块、最多两个折角就能连起来消除。180 秒倒计时，支持提示、洗牌、重开，鼠标、触屏和键盘都可玩。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xs06.is-a.dev/games/lianliankan/">
+  <meta property="og:title" content="连连看 Lianliankan · XS 空间站">
+  <meta property="og:description" content="在 XS 空间站玩经典连连看：同图两块、最多两个折角就能连起来消除。180 秒倒计时，支持提示、洗牌、重开，鼠标、触屏和键盘都可玩。">
+  <meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png">
+  <meta name="twitter:image" content="https://xs06.is-a.dev/space/assets/og-cover.png">
+  <link rel="canonical" href="https://xs06.is-a.dev/games/lianliankan/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="./assets/game.css">
+  <script defer src="./assets/engine.js"></script>
+  <script defer src="./assets/game.js"></script>
+</head>
+<body>
+  <header class="site-head">
+    <a class="brand" href="/space/#games"><span aria-hidden="true">←</span> XS 空间站</a>
+    <button type="button" class="text-btn" id="helpBtn" aria-haspopup="dialog">玩法</button>
+  </header>
+
+  <main id="game">
+    <h1>连连看 <span class="latin" lang="en">Lianliankan</span></h1>
+    <p class="tagline">同图两块 · 最多两折 · 倒计时消除</p>
+
+    <div class="hud" role="group" aria-label="对局状态">
+      <div class="hud-box"><span class="hud-label">剩余时间</span><strong id="time">03:00</strong></div>
+      <div class="hud-box"><span class="hud-label">剩余对数</span><strong id="pairs">32</strong></div>
+      <div class="hud-box"><span class="hud-label">得分</span><strong id="score">0</strong></div>
+    </div>
+
+    <div class="controls" role="group" aria-label="操作">
+      <button type="button" class="btn" id="hintBtn" aria-keyshortcuts="H"><span aria-hidden="true">💡</span> 提示 <kbd>H</kbd></button>
+      <button type="button" class="btn" id="shuffleBtn" aria-keyshortcuts="S"><span aria-hidden="true">🔀</span> 洗牌 <kbd>S</kbd></button>
+      <button type="button" class="btn" id="restartBtn" aria-keyshortcuts="R"><span aria-hidden="true">↻</span> 重开 <kbd>R</kbd></button>
+    </div>
+
+    <div class="board-wrap">
+      <div id="board" class="board" role="group" aria-label="连连看棋盘" aria-describedby="boardHelp"></div>
+      <svg id="pathLayer" class="path-layer" aria-hidden="true" focusable="false"></svg>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="boardHelp" class="keys">键盘：方向键移动，回车或空格选择，H 提示，S 洗牌，R 重开。</p>
+
+    <dialog id="helpDialog" aria-labelledby="helpTitle">
+      <h2 id="helpTitle">连连看玩法</h2>
+      <p>点击两块相同的图案，只要它们之间能用一条不超过两个折角的线连起来，就会一起消除。</p>
+      <ul>
+        <li>连线可以绕到棋盘外侧的空位，中间不能穿过其他图案。</li>
+        <li>180 秒倒计时归零前消掉全部 32 对即通关。</li>
+        <li>「提示」亮出一对可消的图案，「洗牌」重新排列剩余图案，「重开」开新一局。</li>
+        <li>键盘：方向键移动，回车或空格选择，H 提示，S 洗牌，R 重开。</li>
+      </ul>
+      <form method="dialog"><button type="submit">知道了</button></form>
+    </dialog>
+
+    <dialog id="resultDialog" aria-labelledby="resultTitle">
+      <h2 id="resultTitle">对局结束</h2>
+      <p id="resultText"></p>
+      <button type="button" class="btn" id="againBtn">再来一局</button>
+    </dialog>
+
+    <noscript><p>请启用 JavaScript 来玩连连看。</p></noscript>
+  </main>
+
+  <footer class="site-foot">XS 空间站 · 连连看 · 纯前端小游戏</footer>
+</body>
+</html>
