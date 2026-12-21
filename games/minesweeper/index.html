@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>扫雷 Minesweeper · XS 空间站</title>
+  <meta name="description" content="在 XS 空间站玩像素风扫雷。根据数字推理地雷位置，翻开所有安全格即可过关。三档难度，支持鼠标、触屏和键盘。">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#0c1031">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="扫雷 Minesweeper · XS 空间站">
+  <meta name="twitter:description" content="在 XS 空间站玩像素风扫雷。根据数字推理地雷位置，翻开所有安全格即可过关。三档难度，支持鼠标、触屏和键盘。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xs06.is-a.dev/games/minesweeper/">
+  <meta property="og:title" content="扫雷 Minesweeper · XS 空间站">
+  <meta property="og:description" content="在 XS 空间站玩像素风扫雷。根据数字推理地雷位置，翻开所有安全格即可过关。三档难度，支持鼠标、触屏和键盘。">
+  <meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png">
+  <meta name="twitter:image" content="https://xs06.is-a.dev/space/assets/og-cover.png">
+  <link rel="canonical" href="https://xs06.is-a.dev/games/minesweeper/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="./assets/game.css">
+  <script defer src="./assets/game.js"></script>
+  <script defer src="./assets/sky.js"></script>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="flag" viewBox="0 0 16 16">
+      <path fill="#ecf2ff" d="M10 1h2v12h3v2H4v-2h6z"/>
+      <path fill="#ff5b73" d="M8 1h2v9H8V9H5V8H3V7H1V5h2V4h2V3h3z"/>
+      <path fill="#ffab8e" d="M8 1h2v2H8v1H5V3h3zM3 4h2v1H3zM1 5h2v1H1z"/>
+    </symbol>
+    <symbol id="mine" viewBox="0 0 16 16">
+      <path fill="#0a0c28" d="M7 0h2v3h2V2h1V1h2v2h-1v1h-1v1h1v2h3v2h-3v2h-1v1h1v1h1v2h-2v-1h-1v-1H9v3H7v-3H5v1H4v1H2v-2h1v-1h1v-1H3V9H0V7h3V5h1V4H3V3H2V1h2v1h1v1h2z"/>
+      <path fill="#fff" d="M5 5h3v2H7v1H5z"/>
+    </symbol>
+  </svg>
+  <header>
+    <a href="/space/#games">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M9 4l-6 6 6 6M3 10h14"/></svg>
+      XS 空间站
+    </a>
+    <button id="sound" aria-label="音效" aria-pressed="false" title="音效">
+      <svg aria-hidden="true" viewBox="0 0 20 20">
+        <path d="M2 7h4l5-4v14l-5-4H2z"/>
+        <path class="muted" d="M14 8l4 4m0-4-4 4"/>
+        <path class="audible" d="M14 7q2 3 0 6m2-9q5 6 0 12"/>
+      </svg>
+    </button>
+    <button id="help" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M7.5 7.5a2.5 2.5 0 1 1 3.5 2.3q-1 .5-1 1.7m0 2.5v.1"/></svg>
+      玩法
+    </button>
+  </header>
+  <main id="game" data-state="ready">
+    <h1>
+      <span class="sr">扫雷</span>
+      <svg class="logo" viewBox="0 0 68 16" aria-hidden="true">
+        <path fill="#ffda65" d="M8 4h1v2h1v1h2v1h-2v1H9v2H8V9H7V8H5V7h2V6h1zM59 4h1v2h1v1h2v1h-2v1h-1v2h-1V9h-1V8h-2V7h2V6h1zM1 11h1v1H1zM66 2h1v1h-1z"/>
+        <path fill="currentColor" fill-rule="evenodd" d="M19 0h2v3h2v2h-2v3h1V7h1v3h-2v5h-1v1h-3v-2h2v-3h-2V9h2V5h-2V3h2zM24 1h8v15h-2v-1h-7v-2h7V9h-6V7h6V3h-6zM37 0h13v1H37zM36 2h6V1h3v1h6v5h-2V4h-4v4h-3V4h-4v3h-2zM39 5h2v1h-2zM39 7h2v1h-2zM46 5h2v1h-2zM46 7h2v1h-2zM37 9h13v7H37zM39 10v2h3v-2zM45 10v2h3v-2zM39 13v1h3v-1zM45 13v1h3v-1z"/>
+      </svg>
+      <span lang="en">Minesweeper</span>
+    </h1>
+    <div id="levels" role="group" aria-label="难度">
+      <button aria-pressed="true"><i aria-hidden="true"></i>初级</button>
+      <button aria-pressed="false"><i aria-hidden="true"></i>中级</button>
+      <button aria-pressed="false"><i aria-hidden="true"></i>高级</button>
+    </div>
+    <div class="console">
+      <div class="meters">
+        <div>
+          <svg aria-hidden="true"><use href="#flag"/></svg>
+          <span class="sr">剩余雷数</span><span id="mines">10</span>
+        </div>
+        <button id="restart" title="重新开始 (R)" aria-label="重新开始">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="#ffb330" d="M4 0h8v1h2v1h1v2h1v8h-1v2h-1v1h-2v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2z"/>
+            <path fill="#ffe565" d="M4 0h8v1h2v2h1v7h-1v2h-2v1H4v-1H2v-2H1V3h1V1h2z"/>
+            <path fill="#fff7bb" d="M4 1h4v1H4v1H3v1H2V2h2z"/>
+            <g fill="#241d3c">
+              <path class="eyes" d="M4 5h2v3H4zm6 0h2v3h-2z"/>
+              <path class="smile" d="M4 9h1v1h1v1h4v-1h1V9h1v2h-1v1H5v-1H4z"/>
+              <path class="shades" d="M2 5h12v2h-1v2H9V7H7v2H3V7H2z"/>
+              <path class="sad" d="M3 5h1v1h1V5h1v1H5v1h1v1H5V7H4v1H3V7h1V6H3zm7 0h1v1h1V5h1v1h-1v1h1v1h-1V7h-1v1h-1V7h1V6h-1zM5 11h1v-1h4v1h1v1h-1v-1H6v1H5z"/>
+            </g>
+          </svg>
+        </button>
+        <div>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="currentColor" d="M5 0h6v2H9v1h2v1h1V3h2v2h-1v1h1v6h-1v2h-2v1H5v-1H3v-2H2V6h1V5h1V4h1V3h2V2H5z"/>
+            <path fill="#101439" d="M6 5h4v1h1v1h1v4h-1v1h-1v1H6v-1H5v-1H4V7h1V6h1z"/>
+            <path fill="currentColor" d="M7 6h2v3h2v1H7z"/>
+          </svg>
+          <span class="sr">用时</span><span id="time">00:00</span>
+        </div>
+      </div>
+      <div id="board" role="group" aria-label="雷区" aria-describedby="keys"></div>
+    </div>
+    <div id="modes" role="group" aria-label="点按操作">
+      <button aria-pressed="true">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1h5v1h2v1h1V2h2v2h-1v1h1v2h1v5h-1v-2h-1V8h-2V7H9v2H7v2H5v2H3v2H1v-2h1v-2h2V9h2V7h2V5H6V4H4V3H2V2h1z"/></svg>翻开
+      </button>
+      <button aria-pressed="false"><svg aria-hidden="true"><use href="#flag"/></svg>插旗</button>
+    </div>
+    <p id="status" role="status"></p>
+    <div class="guide" aria-hidden="true">
+      <span><svg viewBox="0 0 16 20"><rect x="1" y="1" width="14" height="18" rx="7"/><path d="M1 9h14M8 1v8"/><path fill="currentColor" d="M1 9q0-8 7-8v8z"/></svg>左键翻开</span>
+      <span><svg viewBox="0 0 16 20"><rect x="1" y="1" width="14" height="18" rx="7"/><path d="M1 9h14M8 1v8"/><path fill="currentColor" d="M15 9q0-8-7-8v8z"/></svg>右键插旗</span>
+      <span><kbd>R</kbd>重新开始</span>
+    </div>
+    <span class="sr" id="keys">方向键移动，回车或空格翻开，F 插旗或拔旗，R 重新开始。</span>
+    <noscript>请启用 JavaScript 来玩扫雷。</noscript>
+  </main>
+  <dialog aria-labelledby="rules">
+    <h2 id="rules">扫雷玩法</h2>
+    <p>翻开所有没有地雷的格子就赢了。第一次翻开的格子和周围一圈都安全。</p>
+    <p>数字表示相邻八格里的地雷数，包括斜角。插好对应数量的旗子后，再点数字可批量翻开邻格。插错旗也可能踩雷。</p>
+    <dl>
+      <dt>鼠标</dt><dd>左键翻开，右键插旗或拔旗。</dd>
+      <dt>触屏</dt><dd>轻点翻开，长按插旗或拔旗，也可切换点按模式。</dd>
+      <dt>键盘</dt><dd>Tab 进入雷区，方向键移动，回车或空格翻开，F 切换旗子。</dd>
+      <dt>重开</dt><dd>点笑脸或按 R，切换难度也会重新开始。</dd>
+    </dl>
+    <form method="dialog"><button>知道了</button></form>
+  </dialog>
+</body>
+</html>
