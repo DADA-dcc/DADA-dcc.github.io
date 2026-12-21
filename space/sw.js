@@ -18,8 +18,8 @@ const HASHED_ASSET = /\.[0-9a-f]{8}\.[a-z0-9]+$/i;
 // 仅预缓存首页外壳和离线页；不预缓存笔记、模型、桌宠动画或 law 资源。
 const PRECACHE = [
   '/space/',
-  '/space/assets/app.531cbb96.js',
-  '/space/assets/app.96abb848.css',
+  '/space/assets/app.e451d8c8.js',
+  '/space/assets/app.20ea2ae2.css',
   '/space/assets/shim.7d38af06.js',
   OFFLINE_URL
 ];
