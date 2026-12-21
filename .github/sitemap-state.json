@@ -53,6 +53,10 @@
       "hash": "sha256-e26a62915d5d49bfea9857d26c1e31e7d2135c467eb707c0ea3b715aaee430f2",
       "lastmod": "2026-12-20"
     },
+    "/games/sudoku/": {
+      "hash": "sha256-fea9c43855f1c64d660d1580dd077a56c0bd4990e1344cfa4ea19ce0de17f2c7",
+      "lastmod": "2026-12-21"
+    },
     "/games/tetris/": {
       "hash": "sha256-c4d45620027d8361692cfccf180340c5c34aff9dadb60351710e9094442d3617",
       "lastmod": "2026-12-20"
@@ -66,8 +70,8 @@
       "lastmod": "2026-12-20"
     },
     "/space/": {
-      "hash": "sha256-5e6e719e9f58626e3fc05ec5ef4b8f7ffb23381c0454071af4f41c880ad00869",
-      "lastmod": "2026-12-16"
+      "hash": "sha256-90673dd447c0fcf541eb38cb45fc61bcf91ea2d0a6789a1329ed4226435704f8",
+      "lastmod": "2026-12-21"
     },
     "/space/gh/": {
       "hash": "sha256-118a8c845675fc7656829283a3a7af86ff56f91700b1d8e7cd33026d9e5f7a66",
