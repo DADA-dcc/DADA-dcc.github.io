@@ -1,0 +1,5 @@
+@font-face{font-family:'XS Board Brush';font-weight:400;font-display:swap;src:url(./xs-xq-edf4fa3271ed.woff2) format('woff2')}
+@font-face{font-family:'XS Board Serif';font-weight:400;font-display:swap;src:url(./xs-xq-7a61ec8f59e3.woff2) format('woff2')}
+@font-face{font-family:'XS Board Serif';font-weight:600;font-display:swap;src:url(./xs-xq-1baa2573b90c.woff2) format('woff2')}
+@font-face{font-family:'XS Board Serif';font-weight:700;font-display:swap;src:url(./xs-xq-0b4b33c636e5.woff2) format('woff2')}
+:root:root{--font-kai:"XS Board Serif","Noto Serif SC","Songti SC","STSong","SimSun",serif;--font-brush:"XS Board Brush","XS Board Serif","Ma Shan Zheng","Noto Serif SC","STKaiti","KaiTi",serif}
