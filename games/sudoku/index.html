@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>数独 Sudoku · XS 空间站</title>
+  <meta name="description" content="在 XS 空间站玩经典 9×9 数独：简单、中等、困难三档难度，支持提示、计时、候选数笔记与键盘操作，每行每列每宫 1–9 不重复。">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#070b1a">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="数独 Sudoku · XS 空间站">
+  <meta name="twitter:description" content="在 XS 空间站玩经典 9×9 数独：简单、中等、困难三档难度，支持提示、计时、候选数笔记与键盘操作，每行每列每宫 1–9 不重复。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xs06.is-a.dev/games/sudoku/">
+  <meta property="og:title" content="数独 Sudoku · XS 空间站">
+  <meta property="og:description" content="在 XS 空间站玩经典 9×9 数独：简单、中等、困难三档难度，支持提示、计时、候选数笔记与键盘操作，每行每列每宫 1–9 不重复。">
+  <meta property="og:image" content="https://xs06.is-a.dev/space/assets/og-cover.png">
+  <meta name="twitter:image" content="https://xs06.is-a.dev/space/assets/og-cover.png">
+  <link rel="canonical" href="https://xs06.is-a.dev/games/sudoku/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="./assets/sudoku.css">
+  <script defer src="./assets/generator.js"></script>
+  <script defer src="./assets/sudoku.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="/space/#games">← 返回 XS 空间站</a>
+    <span class="brand">数独 · SUDOKU</span>
+  </header>
+
+  <main id="app">
+    <section class="intro">
+      <h1>数独 <span lang="en">Sudoku</span></h1>
+      <p class="sub">每行、每列、每宫填入 1–9，不重复。</p>
+    </section>
+
+    <div class="hud">
+      <div class="levels" id="levels" role="group" aria-label="难度">
+        <button type="button" data-level="easy" aria-pressed="true">简单</button>
+        <button type="button" data-level="medium" aria-pressed="false">中等</button>
+        <button type="button" data-level="hard" aria-pressed="false">困难</button>
+      </div>
+      <div class="stats" aria-label="游戏统计">
+        <span class="stat"><span class="k">时间</span><span class="v" id="timer">00:00</span></span>
+        <span class="stat"><span class="k">错误</span><span class="v" id="mistakes">0</span></span>
+        <span class="stat"><span class="k">提示</span><span class="v" id="hints">0</span></span>
+        <span class="stat"><span class="k">空格</span><span class="v" id="remaining">0</span></span>
+        <span class="stat"><span class="k">最佳</span><span class="v" id="best">—</span></span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div id="board" role="grid" aria-label="数独棋盘：9 行 9 列" aria-rowcount="9" aria-colcount="9" aria-describedby="status"></div>
+
+      <div class="side">
+        <div class="pad" id="pad" role="group" aria-label="数字输入"></div>
+        <div class="tools">
+          <button type="button" id="new" class="tool primary">新题目</button>
+          <button type="button" id="hint" class="tool">提示 <kbd>H</kbd></button>
+          <button type="button" id="undo" class="tool">撤销 <kbd>Z</kbd></button>
+          <button type="button" id="note" class="tool" aria-pressed="false">笔记 <kbd>N</kbd></button>
+          <button type="button" id="erase" class="tool">擦除 <kbd>⌫</kbd></button>
+        </div>
+      </div>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <details class="rules">
+      <summary>玩法与键盘操作</summary>
+      <h2>数独怎么玩</h2>
+      <p>在 9×9 的盘面里填入 1–9：每一行、每一列、每一个 3×3 宫里的数字都不能重复。题目已给出部分数字，全部填对即获胜。错误数字会标红，点「提示」可以补一格。</p>
+      <dl>
+        <dt>难度</dt><dd>简单 44 个提示数、中等 34 个、困难 27 个，每道题都只有唯一解。</dd>
+        <dt>鼠标 / 触屏</dt><dd>点格子选中，再点右侧数字键盘，或直接点格子下方的数字。</dd>
+        <dt>键盘</dt><dd>方向键移动，1–9 填入，Backspace 擦除，N 切换笔记，H 提示，Z 撤销。</dd>
+        <dt>笔记</dt><dd>点亮「笔记」后，在空格里标记候选数字；再次点击可切换。</dd>
+        <dt>计时</dt><dd>从新题目开始计时，全部填对自动停止，并记录各难度的最佳成绩。</dd>
+      </dl>
+    </details>
+
+    <noscript><p>请启用 JavaScript 来玩数独。</p></noscript>
+  </main>
+</body>
+</html>
