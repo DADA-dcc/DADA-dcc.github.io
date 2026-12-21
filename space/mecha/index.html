@@ -74,6 +74,7 @@
   .vcard video.sq{aspect-ratio:1/1}
   .vcard .vt{padding:10px 12px;font-size:13px;color:#c7d2df}
   .vcard .vt b{color:var(--orange)}
+  .vcard.promo{margin-bottom:16px}
   /* 未播放时叠一层播放提示，提示「点了才会加载视频」 */
   .vcard:not(.playing)::before{content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(4,7,11,.5))}
@@ -165,8 +166,16 @@
     </div>
   </section>
 
+  <section class="gallery" id="promo">
+    <div class="sec-h"><h2>影视级宣传片</h2><span>CINEMATIC PROMO · 30s · 38 SHOTS · 1080P / 24FPS</span></div>
+    <div class="vcard promo">
+      <video src="./xs-gz01-cine30-30s.mp4" poster="./xs-gz01-cine30-poster.webp" preload="none" controls muted playsinline></video>
+      <div class="vt"><b>《雨夜守港》30 秒影视级宣传片</b> · 38 镜 · 120 BPM 卡点 · 纯代码渲染 · −14 LUFS</div>
+    </div>
+  </section>
+
   <section class="gallery" id="video">
-    <div class="sec-h"><h2>动态展示</h2><span>MOTION · 360° / 运镜 / 多镜头</span></div>
+    <div class="sec-h"><h2>动态展示</h2><span>MOTION · 宣传片 / 360° / 运镜 / 多镜头</span></div>
     <div class="videos">
       <div class="vcard"><video class="sq" src="./turntable.mp4" poster="./vt_turntable.webp" preload="none" controls muted loop playsinline></video><div class="vt"><b>360° 转盘</b> · 48帧</div></div>
       <div class="vcard"><video src="./dolly.mp4" poster="./vt_dolly.webp" preload="none" controls muted loop playsinline></video><div class="vt"><b>电影运镜</b> · 推近环绕 96帧</div></div>
@@ -184,7 +193,7 @@
       <div class="sbox"><div class="k">模型格式</div><div class="v">glTF 2.0 <i>GLB</i></div></div>
       <div class="sbox"><div class="k">涂装</div><div class="v">警示黄<i>+编号</i></div></div>
       <div class="sbox"><div class="k">场景</div><div class="v"><i>7</i> 主题场景</div></div>
-      <div class="sbox"><div class="k">动态</div><div class="v"><i>3</i> 段视频</div></div>
+      <div class="sbox"><div class="k">动态</div><div class="v"><i>4</i> 段视频</div></div>
     </div>
   </section>
 </main>
