@@ -266,6 +266,7 @@
   }
 
   function undo() {
+    if (state.finished) { announce('本局已完成，请开新题。'); return; }
     var h = state.history.pop();
     if (!h) { announce('没有可撤销的操作。'); return; }
     state.board[h.i] = h.v;
