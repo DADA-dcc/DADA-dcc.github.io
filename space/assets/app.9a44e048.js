@@ -835,7 +835,7 @@ function showView(v){
     b.setAttribute('aria-pressed',String(active));
   });
   window.scrollTo({top:0,behavior:'smooth'});
-  try{ history.replaceState(null,'','#'+v); document.title=({dash:'🚀 驾驶舱',games:'🎮 小游戏',notes:'📚 资料库',board:'💬 留言板',ai:'🤖 AI助手',about:'✨ 关于',works:'🛠 作品',me:'👤 关于我'}[v]||'XS 空间站')+' · XS 空间站'; }catch(e){ console.warn('更新视图地址或标题失败',e); }
+  try{ history.replaceState(null,'','#'+v); document.title=({dash:'🚀 驾驶舱',games:'🎮 小游戏',notes:'📚 资料库',board:'💬 留言板',ai:'🤖 AI助手',about:'✨ 关于',works:'🛠 作品',promo:'🎬 宣传片',me:'👤 关于我'}[v]||'XS 空间站')+' · XS 空间站'; }catch(e){ console.warn('更新视图地址或标题失败',e); }
 }
 // 首次加载：支持 #位置 / 页面视图直达
 (function(){
