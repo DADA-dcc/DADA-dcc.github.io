@@ -78,8 +78,8 @@
       "lastmod": "2026-12-21"
     },
     "/space/": {
-      "hash": "sha256-748cae13f7c183223489f1689b6677fc1c2207aa4d94af220a052e0c547883e8",
-      "lastmod": "2026-12-21"
+      "hash": "sha256-9d313a2bce49b16276eb42e673b9dd579b80802c66f179de0345c6a6f89a4e00",
+      "lastmod": "2026-12-22"
     },
     "/space/chengdu-promo.html": {
       "hash": "sha256-22f1e1d40669eb381a8ca0ec93b667eefc8750355e6fcbb6b14f174e2d3f2d62",
@@ -296,6 +296,10 @@
     "/space/notes/fzonggang-s-bfe9d0b0863410f1.html": {
       "hash": "sha256-1b96da30dc4d54668a57f8e93d77e3b5382482cec1c235dd0141c323d6044a47",
       "lastmod": "2026-12-20"
+    },
+    "/space/promo/": {
+      "hash": "sha256-9711f7822ba2ccbcdb92badeaea033607b794c57c0bc742c522e3155f8889249",
+      "lastmod": "2026-12-22"
     }
   }
 }
