@@ -1,0 +1,21 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0e14;color:#e8eaf0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+a{color:#7fd0ff}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 20px 64px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:28px}
+.top a{text-decoration:none;border:1px solid #2a3648;padding:8px 14px;border-radius:8px}
+.top a:hover{background:#141c2a}
+.eyebrow{letter-spacing:.16em;color:#7f8ea3;font-size:.78rem;margin:0}
+h1{font-size:2.3rem;letter-spacing:.08em;margin:.15em 0 .1em}
+.lead{color:#9aa3b2;max-width:760px;line-height:1.8;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:22px;margin-top:24px}
+.card{background:#111825;border:1px solid #243044;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.body{padding:16px 18px 18px}
+h2{font-size:1.28rem;margin:.15em 0 .35em;letter-spacing:.04em}
+.card p{color:#9aa3b2;line-height:1.65;margin:.25em 0 .9em;font-size:.92rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;text-decoration:none;border:1px solid #2a3648;padding:8px 14px;border-radius:8px;color:#cfe5ff;font-size:.88rem}
+.btn:hover{background:#141c2a}
+footer{color:#8390a3;font-size:.82rem;margin-top:40px;line-height:1.8}
