@@ -25,14 +25,26 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def run_media(tool, source, *options):
+    # Relative input names keep the temporary checkout path out of tool diagnostics.
+    result = subprocess.run([tool, *options], cwd=source.parent, capture_output=True)
+    if result.returncode:
+        detail = result.stderr.decode("utf-8", errors="replace")
+        for directory in (str(source.parent), source.parent.as_posix()):
+            detail = re.sub(re.escape(directory) + r"[/\\]", "", detail, flags=re.IGNORECASE)
+        detail = " ".join(detail.split())
+        if len(detail) > 500:
+            detail = detail[:499] + "…"
+        raise ValueError(f"{tool}: {detail or f'exit code {result.returncode}'}")
+    return result.stdout
+
+
 def verify_media(video, poster):
-    probe = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries",
-         "format=format_name,duration:stream=codec_type,codec_name,pix_fmt,width,height:stream_disposition=attached_pic",
-         "-of", "json", str(video)],
-        check=True, capture_output=True, text=True,
-    )
-    info = json.loads(probe.stdout)
+    info = json.loads(run_media(
+        "ffprobe", video, "-v", "error", "-show_entries",
+        "format=format_name,duration:stream=codec_type,codec_name,pix_fmt,width,height:stream_disposition=attached_pic",
+        "-of", "json", video.name,
+    ))
     streams = info.get("streams", [])
     pictures = [stream for stream in streams if stream["codec_type"] == "video"
                 and not stream.get("disposition", {}).get("attached_pic")]
@@ -48,10 +60,8 @@ def verify_media(video, poster):
         if stream.read(8) != b"\x89PNG\r\n\x1a\n":
             raise ValueError("海报必须为 PNG")
     for source, mapping in ((video, ["-map", "0:V:0", "-map", "0:a?"]), (poster, ["-map", "0:v:0"])):
-        subprocess.run(
-            ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-abort_on", "empty_output",
-             "-i", str(source), *mapping, "-f", "null", "-"], check=True,
-        )
+        run_media("ffmpeg", source, "-nostdin", "-v", "error", "-xerror", "-abort_on", "empty_output",
+                  "-i", source.name, *mapping, "-f", "null", "-")
     return pictures[0]["width"], pictures[0]["height"], duration
 
 
