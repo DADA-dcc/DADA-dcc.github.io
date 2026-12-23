@@ -78,12 +78,20 @@
       "lastmod": "2026-12-21"
     },
     "/space/": {
-      "hash": "sha256-046fa39e7d8f7d02622bb946fda4d1f6836b2b580416dce3162a87c96be327d4",
+      "hash": "sha256-38f63d96a525e9cea517dc3de302273613f99c2c5f1e8ccf23c5bb0c9555d964",
       "lastmod": "2026-12-23"
     },
     "/space/chengdu-promo.html": {
       "hash": "sha256-22f1e1d40669eb381a8ca0ec93b667eefc8750355e6fcbb6b14f174e2d3f2d62",
       "lastmod": "2026-12-22"
+    },
+    "/space/claude/": {
+      "hash": "sha256-90c0120c180d936d7be051697bd9ff626768473ef0f8613d71205703a8553782",
+      "lastmod": "2026-12-23"
+    },
+    "/space/gemini/": {
+      "hash": "sha256-4206949f0af5595841ba84b77999a60d4e79e552dda82b59a4be59f27a27cd50",
+      "lastmod": "2026-12-23"
     },
     "/space/gh/": {
       "hash": "sha256-118a8c845675fc7656829283a3a7af86ff56f91700b1d8e7cd33026d9e5f7a66",
@@ -252,6 +260,10 @@
     "/space/mecha/viewer.html": {
       "hash": "sha256-dbe991b7a49286fbfbe5b97fba867959d9bd0f973034c2d6e12cffb255a18c28",
       "lastmod": "2026-12-21"
+    },
+    "/space/muse/": {
+      "hash": "sha256-a3df8fdaca614b7f9faacfa387faecd303e8241d905f61bc23bd44fa3cec5534",
+      "lastmod": "2026-12-23"
     },
     "/space/notes.html": {
       "hash": "sha256-5dbf13df4396e1e06546a234608ad6b0c54f9a10fcb41a899180f2e74b98c697",
