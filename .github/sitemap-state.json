@@ -86,11 +86,11 @@
       "lastmod": "2026-12-22"
     },
     "/space/claude/": {
-      "hash": "sha256-90c0120c180d936d7be051697bd9ff626768473ef0f8613d71205703a8553782",
+      "hash": "sha256-a09e0540817776395a1a6e0d6b2d2f4659d900bf62972277c05265a2a3ea9b4f",
       "lastmod": "2026-12-23"
     },
     "/space/gemini/": {
-      "hash": "sha256-4206949f0af5595841ba84b77999a60d4e79e552dda82b59a4be59f27a27cd50",
+      "hash": "sha256-8e85dcd94c3c94d02bf13a3866b5714bac4ef9583f9f91e3dd608b626d5cf015",
       "lastmod": "2026-12-23"
     },
     "/space/gh/": {
@@ -262,7 +262,7 @@
       "lastmod": "2026-12-21"
     },
     "/space/muse/": {
-      "hash": "sha256-a3df8fdaca614b7f9faacfa387faecd303e8241d905f61bc23bd44fa3cec5534",
+      "hash": "sha256-68ce5bd891fe3eb0058492e0bf8dc654530c9baca2fa9807685b3843f0891ae8",
       "lastmod": "2026-12-23"
     },
     "/space/notes.html": {
