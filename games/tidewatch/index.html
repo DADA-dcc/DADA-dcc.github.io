@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172b2d">
+  <title>潮痕 · XS 空间站</title>
+  <meta name="description" content="在暴潮后的海岛自由步行，找回旧渔港、松林和岩岸的三笔潮位记录，重新点亮灯塔。">
+  <link rel="canonical" href="https://xs06.is-a.dev/games/tidewatch/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="潮痕 · XS 空间站">
+  <meta property="og:description" content="在暴潮后的海岛自由步行，找回旧渔港、松林和岩岸的三笔潮位记录，重新点亮灯塔。">
+  <meta property="og:url" content="https://xs06.is-a.dev/games/tidewatch/">
+  <meta property="og:image" content="https://xs06.is-a.dev/games/tidewatch/cover.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="暮色中的潮痕海岛，前景是旧渔港，山脊上立着红白灯塔">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="潮痕 · XS 空间站">
+  <meta name="twitter:description" content="在暴潮后的海岛自由步行，找回旧渔港、松林和岩岸的三笔潮位记录，重新点亮灯塔。">
+  <meta name="twitter:image" content="https://xs06.is-a.dev/games/tidewatch/cover.webp">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="./tidewatch.css">
+  <link rel="modulepreload" href="../3d-park/vendor/three/three.module.js">
+  <script type="module" src="./tidewatch.mjs"></script>
+</head>
+<body>
+  <main id="game" aria-label="潮痕海岛">
+    <div id="world" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <section id="landing" class="landing" aria-labelledby="title">
+      <div class="intro">
+        <a class="station-link" href="../../space/#games">← XS 空间站</a>
+        <h1 id="title">潮痕<span lang="en">TIDEWATCH</span></h1>
+        <p>暴潮已经过去。旧渔港、松林和岩岸各留着一笔潮位记录。找回它们，沿山脊上灯塔，把信号送回海上。</p>
+        <button id="start" class="primary" disabled>正在准备海岛…</button>
+        <p id="startup-note" class="muted" role="status"></p>
+        <noscript><p>开启浏览器的 JavaScript 后即可进入海岛。</p></noscript>
+      </div>
+    </section>
+    <section id="hud" hidden aria-label="巡潮记录与操作">
+      <div class="topbar">
+        <div class="journal" aria-label="巡潮进度">
+          <div class="journal-heading"><strong>巡潮记录</strong><span id="count" aria-live="polite">0 / 3</span></div>
+          <div id="objectives"></div>
+        </div>
+        <nav aria-label="游戏菜单">
+          <button type="button" id="open-map">地图 <kbd>M</kbd></button>
+          <button type="button" id="open-help">帮助 <kbd>H</kbd></button>
+          <button type="button" id="sound" aria-pressed="false">声音关</button>
+        </nav>
+      </div>
+      <div id="location" class="location" aria-hidden="true"></div>
+      <div class="reticle" aria-hidden="true"></div>
+      <div id="notice" class="notice" role="status"></div>
+      <div class="controls">
+        <div id="joystick" class="joystick" aria-label="拖动控制行走"><span></span></div>
+        <p id="movement-hint" class="movement-hint">WASD 行走 · 拖动环视 · M 地图</p>
+        <button type="button" id="interact" class="interact" disabled>交互 <kbd>E</kbd></button>
+      </div>
+    </section>
+    <dialog id="map" aria-labelledby="map-title">
+      <div class="dialog-heading"><h2 id="map-title">海岛地图</h2><button type="button" data-close autofocus>关闭</button></div>
+      <canvas id="chart" width="480" height="420" aria-label="北朝上的海岛地图，箭头表示当前位置与朝向"></canvas>
+      <p id="chart-readout" class="muted"></p>
+      <ul id="chart-stations" class="map-key"></ul>
+    </dialog>
+    <dialog id="help" aria-labelledby="help-title">
+      <div class="dialog-heading"><h2 id="help-title">巡潮员手册</h2><button type="button" data-close autofocus>关闭</button></div>
+      <dl class="help-list">
+        <dt>键鼠</dt><dd>WASD 或 ↑↓ 行走，拖动场景或按 ← → 转向，Shift 加快脚步。走近装置后按 E 或点「交互」。</dd>
+        <dt>触控</dt><dd>拖动左下的圆盘行走，在场景上滑动环视，走近装置后点右下的「交互」。</dd>
+        <dt>路线</dt><dd>浅色碎石路连着三台记录器和山脊灯塔。打开地图查看当前位置和朝向，三笔数据齐了再回灯塔。</dd>
+        <dt>进度</dt><dd>浏览器自动保存记录、信号和最近位置。点亮灯塔后仍可留在岛上。</dd>
+      </dl>
+      <button type="button" id="return-harbor">返回港口</button>
+      <a class="station-link" href="../../space/#games">返回 XS 空间站</a>
+    </dialog>
+  </main>
+</body>
+</html>

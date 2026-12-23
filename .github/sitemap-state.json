@@ -69,6 +69,10 @@
       "hash": "sha256-c4d45620027d8361692cfccf180340c5c34aff9dadb60351710e9094442d3617",
       "lastmod": "2026-12-20"
     },
+    "/games/tidewatch/": {
+      "hash": "sha256-ac9ad4ceb944822e6a1183bab3bdf4e57ac6200a09196e4806f2e4f6e09a9df5",
+      "lastmod": "2026-12-23"
+    },
     "/games/whack/": {
       "hash": "sha256-550872e0a9ec91f653d650376b78f7e011ae2ecd47dd95ac242a13de459624f0",
       "lastmod": "2026-12-20"
@@ -78,7 +82,7 @@
       "lastmod": "2026-12-21"
     },
     "/space/": {
-      "hash": "sha256-efa4cc5681e89f5f3ae2ceebfc2a781a0bcba6fb3a01764693a59183e65c854d",
+      "hash": "sha256-2c690530b164b24bda203e8e554d5c965ad789c5d8109c129dd93e94ee406b69",
       "lastmod": "2026-12-23"
     },
     "/space/chengdu-promo.html": {
