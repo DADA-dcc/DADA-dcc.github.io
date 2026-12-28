@@ -37,6 +37,13 @@
 <link rel="stylesheet" href="./assets/app.96abb848.css">
 <style>
 .sw-update[hidden] { display: none; }
+nav .forge-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border: 1px solid transparent; border-radius: var(--r-full);
+  font: 600 13px var(--font); letter-spacing: .01em; color: var(--muted); text-decoration: none;
+}
+nav .forge-link:hover, nav .forge-link:focus-visible { color: var(--txt); background: var(--s2); }
+@media (pointer: coarse) { nav .forge-link { min-height: 44px; } }
 .sw-update {
   position: fixed;
   left: 50%;
@@ -88,6 +95,7 @@
     <button type="button" data-view="games" aria-pressed="false" aria-controls="view-games"><span class="ic" aria-hidden="true">🎮</span>小游戏</button>
     <button type="button" data-view="works" aria-pressed="false" aria-controls="view-works"><span class="ic" aria-hidden="true">🛠</span>作品</button>
     <button type="button" data-view="promo" aria-pressed="false" aria-controls="view-promo"><span class="ic" aria-hidden="true">🎬</span>宣传片</button>
+    <a class="forge-link" href="/space/forge/"><span aria-hidden="true">⚔️</span>锻刀</a>
     <button type="button" data-view="notes" aria-pressed="false" aria-controls="view-notes"><span class="ic" aria-hidden="true">📚</span>资料库</button>
     <button type="button" data-view="board" aria-pressed="false" aria-controls="view-board"><span class="ic" aria-hidden="true">💬</span>留言板</button>
     <button type="button" data-view="ai" aria-pressed="false" aria-controls="view-ai"><span class="ic" aria-hidden="true">🤖</span>AI 助手</button>
@@ -123,6 +131,7 @@
       <button type="button" data-go="about"><span class="qic" aria-hidden="true">✨</span><span class="qt">关于空间站</span><span class="qd">开发者与技术栈</span></button>
       <button type="button" data-go="works"><span class="qic" aria-hidden="true">🛠</span><span class="qt">我的作品</span><span class="qd">法考智练 · 小游戏 · 本站</span></button>
       <button type="button" data-go="promo"><span class="qic" aria-hidden="true">🎬</span><span class="qt">宣传片专栏</span><span class="qd">14 部原创宣传片 · Codex 出品</span></button>
+      <a class="quick-law" href="/space/forge/"><span class="qic" aria-hidden="true">⚔️</span><span class="qt">锻刀专栏</span><span class="qd">星汐·九击合辑 · 青花剑与紫晶刀</span></a>
       <button type="button" data-go="me"><span class="qic" aria-hidden="true">👤</span><span class="qt">关于我</span><span class="qd">我是谁 · 在做什么 · 怎么联系</span></button>
     </div>
     <h2 class="sec" id="platformFilmsTitle">平台短片</h2>
