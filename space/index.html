@@ -37,6 +37,7 @@
 <link rel="stylesheet" href="./assets/app.96abb848.css">
 <style>
 .sw-update[hidden] { display: none; }
+.forge-link{display:flex;align-items:center;gap:6px;padding:8px 15px;font:600 13px var(--font);color:var(--muted);text-decoration:none}.forge-link:is(:hover,:focus-visible){color:var(--txt)}@media(pointer:coarse){.forge-link{min-height:44px}}
 .sw-update {
   position: fixed;
   left: 50%;
@@ -88,6 +89,7 @@
     <button type="button" data-view="games" aria-pressed="false" aria-controls="view-games"><span class="ic" aria-hidden="true">🎮</span>小游戏</button>
     <button type="button" data-view="works" aria-pressed="false" aria-controls="view-works"><span class="ic" aria-hidden="true">🛠</span>作品</button>
     <button type="button" data-view="promo" aria-pressed="false" aria-controls="view-promo"><span class="ic" aria-hidden="true">🎬</span>宣传片</button>
+    <a class="forge-link" href="/space/forge/"><span aria-hidden="true">⚔️</span>锻刀</a>
     <button type="button" data-view="notes" aria-pressed="false" aria-controls="view-notes"><span class="ic" aria-hidden="true">📚</span>资料库</button>
     <button type="button" data-view="board" aria-pressed="false" aria-controls="view-board"><span class="ic" aria-hidden="true">💬</span>留言板</button>
     <button type="button" data-view="ai" aria-pressed="false" aria-controls="view-ai"><span class="ic" aria-hidden="true">🤖</span>AI 助手</button>
@@ -122,7 +124,8 @@
       <button type="button" data-go="ai"><span class="qic" aria-hidden="true">🤖</span><span class="qt">呼叫 AI 助手</span><span class="qd">提问、拆解、写作</span></button>
       <button type="button" data-go="about"><span class="qic" aria-hidden="true">✨</span><span class="qt">关于空间站</span><span class="qd">开发者与技术栈</span></button>
       <button type="button" data-go="works"><span class="qic" aria-hidden="true">🛠</span><span class="qt">我的作品</span><span class="qd">法考智练 · 小游戏 · 本站</span></button>
-      <button type="button" data-go="promo"><span class="qic" aria-hidden="true">🎬</span><span class="qt">宣传片专栏</span><span class="qd">9 部 30 秒宣传片 · Codex 出品</span></button>
+      <button type="button" data-go="promo"><span class="qic" aria-hidden="true">🎬</span><span class="qt">宣传片专栏</span><span class="qd">14 部原创宣传片 · Codex 出品</span></button>
+      <a class="quick-law" href="/space/forge/"><span class="qic" aria-hidden="true">⚔️</span><span class="qt">锻刀专栏</span><span class="qd">星汐·九击合辑 · 青花剑与紫晶刀</span></a>
       <button type="button" data-go="me"><span class="qic" aria-hidden="true">👤</span><span class="qt">关于我</span><span class="qd">我是谁 · 在做什么 · 怎么联系</span></button>
     </div>
     <h2 class="sec" id="platformFilmsTitle">平台短片</h2>
@@ -505,7 +508,7 @@
   <!-- 宣传片专栏 -->
   <section class="view" id="view-promo" aria-labelledby="promoTitle">
     <h2 class="sec" id="promoTitle"><span aria-hidden="true">🎬</span> 《宣传片》专栏</h2>
-    <p class="lead">最近做的 9 部 30 秒宣传片：欢迎到中国 / 北京·天在院里 / 南京·金陵 / 西安·长安 / 苏州·水上苏州 / 杭州·一湖烟雨 / 多伦多·街车穿城 / 广州·一线穿城 / 成都·变脸。全部原创三维画面 · 1920×1080 · 24fps · 720 帧。</p>
+    <p class="lead">从《广西十二时辰·鼓响潮生》到《景德镇·一抔瓷》，共 14 部原创宣传片。进入专栏可观看影片、下载成片和查看海报。</p>
     <div class="row" style="margin-top:16px"><a class="btn" href="./promo/index.html">进入《宣传片》专栏 →</a></div>
   </section>
 
