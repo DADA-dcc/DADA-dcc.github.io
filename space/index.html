@@ -37,13 +37,7 @@
 <link rel="stylesheet" href="./assets/app.96abb848.css">
 <style>
 .sw-update[hidden] { display: none; }
-nav .forge-link {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 14px; border: 1px solid transparent; border-radius: var(--r-full);
-  font: 600 13px var(--font); letter-spacing: .01em; color: var(--muted); text-decoration: none;
-}
-nav .forge-link:hover, nav .forge-link:focus-visible { color: var(--txt); background: var(--s2); }
-@media (pointer: coarse) { nav .forge-link { min-height: 44px; } }
+.forge-link{display:flex;align-items:center;gap:6px;padding:8px 15px;font:600 13px var(--font);color:var(--muted);text-decoration:none}.forge-link:is(:hover,:focus-visible){color:var(--txt)}@media(pointer:coarse){.forge-link{min-height:44px}}
 .sw-update {
   position: fixed;
   left: 50%;
