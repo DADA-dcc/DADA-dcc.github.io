@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102536">
+  <meta name="color-scheme" content="dark">
+  <title>中式美学·十二指针｜XS 空间站</title>
+  <meta name="description" content="月照十二味、山河入席、朱墙夜宴。三部中式美学竖屏短片，每片 20 秒，无旁白，配以原创音乐。可在线播放或下载原片。">
+  <link rel="canonical" href="https://xs06.is-a.dev/space/flavors/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xs06.is-a.dev/space/flavors/">
+  <meta property="og:title" content="中式美学·十二指针｜XS 空间站">
+  <meta property="og:description" content="月照十二味、山河入席、朱墙夜宴。三部中式美学竖屏短片，每片 20 秒，无旁白，配以原创音乐。可在线播放或下载原片。">
+  <meta property="og:image" content="https://xs06.is-a.dev/space/flavors/moon.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0; color: #edf3ed; background: #102536;
+      background-image: radial-gradient(ellipse at 50% 0%, #275062, transparent 58%);
+      font-family: 'Songti SC', 'STSong', 'Noto Serif CJK SC', SimSun, serif;
+      min-height: 100vh;
+    }
+    main, nav { width: min(94%, 1100px, 123vh); margin: auto }
+    nav, .caption { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap }
+    nav { padding: .5rem 0; border-bottom: 1px solid #b9cfc644; font-size: .9rem; letter-spacing: .1em }
+    a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none }
+    a:hover { text-decoration: underline; text-underline-offset: .35em }
+    a:focus-visible, video:focus-visible { outline: 3px solid #ffb394; outline-offset: 4px }
+    header { text-align: center; padding: clamp(24px, 4vh, 54px) 0 }
+    h1, h2, p { margin: 0 }
+    h1 { font-weight: 500; font-size: clamp(24px, 4.5vw, 52px); letter-spacing: .1em }
+    h1 span { color: #ff987b }
+    header p, small, nav span { color: #bed3d6; font: 14px/1.7 system-ui, sans-serif }
+    header p { margin-top: .8rem; letter-spacing: .08em }
+    .films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.5vw, 36px); padding-bottom: 3rem }
+    article { min-width: 0; border-top: 1px solid #b9cfc666; padding-top: 14px }
+    h2 { display: flex; align-items: center; gap: .6em; font-size: clamp(22px, 2.2vw, 30px); letter-spacing: .08em; margin-bottom: 14px }
+    b { background: #b03929; color: #fff9ef; font-size: 16px; letter-spacing: 0; padding: .35em; border-radius: 3px; box-shadow: inset 0 0 0 2px #b03929, inset 0 0 0 3px #ffceaa99 }
+    video { display: block; width: 100%; height: auto; aspect-ratio: 9/16; object-fit: contain; background: #050e14; border: 1px solid #b9cfc655 }
+    .caption { padding-top: 10px }
+    .caption a { color: #ffb399; font-weight: bold }
+    @media (max-width: 760px), (max-height: 520px) {
+      main, nav { width: min(90%, 420px) }
+      .films { grid-template-columns: 100%; gap: 28px }
+      article:last-child video { aspect-ratio: 3/4 }
+      header p { font-size: 13px; letter-spacing: 0 }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="站点导航"><a href="../">← XS 空间站</a><span>竖屏短片 · 三部曲</span></nav>
+  <main>
+    <header>
+      <h1>中式美学<span>·</span>十二指针</h1>
+      <p>每片 20 秒　／　无旁白　／　原创配乐</p>
+    </header>
+    <div class="films">
+      <article>
+        <h2 id="moon"><b aria-hidden="true">壹</b>月照十二味</h2>
+        <video aria-labelledby="moon" controls playsinline preload="none" poster="moon.jpg" src="moon.mp4" width="1080" height="1920"></video>
+        <div class="caption"><small>1080 × 1920</small><a href="moon.mp4" download="月照十二味.mp4" aria-label="下载月照十二味 MP4">下载原片 ↓</a></div>
+      </article>
+      <article>
+        <h2 id="scroll"><b aria-hidden="true">贰</b>山河入席</h2>
+        <video aria-labelledby="scroll" controls playsinline preload="none" poster="scroll.jpg" src="scroll.mp4" width="1080" height="1920"></video>
+        <div class="caption"><small>1080 × 1920</small><a href="scroll.mp4" download="山河入席.mp4" aria-label="下载山河入席 MP4">下载原片 ↓</a></div>
+      </article>
+      <article>
+        <h2 id="vermilion"><b aria-hidden="true">叁</b>朱墙夜宴</h2>
+        <video aria-labelledby="vermilion" controls playsinline preload="none" poster="vermilion.jpg" src="vermilion.mp4" width="1080" height="1440"></video>
+        <div class="caption"><small>1080 × 1440</small><a href="vermilion.mp4" download="朱墙夜宴.mp4" aria-label="下载朱墙夜宴 MP4">下载原片 ↓</a></div>
+      </article>
+    </div>
+    <nav aria-label="灵感参考">
+      <span>灵感参考 · @Chubao2022</span>
+      <a href="https://x.com/Chubao2022/status/2137714253599789548" rel="noreferrer">月照十二味 ↗</a>
+      <a href="https://x.com/Chubao2022/status/2137457584974262709" rel="noreferrer">山河入席 ↗</a>
+      <a href="https://x.com/Chubao2022/status/2136847966682194014" rel="noreferrer">朱墙夜宴 ↗</a>
+    </nav>
+  </main>
+  <script>
+    const films = document.querySelectorAll('video');
+    for (const film of films) {
+      film.addEventListener('play', () => {
+        for (const other of films) if (other !== film) other.pause();
+      });
+    }
+  </script>
+</body>
+</html>

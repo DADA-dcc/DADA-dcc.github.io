@@ -82,8 +82,8 @@
       "lastmod": "2026-12-21"
     },
     "/space/": {
-      "hash": "sha256-98ea4f2411303ebb5b7bac9884f1fa85d8414d65b65aca5a32887bba6e1c66d4",
-      "lastmod": "2026-12-28"
+      "hash": "sha256-de051d361da1aadce2de97e83457fe55881d68b29bd20299efa918bd115cf642",
+      "lastmod": "2026-12-29"
     },
     "/space/chengdu-promo.html": {
       "hash": "sha256-22f1e1d40669eb381a8ca0ec93b667eefc8750355e6fcbb6b14f174e2d3f2d62",
@@ -92,6 +92,10 @@
     "/space/claude/": {
       "hash": "sha256-db2163d7964ac2e17d9c68c68ed0fa713d7b6b2bf2dfe3b6b7cb57a15377e3d0",
       "lastmod": "2026-12-27"
+    },
+    "/space/flavors/": {
+      "hash": "sha256-cd2f006ec89c5fbf0543232f4de3057a9903c80a69226b19af448c301f951198",
+      "lastmod": "2026-12-29"
     },
     "/space/forge/": {
       "hash": "sha256-b3ecd01b8ddbdc0cf762355bc10d56ab22f976f0834bb3464057abe6d068ec1c",
