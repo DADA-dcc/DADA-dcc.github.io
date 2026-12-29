@@ -7,7 +7,7 @@
  *  - 只接管本站同源 GET 请求，不代理任何第三方请求
  */
 
-const VERSION = 'v11';
+const VERSION = 'v12';
 const CACHE = `law-agent-${VERSION}`;
 
 const PRECACHE = [

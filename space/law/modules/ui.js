@@ -323,7 +323,7 @@ export function renderMeta(meta, refs) {
       sources.forEach((s) => {
         const li = el('li');
         const role = s.role === 'primary' ? '主源' : s.role === 'fill-missing' ? '补漏源' : (s.role || '来源');
-        li.innerHTML = `<span class="src-role">${escapeHtml(role)}</span> <a href="${escapeHtml(s.url || '')}" rel="noopener noreferrer" target="_blank">${escapeHtml(s.url || '')}</a>`;
+        li.innerHTML = `<span class="src-role">${escapeHtml(role)}</span> <a href="${escapeHtml(s.url || '')}" rel="noopener noreferrer" target="_blank">${escapeHtml(role)}网页：法律法规原文</a>`;
         refs.sources.appendChild(li);
       });
     }
