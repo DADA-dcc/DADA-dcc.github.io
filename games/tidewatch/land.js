@@ -4,13 +4,13 @@ export function smooth(a,b,x){let u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
 export function rand(seed){return ()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296}
 export const places=[
  ['旧渔港',0,125],['松林电台',-87,6],['潮位尺',108,4],['白岬灯塔',0,-110],['东礁洞',153,4],
- ['北屿',0,-202],['观测站',67,-88],['野营地',-66,88],['南滩',-34,143],['淡水池',-23,4],['鸥鸣崖',-64,-91],['断桅湾',65,99]]
+ ['北屿',0,-202],['观测站',67,-88],['野营地',-66,88],['南滩',-34,143],['淡水池',-23,4],['鸥鸣崖',-64,-91],['断桅湾',65,99],['听风林',-101,-21],['旧桥头',-8,-165]]
 export const roads=[
  [[0,167],[0,124],[-32,97],[-66,88],[-73,47],[-87,6],[-80,-41],[-64,-91],[0,-101]],
  [[0,124],[35,107],[65,99],[78,51],[108,4],[96,-46],[67,-88],[0,-101]],
  [[-87,6],[-44,25],[0,17],[50,6],[108,4]],
  [[0,124],[12,77],[0,17],[5,-31],[-7,-72],[0,-101],[0,-110],[0,-150],[0,-202]],
- [[0,124],[12,124]],[[0,148],[-34,143]],[[108,4],[153,4]]]
+ [[-87,6],[-101,-21],[-80,-41]],[[0,-165],[-8,-165]],[[153,4],[154,11]],[[0,124],[12,124]],[[0,148],[-34,143]],[[108,4],[153,4]]]
 const lines=roads.flatMap(r=>r.slice(1).map(([x,z],i)=>{let [a,b]=r[i],u=x-a,v=z-b;return [a,b,u,v,1/(u*u+v*v)]}))
 export function trail(x,z){
  let m=1e7
@@ -42,6 +42,9 @@ export function terrain(x,z){
  h=Math.max(h,mix(-5,4,smooth(27,10,hypot(x,z+202))))
  h=mix(h,mix(23,4,smooth(122,153,-z)),smooth(9,3,abs(x))*smooth(118,128,-z)*smooth(161,153,-z))
  if(z>143) h=mix(h,mix(2.1,-4,smooth(154,187,z)),smooth(12,4,abs(x))*smooth(143,151,z))
+ if(z< -157&&z> -173&&x<0)h=Math.max(h,mix(-5,4,smooth(5,2,abs(z+165))*smooth(-14,-9,x)))
+ if(z>6&&z<19&&x>147&&x<161)h=Math.max(h,mix(-4,1.75,smooth(6,2,abs(x-154))*smooth(18,13,z)))
+ if(x< -45&&z< -72)h=mix(h,22,smooth(24,6,hypot(x+64,z+91)))
  return h
 }
 export const N=481,H=240
@@ -114,8 +117,8 @@ export function task(s,id,value){
  let f=s.flags, done=count(s)===3
  if(f[id]&&!['wait','camp','scope','stair'].includes(id))return '已经收录进日志。'
  if(at(id).kind){f[id]=true;return at(id).text}
- if(id==='wait'){s.time=lowTime(s.time);return '低潮。沿白桩向东，尽头是副机。'}
- if(id==='camp'){s.age+=((6-(17+s.age/180)%24+24)%24)*180;return '天亮了，营地只剩下一堆余烬。'}
+ if(id==='wait'){let low=lowTime(s.time);s.age+=low-s.time;s.time=low;return '低潮。沿白桩向东，尽头是副机。'}
+ if(id==='camp'){let dt=((6-(17+s.age/180)%24+24)%24||24)*180;s.age+=dt;s.time+=dt;return '天亮了，营地只剩下一堆余烬。'}
  if(id==='harbor'&&!f.fuse)return '缺一枚保险丝。先看东边绿屋里的航海簿。'
  if(id==='fuse'&&!f.book)return '工具箱上了锁，钥匙夹在渔屋的航海簿里。'
  if(id==='pines'&&!f.note)return '频道贴纸不见了。看看屋外那件黄雨衣。'
