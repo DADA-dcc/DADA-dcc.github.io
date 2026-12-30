@@ -70,7 +70,7 @@
       "lastmod": "2026-12-20"
     },
     "/games/tidewatch/": {
-      "hash": "sha256-4f81bad83167ed507d9d9cb20e799213b5635cb5c57ceca597368b1d1fad867e",
+      "hash": "sha256-ca30e23afadba9c68852465c4ee2dc0ca35504bbd4b24ac0a77397561c081d3d",
       "lastmod": "2026-12-30"
     },
     "/games/whack/": {
@@ -81,12 +81,8 @@
       "hash": "sha256-4292000986525899e8ab793f57c1291d54296d703a8b3290f5fa303a7ad05fcd",
       "lastmod": "2026-12-21"
     },
-    "/resources/ashline/ASHLINE.html": {
-      "hash": "sha256-8ea10d2a1610193968e65655a9b2383621af40c5e001bdd303601d91126c6ea3",
-      "lastmod": "2026-12-30"
-    },
     "/space/": {
-      "hash": "sha256-619aef1b3cfede1108ea50e72c44ab21e712cab93c8e6f9c649dade71987d67e",
+      "hash": "sha256-de051d361da1aadce2de97e83457fe55881d68b29bd20299efa918bd115cf642",
       "lastmod": "2026-12-30"
     },
     "/space/chengdu-promo.html": {
@@ -106,16 +102,12 @@
       "lastmod": "2026-12-30"
     },
     "/space/forge/armory/": {
-      "hash": "sha256-1988fb160ffa5488491e3f7330a78f9f0f34d164d72d8bebe9bb2ea5b518e5ed",
+      "hash": "sha256-3ff9a3d0bd4412c6160aaee84a9cc7bd2c4fe015ef3407ef93f92c00f5197e6d",
       "lastmod": "2026-12-30"
     },
     "/space/gemini/": {
       "hash": "sha256-3f00a3211aed1c4af85124f096d7fee73a47341d3ba15a3da0c91b3bf24bfe4e",
       "lastmod": "2026-12-30"
-    },
-    "/space/gh/": {
-      "hash": "sha256-118a8c845675fc7656829283a3a7af86ff56f91700b1d8e7cd33026d9e5f7a66",
-      "lastmod": "2026-12-20"
     },
     "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W46.html": {
       "hash": "sha256-64ab814ab1dab4aa97f744937ef8265a72418731aaae949c5a120c3e35dc2cc4",
@@ -127,6 +119,10 @@
     },
     "/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W48.html": {
       "hash": "sha256-0743a678535bc4ee850d245321256d3e02d077bfe6e1f4bfc567c57a2cf10ae6",
+      "lastmod": "2026-12-20"
+    },
+    "/space/gh/": {
+      "hash": "sha256-118a8c845675fc7656829283a3a7af86ff56f91700b1d8e7cd33026d9e5f7a66",
       "lastmod": "2026-12-20"
     },
     "/space/gh/2026-11-15_craft-anything.html": {
