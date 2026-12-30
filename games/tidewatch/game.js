@@ -3,10 +3,13 @@ import {audio} from './sound.js'
 import {PI,tau,clamp,mix,sin,cos,hypot,abs,atan2,grid,sample,water,open,gate,bridge,onDeck,items,at,roads,places,task,route,count,startState,restore} from './land.js'
 const $=id=>document.getElementById(id),on=(id,f)=>$(id).onclick=f,hide=(id,b)=>$(id).hidden=b
 const canvas=document.createElement('canvas'),touch=matchMedia('(any-pointer:coarse)').matches
+const mobileDevice=touch||innerWidth<700
 const prefs={quality:'auto',volume:.35,sensitivity:1,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,showHud:false,hard:false,lock:!touch,aim:true,north:true,invert:false,toggle:false,fov:touch?72:63,bob:50,stats:false,slot:'1'}
 const prefix='xs-tidewatch-白岬-', settings={...prefs}
 try{let old=JSON.parse(localStorage.getItem(prefix+'settings'));for(let k in prefs)if(typeof old?.[k]===typeof prefs[k])settings[k]=old[k]}catch{}
-let level=({low:0,medium:1,high:2,ultra:3})[settings.quality]??(touch?1:2)
+let level=({low:0,medium:1,high:2,ultra:3})[settings.quality]??(mobileDevice?1:2)
+if(mobileDevice)level=Math.min(level,1)
+const frameBudget=mobileDevice?1000/30:0
 let game,s=startState(),active=false,pause=null,broken=false,photo=null,film=-1,sound,look=null,hidden=false,flash=false,scope=0,lost=false,run=false,region='',zoneEnd=0,until=0,near,goal,age=0,step=0,jump=0,vy=0,eye=null,vx=0,vz=0,fps=0,res=1,lastSave=0,lastUI=0,last=0,lastRender=0,weather=0,clock=17,started=0,tuning,answer=false,staticChart
 let keys=new Set(),stick={x:0,y:0},view={x:0,z:0,zoom:1}
 const slotKey=()=>prefix+settings.slot
@@ -161,7 +164,8 @@ let repaint=false
 function resize(){
  repaint=true
  const r=game.renderer
- r.setPixelRatio(Math.min(devicePixelRatio,[.78,1,1.25,1.55][level])*res)
+ const ratioCap=mobileDevice?[.55,.72,.9,1.05][level]:[.78,1,1.25,1.55][level]
+ r.setPixelRatio(Math.min(devicePixelRatio,ratioCap)*res)
  r.setSize(innerWidth,innerHeight,false)
  game.camera.aspect=innerWidth/innerHeight;game.camera.updateProjectionMatrix()
 }
@@ -183,10 +187,11 @@ function capture(card){
  if(card){
  let h=out.height;g.strokeStyle='#efe6cb';g.lineWidth=52;g.strokeRect(0,0,1920,h);g.fillStyle='#efe6cb';g.fillRect(0,h-108,1920,108);g.fillStyle='#16373c';g.font='bold 40px serif';g.fillText('潮 痕　 /　白岬群岛　·　'+region,54,h-40);g.font='28px monospace';g.fillText('TIDEWATCH    '+stamp(clock),1510,h-40)
  }
- let a=document.createElement('a');a.href=out.toDataURL('image/png');a.download='白岬-'+Date.now()+'.png';a.click()
+ out.toBlob(blob=>{if(!blob)return;let a=document.createElement('a');let url=URL.createObjectURL(blob);a.href=url;a.download='白岬-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)},'image/png')
  }finally{resize()}
 }
-on('snap',()=>capture(false));on('postcard',()=>capture(true));on('back',picture)
+const idleCapture=card=>{const run=()=>capture(card);if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:1200});else setTimeout(run,80)}
+on('snap',()=>idleCapture(false));on('postcard',()=>idleCapture(true));on('back',picture)
 on('up',()=>photo.y+=3);on('down',()=>photo.y-=3)
 function finish(){film=-1;hide('skip',true);hide('caption',true);hide('hud',false);say('巡潮完成。沿北桥寻找接驳名册，或按 C 拍摄明信片。',9)}
 on('skip',finish)
@@ -311,7 +316,7 @@ function frame(now){
  if(lost||document.hidden)return
  if(pause){if(repaint){game.renderer.render(game.scene,game.camera);repaint=false}return}
  let ms=now-lastRender
- if(ms<(!active?64:level===0?31:7))return
+ if(ms<Math.max(frameBudget,!active?64:level===0?31:7))return
  let dt=clamp((now-last)/1000,0,.24);lastRender=last=now
  let c=game.camera,d=0,angle=age*.39,strength=s.flags.complete?1:0
  age+=dt
@@ -355,6 +360,7 @@ function frame(now){
  if(abs(c.fov-fov)>.03){c.fov=fov;c.updateProjectionMatrix()}
  game.draw(s,settings.reducedMotion?age*.24:age,clock,weather,flash,strength,angle,dt)
  if(active&&sound)sound.update(s,age,d,weather,settings.volume)
+ if(settings.stats)window.__tidewatchPerf={fps:Math.round(fps),frameMs:Math.round(ms),renderScale:res,quality:level,mobile:mobileDevice}
  fps=mix(fps||1000/ms,1000/ms,.06)
  if(settings.quality==='auto'&&active&&age-started>3&&Math.floor(age/3)!==Math.floor((age-dt)/3)){
  let r=clamp(res+(fps<(level===0?24:39)?-.09:fps>(level===0?29:56)?.04:0),.62,1)
@@ -385,7 +391,8 @@ async function boot(){
  if(settings.quality==='auto'){
    const gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance'})
    const ext=gl?.getExtension('WEBGL_debug_renderer_info')
-   if(ext&&/swiftshader|llvmpipe|basic render/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))){level=0;res=.85}
+   if(ext&&/swiftshader|llvmpipe|basic render/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))){level=0;res=mobileDevice?.64:.85}
+   if(mobileDevice){level=Math.min(level,0);res=Math.min(res,.72)}
  }
  game=build(canvas,heights,level);read();choose();resize();lookControls()
  window.onresize=resize

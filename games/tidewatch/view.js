@@ -67,13 +67,15 @@ void main(){
  gl_FragColor=vec4(c,1.);
 `+end
 export function build(canvas,grid,level){
+ const coarse=matchMedia('(pointer: coarse)').matches||innerWidth<700
+ if(coarse)level=Math.min(level,1)
  let R=rand(463),scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.07,1250)
  const renderer=new T.WebGLRenderer({canvas,antialias:level>=2,powerPreference:'high-performance'})
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08
  renderer.shadowMap.enabled=level>0;renderer.shadowMap.type=T.PCFSoftShadowMap
  scene.fog=new T.FogExp2(0xeed1a4,.004)
  const hemi=new T.HemisphereLight(0xdceeff,0x987656,1.6),sunlight=new T.DirectionalLight(0xffdfab,2)
- scene.add(hemi,sunlight);sunlight.castShadow=true
+ scene.add(hemi,sunlight);sunlight.castShadow=level>0
  const sh=sunlight.shadow
  sh.autoUpdate=false;sh.mapSize.setScalar([512,1024,2048,4096][level]);sh.normalBias=.12
  Object.assign(sh.camera,{left:-180,right:180,top:210,bottom:-210,near:1,far:850});sh.camera.updateProjectionMatrix()
@@ -86,7 +88,7 @@ export function build(canvas,grid,level){
  const shader=(vertexShader,fragmentShader,extra={})=>new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader,...extra})
  add(new T.SphereGeometry(790,48,24),shader(vtx,skyFrag,{side:T.BackSide,depthWrite:false})).renderOrder=5
  const plane=(d,n)=>new T.PlaneGeometry(d,d,n,n).rotateX(-PI/2)
- const size=[122,204,308,410][level],sea=plane(1640,size)
+ const size=[64,96,160,280][level],sea=plane(1640,size)
  let pos=sea.attributes.position
  for(let i=0;i<pos.count;i++){
  let x=pos.getX(i),z=pos.getZ(i),q=Math.max(abs(x),abs(z))/820
@@ -95,8 +97,10 @@ export function build(canvas,grid,level){
  }
  add(sea,shader(seaVert,seaFrag)).frustumCulled=false
  const floor=(x,z)=>sample(grid,x,z)
- const bounds=[],batches=new Map(),boxes=new T.BoxGeometry(),stem=new T.CylinderGeometry(.5,.5,1,9),pine=new T.ConeGeometry(.5,1,7),stone=new T.IcosahedronGeometry(.5),grass=new T.ConeGeometry(.5,1,3),dummy=new T.Object3D()
+ const bounds=[],batches=new Map(),farRocks=[],boxes=new T.BoxGeometry(),stem=new T.CylinderGeometry(.5,.5,1,9),pine=new T.ConeGeometry(.5,1,7),stone=new T.IcosahedronGeometry(.5),grass=new T.ConeGeometry(.5,1,3),dummy=new T.Object3D()
  function batch(g,c,x,y,z,a,b,d,r=0,rx=0,rz=0,wind=0){
+ if(g===stone&&wind===0)wind=3
+ if(g===stone&&wind===3)farRocks.push([x,y,z,Math.max(a,b,d)])
  let width=wind===2?48:level===0?112:80
  let key=g.id+'_'+Math.floor(x/width)+'_'+Math.floor(z/width)+'_'+wind
  if(!batches.has(key))batches.set(key,{g,wind,data:[]})
@@ -265,8 +269,10 @@ export function build(canvas,grid,level){
  b.castShadow=wind!==2;b.receiveShadow=true;b.computeBoundingSphere()
  buckets.push([b,wind]);scene.add(b)
  }
-
- const beam=add(new T.ConeGeometry(22,330,40,1,true).translate(0,-165,0),shader(
+ const farGeo=new T.BufferGeometry();farGeo.setAttribute('position',new T.Float32BufferAttribute(farRocks.flatMap(([x,y,z])=>[x,y,z]),3));
+ const farImpostor=new T.Points(farGeo,new T.PointsMaterial({color:0x65716d,size:1.9,sizeAttenuation:true,transparent:true,opacity:.82}));farImpostor.visible=false;scene.add(farImpostor)
+ const beamGeometry=level===0?new T.PlaneGeometry(42,330).translate(0,-165,0):new T.ConeGeometry(22,330,40,1,true).translate(0,-165,0)
+ const beam=add(beamGeometry,shader(
  'varying float fade;void main(){fade=1.+position.y/330.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  'varying float fade;uniform float light;void main(){gl_FragColor=vec4(1.,.71,.3,.19*light*fade);}',{side:T.DoubleSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}),0,46.1,z)
  const spot=new T.SpotLight(0xffce88,0,350,.08,.62,1),torch=new T.SpotLight(0xffefa6,0,55,.44,.63,1.3)
@@ -336,7 +342,7 @@ export function build(canvas,grid,level){
  sunlight.intensity=(.45+day*2.1)*(1-storm*.73);sunlight.color.set(0xfff3da).lerp(col(0xffbe81),dusk).lerp(col(0x89afff),1-day)
  if(last<0||abs(hour-last)>.17){sh.needsUpdate=true;last=hour}
  ray.set(sin(angle),-.212,cos(angle)).normalize()
- beam.visible=strength>0;beam.quaternion.setFromUnitVectors(vec(0,-1,0),ray)
+ beam.visible=strength>0;if(level===0)beam.quaternion.copy(camera.quaternion);else beam.quaternion.setFromUnitVectors(vec(0,-1,0),ray)
  bulb.material.emissiveIntensity=.08+strength*6
  spot.intensity=strength*290;spot.target.position.copy(spot.position).addScaledVector(ray,250)
  torch.position.copy(camera.position);torch.target.position.copy(camera.position).add(camera.getWorldDirection(vec()));torch.intensity=flash?50:0
@@ -356,7 +362,9 @@ export function build(canvas,grid,level){
  dots.count=nLights;dots.instanceMatrix.needsUpdate=true
  if(dots.instanceColor)dots.instanceColor.needsUpdate=true
  for(let [o,w] of buckets){
-   if(w===2)o.visible=camera.position.distanceToSquared(o.boundingSphere.center)<[62,90,124,180][level]**2
+   const d2=camera.position.distanceToSquared(o.boundingSphere.center)
+   if(w===2)o.visible=d2<[48,72,112,170][level]**2
+   if(w===3){const near=d2<[78,110,155,220][level]**2;o.visible=near;farImpostor.visible=level===0&&!near}
  }
  for(let o of [...floats,ship]){
  let p=o.position;p.y=U.tide.value;o.rotation.z=0
