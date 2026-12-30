@@ -44,7 +44,7 @@ function locate(){return places.reduce((a,b)=>hypot(s.x-b[1],s.z-b[2])<hypot(s.x
 function choose(){
  let r=route(s),idx=count(s)===3?3:[s.track,0,1,2].find(k=>k<3&&!s.flags[r[k][2]])
  s.track=idx;goal=target(s)||at(r[idx][1])
- $('objectives').textContent=target(s)?'巡查 · '+goal.name:r[idx][0];$('count').textContent=count(s)+' / 3'
+ $('objectives').textContent=target(s)?'巡查 · '+goal.name:s.flags.north?'白岬值班室 · 查看来信':r[idx][0];$('count').textContent=count(s)+' / 3'
 }
 function pick(){
  if(s.stair)return s.stair===1?at('lens'):null
@@ -83,7 +83,7 @@ function hud(){
 }
 function enter(d){
  stop();unlock();pause=$(d)
- if(d==='watch')station()
+ if(d==='watch'){$('watch').scrollTop=0;station()}
  if(d==='map')chart()
  if(d==='journal-dialog')logbook()
  if(d==='settings')for(let k in prefs)$(k)[typeof prefs[k]==='boolean'?'checked':'value']=settings[k]
@@ -100,6 +100,7 @@ for(const [i,[name]] of lookouts.entries())$('scene-pick').add(new Option(name,i
 function frameShot(i){
  const [,x,y,z,u,v,w]=lookouts[i]
  shot=i;tourTime=0
+ if(touring)$('hour').value=[17.35,7.15,17.7,11.6,21.1,6.65][i]
  Object.assign(photo,{x,y,z,yaw:Math.atan2(x-u,z-w),pitch:Math.atan2(v-y,hypot(x-u,z-w))})
  $('scene-pick').value=String(i)
  $('zoom').value=52
@@ -117,7 +118,7 @@ on('tour',()=>{
 })
 function station(){
  const d=s.duty,base=s.flags.complete&&s.stair===1
- const [id,person,request]=round(s)
+ const [,person,request]=round(s)
  $('forecast').textContent='第 '+(Math.floor((s.age+17*180)/4320)+1)+' 日　'+stamp(hourAt(s.age))+'　'+forecast(s)
  $('mail').textContent=!s.flags.complete?'灯室尚未供电。先找齐三笔潮位记录，再校准透镜。':!s.flags.north?'接驳船的灯亮了。先去北屿读一读最后那页名册。':
  '第 '+(d.shift+1)+' 班　/　'+person+'　'+(d.posted?'已巡查，回塔顶发送报告。':request)
@@ -176,7 +177,17 @@ function use(){
  if(s.stair&&!near){descend();return}
  if(!near)return
  let id=near.id
- if(near.story){say(record(s,id),7);choose();save();sound?.fx(s,420);return}
+ if(near.story){
+   const pending=s.flags.north&&round(s)[0]===id&&!s.duty.posted
+   if(pending&&id==='barometer'){
+     tuning=id;enter('tune')
+     $('tune-title').textContent='观测站 · 气压校准'
+     $('clue').textContent='海平面基准为 1013 hPa。仪器比基准低 7 hPa，请输入修正后的读数。'
+     const d=$('dial');d.min=992;d.max=1024;d.value=1006
+     d.oninput=()=>{$('reading').value=d.value+' hPa'};d.oninput();return
+   }
+   say(record(s,id),7);choose();save();sound?.fx(s,420);if(id==='cliff')binocular();return
+ }
  if((id==='pines'&&s.flags.note||id==='lens')&&!s.flags[id]){
  tuning=id;enter('tune');let lens=id==='lens'
  $('tune-title').textContent=near.name;$('clue').textContent=lens?'转动方位环，校准至电闸标定的 042°。':'雨衣内衬的数字是 87.3 MHz。保持接收频率一致。'
@@ -184,7 +195,12 @@ function use(){
  }
  act(id)
 }
-on('tuned',()=>{let v=+$('dial').value;if(v!==(tuning==='lens'?42:873)){$('clue').textContent=tuning==='lens'?'刻度偏离 042°，再试一次。':'仍有杂音，调至 87.3 MHz。';return}leave();act(tuning,v)})
+on('tuned',()=>{let v=+$('dial').value
+ if(tuning==='barometer'){
+   if(v!==1013){$('clue').textContent='从 1006 加回 7 hPa，指针应当与基准重合。';return}
+   leave();say(record(s,tuning),7);choose();save();sound?.fx(s,420);return
+ }
+ if(v!==(tuning==='lens'?42:873)){$('clue').textContent=tuning==='lens'?'刻度偏离 042°，再试一次。':'仍有杂音，调至 87.3 MHz。';return}leave();act(tuning,v)})
 function act(id,v){
  let old=s.flags[id],text=task(s,id,v)
  if(!old&&s.flags[id]){
@@ -223,7 +239,7 @@ function chart(){
  p.strokeText(txt,x+4/k,z-6/k);p.fillText(txt,x+4/k,z-6/k)
  }
  for(const i of sites){
-   if(i===goal||s.flags[i.id]){p.fillStyle='#113d39';p.fillText(s.flags[i.id]?'✓':'◇',i.x,i.z)}
+   if((i===goal&&!settings.hard)||s.flags[i.id]){p.fillStyle='#113d39';p.fillText(s.flags[i.id]?'✓':'◇',i.x,i.z)}
  }
  for(let [x,z] of s.marks){p.fillStyle='#9a2518';p.fillText('✕',x-6/k,z+6/k)}
  if(!settings.hard){
@@ -260,20 +276,22 @@ function picture(){
 }
 async function capture(card){
  const r=game.renderer,c=game.camera,ratio=parseFloat($('ratio').value)||innerWidth/innerHeight
+ const fromTour=touring,owner=s
+ const label=$('scene-pick').selectedIndex?lookouts[shot][0]:places.reduce((a,b)=>hypot(photo.x-b[1],photo.z-b[2])<hypot(photo.x-a[1],photo.z-a[2])?b:a)[0],taken=clock,sky=weather
  let out=document.createElement('canvas'),g=out.getContext('2d')
  out.width=1920;out.height=Math.min(3200,Math.round(1920/ratio))
  try{
  r.setPixelRatio(1);r.setSize(out.width,out.height,false);c.aspect=out.width/out.height;c.updateProjectionMatrix();game.capture()
  g.drawImage(canvas,0,0)
- if(+$('blur').value){g.save();g.filter='blur('+2*$('blur').value+'px)';g.beginPath();g.rect(0,0,out.width,out.height);g.ellipse(960,out.height/2,730,out.height*.35,0,0,tau);g.clip('evenodd');g.drawImage(canvas,0,0);g.restore()}
+ if(!cinema&&+$('blur').value){g.save();g.filter='blur('+2*$('blur').value+'px)';g.beginPath();g.rect(0,0,out.width,out.height);g.ellipse(960,out.height/2,730,out.height*.35,0,0,tau);g.clip('evenodd');g.drawImage(canvas,0,0);g.restore()}
  if(card){
- let h=out.height;g.strokeStyle='#efe6cb';g.lineWidth=52;g.strokeRect(0,0,1920,h);g.fillStyle='#efe6cb';g.fillRect(0,h-108,1920,108);g.fillStyle='#16373c';g.font='bold 40px serif';g.fillText('潮 痕　 /　白岬群岛　·　'+region,54,h-40);g.font='28px monospace';g.fillText('TIDEWATCH    '+stamp(clock),1510,h-40)
+ let h=out.height;g.strokeStyle='#efe6cb';g.lineWidth=52;g.strokeRect(0,0,1920,h);g.fillStyle='#efe6cb';g.fillRect(0,h-108,1920,108);g.fillStyle='#16373c';g.font='bold 40px serif';g.fillText('潮 痕　 /　白岬群岛　·　'+label,54,h-40);g.font='28px monospace';g.fillText('TIDEWATCH    '+stamp(clock),1510,h-40)
  }
  }finally{resize()}
  const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'))
  if(!blob)throw Error('无法编码图片')
  download(blob,'白岬-'+Date.now()+'.png')
- if(!touring){snapLog(s,$('scene-pick').selectedIndex?lookouts[shot][0]:region,clock,weather);save()}
+ if(!fromTour&&owner===s){snapLog(s,label,taken,sky);save()}
 }
 function idleCapture(card){
  if(exporting||!photo)return
@@ -396,7 +414,7 @@ function move(dt){
  if(!s.stair){s.x=0;s.z=-103;s.yaw=PI;eye=null}
  else if(was!==s.stair){
  let a=s.stair*tau*3;s.yaw=wrap(-a-PI/2);s.pitch=.12
- if(s.stair===1){s.yaw=0;s.pitch=.25;say('灯室 · 按 E 调整透镜。')}
+ if(s.stair===1){s.yaw=0;s.pitch=.25;say(s.flags.complete?'按 E 进入值班室。':'灯室 · 按 E 调整透镜。')}
  }
  return 20*abs(s.stair-was)
  }
@@ -458,7 +476,7 @@ function frame(now){
    if(autoTour){
      tourTime+=dt
      if(tourTime>13)frameShot((shot+1)%lookouts.length)
-     if(!settings.reducedMotion){p.x+=.48*dt;p.yaw+=.003*dt}
+     if(!settings.reducedMotion){p.x+=.24*dt;p.yaw+=.003*dt}
    }
    move(dt);c.position.set(p.x,p.y,p.z);fov=+$('zoom').value}
  else if(s.stair){
@@ -475,7 +493,7 @@ function frame(now){
  if(!photo&&now-lastUI>90){hud();lastUI=now}
  }
  if(abs(c.fov-fov)>.03){c.fov=fov;c.updateProjectionMatrix()}
- game.draw(s,settings.reducedMotion?age*.24:age,clock,weather,flash,strength,angle,dt,photo?+$('ev').value:0,age<answeredUntil,photo||film>=0)
+ game.draw(s,settings.reducedMotion?age*.24:age,clock,weather,flash,strength,angle,dt,photo?+$('ev').value:0,age<answeredUntil,photo!==null||film>=0,photo?+$('blur').value:0)
  if(active&&sound)sound.update(s,age,d,weather>=2?2:weather,settings.volume)
  if(settings.stats&&active)stats.record(performance.now(),()=>({
    cinematic:cinema,gpu:device.gpu,software:device.software,viewport:[innerWidth,innerHeight],buffer:[canvas.width,canvas.height],

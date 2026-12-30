@@ -1,4 +1,4 @@
-import {at,open,water,clamp,homes,items} from './land.js'
+import {at,open,water,clamp,homes} from './land.js'
 export const names=['晴空','平流雾','阵雨','暴潮']
 export const weatherAt=t=>[0,1,0,2,0,3,1,0][Math.floor(t/150)%8]
 export const hourAt=t=>(17+t/180)%24
@@ -23,7 +23,7 @@ export const sites=[
  {id:'break',name:'检查旧断桥',x:-8,z:-165,story:'暴潮扯走了西侧旧桥。东侧新桥有导灯，沿原路就能返回。'}
 ]
 export const lookouts=[
- ['港外归帆',-24,9,205,1,4,132],['松林晨光',-91,13,27,-87,10,4],
+ ['港外归帆',-24,9,205,1,4,132],['松林晨光',-80,15,22,-88,10.2,6],
  ['灯塔晚照',43,40,-54,0,34,-110],['潮间带',129,4,10,150,2,4],
  ['北屿夜航',-10,48,-120,65,2,-270],['鸥鸣崖',-64,31,-95,-105,0,-215]
 ]
@@ -31,7 +31,7 @@ export function prepare(s){
  const d=s.duty||{}
  s.duty={energy:clamp(Number.isFinite(d.energy)?d.energy:100,0,100),warm:clamp(Number.isFinite(d.warm)?d.warm:100,0,100),
   shift:Number.isSafeInteger(d.shift)&&d.shift>=0?d.shift:0,posted:!!d.posted,signal:!!d.signal,
-  lamp:d.lamp==='gold'?'gold':'white',tracking:!!d.tracking,photos:Array.isArray(d.photos)?d.photos.filter(x=>typeof x==='string').slice(-36):[],pin:!!d.pin}
+  lamp:d.lamp==='gold'?'gold':'white',tracking:!!d.tracking,photos:Array.isArray(d.photos)?d.photos.filter(x=>typeof x==='string').slice(-36):[]}
  return s
 }
 export const rounds=[
@@ -66,10 +66,10 @@ export function record(s,id){
 }
 export function sendReport(s){
  if(!s.flags.complete||s.stair<1||!s.duty.posted)return
- const d=s.duty,[id,person,,reply]=round(s)
+ const d=s.duty,[,person,,reply]=round(s)
  d.posted=false;d.shift++;d.signal=true
  s.log.push(['第 '+d.shift+' 班 · '+person,reply])
- if(s.log.length>140)s.log.splice(s.log.findIndex(e=>e[0].startsWith('第 ')),1)
+ if(s.log.length>140){const i=s.log.findIndex(e=>Array.isArray(e)&&String(e[0]).startsWith('第 '));if(i>=0)s.log.splice(i,1)}
  return reply
 }
 export function needs(s,dt,weather,distance,fast){

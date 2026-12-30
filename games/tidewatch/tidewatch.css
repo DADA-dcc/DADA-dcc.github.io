@@ -57,3 +57,5 @@ dialog{width:min(92vw,40rem);max-height:calc(100dvh - 2rem);overflow:auto;border
 }
 @media(max-height:480px){.status-strip{max-width:40vw;white-space:normal;text-align:center}.notice{bottom:4.3rem}}
 @media(prefers-reduced-motion:reduce){.loading span{animation:none}}
+
+@media(min-width:1000px){#photo-hud{width:max-content;max-width:97vw;gap:.4rem}#photo-hud input{width:4.55rem}#photo-hud select,#photo-hud button{font-size:.76rem;padding:.38rem .48rem}}

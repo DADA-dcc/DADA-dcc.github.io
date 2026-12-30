@@ -1,3 +1,4 @@
+import {focusPass} from './focus.js'
 import {furnish} from './craft.js'
 import {planar,surface,follow} from './water.js'
 import * as T from '../3d-park/vendor/three/three.module.js'
@@ -35,6 +36,8 @@ void main(){
  c+=vec3(9.,4.,1.8)*smoothstep(.99939,.99958,r)*(1.-storm*.9);
  vec2 star=d.xz/(d.y+.99)*285.;
  c+=(1.-day)*vec3(.7,.9,1.)*(pow(m,160.)*.6+smoothstep(.9995,.9998,m)*3.+smoothstep(.995,1.,hash(floor(star)))*(1.-smoothstep(.05,.3,length(fract(star)-.5)))*smoothstep(.04,.3,d.y));
+ float belt=pow(max(0.,1.-abs(d.y-.23)*2.7),3.);
+ c+=vec3(.026,.038,.077)*(1.-day)*belt*(.4+n(d.xz*8.));
  gl_FragColor=vec4(c,1.);
 `+end
 const seaVert=`varying vec3 w;uniform float t,tide,storm;
@@ -54,6 +57,7 @@ void main(){
  w=vec3(q.x,y+tide,q.y);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);
 }`
 const seaFrag=gl+`
+uniform vec3 lampTint;
 uniform sampler2D field;
 varying vec2 slope;
 void main(){
@@ -71,7 +75,7 @@ void main(){
  float foam=(1.-smoothstep(.08,.92,abs(depth-.14+.19*sin(t*2.+p.x*.62))))+ground.g;
  c=mix(c,vec3(.82,.95,.87)*(.12+.88*day),smoothstep(.54,1.23,foam*(.32+a+b))*.94);
  vec3 dl=w-vec3(0.,47.,-110.);
- c+=vec3(2.,1.22,.44)*light*smoothstep(.992,.9996,dot(normalize(dl),ray))*(.28+a*b);
+ c+=lampTint*1.8*light*smoothstep(.992,.9996,dot(normalize(dl),ray))*(.28+a*b);
  c=mix(c,haze,smoothstep(68.,430.-storm*180.,dist));
  gl_FragColor=vec4(c,1.);
 `+end
@@ -111,8 +115,8 @@ function sceneryLOD(scene,geometry,entries,type,level,uniforms,mat){
         if(abs(q.x+.12*q.y)>.38-.28*q.y||fract(3.7*q.x+.12*q.y)<.25+.2*q.y)discard;
         float shade=.55+.14*q.y;
       #elif defined(BRANCH)
-        if(abs(q.x)>(.5-.5*q.y)*(.71+.29*fract(q.y*2.5)))discard;
-        float shade=.65+.14*q.y-.13*q.x;
+        if(abs(q.x)>(.5-.5*q.y)*(.78+.22*fract(q.y*3.5)))discard;
+        float shade=.58+.14*q.y-.13*q.x;
       #elif defined(BARK)
         float shade=.72;
       #else
@@ -379,6 +383,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  let {id,x,z,kind}=i,y=onDeck(x,z)?2.21:floor(x,z)
  i.y=y+(kind?.64:1.42)
  if(['lens','stair','wait'].includes(id))continue
+ if(i.story){lamps.push(i);continue}
  if(kind){
  post(wood,x,y+.26,z,.095,.61)
  batch(kind==='贝壳'?stone:boxes,0xf3b747,x,i.y,z,.46,.43,.34,.35,0,.22)
@@ -401,6 +406,20 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  scene.add(dots)
  function material(wind){
  let mat=level===0?new T.MeshLambertMaterial({flatShading:true}):new T.MeshStandardMaterial({flatShading:true})
+ if(cinema&&!wind){
+   mat.onBeforeCompile=p=>{
+     p.vertexShader='varying vec3 vCape;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vCape=(instanceMatrix*vec4(position,1.)).xyz;')
+     p.fragmentShader='varying vec3 vCape;\n'+p.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+       vec3 p=vCape;
+       float plank=sin(45.*p.z+19.*p.y+sin(1.7*p.x+2.*p.z)*1.6);
+       float grain=fract(sin(dot(floor(p*34.),vec3(.25,7.33,4.49)))*1327.);
+       float ridge=sin(4.*p.y+1.3*sin(.8*p.x+1.3*p.z));
+       float tim=step(.03,diffuseColor.r-diffuseColor.b);
+       float blend=1.-smoothstep(28.,105.,length(cameraPosition-p));
+       diffuseColor.rgb*=1.+blend*(.123*(grain-.5)+mix(.076*ridge,.062*plank,tim));
+     `)
+   }
+ }
  if(cinema&&wind)mat.side=T.DoubleSide
  mat.customProgramCacheKey=()=>String(wind)
  if(wind)mat.onBeforeCompile=p=>{p.uniforms.t=U.t;p.vertexShader='uniform float t;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x+=sin(t*1.65+instanceMatrix[3].x*.22+instanceMatrix[3].z*.12)*(position.y+.5)*'+(wind===1?'.052':'.28')+';')}
@@ -454,7 +473,29 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  for(let [c,u,v,w,a,b,d,r=0] of parts){let o=new T.Mesh(boxes,new T.MeshStandardMaterial({color:c}));g.add(o);o.position.set(u,v,w);o.rotation.z=r;o.scale.set(a,b,d)}
  return g
  }
- let ship=object(92,0,-315,[[iron,0,1,0,25,4,10],[cream,0,5,0,10,4,6],[red,2,9,0,2,6,2]])
+ const ferryParts=[[iron,0,.95,0,23,3,8],[red,0,2.57,0,23.6,.33,8.2],[cream,0,4.23,0,11,3.2,6],[iron,0,5.96,0,11.8,.28,6.54],[red,2,7,0,2,2.4,2],[iron,2,8.36,0,2.13,.41,2.1],[iron,-4,8,0,.18,6,.18],[cream,-4,10,0,3,.12,.15]]
+ for(let k of [-1,1]){
+   for(let i=0;i<5;i++)ferryParts.push([iron,k*(11.7+i*.51),1.3+i*.16,0,.56,2.6,8-i*1.42])
+   for(let i=-5;i<=5;i++)ferryParts.push([cream,i*2,3.21,k*3.9,.12,1,.12])
+   ferryParts.push([cream,0,3.68,k*3.9,21,.13,.13])
+ }
+ let ship=object(92,0,-315,ferryParts)
+ // Merge static fittings on the ferry into one vertex-coloured geometry.
+ const hull=[],paint=[],nrm=[]
+ for(const child of [...ship.children]){
+   child.updateMatrix()
+   const g=child.geometry.toNonIndexed().applyMatrix4(child.matrix)
+   hull.push(...g.attributes.position.array);nrm.push(...g.attributes.normal.array)
+   for(let i=0;i<g.attributes.position.count;i++)paint.push(...child.material.color.toArray())
+   ship.remove(child);g.dispose();child.material.dispose()
+ }
+ const ferry=new T.BufferGeometry()
+ for(const [key,a] of [['position',hull],['color',paint],['normal',nrm]])ferry.setAttribute(key,new T.Float32BufferAttribute(a,3))
+ ship.add(new T.Mesh(ferry,new T.MeshStandardMaterial({vertexColors:true})))
+ for(let j=-3;j<=3;j++){
+   const port=new T.Mesh(new T.BoxGeometry(.62,.72,.12),new T.MeshBasicMaterial({color:0xffca70}))
+   port.position.set(j*1.22,5,3.01);ship.add(port)
+ }
  let reply=add(new T.SphereGeometry(1.5),new T.MeshBasicMaterial({color:0xffeda3}),92,9,-309)
  let floats=Array.from({length:7},(_,i)=>object(i*11-29,0,202+R()*10,[[red,0,.4,0,1.24,1.26,1.24],[cream,0,1.2,0,.48,.62,.48]]))
  const timber=Array.from({length:cinema?7:2},(_,i)=>{
@@ -462,7 +503,13 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
    const log=object(x,0,194+i*2,[[wood,0,.05,0,1.86,.18,.23],[cream,.56,.09,0,.14,.17,.22]])
    log.userData={home:x,drift:true};log.rotation.y=i*1.7;return log
  })
- let birds=Array.from({length:12},()=>object(0,0,0,[[cream,-.57,0,0,1.23,.087,.42,-.25],[cream,.57,0,0,1.23,.087,.42,.25]]))
+ const wingMat=new T.MeshStandardMaterial({color:0xe7e4db,side:T.DoubleSide,flatShading:true})
+ const wings=[-1,1].map(k=>{
+   let g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute([0,0,-.14, k*.55,.23,-.08,k*1.22,.04,.25, k*.56,.13,.17, 0,0,.16],3))
+   g.setIndex([0,1,3,1,2,3,0,3,4]);g.computeVertexNormals();return g
+ })
+ let birds=Array.from({length:12},()=>{let g=new T.Group();for(const wing of wings)g.add(new T.Mesh(wing,wingMat));scene.add(g);return g})
  let crab=object(0,0,0,[[red,0,.12,0,.58,.3,.49],[red,.39,.14,0,.18,.18,.6],[red,-.39,.14,0,.18,.18,.6]])
  let whale=add(new T.SphereGeometry(1,10,6),new T.MeshStandardMaterial({color:0x304652}));whale.scale.set(7,2.3,2.6)
  let drops=new T.BufferGeometry(),buf=new Float32Array(1800)
@@ -475,6 +522,17 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  for(let i=0;i<b.length;i++)b[i]=(R()-.5)*(i%3===1?(z===4?.03:2):r*2)
  a.setAttribute('position',new T.BufferAttribute(b,3))
  let o=new T.Points(a,new T.PointsMaterial({size:z===4?.22:.14,color:c}));scene.add(o);o.position.set(x,y,z);insects.push([o,x,y,z])
+ }
+ const wash=cinema?new T.Points(new T.BufferGeometry(),new T.PointsMaterial({size:.115,color:0xe2fbff,transparent:true,depthWrite:false,opacity:.67})):null
+ const spray=[]
+ if(wash){
+   for(const [m,,scale] of rockList){
+     let e=m.elements
+     if(e[13]>1.7||e[13]<-1.75||scale<2)continue
+     for(let j=0;j<10;j++)spray.push([e[12],e[14],scale*.46,R()*tau,R(),j*.016])
+   }
+   wash.geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(spray.length*3),3))
+   wash.frustumCulled=false;scene.add(wash)
  }
  const spatial=new Map()
  for(let b of bounds){
@@ -505,8 +563,14 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  }
  return true
  }
+ let focus=null,aperture=0
+ function renderFrame(){
+   if(cinema&&aperture>0){focus??=focusPass(renderer,scene,camera);focus.draw(aperture)}
+   else{if(focus){focus.dispose();focus=null}renderer.render(scene,camera)}
+ }
  let last=-1,clock=0,front=0,fog=.0031
- function draw(s,t,hour,weather,flash,strength,angle,dt,ev=0,respond=false,immediate=false){
+ function draw(s,t,hour,weather,flash,strength,angle,dt,ev=0,respond=false,immediate=false,blur=0){
+ aperture=blur
  const transition=immediate||!clock?1:1-Math.exp(-dt/5)
  front=mix(front,[0,0,.62,1][weather],transition)
  fog=mix(fog,(cinema?[.0023,.0062,.007,.01]:[.0031,.007,.0094,.011])[weather],transition)
@@ -521,8 +585,20 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  hemi.intensity=.44+day*1.23;hemi.color.set(0xfff2e4).lerp(col(0x8bb1f0),1-day)
  sunlight.position.copy(sun).multiplyScalar(day<.34?-350:350);sunlight.position.y=Math.max(65,sunlight.position.y)
  sunlight.intensity=(.45+day*2.1)*(1-storm*.73);sunlight.color.set(0xfff3da).lerp(col(0xffbe81),dusk).lerp(col(0x89afff),1-day)
- if(renderer.shadowMap.enabled&&(last<0||abs(hour-last)>.17)){sh.needsUpdate=true;last=hour}
+ if(renderer.shadowMap.enabled&&(last<0||abs(hour-last)>(cinema?.045:.17))){sh.needsUpdate=true;last=hour}
  detail(s,t,day,strength)
+ if(wash){
+   const p=wash.geometry.attributes.position
+   wash.material.opacity=.17+.58*day
+   for(let i=0;i<spray.length;i++){
+     const [x,z,r,a,scale,lag]=spray[i],u=((t*.39+x*.12+z*.073+lag)%1+1)%1
+     const progress=u*(1.4-.38*storm)
+     const high=progress<1?4*progress*(1-progress)*scale*(.56+1.7*storm):0
+     const width=r*(.7+.75*progress)
+     p.setXYZ(i,x+cos(a)*width,U.tide.value+high-.18,z+sin(a)*width)
+   }
+   p.needsUpdate=true
+ }
  U.lampTint.value.set(s.duty.lamp==='gold'?0xffac48:0xffebce)
  bulb.material.emissive.copy(U.lampTint.value);spot.color.copy(U.lampTint.value)
  ray.set(sin(angle),-.212,cos(angle)).normalize()
@@ -554,12 +630,12 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  for(let w of waves.slice(0,U.layers.value)){let a=p.x*w.x+p.z*w.y-t*w.z;p.y+=sin(a)*w.w*(.86+.45*storm);o.rotation.z+=cos(a)*w.w*w.x}
  }
  reply.visible=strength>.6&&(respond?t%1<.67:t%3<1.6);reply.position.y=ship.position.y+9
- birds.forEach((g,i)=>{let a=i*12.3+t*.19;g.position.set(36*sin(a)+i*4,12+i*1.7+2*sin(t+i),152+30*cos(a));g.rotation.y=a+PI/2;g.children[0].rotation.z=.5*sin(t*4+i);g.children[1].rotation.z=-g.children[0].rotation.z})
+ birds.forEach((g,i)=>{let a=i*12.3+t*.19;g.position.set(36*sin(a)+i*4,12+i*1.7+2*sin(t+i),152+30*cos(a));g.rotation.y=a-PI/2;g.children[0].rotation.z=.5*sin(t*4+i);g.children[1].rotation.z=-g.children[0].rotation.z})
  let flee=clamp(1-hypot(s.x+30,s.z-145)/6);crab.position.set(-30-flee*4,floor(-30-flee*4,145),145)
  whale.position.set(41+sin(t*.08)*32,-5+6*Math.pow(.5+.5*sin(t*.26),6),218)
  for(let [o,x,y,z] of insects){o.visible=x!==-87||day<.7;o.position.set(x+sin(t)*1.3,y+(z===4?.13:.46*sin(t*1.7)),z+cos(t*.64))}
  reflect?.(camera,U.tide.value,renderer.getPixelRatio())
- renderer.render(scene,camera);clock+=dt
+ renderFrame();clock+=dt
  }
- return {renderer,camera,draw,capture(){refreshLOD(camera);reflect?.(camera,U.tide.value,1,true);renderer.render(scene,camera)},ground,safe,sight,grid,scene,oceanSegments:size,refreshLOD}
+ return {renderer,camera,draw,capture(){refreshLOD(camera);reflect?.(camera,U.tide.value,1,true);renderFrame()},ground,safe,sight,grid,scene,oceanSegments:size,refreshLOD}
 }

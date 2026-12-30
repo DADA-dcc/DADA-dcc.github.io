@@ -36,7 +36,18 @@ export function furnish({box,post,batch,stone,wood,iron,red,cream,floor,scene,ad
    for(let k of [-1,1])batch(stone,0x394347,154+k*4,2,7+i,3.8,10+rng()*3,4,rng())
    batch(stone,0x465354,154,7,7+i,10,3,4,rng())
  }
- for(let i=0;i<8;i++)box(cream,157,2.4+i*.34,11,.15,.08,1.6)
+ for(let i=0;i<8;i++)box(cream,155.2,2.4+i*.34,11,.15,.08,1.6)
+ // Tilt the cliff telescope toward the channel.
+ post(iron,-64,22.82,-91,.14,1.6)
+ box(iron,-64,23.63,-91,.38,.37,1.72,.52,-.12)
+ box(0xb49253,-64.37,23.56,-91.66,.51,.48,.4,.52,-.12)
+ box(0x306270,-64.48,23.54,-91.86,.4,.4,.04,.52,-.12)
+ box(wood,64,16.35,-86,1.43,1.21,.49)
+ const face=add(new T.CircleGeometry(.48,32),new T.MeshStandardMaterial({color:cream}),64,16.35,-85.74)
+ for(let i=0;i<18;i++){let a=i*Math.PI/9;box(iron,64+.39*sin(a),16.35+.39*cos(a),-85.71,.022,.093,.035,0,0,-a)}
+ const needle=add(new T.BoxGeometry(.61,.046,.04),new T.MeshBasicMaterial({color:red}),64,16.35,-85.66)
+ box(wood,-8,4.48,-166.1,1.32,.8,.14)
+ for(let i=0;i<3;i++)box(red,-8.39+i*.4,4.48,-166,.17,.72,.05,0,0,.4)
  const lens=new T.Mesh(new T.SphereGeometry(1.5,14,10),new T.MeshStandardMaterial({color:0x63818e,roughness:.27}))
  lens.position.set(67,21,-89);scene.add(lens)
  for(let j=0;j<12;j++)post(cream,67+sin(j*PI/6)*1.82,20.33,-89+cos(j*PI/6)*1.82,.1,1.3)
@@ -100,7 +111,7 @@ export function furnish({box,post,batch,stone,wood,iron,red,cream,floor,scene,ad
    halo.position.set(0,46.1,-110);halo.scale.setScalar(20);scene.add(halo)
  }
  return (s,t,day,power)=>{
-   flag.position.y=s.flags.beacon?11.65:7.5;flag.rotation.y=sin(t*2)*.18
+   needle.rotation.z=s.flags.barometer?Math.PI*.5:.3+.09*sin(t);flag.position.y=s.flags.beacon?11.65:7.5;flag.rotation.y=sin(t*2)*.18
    bridgeLights.visible=!!s.flags.complete
    windows.color.copy(warm).multiplyScalar(.46+1.8*(1-day))
    if(halo){halo.visible=power>.05;halo.material.opacity=power*(.57+.12*sin(t))}
