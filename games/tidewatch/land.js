@@ -41,7 +41,7 @@ export function terrain(x,z){
  h=mix(h,mix(2.3,.08,smooth(111,120,x))+.04*sin(x*1.4)+1.65*smooth(139,148,x),smooth(106,113,x)*smooth(169,158,x)*smooth(12,3,abs(z-4)))
  h=Math.max(h,mix(-5,4,smooth(27,10,hypot(x,z+202))))
  h=mix(h,mix(23,4,smooth(122,153,-z)),smooth(9,3,abs(x))*smooth(118,128,-z)*smooth(161,153,-z))
- if(z>143) h=mix(h,mix(2.1,-4,smooth(154,187,z)),smooth(12,4,abs(x))*smooth(143,151,z))
+ if(z>143) h=mix(h,mix(2.1,-4,smooth(149,173,z)),smooth(45,9,abs(x))*smooth(143,151,z))
  if(z< -157&&z> -173&&x<0)h=Math.max(h,mix(-5,4,smooth(5,2,abs(z+165))*smooth(-14,-9,x)))
  if(z>6&&z<19&&x>147&&x<161)h=Math.max(h,mix(-4,1.75,smooth(6,2,abs(x-154))*smooth(18,13,z)))
  if(x< -45&&z< -72)h=mix(h,22,smooth(24,6,hypot(x+64,z+91)))

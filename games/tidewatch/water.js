@@ -7,11 +7,11 @@ export function planar(renderer,scene,ocean,U){
  let last=-Infinity,prevAspect=0
  U.mirrorMap={value:target.texture};U.projectSea={value:project};U.reflectMix={value:0}
  return (camera,tide,detail,force=false)=>{
-   if(camera.position.y<=tide+.035||detail<.71&&!force){U.reflectMix.value=0;return}
+   if(camera.position.y<=tide+.035||detail<.70&&!force){U.reflectMix.value=0;return}
    const now=performance.now()
    camera.getWorldDirection(dir)
-   if(now-last<(detail<.86?500:320)&&!force&&prev.dot(dir)>.99&&prevAspect===camera.aspect)return
-   const width=Math.round(Math.min(320,renderer.domElement.width*.18))
+   if(now-last<(detail<.86?220:95)&&!force&&prev.dot(dir)>.98&&prevAspect===camera.aspect)return
+   const width=Math.round(Math.min(720,renderer.domElement.width*.38))
    const height=Math.max(1,Math.min(790,Math.round(width/camera.aspect)))
    target.setSize(Math.max(1,width),height)
    plane.constant=-tide+.024

@@ -13,8 +13,9 @@ items.push(...sites)
 const prefs={mode:"walk",pacing:'auto',quality:'auto',volume:.35,sensitivity:1,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,showHud:false,hard:false,lock:!touch,aim:true,north:true,invert:false,toggle:false,fov:touch?72:63,bob:50,stats:false,slot:'1'}
 const prefix='xs-tidewatch-白岬-', settings={...prefs}
 try{let old=JSON.parse(localStorage.getItem(prefix+'settings'));for(let k in prefs)if(typeof old?.[k]===typeof prefs[k])settings[k]=old[k]}catch{}
+if(new URLSearchParams(location.search).get('cinematic')==='1')settings.quality='cinematic'
 let cinema=false
-let level=({low:0,medium:1,high:2,ultra:3,cinematic:2})[settings.quality]??(mobileDevice?1:2)
+let level=({low:0,medium:1,high:2,ultra:3,cinematic:3})[settings.quality]??(mobileDevice?1:2)
 if(new URLSearchParams(location.search).get('stats')==='1')settings.stats=true
 const limit=()=>settings.pacing==='30'?30:settings.pacing==='60'||cinema?60:mobileDevice||level===0?30:144
 let game,s=startState(),active=false,pause=null,broken=false,photo=null,film=-1,sound,look=null,hidden=false,flash=false,scope=0,lost=false,run=false,region='',zoneEnd=0,until=0,near,goal,age=0,step=0,jump=0,vy=0,eye=null,vx=0,vz=0,fps=0,res=1,lastSave=0,lastUI=0,last=0,lastRender=0,weather=0,clock=17,started=0,tuning,answer=false,staticChart
@@ -76,7 +77,7 @@ function hud(){
  $('tide-status').textContent=(open(s.time)?'东礁可通行':'东礁封闭')+(sin(s.time*tau/260)>0?' ↓':' ↑')
  $('clock-status').textContent=stamp(clock);$('weather-status').textContent=names[weather]
  $('body-state').textContent=settings.mode==='hike'?'体力 '+Math.ceil(s.duty.energy)+' · 保暖 '+Math.ceil(s.duty.warm)+'　':''
- if(age>until)$('notice').textContent=''
+ if(age>until)$('notice').textContent=settings.mode==='hike'&&s.duty.warm<25?'有点冷了。进屋避风，或去营地休息。':''
  hide('movement-hint',!settings.showHud&&age-started>8)
  $('fps').textContent=settings.stats&&!photo&&film<0?Math.round(window.__tidewatchPerf?.fps||0)+' fps · '+game.renderer.info.render.calls+' 批 · '+Math.round(game.renderer.getPixelRatio()*100)+'%':''
 }
@@ -262,7 +263,7 @@ async function capture(card){
  let out=document.createElement('canvas'),g=out.getContext('2d')
  out.width=1920;out.height=Math.min(3200,Math.round(1920/ratio))
  try{
- r.setPixelRatio(1);r.setSize(out.width,out.height,false);c.aspect=out.width/out.height;c.updateProjectionMatrix();game.refreshLOD(c);r.render(game.scene,c)
+ r.setPixelRatio(1);r.setSize(out.width,out.height,false);c.aspect=out.width/out.height;c.updateProjectionMatrix();game.capture()
  g.drawImage(canvas,0,0)
  if(+$('blur').value){g.save();g.filter='blur('+2*$('blur').value+'px)';g.beginPath();g.rect(0,0,out.width,out.height);g.ellipse(960,out.height/2,730,out.height*.35,0,0,tau);g.clip('evenodd');g.drawImage(canvas,0,0);g.restore()}
  if(card){
@@ -307,6 +308,7 @@ function lookControls(){
  const w=$('world'),j=$('joystick')
  w.onpointerdown=e=>{
  if(!active||pause||film>=0||look||e.button!==0||document.pointerLockElement)return
+ if(photo&&autoTour)glide(false)
  w.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
  }
  w.onpointermove=e=>{
@@ -437,12 +439,13 @@ function frame(now){
  weather=photo?$('sky').selectedIndex:!active?0:weatherAt(s.age)
  let fov=settings.fov
  if(!active){
- c.position.set(90+sin(age*.07)*4,52,238);c.lookAt(-61,10,0);fov=c.aspect<1?69:46
+ c.position.set(-33+sin(age*.07)*3,17,217);c.lookAt(c.aspect<1?-6:-54,8,35);fov=c.aspect<1?61:40
  }else if(film>=0){
  film+=dt
  let u=clamp((film-2)/2)
  strength=u;angle=PI-.42+clamp((film-4)/7)*.67
  clock=18.58;weather=1;fov=54
+ $('fps').textContent=''
  if(film<4){c.position.set(2.3,44.75,-108);c.lookAt(0,46,-110)}
  else if(film<10){c.position.set(46+(film-4)*4,59,-63);c.lookAt(0,31,-142)}
  else{c.position.set(-3,48,-116);c.lookAt(92,8,-315);fov=39}
@@ -468,7 +471,7 @@ function frame(now){
  }
  c.rotation.set(p.pitch,p.yaw,0,'YXZ')
  if(scope)fov/=scope
- if(photo||film>=0)$('fps').textContent=''
+ if(photo)$('fps').textContent=''
  if(!photo&&now-lastUI>90){hud();lastUI=now}
  }
  if(abs(c.fov-fov)>.03){c.fov=fov;c.updateProjectionMatrix()}
@@ -479,7 +482,7 @@ function frame(now){
    renderScale:game.renderer.getPixelRatio(),quality:level,mobile:mobileDevice,cap:limit(),shadows:game.renderer.shadowMap.enabled,
    seaSegments:game.oceanSegments,triangles:game.renderer.info.render.triangles,calls:game.renderer.info.render.calls
  }))
- fps=mix(fps||1000/ms,1000/ms,.06)
+ if(ms>0)fps=mix(fps||1000/ms,1000/ms,.06)
  if((device.software||cinema||settings.quality==='auto')&&active&&age-started>3&&Math.floor(age/3)!==Math.floor((age-dt)/3)){
  let r=clamp(res+(fps<(limit()===30?24:cinema?49:39)?-.09:fps>(limit()===30?29:56)?.04:0),.62,1)
  if(r!==res){res=r;resize()}
@@ -514,8 +517,8 @@ async function boot(){
    for(const panel of document.querySelectorAll('.compact-panel'))panel.style.backdropFilter='none'
  }
  else if(mobileDevice&&(settings.quality==='auto'||settings.quality==='cinematic')){level=0;res=.7}
- else if(!mobileDevice&&(settings.quality==='cinematic'||settings.quality==='auto'&&/RTX|RX [67][0-9]{3}|RX 90[0-9]{2}/i.test(device.gpu))){level=2;cinema=true}
- game=build(canvas,heights,level,{software:device.software,mobile:mobileDevice,cinema:false});read();choose();resize();lookControls()
+ else if(!mobileDevice&&settings.quality==='cinematic'){level=3;cinema=true}
+ game=build(canvas,heights,level,{software:device.software,mobile:mobileDevice,cinema});read();choose();resize();lookControls()
  window.onresize=resize
  canvas.onwebglcontextlost=e=>{e.preventDefault();lost=true;stop();save();label.textContent='图形连接中断，等待恢复…';hide('loading',false)}
  canvas.onwebglcontextrestored=()=>{lost=false;stats.reset();resize();if(game.renderer.shadowMap.enabled)game.scene.traverse(o=>{if(o.shadow)o.shadow.needsUpdate=true});hide('loading',true)}

@@ -108,11 +108,11 @@ function sceneryLOD(scene,geometry,entries,type,level,uniforms,mat){
     varying vec2 q;varying vec3 tint;varying float distanceFog;
     void main(){
       #ifdef TUFT
-        if(abs(q.x+.12*q.y)>.55-.45*q.y)discard;
-        float shade=.86+.19*q.y;
+        if(abs(q.x+.12*q.y)>.38-.28*q.y||fract(3.7*q.x+.12*q.y)<.25+.2*q.y)discard;
+        float shade=.55+.14*q.y;
       #elif defined(BRANCH)
-        if(abs(q.x)>.5-.5*q.y)discard;
-        float shade=.78+.14*q.y-.13*q.x;
+        if(abs(q.x)>(.5-.5*q.y)*(.71+.29*fract(q.y*2.5)))discard;
+        float shade=.65+.14*q.y-.13*q.x;
       #elif defined(BARK)
         float shade=.72;
       #else
@@ -133,7 +133,7 @@ function sceneryLOD(scene,geometry,entries,type,level,uniforms,mat){
    b.setColorAt(0,entries[0][1]);b.instanceColor.setUsage(T.DynamicDrawUsage)
    b.frustumCulled=false;scene.add(b)
  }
- const cut=tree?45:(isGrass?[16,24,35,51]:[40,58,84,115])[level]
+ const cut=tree?(level===3?73:45):(isGrass?[16,24,35,51]:[40,58,84,115])[level]
  const endDistance=tree?410:(isGrass?[66,92,139,188]:[245,290,385,460])[level]
  let prevFov=0,prevAspect=0,previousDirection=vec()
  return camera=>{
@@ -187,7 +187,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  const shader=(vertexShader,fragmentShader,extra={})=>new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader,...extra})
  add(new T.SphereGeometry(790,48,24),shader(vtx,skyFrag,{defines:software?{LIGHT_SKY:1}:{},side:T.BackSide,depthWrite:false})).renderOrder=5
  const plane=(d,n)=>new T.PlaneGeometry(d,d,n,n).rotateX(-PI/2)
- const size=cinema?160:software?40:mobile?[48,80,128,160][level]:[64,96,160,280][level],sea=plane(1640,size)
+ const size=cinema?216:software?40:mobile?[48,80,128,160][level]:[64,96,160,280][level],sea=plane(1640,size)
  let pos=sea.attributes.position
  for(let i=0;i<pos.count;i++){
  let x=pos.getX(i),z=pos.getZ(i),q=Math.max(abs(x),abs(z))/820
@@ -195,13 +195,13 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  pos.setXYZ(i,x*k,0,z*k)
  }
  const ocean=add(sea,shader(seaVert,cinema?gl+surface+end:seaFrag,cinema?{transparent:true,depthWrite:true}:{}))
- const reflect=null
+ const reflect=cinema?planar(renderer,scene,ocean,U):null
  ocean.frustumCulled=false
  ocean.renderOrder=cinema?-5:4 // opaque land first, then sea, then sky
  const floor=(x,z)=>sample(grid,x,z)
  const bounds=[],batches=new Map(),rockList=[],grassList=[],trees=[],trunks=[],boxes=new T.BoxGeometry(),stem=new T.CylinderGeometry(.5,.5,1,9),pine=new T.ConeGeometry(.5,1,7),stone=new T.IcosahedronGeometry(.5),grass=new T.ConeGeometry(.5,1,3),dummy=new T.Object3D()
  function batch(g,c,x,y,z,a,b,d,r=0,rx=0,rz=0,wind=0){
- const proxy=level===0&&wind===1?trees:level===0&&wind===4?trunks:g===grass?grassList:g===stone&&Math.max(a,b,d)<10&&c!==0xf3b747?rockList:null
+ const proxy=(level===0||cinema)&&wind===1?trees:level===0&&wind===4?trunks:g===grass?grassList:g===stone&&Math.max(a,b,d)<10&&c!==0xf3b747?rockList:null
  if(proxy){
    dummy.position.set(x,y,z);dummy.rotation.set(rx,r,rz,'YXZ');dummy.scale.set(a,b,d);dummy.updateMatrix()
    proxy.push([dummy.matrix.clone(),col(c),Math.max(a,b,d),false]);return
@@ -217,11 +217,19 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  let greens=[0x203f36,0x2a493f,0x385c47,0x496a4b],rocks=[0x605d59,0x555e5b,0x727575,0x89857a],wood=0x795343,iron=0x283d40,cream=0xf3dfb6,red=0xb54327
  if(cinema){
    // Irregular whorls instead of perfect cones.
-   const branch=new T.ConeGeometry(.5,1,11,5,true),p=branch.attributes.position
-   for(let i=0;i<p.count;i++){
-     const x=p.getX(i),z=p.getZ(i),y=p.getY(i),k=1+.2*sin(23*x+9*z+7*y)+.09*cos(41*z-11*y)
-     p.setXYZ(i,x*k,y-.10*(.5-y)*Math.abs(sin(x*23+z*7)),z*k)
+   const boughs=[],pr=rand(663)
+   for(let band=0;band<4;band++){
+     const y=.39-band*.21,r=.142+band*.11
+     for(let l=0;l<10;l++){
+       const a=.628319*l+band*.34,c=cos(a),s=sin(a),k=r*(.82+.31*pr()),tip=y-.164-pr()*.11
+       const left=[k*c*.64-s*r*.26,y-.15,k*s*.64+c*r*.26]
+       const right=[k*c*.64+s*r*.26,y-.15,k*s*.64-c*r*.26]
+       const top=[.025*c,y+.12,.025*s],end=[k*c,tip,k*s],ridge=[k*c*.54,y-.01,k*s*.54]
+       boughs.push(...top,...left,...ridge,...top,...ridge,...right,...ridge,...left,...end,...ridge,...end,...right)
+     }
    }
+   const branch=new T.BufferGeometry()
+   branch.setAttribute('position',new T.Float32BufferAttribute(boughs,3))
    branch.computeVertexNormals();pine.copy(branch)
    const blades=[],r=rand(719)
    for(let i=0;i<9;i++){
@@ -244,7 +252,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  for(let j=0;j<4;j++){let w=(4.55-.85*j)*a;batch(pine,greens[j],x-lean*(j+2),y+(3.4+j*1.42)*a,z,w,a*(4.6-j*.36),w*.92,R(),0,lean,1)}
  }
  }
- for(let i=0;i<[3200,8000,13500,19500][level];i++){
+ for(let i=0;i<(cinema?14500:[3200,8000,13500,19500][level]);i++){
  let x=R()*286-143,z=R()*330-165,y=floor(x,z),d=trail(x,z)
  if(y<1.2||clear(x,z))continue
  let a=.24+R()**3*1.26
@@ -254,7 +262,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  }
  for(let i=0;i<100;i++){
  let a=i*2.4,r=330+R()*150
- batch(stone,0x64727b,sin(a)*r,-11,cos(a)*r,40+R()*160,32+R()*100,75,R()*5)
+ batch(stone,0x758792,sin(a)*r,-12,cos(a)*r,42+R()*126,18+R()*52,68,R()*5)
  }
  let terrainMat=level===0?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,flatShading:true})
  if(cinema)terrainMat.defines={CINEMA:1}
@@ -362,10 +370,10 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  if(i%3===0)post(iron,sin(a),23.54+i*.2,z+cos(a),.09,1.3)
  }
  post(iron,0,33,z,1.55,20);post(iron,0,42.85,z,10,.3);post(red,0,47.85,z,8.9,.42)
- batch(pine,0x304e50,0,49.39,z,9.5,3,9.5);post(iron,0,51,z,.11,3)
+ batch(new T.ConeGeometry(.5,1,20),0x304e50,0,49.39,z,9.5,3,9.5);post(iron,0,51,z,.11,3)
  const bulb=add(new T.CylinderGeometry(.76,.76,1.95,24),new T.MeshStandardMaterial({color:0xffde97,emissive:0xffb655}),0,46.1,z)
  for(let i=0;i<10;i++)post(cream,0,45.2+i*.2,z,1.65,.04)
- const detail=furnish({box,post,batch,stone,wood,iron,red,cream,floor,scene,add,cinema:false})
+ const detail=furnish({box,post,batch,stone,wood,iron,red,cream,floor,scene,add,cinema})
  const lamps=[]
  for(let i of items){
  let {id,x,z,kind}=i,y=onDeck(x,z)?2.21:floor(x,z)
@@ -393,7 +401,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  scene.add(dots)
  function material(wind){
  let mat=level===0?new T.MeshLambertMaterial({flatShading:true}):new T.MeshStandardMaterial({flatShading:true})
- if(cinema&&wind===2)mat.side=T.DoubleSide
+ if(cinema&&wind)mat.side=T.DoubleSide
  mat.customProgramCacheKey=()=>String(wind)
  if(wind)mat.onBeforeCompile=p=>{p.uniforms.t=U.t;p.vertexShader='uniform float t;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x+=sin(t*1.65+instanceMatrix[3].x*.22+instanceMatrix[3].z*.12)*(position.y+.5)*'+(wind===1?'.052':'.28')+';')}
  return mat
@@ -404,9 +412,16 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  b.castShadow=renderer.shadowMap.enabled;b.receiveShadow=renderer.shadowMap.enabled;b.computeBoundingSphere()
  scene.add(b)
  }
+ if(cinema){
+   const shadow=new T.InstancedMesh(new T.ConeGeometry(.5,1,6),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),trees.length)
+   trees.forEach(([m],i)=>shadow.setMatrixAt(i,m))
+   shadow.castShadow=true
+   shadow.frustumCulled=false
+   scene.add(shadow)
+ }
  const refreshRocks=sceneryLOD(scene,stone,rockList,'rock',level,U,material(0))
  const refreshGrass=sceneryLOD(scene,grass,grassList,'grass',level,U,material(2))
- const refreshTrees=level===0?sceneryLOD(scene,pine,trees,'pine',level,U,material(1)):null
+ const refreshTrees=(level===0||cinema)?sceneryLOD(scene,pine,trees,'pine',level,U,material(1)):null
  const refreshTrunks=level===0?sceneryLOD(scene,stem,trunks,'trunk',level,U,material(0)):null
  function refreshLOD(c){
    refreshRocks(c);refreshGrass(c);refreshTrees?.(c);refreshTrunks?.(c)
@@ -498,7 +513,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  renderer.toneMappingExposure=(cinema?1.12:1.08)*2**ev
  let day=clamp((sin((hour-6)*PI/12)+.14)*3,.08,1),storm=front,a=(hour-6)*PI/12
  let dusk=clamp(1-abs(sin(a))*2.2)*day
- sun.set(1.14*cos(a),sin(a),-.87).normalize()
+ sun.set(.95*cos(a),sin(a),-1.19).normalize()
  haze.set(0xb5dbe5).lerp(col(hour<12?0xffc99d:0xff8852),Math.sqrt(dusk)).lerp(col(0x294261),1-day).lerp(col(0x6c828c),storm*.62)
  zenith.set(0x25648d).lerp(col(0x354371),dusk).lerp(col(0x071329),1-day).lerp(col(0x485561),storm*.77)
  U.t.value=t;U.tide.value=water(s.time);U.storm.value=storm;U.light.value=strength;U.day.value=day
@@ -507,7 +522,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  sunlight.position.copy(sun).multiplyScalar(day<.34?-350:350);sunlight.position.y=Math.max(65,sunlight.position.y)
  sunlight.intensity=(.45+day*2.1)*(1-storm*.73);sunlight.color.set(0xfff3da).lerp(col(0xffbe81),dusk).lerp(col(0x89afff),1-day)
  if(renderer.shadowMap.enabled&&(last<0||abs(hour-last)>.17)){sh.needsUpdate=true;last=hour}
- detail?.(s,t,day,strength)
+ detail(s,t,day,strength)
  U.lampTint.value.set(s.duty.lamp==='gold'?0xffac48:0xffebce)
  bulb.material.emissive.copy(U.lampTint.value);spot.color.copy(U.lampTint.value)
  ray.set(sin(angle),-.212,cos(angle)).normalize()
@@ -543,7 +558,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  let flee=clamp(1-hypot(s.x+30,s.z-145)/6);crab.position.set(-30-flee*4,floor(-30-flee*4,145),145)
  whale.position.set(41+sin(t*.08)*32,-5+6*Math.pow(.5+.5*sin(t*.26),6),218)
  for(let [o,x,y,z] of insects){o.visible=x!==-87||day<.7;o.position.set(x+sin(t)*1.3,y+(z===4?.13:.46*sin(t*1.7)),z+cos(t*.64))}
- if(cinema&&clock%1<.05)reflect?.(camera,U.tide.value,renderer.getPixelRatio())
+ reflect?.(camera,U.tide.value,renderer.getPixelRatio())
  renderer.render(scene,camera);clock+=dt
  }
  return {renderer,camera,draw,capture(){refreshLOD(camera);reflect?.(camera,U.tide.value,1,true);renderer.render(scene,camera)},ground,safe,sight,grid,scene,oceanSegments:size,refreshLOD}

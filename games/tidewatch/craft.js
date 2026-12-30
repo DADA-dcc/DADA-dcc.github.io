@@ -88,7 +88,7 @@ export function furnish({box,post,batch,stone,wood,iron,red,cream,floor,scene,ad
      let x=-121-6*sin(j*1.4),z=-65-j*2.8
      batch(stone,0x4b585b,x,-2,z,12+rng()*9,18+rng()*26,9,rng())
    }
-   for(let j=0;j<(cinema?120:0);j++){
+   for(let j=0;j<230;j++){
      const a=rng()*6.28,x=136*cos(a),z=172*sin(a),y=floor(x,z)
      if(y>-.38&&y<2&&Math.abs(x)>5)batch(stone,0x91785f,x,y,z,.35+rng()*1.4,.16,.26,rng()*6.28)
    }
