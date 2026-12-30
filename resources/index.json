@@ -1,3 +1,6 @@
 [
-  { "name": "空间站使用说明.md", "path": "resources/README.md", "desc": "资料区怎么用" }
+  { "name": "空间站使用说明.md", "path": "resources/README.md", "desc": "资料区怎么用" },
+  { "name": "《灰线·裂境》08.7 V2 游戏包", "path": "resources/ashline/ASHLINE-087-Polish.zip", "desc": "可下载的完整游戏交付包，解压后打开游戏入口" },
+  { "name": "《全城静默》60 秒商业宣传片 · Fish Audio 男声版", "path": "resources/ashline/ASHLINE-60s-Fish-web.mp4", "desc": "960×402 公开播放版，Fish Audio Marcus - Deep Narrator" },
+  { "name": "《全城静默》20 秒商业广告 · Fish Audio 男声版", "path": "resources/ashline/ASHLINE-20s-Fish-web.mp4", "desc": "960×402 公开播放版，Fish Audio Marcus - Deep Narrator" }
 ]
