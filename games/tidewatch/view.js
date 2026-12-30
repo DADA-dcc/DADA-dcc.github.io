@@ -20,7 +20,11 @@ void main(){
  float r=max(dot(d,sun),0.),m=max(dot(d,-sun),0.);
  vec3 c=mix(haze,zenith,smoothstep(-.05,.63,d.y));
  vec2 p=d.xz/max(.08,d.y+.15)*vec2(2.7,6.7)+t*vec2(.012,.008);
+ #ifdef LIGHT_SKY
+ float cloud=smoothstep(.41-storm*.16,.8,n(p)*.68+n(2.31*p)*.32);
+ #else
  float cloud=smoothstep(.41-storm*.16,.8,n(p)*.55+n(2.31*p)*.26+n(p*4.9)*.13+n(10.1*p)*.06);
+ #endif
  c+=vec3(1.,.33,.065)*pow(r,8.)*.66*day;
  c+=vec3(1.2,.54,.16)*pow(r,80.)*day;
  c=mix(c,mix(zenith*.76,haze*1.25,.35+.65*r*r),cloud*smoothstep(.01,.16,d.y)*.86);
@@ -66,16 +70,106 @@ void main(){
  c=mix(c,haze,smoothstep(68.,430.-storm*180.,dist));
  gl_FragColor=vec4(c,1.);
 `+end
-export function build(canvas,grid,level){
- const coarse=matchMedia('(pointer: coarse)').matches||innerWidth<700
- if(coarse)level=Math.min(level,1)
+// Retain the original transforms for collisions and split visible instances only
+// after the viewer moves. Near and far lists never contain the same instance.
+function sceneryLOD(scene,geometry,entries,type,level,uniforms,mat){
+ const isGrass=type==='grass',tree=type==='pine'||type==='trunk'
+ const n=entries.length,near=new T.InstancedMesh(geometry,mat,n)
+ const cards=new T.InstancedMesh(new T.PlaneGeometry(),new T.ShaderMaterial({
+   uniforms,defines:isGrass?{TUFT:1}:tree?{[type==='pine'?'BRANCH':'BARK']:1}:{},
+   vertexShader:`
+    uniform float t;
+    varying vec2 q;varying vec3 tint;varying float distanceFog;
+    void main(){
+      vec3 center=instanceMatrix[3].xyz;
+      vec3 scale=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+      vec4 p=viewMatrix*vec4(center,1.);
+      q=position.xy*2.;
+      tint=instanceColor;
+      #ifdef TUFT
+        p.x+=sin(t*1.65+center.x*.22+center.z*.12)*uv.y*.24*scale.x;
+      #endif
+      #if defined(BRANCH) || defined(BARK)
+        vec3 right=normalize(vec3(viewMatrix[0].x,0.,viewMatrix[2].x));
+        p=viewMatrix*vec4(center+right*position.x*scale.x+vec3(0.,position.y*scale.y,0.),1.);
+      #else
+        p.xy+=position.xy*vec2(max(scale.x,scale.z),scale.y);
+      #endif
+      distanceFog=length(p.xyz);
+      gl_Position=projectionMatrix*p;
+    }`,
+   fragmentShader:`
+    uniform vec3 haze;uniform float day,storm,mist;
+    varying vec2 q;varying vec3 tint;varying float distanceFog;
+    void main(){
+      #ifdef TUFT
+        if(abs(q.x+.12*q.y)>.55-.45*q.y)discard;
+        float shade=.86+.19*q.y;
+      #elif defined(BRANCH)
+        if(abs(q.x)>.5-.5*q.y)discard;
+        float shade=.78+.14*q.y-.13*q.x;
+      #elif defined(BARK)
+        float shade=.72;
+      #else
+        vec2 p=abs(q);
+        if(max(p.x*.91+p.y*.28,p.y+.47*p.x)>1.)discard;
+        float shade=.74+step(.1,q.y-q.x*.35)*.34;
+      #endif
+      vec3 base=tint*shade*(.22+.78*day)*(1.-.31*storm);
+      gl_FragColor=vec4(mix(haze,base,exp(-pow(distanceFog*mist,2.))),1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+ }),n)
+ near.castShadow=false;near.receiveShadow=level>0
+ const origin=vec(Infinity,Infinity,Infinity),eye=vec(),frustum=new T.Frustum(),projection=new T.Matrix4()
+ for(const b of [near,cards]){
+   b.instanceMatrix.setUsage(T.DynamicDrawUsage)
+   b.setColorAt(0,entries[0][1]);b.instanceColor.setUsage(T.DynamicDrawUsage)
+   b.frustumCulled=false;scene.add(b)
+ }
+ const cut=tree?45:(isGrass?[16,24,35,51]:[40,58,84,115])[level]
+ const endDistance=tree?410:(isGrass?[66,92,139,188]:[245,290,385,460])[level]
+ let prevFov=0,prevAspect=0,previousDirection=vec()
+ return camera=>{
+   camera.getWorldDirection(eye)
+   if(origin.distanceToSquared(camera.position)<2.25&&eye.dot(previousDirection)>.9975&&prevFov===camera.fov&&prevAspect===camera.aspect)return
+   previousDirection.copy(eye);prevFov=camera.fov;prevAspect=camera.aspect
+   origin.copy(camera.position)
+   // Margin around the frustum avoids clipping between list refreshes.
+   frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+   near.count=cards.count=0
+   for(const entry of entries){
+     const [matrix,color]=entry
+     eye.setFromMatrixPosition(matrix)
+     const d2=origin.distanceToSquared(eye)
+     if(d2>endDistance**2)continue
+     const pad=entry[2]+2+.08*Math.sqrt(d2)
+     let clipped=false
+     for(const plane of frustum.planes)if(plane.distanceToPoint(eye)<-pad){clipped=true;break}
+     if(clipped)continue
+     const threshold=cut+(entry[3]?3:-3)
+     const mesh=entry[3]=d2<threshold*threshold
+     const b=mesh?near:cards
+     b.setMatrixAt(b.count,matrix);b.setColorAt(b.count++,color)
+   }
+   for(const b of [near,cards]){
+     b.visible=b.count>0
+     if(!b.visible)continue
+     b.instanceMatrix.clearUpdateRanges();b.instanceMatrix.addUpdateRange(0,b.count*16)
+     b.instanceColor.clearUpdateRanges();b.instanceColor.addUpdateRange(0,b.count*3)
+     b.instanceMatrix.needsUpdate=b.instanceColor.needsUpdate=true
+   }
+ }
+}
+export function build(canvas,grid,level,{software=false,mobile=false}={}){
  let R=rand(463),scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.07,1250)
  const renderer=new T.WebGLRenderer({canvas,antialias:level>=2,powerPreference:'high-performance'})
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08
- renderer.shadowMap.enabled=level>0;renderer.shadowMap.type=T.PCFSoftShadowMap
+ renderer.shadowMap.enabled=!software&&level>0;renderer.shadowMap.type=T.PCFSoftShadowMap
  scene.fog=new T.FogExp2(0xeed1a4,.004)
  const hemi=new T.HemisphereLight(0xdceeff,0x987656,1.6),sunlight=new T.DirectionalLight(0xffdfab,2)
- scene.add(hemi,sunlight);sunlight.castShadow=level>0
+ scene.add(hemi,sunlight);sunlight.castShadow=renderer.shadowMap.enabled
  const sh=sunlight.shadow
  sh.autoUpdate=false;sh.mapSize.setScalar([512,1024,2048,4096][level]);sh.normalBias=.12
  Object.assign(sh.camera,{left:-180,right:180,top:210,bottom:-210,near:1,far:850});sh.camera.updateProjectionMatrix()
@@ -83,24 +177,29 @@ export function build(canvas,grid,level){
  const field=new Uint8Array(N*N*4),tex=new T.DataTexture(field,N,N)
  tex.magFilter=tex.minFilter=T.LinearFilter
  let waves=Array.from({length:8},(_,i)=>{let k=.23+i*.115,b=.9+sin(i*7)*1.17;return new T.Vector4(k*sin(b),k*cos(b),Math.sqrt(k*5),.31/(1+i))})
- const U={t:V(0),day:V(1),tide:V(0),storm:V(0),sun:V(sun),haze:V(haze),zenith:V(zenith),field:V(tex),light:V(0),ray:V(ray),waves:V(waves),layers:V(2+2*level)}
+ const U={mist:V(.004),t:V(0),day:V(1),tide:V(0),storm:V(0),sun:V(sun),haze:V(haze),zenith:V(zenith),field:V(tex),light:V(0),ray:V(ray),waves:V(waves),layers:V(2+2*level)}
  const add=(g,m,x=0,y=0,z=0)=>{let a=new T.Mesh(g,m);scene.add(a);a.position.set(x,y,z);return a}
  const shader=(vertexShader,fragmentShader,extra={})=>new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader,...extra})
- add(new T.SphereGeometry(790,48,24),shader(vtx,skyFrag,{side:T.BackSide,depthWrite:false})).renderOrder=5
+ add(new T.SphereGeometry(790,48,24),shader(vtx,skyFrag,{defines:software?{LIGHT_SKY:1}:{},side:T.BackSide,depthWrite:false})).renderOrder=5
  const plane=(d,n)=>new T.PlaneGeometry(d,d,n,n).rotateX(-PI/2)
- const size=[64,96,160,280][level],sea=plane(1640,size)
+ const size=software?40:mobile?[48,80,128,160][level]:[64,96,160,280][level],sea=plane(1640,size)
  let pos=sea.attributes.position
  for(let i=0;i<pos.count;i++){
  let x=pos.getX(i),z=pos.getZ(i),q=Math.max(abs(x),abs(z))/820
  let k=q<.72?.39:.39+.61*((q-.72)/.28)**2
  pos.setXYZ(i,x*k,0,z*k)
  }
- add(sea,shader(seaVert,seaFrag)).frustumCulled=false
+ const ocean=add(sea,shader(seaVert,seaFrag))
+ ocean.frustumCulled=false
+ ocean.renderOrder=4 // opaque land first, then sea, then sky
  const floor=(x,z)=>sample(grid,x,z)
- const bounds=[],batches=new Map(),farRocks=[],boxes=new T.BoxGeometry(),stem=new T.CylinderGeometry(.5,.5,1,9),pine=new T.ConeGeometry(.5,1,7),stone=new T.IcosahedronGeometry(.5),grass=new T.ConeGeometry(.5,1,3),dummy=new T.Object3D()
+ const bounds=[],batches=new Map(),rockList=[],grassList=[],trees=[],trunks=[],boxes=new T.BoxGeometry(),stem=new T.CylinderGeometry(.5,.5,1,9),pine=new T.ConeGeometry(.5,1,7),stone=new T.IcosahedronGeometry(.5),grass=new T.ConeGeometry(.5,1,3),dummy=new T.Object3D()
  function batch(g,c,x,y,z,a,b,d,r=0,rx=0,rz=0,wind=0){
- if(g===stone&&wind===0)wind=3
- if(g===stone&&wind===3)farRocks.push([x,y,z,Math.max(a,b,d)])
+ const proxy=level===0&&wind===1?trees:level===0&&wind===4?trunks:g===grass?grassList:g===stone&&Math.max(a,b,d)<10&&c!==0xf3b747?rockList:null
+ if(proxy){
+   dummy.position.set(x,y,z);dummy.rotation.set(rx,r,rz,'YXZ');dummy.scale.set(a,b,d);dummy.updateMatrix()
+   proxy.push([dummy.matrix.clone(),col(c),Math.max(a,b,d),false]);return
+ }
  let width=wind===2?48:level===0?112:80
  let key=g.id+'_'+Math.floor(x/width)+'_'+Math.floor(z/width)+'_'+wind
  if(!batches.has(key))batches.set(key,{g,wind,data:[]})
@@ -120,7 +219,7 @@ export function build(canvas,grid,level){
  if(a>1.35){block(x,z,a*.71,a*.71);for(let u=-4;u<=4;u++)for(let v=-4;v<=4;v++)field[(Math.round(z+v+H)*N+Math.round(x+u+H))*4+1]=220*clamp(1-hypot(u,v)/a)}
  }else if(y>2&&z<116&&x<65&&R()<(x< -35?.88:.26)){
  let a=.53+R()*.93,lean=(R()-.6)*.14
- post(wood,x,y+2.4*a,z,.45*a,5.6*a);block(x,z,.42*a,.42*a)
+ batch(stem,wood,x,y+2.4*a,z,.45*a,5.6*a,.45*a,0,0,0,level===0?4:0);block(x,z,.42*a,.42*a)
  for(let j=0;j<4;j++){let w=(4.55-.85*j)*a;batch(pine,greens[j],x-lean*(j+2),y+(3.4+j*1.42)*a,z,w,a*(4.6-j*.36),w*.92,R(),0,lean,1)}
  }
  }
@@ -259,22 +358,46 @@ export function build(canvas,grid,level){
  const dots=new T.InstancedMesh(new T.SphereGeometry(1,6,4),new T.MeshBasicMaterial(),lamps.length)
  dots.frustumCulled=false
  scene.add(dots)
- const buckets=[]
- for(const {g,wind,data} of batches.values()){
+ function material(wind){
  let mat=level===0?new T.MeshLambertMaterial({flatShading:true}):new T.MeshStandardMaterial({flatShading:true})
  mat.customProgramCacheKey=()=>String(wind)
  if(wind)mat.onBeforeCompile=p=>{p.uniforms.t=U.t;p.vertexShader='uniform float t;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x+=sin(t*1.65+instanceMatrix[3].x*.22+instanceMatrix[3].z*.12)*(position.y+.5)*'+(wind===1?'.052':'.28')+';')}
- let b=new T.InstancedMesh(g,mat,data.length)
- data.forEach(([m,c],i)=>{b.setMatrixAt(i,m);b.setColorAt(i,c)})
- b.castShadow=wind!==2;b.receiveShadow=true;b.computeBoundingSphere()
- buckets.push([b,wind]);scene.add(b)
+ return mat
  }
- const farGeo=new T.BufferGeometry();farGeo.setAttribute('position',new T.Float32BufferAttribute(farRocks.flatMap(([x,y,z])=>[x,y,z]),3));
- const farImpostor=new T.Points(farGeo,new T.PointsMaterial({color:0x65716d,size:1.9,sizeAttenuation:true,transparent:true,opacity:.82}));farImpostor.visible=false;scene.add(farImpostor)
- const beamGeometry=level===0?new T.PlaneGeometry(42,330).translate(0,-165,0):new T.ConeGeometry(22,330,40,1,true).translate(0,-165,0)
- const beam=add(beamGeometry,shader(
- 'varying float fade;void main(){fade=1.+position.y/330.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- 'varying float fade;uniform float light;void main(){gl_FragColor=vec4(1.,.71,.3,.19*light*fade);}',{side:T.DoubleSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}),0,46.1,z)
+ for(const {g,wind,data} of batches.values()){
+ let b=new T.InstancedMesh(g,material(wind),data.length)
+ data.forEach(([m,c],i)=>{b.setMatrixAt(i,m);b.setColorAt(i,c)})
+ b.castShadow=renderer.shadowMap.enabled;b.receiveShadow=renderer.shadowMap.enabled;b.computeBoundingSphere()
+ scene.add(b)
+ }
+ const refreshRocks=sceneryLOD(scene,stone,rockList,'rock',level,U,material(0))
+ const refreshGrass=sceneryLOD(scene,grass,grassList,'grass',level,U,material(2))
+ const refreshTrees=level===0?sceneryLOD(scene,pine,trees,'pine',level,U,material(1)):null
+ const refreshTrunks=level===0?sceneryLOD(scene,stem,trunks,'trunk',level,U,material(0)):null
+ function refreshLOD(c){
+   refreshRocks(c);refreshGrass(c);refreshTrees?.(c);refreshTrunks?.(c)
+ }
+ batches.clear()
+ // Camera-facing tapered ribbon. Both endpoints stay on the lighthouse ray.
+ const beam=add(new T.PlaneGeometry(1,1),shader(`
+ uniform vec3 ray;
+ varying vec2 beamUv;
+ void main(){
+   vec3 source=modelMatrix[3].xyz;
+   vec3 side=cross(ray,normalize(cameraPosition-source));
+   if(dot(side,side)<.00001)side=cross(ray,vec3(0.,1.,0.));
+   beamUv=uv;
+   vec3 p=source+330.*uv.y*ray+normalize(side)*position.x*mix(1.3,44.,uv.y);
+   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+ }`,`
+ varying vec2 beamUv;
+ uniform float light;
+ void main(){
+   float edge=1.-smoothstep(.06,.5,abs(beamUv.x-.5));
+   gl_FragColor=vec4(1.,.71,.3,.34*light*edge*(1.-beamUv.y));
+ }`,{side:T.DoubleSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}),0,46.1,z)
+ beam.frustumCulled=false
+ beam.material.forceSinglePass=true
  const spot=new T.SpotLight(0xffce88,0,350,.08,.62,1),torch=new T.SpotLight(0xffefa6,0,55,.44,.63,1.3)
  scene.add(spot,spot.target,torch,torch.target);spot.position.copy(beam.position)
  function object(x,y,z,parts){
@@ -340,9 +463,9 @@ export function build(canvas,grid,level){
  hemi.intensity=.56+day*1.16;hemi.color.set(0xfff2e4).lerp(col(0x8bb1f0),1-day)
  sunlight.position.copy(sun).multiplyScalar(day<.34?-350:350);sunlight.position.y=Math.max(65,sunlight.position.y)
  sunlight.intensity=(.45+day*2.1)*(1-storm*.73);sunlight.color.set(0xfff3da).lerp(col(0xffbe81),dusk).lerp(col(0x89afff),1-day)
- if(last<0||abs(hour-last)>.17){sh.needsUpdate=true;last=hour}
+ if(renderer.shadowMap.enabled&&(last<0||abs(hour-last)>.17)){sh.needsUpdate=true;last=hour}
  ray.set(sin(angle),-.212,cos(angle)).normalize()
- beam.visible=strength>0;if(level===0)beam.quaternion.copy(camera.quaternion);else beam.quaternion.setFromUnitVectors(vec(0,-1,0),ray)
+ beam.visible=strength>0
  bulb.material.emissiveIntensity=.08+strength*6
  spot.intensity=strength*290;spot.target.position.copy(spot.position).addScaledVector(ray,250)
  torch.position.copy(camera.position);torch.target.position.copy(camera.position).add(camera.getWorldDirection(vec()));torch.intensity=flash?50:0
@@ -361,11 +484,8 @@ export function build(canvas,grid,level){
  }
  dots.count=nLights;dots.instanceMatrix.needsUpdate=true
  if(dots.instanceColor)dots.instanceColor.needsUpdate=true
- for(let [o,w] of buckets){
-   const d2=camera.position.distanceToSquared(o.boundingSphere.center)
-   if(w===2)o.visible=d2<[48,72,112,170][level]**2
-   if(w===3){const near=d2<[78,110,155,220][level]**2;o.visible=near;farImpostor.visible=level===0&&!near}
- }
+ U.mist.value=scene.fog.density
+ refreshLOD(camera)
  for(let o of [...floats,ship]){
  let p=o.position;p.y=U.tide.value;o.rotation.z=0
  for(let w of waves.slice(0,U.layers.value)){let a=p.x*w.x+p.z*w.y-t*w.z;p.y+=sin(a)*w.w*(.86+.45*storm);o.rotation.z+=cos(a)*w.w*w.x}
@@ -377,5 +497,5 @@ export function build(canvas,grid,level){
  for(let [o,x,y,z] of insects){o.visible=x!==-87||day<.7;o.position.set(x+sin(t)*1.3,y+(z===4?.13:.46*sin(t*1.7)),z+cos(t*.64))}
  renderer.render(scene,camera);clock+=dt
  }
- return {renderer,camera,draw,ground,safe,sight,grid,scene}
+ return {renderer,camera,draw,ground,safe,sight,grid,scene,oceanSegments:size,refreshLOD}
 }

@@ -1,25 +1,34 @@
-# Tidewatch performance matrix
+# 潮痕 · 帧率记录
 
-This matrix records browser and device checks for the remastered build. Values are regression evidence.
+## 采样方法
 
-| Profile | Browser | Viewport | Renderer | FPS | P95 frame interval | Notes |
-|---|---|---:|---|---:|---:|---|
-| Desktop software baseline | Chromium | 1280x720 | SwiftShader | 15.6 | 83 ms | Auto quality selected low profile |
-| Mobile software baseline | Chromium emulation | 390x844 | SwiftShader | 6.1 | 450 ms | Touch layout and joystick passed |
-| Desktop GPU | pending physical device | 1280x720 | RTX / Intel / AMD | — | — | Run with ?stats=1 and record window.__tidewatchPerf |
-| Android GPU | pending physical device | 390x844 | Chrome Android | — | — | Check fixed 30 FPS pacing |
-| iOS GPU | pending physical device | 390x844 | Safari iOS | — | — | Check touch, audio resume and screenshot export |
+在 [性能统计入口](https://xs06.is-a.dev/games/tidewatch/?stats=1) 选择空存档，从木栈桥出生点朝北，保持页面在前台。等待 5 秒让着色器完成编译，然后静止观察至少 10 秒。打开设置，点击「导出本机帧率记录」。在同一设备上以相同视口、方向、画质、供电模式重复测试。
 
-## Runtime instrumentation
+统计只计算游戏实际提交给 WebGL 的画面。每次重绘结束读取时间，保留最近 600 个帧间隔，每半秒更新一次。打开地图或日志时暂停统计。切换存档、帧率、统计开关、页面可见性或恢复图形上下文会重新采样。导出的 JSON 包含浏览器自报的图形设备、视口、绘图缓冲区、质量档、阴影状态、提交批次、三角形数、帧率和第 95 百分位帧间隔。数据保存在设备本地，游戏不会上传记录。浏览器隐藏 GPU 名称时需另行记录机型。
 
-When performance statistics are enabled, the game exposes window.__tidewatchPerf = { fps, frameMs, renderScale, quality, mobile }.
+桌面默认上限 144 FPS，触控手机默认上限 30 FPS。设置支持独立选择 30 或 60 FPS。上限表示调度目标，渲染耗时超过预算时帧率会降低。自动模式会调整渲染比例。软件渲染器始终使用低档并关闭阴影。30 FPS 每帧预算约为 33.33 毫秒，刷新率无法整除 30 时应结合平均值和帧间隔分布判断。
 
-The mobile path caps updates at 30 FPS, lowers renderer pixel ratio, reduces ocean subdivisions, disables shadows in the low profile, switches the lighthouse beam to a billboard plane and uses a point impostor for distant rocks.
+## 测试矩阵
 
-## Regression rules
+基线来自线上提交 `5b83d33`，候选来自本次分支。Windows 上使用 Chromium 159.0.8154.6，分别以 ANGLE D3D11 和 SwiftShader 运行。外部基准测试在预热 4.8 秒后对主画布的 WebGL 颜色清除计时约 10.5 秒，只跑一个页面。该数字表示应用提交频率，无法计量屏幕实际呈现的帧数。测试地点为初始旧渔港，画质自动。移动视口使用 3 倍设备像素比。模拟结果单列。
 
-- Keep the desktop software baseline above 12 FPS.
-- Keep the mobile software baseline above 5 FPS.
-- Verify no page errors or missing game resources.
-- Verify the complete task path before comparing visuals.
-- Treat physical GPU measurements as separate rows from SwiftShader measurements.
+| 硬件或模拟环境 | 视口 | 基线 FPS / P95 ms | 候选 FPS / P95 ms |
+|---|---|---|---|
+| RTX 4060 Laptop | 1280×720 | 100.00 / 10.3 | 144.05 / 10.2 |
+| RTX 4060 Laptop，移动视口模拟 | 390×844 | 28.57 / 35.7 | 30.01 / 36.0 |
+| SwiftShader | 1280×720 | 12.61 / 85.7 | 13.28 / 80.2 |
+| SwiftShader，移动视口模拟 | 390×844 | 16.05 / 64.8 | 21.65 / 49.6 |
+| Android 真机 · Chrome | 设备原生 | 待测 | 无已连接的设备 |
+| iOS 真机 · Safari | 设备原生 | 待测 | 无已连接的设备 |
+| Intel UHD 集成显卡 | 1280×720 | 待测 | 低功耗请求也返回 RTX |
+
+桌面和移动的变化同时包含帧率调度调整。不同上限下的差值不能全部归因于 GPU 性能。软件渲染结果仅用于验证降级路径。以上短时结果没有覆盖真机发热和续航。
+
+## 回归
+
+运行 `node tests/tidewatch/performance.mjs` 检查不同刷新率的帧调度、软件渲染器判定、暂停恢复和统计窗口。浏览器另测设置保存、地图、日志、摇杆、灯塔光束、照片与明信片导出。使用真实设备时还应连续巡岛 10 分钟，并分别在码头、松林、海蚀洞和灯室记录一轮。
+
+## 技术参考
+
+- [yomotsu/vegetation](https://github.com/yomotsu/vegetation/tree/aade61c) 的网格与远景卡片分级设计。运行了其视角权重函数。站点使用 Three.js r161，未引入要求 r170 以上的包。
+- [Three.js 实例化 billboard 示例](https://github.com/mrdoob/three.js/blob/dev/examples/webgl_buffergeometry_instancing_billboards.html) 的视空间朝向思路。项目使用自己的程序化轮廓和雾色。
