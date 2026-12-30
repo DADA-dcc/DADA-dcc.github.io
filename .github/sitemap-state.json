@@ -93,6 +93,18 @@
       "hash": "sha256-a09e0540817776395a1a6e0d6b2d2f4659d900bf62972277c05265a2a3ea9b4f",
       "lastmod": "2026-12-23"
     },
+    "/space/flavors/": {
+      "hash": "sha256-cd2f006ec89c5fbf0543232f4de3057a9903c80a69226b19af448c301f951198",
+      "lastmod": "2026-12-30"
+    },
+    "/space/forge/": {
+      "hash": "sha256-b3ecd01b8ddbdc0cf762355bc10d56ab22f976f0834bb3464057abe6d068ec1c",
+      "lastmod": "2026-12-30"
+    },
+    "/space/forge/armory/": {
+      "hash": "sha256-3ff9a3d0bd4412c6160aaee84a9cc7bd2c4fe015ef3407ef93f92c00f5197e6d",
+      "lastmod": "2026-12-30"
+    },
     "/space/gemini/": {
       "hash": "sha256-8e85dcd94c3c94d02bf13a3866b5714bac4ef9583f9f91e3dd608b626d5cf015",
       "lastmod": "2026-12-23"
