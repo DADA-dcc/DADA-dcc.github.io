@@ -70,7 +70,7 @@
       "lastmod": "2026-12-20"
     },
     "/games/tidewatch/": {
-      "hash": "sha256-ca30e23afadba9c68852465c4ee2dc0ca35504bbd4b24ac0a77397561c081d3d",
+      "hash": "sha256-4f81bad83167ed507d9d9cb20e799213b5635cb5c57ceca597368b1d1fad867e",
       "lastmod": "2026-12-30"
     },
     "/games/whack/": {
@@ -327,6 +327,10 @@
     },
     "/space/promo/": {
       "hash": "sha256-12c1bed9ad6046f881be920d5f8e8ad6777f8c772faf37db462b1665a2ae4eb3",
+      "lastmod": "2026-12-30"
+    },
+    "/resources/ashline/ASHLINE.html": {
+      "hash": "sha256-8ea10d2a1610193968e65655a9b2383621af40c5e001bdd303601d91126c6ea3",
       "lastmod": "2026-12-30"
     }
   }
