@@ -1,15 +1,19 @@
+import {cadence,classify,meter,controls,download} from './performance.js'
 import {build} from './view.js'
 import {audio} from './sound.js'
 import {PI,tau,clamp,mix,sin,cos,hypot,abs,atan2,grid,sample,water,open,gate,bridge,onDeck,items,at,roads,places,task,route,count,startState,restore} from './land.js'
 const $=id=>document.getElementById(id),on=(id,f)=>$(id).onclick=f,hide=(id,b)=>$(id).hidden=b
 const canvas=document.createElement('canvas'),touch=matchMedia('(any-pointer:coarse)').matches
-const mobileDevice=touch||innerWidth<700
-const prefs={quality:'auto',volume:.35,sensitivity:1,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,showHud:false,hard:false,lock:!touch,aim:true,north:true,invert:false,toggle:false,fov:touch?72:63,bob:50,stats:false,slot:'1'}
+const mobileDevice=matchMedia('(pointer:coarse)').matches||navigator.userAgentData?.mobile===true||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+const due=cadence(),stats=meter()
+let device,exporting=false
+controls()
+const prefs={pacing:'auto',quality:'auto',volume:.35,sensitivity:1,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,showHud:false,hard:false,lock:!touch,aim:true,north:true,invert:false,toggle:false,fov:touch?72:63,bob:50,stats:false,slot:'1'}
 const prefix='xs-tidewatch-白岬-', settings={...prefs}
 try{let old=JSON.parse(localStorage.getItem(prefix+'settings'));for(let k in prefs)if(typeof old?.[k]===typeof prefs[k])settings[k]=old[k]}catch{}
 let level=({low:0,medium:1,high:2,ultra:3})[settings.quality]??(mobileDevice?1:2)
-if(mobileDevice)level=Math.min(level,1)
-const frameBudget=mobileDevice?1000/30:0
+if(new URLSearchParams(location.search).get('stats')==='1')settings.stats=true
+const limit=()=>settings.pacing==='30'?30:settings.pacing==='60'?60:mobileDevice||level===0?30:144
 let game,s=startState(),active=false,pause=null,broken=false,photo=null,film=-1,sound,look=null,hidden=false,flash=false,scope=0,lost=false,run=false,region='',zoneEnd=0,until=0,near,goal,age=0,step=0,jump=0,vy=0,eye=null,vx=0,vz=0,fps=0,res=1,lastSave=0,lastUI=0,last=0,lastRender=0,weather=0,clock=17,started=0,tuning,answer=false,staticChart
 let keys=new Set(),stick={x:0,y:0},view={x:0,z:0,zoom:1}
 const slotKey=()=>prefix+settings.slot
@@ -69,7 +73,7 @@ function hud(){
  $('clock-status').textContent=stamp(clock);$('weather-status').textContent=['晴','雾','雨'][weather]
  if(age>until)$('notice').textContent=''
  hide('movement-hint',!settings.showHud&&age-started>8)
- $('fps').textContent=settings.stats&&!photo&&film<0?Math.round(fps)+' fps · '+game.renderer.info.render.calls+' 批 · '+Math.round(res*100)+'%':''
+ $('fps').textContent=settings.stats&&!photo&&film<0?Math.round(window.__tidewatchPerf?.fps||fps)+' fps · '+game.renderer.info.render.calls+' 批 · '+Math.round(game.renderer.getPixelRatio()*100)+'%':''
 }
 function enter(d){
  stop();unlock();pause=$(d)
@@ -78,7 +82,7 @@ function enter(d){
  if(d==='settings')for(let k in prefs)$(k)[typeof prefs[k]==='boolean'?'checked':'value']=settings[k]
  hide('return-harbor',!active);pause.showModal()
 }
-function leave(){if(!pause)return;pause.close();pause=null;last=performance.now();stop();if(active)$('world').focus()}
+function leave(){if(!pause)return;stats.resume();lastRender=performance.now();pause.close();pause=null;last=performance.now();stop();if(active)$('world').focus()}
 document.querySelectorAll('dialog').forEach(d=>{
  d.querySelector('[data-close]').onclick=leave
  d.oncancel=e=>{e.preventDefault();leave()}
@@ -176,21 +180,41 @@ function picture(){
  hide('hud',true);hide('photo-hud',false)
  $('hour').value=clock;$('zoom').value=settings.fov;$('sky').selectedIndex=weather
 }
-function capture(card){
+async function capture(card){
  const r=game.renderer,c=game.camera,ratio=parseFloat($('ratio').value)||innerWidth/innerHeight
  let out=document.createElement('canvas'),g=out.getContext('2d')
  out.width=1920;out.height=Math.min(3200,Math.round(1920/ratio))
  try{
- r.setPixelRatio(1);r.setSize(out.width,out.height,false);c.aspect=out.width/out.height;c.updateProjectionMatrix();r.render(game.scene,c)
+ r.setPixelRatio(1);r.setSize(out.width,out.height,false);c.aspect=out.width/out.height;c.updateProjectionMatrix();game.refreshLOD(c);r.render(game.scene,c)
  g.drawImage(canvas,0,0)
  if(+$('blur').value){g.save();g.filter='blur('+2*$('blur').value+'px)';g.beginPath();g.rect(0,0,out.width,out.height);g.ellipse(960,out.height/2,730,out.height*.35,0,0,tau);g.clip('evenodd');g.drawImage(canvas,0,0);g.restore()}
  if(card){
  let h=out.height;g.strokeStyle='#efe6cb';g.lineWidth=52;g.strokeRect(0,0,1920,h);g.fillStyle='#efe6cb';g.fillRect(0,h-108,1920,108);g.fillStyle='#16373c';g.font='bold 40px serif';g.fillText('潮 痕　 /　白岬群岛　·　'+region,54,h-40);g.font='28px monospace';g.fillText('TIDEWATCH    '+stamp(clock),1510,h-40)
  }
- out.toBlob(blob=>{if(!blob)return;let a=document.createElement('a');let url=URL.createObjectURL(blob);a.href=url;a.download='白岬-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)},'image/png')
  }finally{resize()}
+ const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'))
+ if(!blob)throw Error('无法编码图片')
+ download(blob,'白岬-'+Date.now()+'.png')
 }
-const idleCapture=card=>{const run=()=>capture(card);if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:1200});else setTimeout(run,80)}
+function idleCapture(card){
+ if(exporting||!photo)return
+ const target=photo,btn=$(card?'postcard':'snap'),label=btn.textContent
+ exporting=true;$('snap').disabled=$('postcard').disabled=true
+ btn.textContent='处理中…'
+ const run=async()=>{
+   try{
+     if(photo!==target||lost||document.hidden)return
+     await capture(card)
+   }catch{
+     btn.textContent='导出失败'
+     await new Promise(resolve=>setTimeout(resolve,1600))
+   }finally{
+     btn.textContent=label;exporting=false;$('snap').disabled=$('postcard').disabled=false
+   }
+ }
+ if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:1000})
+ else setTimeout(run,60)
+}
 on('snap',()=>idleCapture(false));on('postcard',()=>idleCapture(true));on('back',picture)
 on('up',()=>photo.y+=3);on('down',()=>photo.y-=3)
 function finish(){film=-1;hide('skip',true);hide('caption',true);hide('hud',false);say('巡潮完成。沿北桥寻找接驳名册，或按 C 拍摄明信片。',9)}
@@ -238,12 +262,13 @@ on('manual',()=>{leave();enter('help')});on('scope',()=>{leave();binocular()})
 on('jump',hop);on('run',runToggle);on('lamp',()=>{flash=!flash});on('interact',use);on('photo-mode',picture)
 for(let k of ['rescue','return-harbor'])on(k,()=>{home();save();leave();say('已返回港口。')})
 $('settings-form').onsubmit=e=>{
- e.preventDefault();let q=settings.quality,slot=settings.slot
+ e.preventDefault();let q=settings.quality,slot=settings.slot,rate=settings.pacing,wasMeasuring=settings.stats
  save()
  for(let [k,v] of Object.entries(prefs))settings[k]=typeof v==='boolean'?$(k).checked:typeof v==='number'?+$(k).value:$(k).value
  try{localStorage.setItem(prefix+'settings',JSON.stringify(settings))}catch{say('设置仅在本页生效。')}
  leave()
  if(slot!==settings.slot){read();eye=null;region='';say(broken?'存档异常，已暂停覆盖。':'已切换至存档 '+settings.slot)}
+ if(rate!==settings.pacing||wasMeasuring!==settings.stats||slot!==settings.slot)stats.reset()
  if(q!==settings.quality)location.reload()
 }
 on('reset-save',()=>{
@@ -276,7 +301,7 @@ window.onkeydown=e=>{
 window.onkeyup=e=>keys.delete(e.code)
 window.onblur=()=>{stop();save()}
 window.onpagehide=save
-document.onvisibilitychange=()=>{stop();if(document.hidden){save();sound?.ctx.suspend()}else{last=performance.now();sound?.ctx.resume()}}
+document.onvisibilitychange=()=>{stats.reset();stop();if(document.hidden){save();sound?.ctx.suspend()}else{last=performance.now();sound?.ctx.resume()}}
 window.onstorage=e=>{if(e.key===slotKey()&&e.newValue&&active){
  try{let data=restore(JSON.parse(e.newValue));Object.assign(s.flags,data.flags);s.visited=[...new Set([...s.visited,...data.visited])];for(let l of data.log)if(!s.log.some(a=>a[0]===l[0]))s.log.push(l)}catch{broken=true;say('另一页面的存档无法读取，已停止自动保存。')}
 }}
@@ -314,9 +339,9 @@ function move(dt){
 function frame(now){
  requestAnimationFrame(frame)
  if(lost||document.hidden)return
- if(pause){if(repaint){game.renderer.render(game.scene,game.camera);repaint=false}return}
+ if(pause){if(repaint){game.refreshLOD(game.camera);game.renderer.render(game.scene,game.camera);repaint=false}return}
  let ms=now-lastRender
- if(ms<Math.max(frameBudget,!active?64:level===0?31:7))return
+ if(!due(now,active?limit():15))return
  let dt=clamp((now-last)/1000,0,.24);lastRender=last=now
  let c=game.camera,d=0,angle=age*.39,strength=s.flags.complete?1:0
  age+=dt
@@ -360,15 +385,19 @@ function frame(now){
  if(abs(c.fov-fov)>.03){c.fov=fov;c.updateProjectionMatrix()}
  game.draw(s,settings.reducedMotion?age*.24:age,clock,weather,flash,strength,angle,dt)
  if(active&&sound)sound.update(s,age,d,weather,settings.volume)
- if(settings.stats)window.__tidewatchPerf={fps:Math.round(fps),frameMs:Math.round(ms),renderScale:res,quality:level,mobile:mobileDevice}
+ if(settings.stats&&active)stats.record(performance.now(),()=>({
+   gpu:device.gpu,software:device.software,viewport:[innerWidth,innerHeight],buffer:[canvas.width,canvas.height],
+   renderScale:game.renderer.getPixelRatio(),quality:level,mobile:mobileDevice,cap:limit(),shadows:game.renderer.shadowMap.enabled,
+   seaSegments:game.oceanSegments,triangles:game.renderer.info.render.triangles,calls:game.renderer.info.render.calls
+ }))
  fps=mix(fps||1000/ms,1000/ms,.06)
- if(settings.quality==='auto'&&active&&age-started>3&&Math.floor(age/3)!==Math.floor((age-dt)/3)){
- let r=clamp(res+(fps<(level===0?24:39)?-.09:fps>(level===0?29:56)?.04:0),.62,1)
+ if((device.software||settings.quality==='auto')&&active&&age-started>3&&Math.floor(age/3)!==Math.floor((age-dt)/3)){
+ let r=clamp(res+(fps<(limit()===30?24:39)?-.09:fps>(limit()===30?29:56)?.04:0),.62,1)
  if(r!==res){res=r;resize()}
  }
 }
 on('start',()=>{
- active=true;started=age;hide('landing',true);hide('hud',false);$('world').focus()
+ active=true;last=lastRender=performance.now();started=age;hide('landing',true);hide('hud',false);$('world').focus()
  try{sound=audio();sound.ctx.resume().catch(()=>say('浏览器暂停了声音。'))}catch{}
  hud();say(broken?'存档异常，已禁止覆盖。可以在设置中切换存档。':'沿木栈桥向前。点左上角切换任务，黄线指向目标。')
 })
@@ -388,16 +417,18 @@ async function boot(){
  })
  bar.value=3;label.textContent='装配灯室与海图…'
  await new Promise(r=>setTimeout(r,15))
- if(settings.quality==='auto'){
-   const gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance'})
-   const ext=gl?.getExtension('WEBGL_debug_renderer_info')
-   if(ext&&/swiftshader|llvmpipe|basic render/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))){level=0;res=mobileDevice?.64:.85}
-   if(mobileDevice){level=Math.min(level,0);res=Math.min(res,.72)}
+ const gl=canvas.getContext('webgl2',{antialias:settings.quality!=='auto'&&level>=2,powerPreference:'high-performance'})
+ if(!gl)throw Error('需要 WebGL 2')
+ device=classify(gl)
+ if(device.software){
+   level=0;res=.62
+   for(const panel of document.querySelectorAll('.compact-panel'))panel.style.backdropFilter='none'
  }
- game=build(canvas,heights,level);read();choose();resize();lookControls()
+ else if(mobileDevice&&settings.quality==='auto'){level=0;res=.7}
+ game=build(canvas,heights,level,{software:device.software,mobile:mobileDevice});read();choose();resize();lookControls()
  window.onresize=resize
  canvas.onwebglcontextlost=e=>{e.preventDefault();lost=true;stop();save();label.textContent='图形连接中断，等待恢复…';hide('loading',false)}
- canvas.onwebglcontextrestored=()=>{lost=false;resize();game.scene.traverse(o=>{if(o.shadow)o.shadow.needsUpdate=true});hide('loading',true)}
+ canvas.onwebglcontextrestored=()=>{lost=false;stats.reset();resize();if(game.renderer.shadowMap.enabled)game.scene.traverse(o=>{if(o.shadow)o.shadow.needsUpdate=true});hide('loading',true)}
  game.renderer.debug.onShaderError=(gl,p,v,f)=>{throw Error(gl.getProgramInfoLog(p)+' '+gl.getShaderInfoLog(v)+' '+gl.getShaderInfoLog(f))}
  frame(performance.now()+50)
  $('start').disabled=false;$('start').textContent=s.age||count(s)?'继续巡潮　→':'走进海岛　→'
