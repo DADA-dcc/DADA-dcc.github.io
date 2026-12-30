@@ -48,11 +48,11 @@ footer{grid-column:1/-1;flex-wrap:wrap;gap:8px 1.6vw;color:#ced7d9;font-size:12p
 #guardCount{background:#112027;color:#ffd28a;font:600 17px Consolas;border:1px solid #75888a;padding:6px;width:4em}
 #shade,#scope{position:fixed;pointer-events:none}
 #shade{inset:0;background:radial-gradient(ellipse,transparent 38%,#09101592 100%);opacity:0}
-#scope{left:50%;top:50%;transform:translate(-50%,-50%);width:94vmin;height:94vmin;border-radius:50%;box-shadow:0 0 0 4px #1b2325,0 0 0 110vmax #040708f5,inset 0 0 4vmin 1vmin #0009;overflow:hidden}
+#scope{left:50%;top:50%;transform:translate(-50%,-50%);width:94vmin;height:94vmin;border-radius:50%;box-shadow:0 0 0 110vmax #000,inset 0 0 3.6vmin 1vmin #000b;overflow:hidden}
 #scope i,#scope b{position:absolute;background:#101416;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:1px;box-shadow:0 0 1px #fff9}
 #scope b{transform:translate(-50%,-50%) rotate(90deg)}
 #scope i:before,#scope b:before{content:'';position:absolute;inset:-1px 0;background:linear-gradient(90deg,#080b0d 32%,transparent 32% 68%,#080b0d 68%)}
-#scope:after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;transform:translate(-50%,-50%);background:#ff5727;border-radius:50%}
+#scope:not([hidden])~#hud #dot{display:none}
 #sites.front{max-width:96vw;font-size:clamp(11px,.8vw,14px)}
 #sites.front span{padding:6px 7px}
 #sites.front span:nth-child(even){margin-left:5px}
