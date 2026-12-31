@@ -1,0 +1,119 @@
+{
+  "asset": "Coast Rocks 01",
+  "source": "https://polyhaven.com/a/coast_rocks_01",
+  "license": "CC0-1.0",
+  "sourcePackage": {
+    "gltf": "work/source-assets/coast.gltf",
+    "localPayloadBytes": 19320352,
+    "sourceTextureResolution": "1K",
+    "sourceBinary": "work/source-assets/coast.bin",
+    "sourceTextures": [
+      "work/source-assets/coast_diff.jpg",
+      "work/source-assets/coast_nor_gl.jpg",
+      "work/source-assets/coast_arm.jpg"
+    ],
+    "sourcePayloadBytes": 19320352,
+    "distribution": "source package stays outside public web build"
+  },
+  "conversion": {
+    "date": "2026-12-31T18:02:35.667Z",
+    "toolchain": "@gltf-transform/core 4.4.2 + meshoptimizer 1.2.0 + babylonpress-ktx2-encoder 0.6.0",
+    "lods": {
+      "lod0": "42% target",
+      "lod1": "12% target",
+      "billboard": "two-triangle alpha-mask impostor"
+    },
+    "textures": [
+      "1K",
+      "2K",
+      "KTX2 mipmaps"
+    ]
+  },
+  "files": [
+    {
+      "file": "coast-rocks-01-lod0.glb",
+      "bytes": 8578464,
+      "sha256": "f31b61511c377f20d4186deb6d78691fb4d81f4552393c9bd97dc1adf8ee3fe9"
+    },
+    {
+      "file": "coast-rocks-01-lod1.glb",
+      "bytes": 3609240,
+      "sha256": "bcdaf11710376c514612c52f6df47c6265a794b5b4618a603eaa000c81174b4b"
+    },
+    {
+      "file": "coast-rocks-01-billboard.glb",
+      "bytes": 841416,
+      "sha256": "27962b7e28394f6eca959195fac3624e28d60629589a58c3384bf6f76401c3d7"
+    },
+    {
+      "file": "coast-rocks-01-basecolor-1k.jpg",
+      "bytes": 427475,
+      "sha256": "95bf946517bd8c0676ddb88f934076ef74631b441ea2971f8c0f166ed41d06a9"
+    },
+    {
+      "file": "coast-rocks-01-basecolor-1k.ktx2",
+      "bytes": 116737,
+      "sha256": "62c471d48ff7dc7fe58f27221ca491f99c0ff68073cec9de490687ab9dd82226"
+    },
+    {
+      "file": "coast-rocks-01-basecolor-2k.jpg",
+      "bytes": 1111556,
+      "sha256": "d5fdb562c2c2acea4fd40208b3b8b2293ec9595aa677ee7dc7978ed6afe0086e"
+    },
+    {
+      "file": "coast-rocks-01-basecolor-2k.ktx2",
+      "bytes": 476683,
+      "sha256": "5b4168c6e28af7486069a13e45d147cf7a3ef8a88d7cd5165a13628773182a92"
+    },
+    {
+      "file": "coast-rocks-01-normal-1k.jpg",
+      "bytes": 463527,
+      "sha256": "6516f1da2022f04d06800449aa0d06539319aa018ac7005fbf25a13e6083e7df"
+    },
+    {
+      "file": "coast-rocks-01-normal-1k.ktx2",
+      "bytes": 1299836,
+      "sha256": "e42cac8db5d9865db047a6231e9c1631f218e4dfe13efa3f78d319c327682f31"
+    },
+    {
+      "file": "coast-rocks-01-normal-2k.jpg",
+      "bytes": 1300027,
+      "sha256": "ebed6e5d94d84ad81688aeb13272432f29432cb8e24bfd71d2e97004373534cf"
+    },
+    {
+      "file": "coast-rocks-01-normal-2k.ktx2",
+      "bytes": 5076958,
+      "sha256": "88e2d610b5da48f9c49e0e7ecbb1b1ba86fb53bf95aeb677c4b183f57103f5c3"
+    },
+    {
+      "file": "coast-rocks-01-orm-1k.jpg",
+      "bytes": 263362,
+      "sha256": "b8ba58aafd5e7d1616e4897369df7a3002008fe0b00994133bc26e1c1db13b57"
+    },
+    {
+      "file": "coast-rocks-01-orm-1k.ktx2",
+      "bytes": 104034,
+      "sha256": "7797301c98783ac03d8d0fbb02417bae3422acd7b43e270c2cc54ad35d574c01"
+    },
+    {
+      "file": "coast-rocks-01-orm-2k.jpg",
+      "bytes": 781190,
+      "sha256": "0207d39f781a3affca1399303ca9de7c17ac7945e1b4b27b9f47f52239c244d5"
+    },
+    {
+      "file": "coast-rocks-01-orm-2k.ktx2",
+      "bytes": 394404,
+      "sha256": "c5d553968fba3c7331ba664bee57acd5815f6f9f12744f3c889edea51c9ca704"
+    }
+  ],
+  "licenseUrl": "https://polyhaven.com/license",
+  "attribution": "Coast Rocks 01 by Poly Haven, CC0",
+  "runtimeProfile": "cinematic-only",
+  "collision": "existing procedural rock collision retained",
+  "ktx2": {
+    "status": "generated",
+    "encoder": "babylonpress-ktx2-encoder 0.6.0",
+    "mode": "ETC1S color/ORM, UASTC normal",
+    "mipmaps": true
+  }
+}
