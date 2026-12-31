@@ -85,16 +85,22 @@
   </header>
 
   <nav id="nav" aria-label="主导航">
-    <button type="button" data-view="dash" class="active" aria-pressed="true" aria-controls="view-dash"><span class="ic" aria-hidden="true">🚀</span>驾驶舱</button>
-    <button type="button" data-view="games" aria-pressed="false" aria-controls="view-games"><span class="ic" aria-hidden="true">🎮</span>小游戏</button>
-    <button type="button" data-view="works" aria-pressed="false" aria-controls="view-works"><span class="ic" aria-hidden="true">🛠</span>作品</button>
-    <button type="button" data-view="promo" aria-pressed="false" aria-controls="view-promo"><span class="ic" aria-hidden="true">🎬</span>宣传片</button>
-    <a class="forge-link" href="/space/forge/"><span aria-hidden="true">⚔️</span>锻刀</a>
-    <button type="button" data-view="notes" aria-pressed="false" aria-controls="view-notes"><span class="ic" aria-hidden="true">📚</span>资料库</button>
-    <button type="button" data-view="board" aria-pressed="false" aria-controls="view-board"><span class="ic" aria-hidden="true">💬</span>留言板</button>
-    <button type="button" data-view="ai" aria-pressed="false" aria-controls="view-ai"><span class="ic" aria-hidden="true">🤖</span>AI 助手</button>
-    <button type="button" data-view="about" aria-pressed="false" aria-controls="view-about"><span class="ic" aria-hidden="true">✨</span>关于</button>
-    <button type="button" data-view="me" aria-pressed="false" aria-controls="view-me"><span class="ic" aria-hidden="true">👤</span>关于我</button>
+    <span class="nav-group" aria-label="探索">
+      <button type="button" data-view="dash" class="active" aria-pressed="true" aria-controls="view-dash"><span class="ic" aria-hidden="true">🚀</span>驾驶舱</button>
+      <button type="button" data-view="games" aria-pressed="false" aria-controls="view-games"><span class="ic" aria-hidden="true">🎮</span>小游戏</button>
+      <button type="button" data-view="works" aria-pressed="false" aria-controls="view-works"><span class="ic" aria-hidden="true">🛠</span>作品</button>
+      <button type="button" data-view="promo" aria-pressed="false" aria-controls="view-promo"><span class="ic" aria-hidden="true">🎬</span>宣传片</button>
+    </span>
+    <span class="nav-group" aria-label="工具">
+      <a class="forge-link" href="/space/forge/"><span aria-hidden="true">⚔️</span>锻刀</a>
+      <button type="button" data-view="notes" aria-pressed="false" aria-controls="view-notes"><span class="ic" aria-hidden="true">📚</span>资料库</button>
+      <button type="button" data-view="board" aria-pressed="false" aria-controls="view-board"><span class="ic" aria-hidden="true">💬</span>留言板</button>
+      <button type="button" data-view="ai" aria-pressed="false" aria-controls="view-ai"><span class="ic" aria-hidden="true">🤖</span>AI 助手</button>
+    </span>
+    <span class="nav-group" aria-label="身份">
+      <button type="button" data-view="about" aria-pressed="false" aria-controls="view-about"><span class="ic" aria-hidden="true">✨</span>关于</button>
+      <button type="button" data-view="me" aria-pressed="false" aria-controls="view-me"><span class="ic" aria-hidden="true">👤</span>关于我</button>
+    </span>
   </nav>
 
   <main id="main-content" tabindex="-1">
@@ -107,7 +113,11 @@
         <p class="eyebrow">XS-06 · LOW ORBIT DECK</p>
         <h2 class="display" id="dashTitle">欢迎登舰，指挥官 <span aria-hidden="true">👨‍🚀</span></h2>
         <p class="lead">这里是你的私人空间站：放松玩几把小游戏、归档技术资料、或让 AI 助手搭把手。</p>
-        <div class="stat">
+        <div class="hero-actions" aria-label="首要动作">
+          <button type="button" class="btn" data-go="games">开始探索 <span aria-hidden="true">↗</span></button>
+          <button type="button" class="btn ghost" data-go="works">查看作品</button>
+        </div>
+        <div class="stat" aria-label="空间站状态">
           <span class="chip">已存资料 <b id="statNotes">0</b> 条</span>
           <span class="chip">小游戏 <b>18</b> 款</span>
           <span class="chip">在线时长 <b id="statUptime">0</b> 分</span>
@@ -116,17 +126,15 @@
         </div>
       </div>
     </div>
-    <div class="quick" id="quick">
-      <a class="quick-law" href="./law/index.html"><span class="qic" aria-hidden="true">⚖️</span><span class="qt">法证 · 民法典智能助手</span><span class="qd">1260 条法条检索 / 文书起草 / 引用核验 / 脱敏 · 纯前端离线</span></a>
-      <button type="button" data-go="games"><span class="qic" aria-hidden="true">🎮</span><span class="qt">开玩小游戏</span><span class="qd">贪吃蛇 / 2048 / 记忆翻牌 / 零号竞技场 / 五子棋 / 象棋 / 星际战机 / 打砖块 / 打地鼠 / 俄罗斯方块 / 萌宠消消乐 / 水果忍者 / 飞机大战 / 风景滑块拼图</span></button>
-      <button type="button" data-go="notes"><span class="qic" aria-hidden="true">📚</span><span class="qt">打开资料库</span><span class="qd">笔记、链接、文件归档</span></button>
-      <button type="button" data-go="board"><span class="qic" aria-hidden="true">💬</span><span class="qt">去留言板</span><span class="qd">留下足迹 / 看访客留言</span></button>
-      <button type="button" data-go="ai"><span class="qic" aria-hidden="true">🤖</span><span class="qt">呼叫 AI 助手</span><span class="qd">提问、拆解、写作</span></button>
-      <button type="button" data-go="about"><span class="qic" aria-hidden="true">✨</span><span class="qt">关于空间站</span><span class="qd">开发者与技术栈</span></button>
-      <button type="button" data-go="works"><span class="qic" aria-hidden="true">🛠</span><span class="qt">我的作品</span><span class="qd">法考智练 · 小游戏 · 本站</span></button>
-      <button type="button" data-go="promo"><span class="qic" aria-hidden="true">🎬</span><span class="qt">宣传片专栏</span><span class="qd">14 部原创宣传片 · Codex 出品</span></button>
-      <a class="quick-law" href="/space/forge/"><span class="qic" aria-hidden="true">⚔️</span><span class="qt">锻刀专栏</span><span class="qd">藏兵阁 3D · 43 组兵器与星汐九击</span></a>
-      <button type="button" data-go="me"><span class="qic" aria-hidden="true">👤</span><span class="qt">关于我</span><span class="qd">我是谁 · 在做什么 · 怎么联系</span></button>
+    <div class="quick" id="quick" aria-label="空间站快捷入口">
+      <button type="button" class="quick-primary" data-go="games"><span class="qic" aria-hidden="true">🎮</span><span class="qt">开玩小游戏</span><span class="qd">贪吃蛇 / 2048 / 零号竞技场 / 星际战机</span></button>
+      <button type="button" class="quick-primary" data-go="works"><span class="qic" aria-hidden="true">🛠</span><span class="qt">我的作品</span><span class="qd">法考智练 · 小游戏 · 本站</span></button>
+      <button type="button" class="quick-primary" data-go="notes"><span class="qic" aria-hidden="true">📚</span><span class="qt">打开资料库</span><span class="qd">笔记、链接、文件归档</span></button>
+      <button type="button" class="quick-primary" data-go="ai"><span class="qic" aria-hidden="true">🤖</span><span class="qt">呼叫 AI 助手</span><span class="qd">提问、拆解、写作</span></button>
+    </div>
+    <div class="featured" aria-label="精选模块">
+      <a class="quick-law featured-card" href="./law/index.html"><span class="qic" aria-hidden="true">⚖️</span><span class="qt">法证 · 民法典智能助手</span><span class="qd">1260 条法条检索 / 文书起草 / 引用核验 / 脱敏 · 纯前端离线</span><span class="featured-arrow" aria-hidden="true">↗</span></a>
+      <a class="quick-law featured-card" href="/space/forge/"><span class="qic" aria-hidden="true">⚔️</span><span class="qt">锻刀专栏</span><span class="qd">藏兵阁 3D · 43 组兵器与星汐九击</span><span class="featured-arrow" aria-hidden="true">↗</span></a>
     </div>
     <h2 class="sec" id="platformFilmsTitle">平台短片</h2>
     <nav class="row" aria-labelledby="platformFilmsTitle"><a class="btn" href="./claude/">Claude</a><a class="btn" href="./gemini/">Gemini</a><a class="btn" href="./muse/">Muse</a><a class="btn" href="./flavors/">十二指针</a></nav>
