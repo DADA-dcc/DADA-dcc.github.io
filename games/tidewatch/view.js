@@ -204,7 +204,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  ocean.frustumCulled=false
  ocean.renderOrder=cinema?-5:4 // opaque land first, then sea, then sky
  const floor=(x,z)=>sample(grid,x,z)
- const heroRocks=coastRocks(scene,{cinema,mobile,software,ground:floor})
+ const heroRocks=coastRocks(scene,{renderer,cinema,mobile,software,ground:floor})
  const bounds=[],batches=new Map(),rockList=[],grassList=[],trees=[],trunks=[],boxes=new T.BoxGeometry(),stem=new T.CylinderGeometry(.5,.5,1,9),pine=new T.ConeGeometry(.5,1,7),stone=new T.IcosahedronGeometry(.5),grass=new T.ConeGeometry(.5,1,3),dummy=new T.Object3D()
  function batch(g,c,x,y,z,a,b,d,r=0,rx=0,rz=0,wind=0){
  const proxy=(level===0||cinema)&&wind===1?trees:level===0&&wind===4?trunks:g===grass?grassList:g===stone&&Math.max(a,b,d)<10&&c!==0xf3b747?rockList:null
