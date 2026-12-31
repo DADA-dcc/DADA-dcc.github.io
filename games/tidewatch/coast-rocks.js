@@ -39,7 +39,7 @@ export function coastRocks(scene,{cinema=false,mobile=false,software=false,groun
     object.scale.setScalar(scale)
     object.position.copy(spot)
     object.rotation.y=-.22
-    tune(object,i===2)
+    tune(object,i>0)
     object.visible=false
     group.add(object)
     levels.push(object)
