@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#121618"><meta name="description" content="灰线·裂境 08.8，第一人称战术射击，挑战断裂街区与三楼攻坚。"><link rel="canonical" href="https://xs06.is-a.dev/resources/ashline/ASHLINE.html"><meta property="og:url" content="https://xs06.is-a.dev/resources/ashline/ASHLINE.html"><meta property="og:image" content="https://xs06.is-a.dev/resources/ashline/cover.webp"><meta property="og:title" content="灰线·裂境 08.8"><title>灰线·裂境 08.8 | XS 空间站</title>
+<title>灰线·裂境 RIFT 08.8 · 三楼攻坚</title><meta name="theme-color" content="#121618"><link rel="canonical" href="https://xs06.is-a.dev/resources/ashline/ASHLINE.html"><meta name="description" content="灰线·裂境 08.8，第一人称战术射击，挑战黑潮断港、断裂街区与三楼攻坚。"><meta property="og:url" content="https://xs06.is-a.dev/resources/ashline/ASHLINE.html"><meta property="og:image" content="https://xs06.is-a.dev/resources/ashline/cover.webp"><meta property="og:title" content="灰线·裂境 08.8"><meta property="og:description" content="灰线·裂境 08.8，第一人称战术射击，挑战黑潮断港、断裂街区与三楼攻坚。">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#121618;color:#f3f3ed;font:14px 'Microsoft YaHei',sans-serif;overflow:hidden;user-select:none}
@@ -44,11 +44,15 @@ footer{grid-column:1/-1;flex-wrap:wrap;gap:8px 1.6vw;color:#ced7d9;font-size:12p
 #dot i:before,#dot i:after{content:'';position:absolute;top:0;height:2px;width:6px;background:#e0fcf7;border-radius:1px}
 #dot i:before{right:calc(50% + var(--gap))}#dot i:after{left:calc(50% + var(--gap))}
 #equipment::after{content:'';position:absolute;left:0;bottom:0;width:var(--power,0%);height:3px;background:currentColor;box-shadow:0 0 8px currentColor}
-#deployment{display:inline-flex;align-items:center;gap:.6em;margin-right:1.2em;font-size:14px;color:#d6e6ed}
-#guardCount{background:#112027;color:#ffd28a;font:600 17px Consolas;border:1px solid #75888a;padding:6px;width:4em}
+#deployment{display:flex;flex-wrap:wrap;align-items:center;gap:.8em;margin:12px 0;font-size:14px;color:#d6e6ed}
+#rosterError{color:#ffb399;flex-basis:100%}
+#rosterError:empty{display:none}
+#restart{padding:10px 18px;margin:8px;background:#23343a;color:#ffd28a;border:1px solid currentColor;cursor:pointer}
+#attackerCount,#guardCount{background:#112027;color:#ffd28a;font:600 17px Consolas;border:1px solid #75888a;padding:6px;width:4em}
 #shade,#scope{position:fixed;pointer-events:none}
 #shade{inset:0;background:radial-gradient(ellipse,transparent 38%,#09101592 100%);opacity:0}
 #scope{left:50%;top:50%;transform:translate(-50%,-50%);width:94vmin;height:94vmin;border-radius:50%;box-shadow:0 0 0 110vmax #000,inset 0 0 3.6vmin 1vmin #000b;overflow:hidden}
+#scopeZoom{position:absolute;left:57%;bottom:13%;padding:.15em .5em;background:#101416ba;color:#ffd598;font:600 2vmin monospace}
 #scope i,#scope b{position:absolute;background:#101416;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:1px;box-shadow:0 0 1px #fff9}
 #scope b{transform:translate(-50%,-50%) rotate(90deg)}
 #scope i:before,#scope b:before{content:'';position:absolute;inset:-1px 0;background:linear-gradient(90deg,#080b0d 32%,transparent 32% 68%,#080b0d 68%)}
@@ -75,13 +79,19 @@ footer{grid-column:1/-1;flex-wrap:wrap;gap:8px 1.6vw;color:#ced7d9;font-size:12p
 #fieldPack svg{display:block;width:100%;height:48px}#fieldPack small{color:#b3c4c4}#fieldPack b{font-size:13px}
 </style></head><body>
 <div id="loading" class="fine">ASHLINE　/　RIFT 08.8 · 三楼攻坚　/　正在装载三栋楼 …</div><canvas id="screen"></canvas><div id="hurt"></div>
-<div id="shade"></div><div id="scope" hidden><i></i><b></b></div><div id="hud" hidden><div class="row" id="north"><span id="rec">REC　/　A-01</span><span id="round"></span><span id="bearing"></span></div><div id="equipment" style="position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:clamp(11px,1vw,16px);color:#ffe2ab;text-align:center;background:#0b151ac9;padding:.45em .8em;line-height:1.6;white-space:pre-line"></div><div id="dot"><i></i><i></i></div><div id="hit">×</div><div id="objective"></div><div id="sites"><b id="owned"></b></div><div id="notice"></div><div class="row" id="south"><div><span id="health"></span><i id="life"></i></div><span id="droneStatus" hidden></span><div><span id="ammo"></span>　<span id="reserve"></span><br><span id="sightState" style="color:#ffda98;margin-right:1em"></span><span id="weaponName"></span>　<span id="firemode">AUTO</span></div></div><canvas id="map" width="640" height="720" hidden></canvas></div>
+<div id="shade"></div><div id="scope" hidden><i></i><b></b><span id="scopeZoom"></span></div><div id="hud" hidden><div class="row" id="north"><span id="rec">REC　/　A-01</span><span id="round"></span><span id="bearing"></span></div><div id="equipment" style="position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:clamp(11px,1vw,16px);color:#ffe2ab;text-align:center;background:#0b151ac9;padding:.45em .8em;line-height:1.6;white-space:pre-line"></div><div id="dot"><i></i><i></i></div><div id="hit">×</div><div id="objective"></div><div id="sites"><b id="owned"></b></div><div id="notice"></div><div class="row" id="south"><div><span id="health"></span><i id="life"></i></div><span id="droneStatus" hidden></span><div><span id="ammo"></span>　<span id="reserve"></span><br><span id="sightState" style="color:#ffda98;margin-right:1em"></span><span id="weaponName"></span>　<span id="firemode">AUTO</span></div></div><canvas id="map" width="640" height="720" hidden></canvas></div>
 <div id="menu">
   <div id="copy">
-    <div class="fine" id="code">RIFT　/　08.8 TRIAD　 ·　16 人进攻 · 三栋九层</div>
+    <div class="fine" id="code">RIFT　/　08.8 TRIAD　 ·　自选兵力 · 三栋九层</div>
     <h1>ASHLINE</h1><h2 id="title">裂境　/　三楼攻坚</h2>
     <p id="brief">真人入楼开始计时，12 分钟内占齐三点，每点累计 8 秒，争夺时暂停。<br>A 接待楼 1F　B 仓储楼 2F　C 指挥楼 3F<br>4 选弹 / 轮换 · 5 / 6 放飞无人机 · 空格升 / C 降<br>左键按住蓄力预瞄，1.2 秒满蓄，松开投出，右键取消。</p>
-    <label id="mapDeployment">地图 <select id="mapChoice" aria-label="选择地图"><option value="triad">三楼攻坚 · 旧地图</option><option value="urban">断裂街区 · 灰烬环线</option></select></label> <label id="deployment">守军 <input id="guardCount" type="number" min="15" max="24" step="1" value="22"> 人</label> <button id="go">开始行动</button>
+    <label id="mapDeployment">地图 <select id="mapChoice" aria-label="选择地图"><option value="triad">三楼攻坚 · 旧地图</option><option value="urban">断裂街区 · 灰烬环线</option><option value="harbor">黑潮断港 · 港区三线</option></select></label> <div id="deployment">
+      <label>进攻人数（含真人） <input id="attackerCount" type="number" min="1" max="70" step="1" value="16" required aria-describedby="rosterError"></label>
+      <label>防守人数 <input id="guardCount" type="number" min="1" max="70" step="1" value="22" required aria-describedby="rosterError"></label>
+      <span id="rosterHint">双方各 1–70 人</span>
+      <span id="rosterError" role="alert"></span>
+    </div>
+    <button id="go">开始行动</button><button id="restart" hidden>重新部署</button>
     <div id="settings"><label>灵敏度 <input id="sens" type="range" min="3" max="24" value="10"></label><select id="aimMode" aria-label="右键瞄准"><option value="toggle">右键 · 切换</option><option value="hold">右键 · 按住</option></select><select id="lensMode" aria-label="镜头模式" title="纪实保留步伐惯性，竞技减弱晃动"><option value="doc">纪实镜头</option><option value="sport">竞技镜头</option></select><select id="quality" aria-label="画质"><option value="1">标准画质</option><option value="1.4">高清画质</option><option value="0.72">流畅画质</option><option value="-1">自适应 · 60 FPS</option></select><label><input id="sound" type="checkbox" checked> 音效</label></div>
   </div>
   <section id="loadout" aria-label="战术背包">
@@ -90,7 +100,7 @@ footer{grid-column:1/-1;flex-wrap:wrap;gap:8px 1.6vw;color:#ced7d9;font-size:12p
     <div class="weapon"><label><b>1</b> 主武器<select id="primary" aria-label="主武器"></select></label><div class="preview" aria-live="polite"></div></div>
     <div class="weapon"><label><b>2</b> 副武器<select id="secondary" aria-label="副武器"></select></label><div class="preview" aria-live="polite"></div></div>
   </section>
-  <footer><span><b>WASD</b> 移动</span><span><b>SHIFT</b> 冲刺</span><span><b>C</b> 蹲伏</span><span><b>空格</b> 跳跃</span><span><b>Q/E</b> 侧探</span><span><b>B</b> 背包</span><span><b>1/2/3</b> 主 / 副 / 近战</span><span><b>I / 侧键</b> 检视</span><span><b>左键</b> 开火</span><span><b>右键 / F</b> 开镜</span><span><b>R</b> 换弹</span><span><b>V</b> 射击模式</span><span><b>TAB</b> 地图</span><span><b>H</b> 精简界面</span><span><b>ESC</b> 暂停</span><span id="ident" class="fine">SECTOR 08.8</span></footer>
+  <footer><span><b>WASD</b> 移动</span><span><b>SHIFT</b> 冲刺</span><span><b>C</b> 蹲伏</span><span><b>空格</b> 跳跃</span><span><b>Q/E</b> 侧探</span><span><b>B</b> 背包</span><span><b>1/2/3</b> 主 / 副 / 近战</span><span><b>I / 侧键</b> 检视</span><span><b>左键</b> 开火</span><span><b>右键 / F</b> 瞄准 · S-5 滚轮变倍</span><span><b>R</b> 换弹</span><span><b>V</b> 射击模式</span><span><b>TAB</b> 地图</span><span><b>H</b> 精简界面</span><span><b>ESC</b> 暂停</span><span id="ident" class="fine">SECTOR 08.8</span></footer>
 </div>
 <div id="pointerTip" hidden style="position:fixed;top:17%;left:50%;transform:translateX(-50%);pointer-events:none;background:#101719da;color:#ffda98;padding:7px 14px">按 M 重试锁定鼠标　·　也可按住右键拖动视角</div><div id="network" style="position:fixed;top:12%;left:50%;transform:translateX(-50%);color:#e8d6ac;font:600 15px monospace;z-index:9;pointer-events:none;background:#14212ad0"></div><script>window.onerror=(msg)=>{document.getElementById('loading').textContent='启动异常 / 请使用支持 WebGL 2 的桌面浏览器并开启硬件加速。 '+msg}</script><script src="./rift-088.js"></script></body></html>
 
@@ -122,4 +132,6 @@ https://huggingface.co/datasets/digitalrealitylab/HSRD-100 , CC BY 4.0 https://c
 Segmented, reshaped, resampled, recolored, rigged and animated. Characters are fictional.
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 MakeHuman base mesh CC0.
+Harbor uses adapted Quixel Megascans assets from Fab under the Fab Standard License (https://www.fab.com/eula).
+Huge Icelandic Lava Cliff (siErE), Ground Rubble (tc2idcek), Asphalt Rubble (tlejacniw).
 -->
