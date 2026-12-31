@@ -115,5 +115,16 @@
     "encoder": "babylonpress-ktx2-encoder 0.6.0",
     "mode": "ETC1S color/ORM, UASTC normal",
     "mipmaps": true
+  },
+  "runtimeTextures": {
+    "format": "KTX2",
+    "maps": [
+      "coast-rocks-01-basecolor-1k.ktx2",
+      "coast-rocks-01-normal-1k.ktx2",
+      "coast-rocks-01-orm-1k.ktx2"
+    ],
+    "fallback": "embedded JPEG maps in each GLB",
+    "loader": "Three.js KTX2Loader r161 adapter",
+    "transcoder": "Basis Universal basis_transcoder.wasm"
   }
 }

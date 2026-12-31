@@ -2,7 +2,7 @@
 
 The cinematic desktop profile uses a derived Coast Rocks 01 package from [Poly Haven](https://polyhaven.com/a/coast_rocks_01). The source is [CC0](https://polyhaven.com/license), and the source scan stays outside the public web build.
 
-The package contains Meshopt-compressed `LOD0` and `LOD1` GLBs, a two-triangle billboard GLB, 1K and 2K JPEG fallbacks, and mipmapped KTX2 maps. The runtime loads the GLBs only when `?cinematic=1` is active on a non-mobile, non-software renderer. Existing procedural collision and ordinary game paths stay authoritative.
+The package contains Meshopt-compressed `LOD0` and `LOD1` GLBs, a two-triangle billboard GLB, 1K and 2K JPEG fallbacks, and mipmapped KTX2 maps. The runtime loads the GLBs and the 1K KTX2 material set only when `?cinematic=1` is active on a non-mobile, non-software renderer. The KTX2 loader applies base color, normal and ORM maps after the GLBs decode, with the embedded JPEG maps as a fallback. Existing procedural collision and ordinary game paths stay authoritative.
 
 ## Runtime budget
 
@@ -21,5 +21,6 @@ The loader is asynchronous and failure-tolerant. If the derived package cannot b
 - [Three.js GLTFLoader](https://github.com/mrdoob/three.js/blob/dev/examples/jsm/loaders/GLTFLoader.js)
 - [Three.js instanced billboard example](https://github.com/mrdoob/three.js/blob/dev/examples/webgl_buffergeometry_instancing_billboards.html)
 - [babylonpress-ktx2-encoder](https://github.com/eldinor/glb-optimizer-v2)
+- [Three.js KTX2Loader](https://github.com/mrdoob/three.js/blob/r161/examples/jsm/loaders/KTX2Loader.js)
 
 The generated file hashes and toolchain are recorded in `games/tidewatch/assets/coast-rocks-01/manifest.json`.
