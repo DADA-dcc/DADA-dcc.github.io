@@ -34,6 +34,13 @@ playwright.config.*
 **/*.psd
 **/*.blend
 
+[path:ALLOW]
+resources/ashline/ASHLINE-088.zip
+
+[size:ALLOW]
+resources/ashline/rift-088.js
+resources/ashline/ASHLINE-088.zip
+
 [content:FAIL]
 AKIA[0-9A-Z]{16}
 gh[pousr]_[A-Za-z0-9]{36}

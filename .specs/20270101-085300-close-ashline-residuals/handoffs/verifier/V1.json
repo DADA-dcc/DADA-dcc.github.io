@@ -1,0 +1,34 @@
+{
+  "version": "1.0.0",
+  "specId": "20270101-085300-close-ashline-residuals",
+  "summary": "独立复验完成。AC1、AC2、AC3、AC4 均通过。AC1 使用系统 Chrome 对本地修复发布树模拟线上 harbor 入口，并对解压后的 ASHLINE-088.zip 运行 triad 离线场景。AC4 已重跑完整 Pages 等价门禁，先前记录的 3 条 hash drift 与 three-lock[T207] 字节锁漂移在本次候选产物中均已清除，未修改验收基准。",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Observed: 系统 Chrome executablePath=C:/Program Files/Google/Chrome/Application/chrome.exe。线上入口按规格路径在本地修复发布树模拟访问 http://127.0.0.1:8770/resources/ashline/ASHLINE.html?map=harbor#qa，注入真实 https://static.cloudflareinsights.com/beacon.min.js。Chrome 记录 CSP script-src violation，Cloudflare 请求 failure=csp 且 response=0，window.__cfBeacon 未定义，第三方脚本未执行。页面 state 为 mode=play、units=140、attackerCount=70、guardCount=70，pageErrors=[]、requestFailures=[]、responseErrors=[]。离线将 resources/ashline/ASHLINE-088.zip 解压至临时目录并由 Chrome 访问 http://127.0.0.1:8788/ASHLINE.html?map=triad#qa，state 为 mode=play、units=140、attackerCount=70、guardCount=70，pageErrors=[]、requestFailures=[]、responseErrors=[]，document.scripts 仅 inline。ZIP_OK，28 entries，包含 ASHLINE.html，不包含外置 rift-088.js 依赖。",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "Observed: python scripts/deploy/check_forbidden.py _site deploy/forbidden.txt 退出码 0，088 两个明确例外未进入体积 WARN，发布树为 0 FAIL、59 WARN。临时扫描树新增 10485761 bytes 的 unapproved.bin 后，脚本仍退出码 0，并报告超过 10MB：unapproved.bin，未产生 FAIL。",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "Observed: 重新核对 core.autocrlf=true clean-checkout 口径并运行 node .github/scripts/check-meta.cjs。哈希静态资产 3 个，app.96abb848.css、app.9a44e048.js、shim.7d38af06.js 的 CRLF 均为 0，内容 MD5 前 8 位分别为 96abb848、9a44e048、7d38af06，均与文件名一致。meta gate 输出 SEO、theme-color 与 space 资产一致性检查通过，退出码 0。",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Observed: 在工作树内重新生成独立临时 artifact 并按 .github/workflows/deploy-pages.yml 顺序运行 assemble、forbidden、manifest-drift、check-refs、three-lock、mecha-gate、check-meta、check-sitemap、check-budget。结果全部退出码 0：assemble PASS assembled 2791 files；forbidden 0 FAIL、58 WARN；manifest drift 0 FAIL；refs 0 FAIL；three-lock OK (20 refs)；check_mecha OK (1 data-glb-src)；meta gate 通过；sitemap/robots 通过 83 URLs；budget 通过，首页关键资源 193,529 B / 300 KiB。额外 HTTP 读取本地修复发布树的 ASHLINE.html、rift-088.js、ASHLINE-088.zip 均为 200。ZIP_OK，内嵌 ASHLINE.html 自包含。先前 Builder 记录的 3 条 hash drift 与 three-lock[T207] 42537 != 40817 均未在本次重跑中复现，AC4 当前全部通过。",
+      "probeStatus": "passed"
+    }
+  ],
+  "findings": [],
+  "notes": [
+    "只创建本 handoff 文件，未修改产品代码、测试或验收基准。",
+    "线上 AC1 按用户要求使用本地修复版本模拟线上入口。实际 xs06.is-a.dev 远端入口未作为本次通过依据。",
+    "Cloudflare beacon 的 CSP violation 与 response=0 是预期阻断证据，未计入页面 requestFailures 或 responseErrors。",
+    "AC4 的既有 hash drift/three-lock[T207] 阻塞已由当前候选产物重跑结果清除，未通过修改验收基准掩盖。"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "specId": "20270101-085300-close-ashline-residuals",
+  "phase": "candidate-ready",
+  "config": {
+    "verifierRequired": true
+  },
+  "history": [
+    {
+      "event": "INIT",
+      "to": "drafting-spec",
+      "from": null,
+      "at": "2027-01-01T08:59:37.1920282+08:00"
+    },
+    {
+      "at": "2027-01-01T09:01:13.0495014+08:00",
+      "event": "MARK_SPEC_READY",
+      "from": "drafting-spec",
+      "to": "ready-for-builder"
+    },
+    {
+      "at": "2027-01-01T09:01:13.5406936+08:00",
+      "event": "RUN_BUILDER",
+      "from": "ready-for-builder",
+      "to": "builder-running"
+    },
+    {
+      "at": "2027-01-01T09:41:10.9555345+08:00",
+      "event": "BUILDER_OPEN_ESCALATIONS",
+      "from": "builder-running",
+      "to": "escalation-decisions"
+    },
+    {
+      "at": "2027-01-01T09:41:11.5998276+08:00",
+      "event": "RESOLVE_ESCALATIONS",
+      "from": "escalation-decisions",
+      "to": "ready-for-builder"
+    },
+    {
+      "at": "2027-01-01T09:41:12.2486396+08:00",
+      "event": "RUN_BUILDER",
+      "from": "ready-for-builder",
+      "to": "builder-running"
+    },
+    {
+      "at": "2027-01-01T09:41:29.9476969+08:00",
+      "event": "BUILDER_DONE",
+      "from": "builder-running",
+      "to": "ready-for-verifier"
+    },
+    {
+      "at": "2027-01-01T09:41:30.5081197+08:00",
+      "event": "RUN_VERIFIER",
+      "from": "ready-for-verifier",
+      "to": "verifier-running"
+    },
+    {
+      "at": "2027-01-01T09:41:31.0936125+08:00",
+      "event": "VERIFIER_DONE",
+      "from": "verifier-running",
+      "to": "candidate-ready"
+    }
+  ]
+}

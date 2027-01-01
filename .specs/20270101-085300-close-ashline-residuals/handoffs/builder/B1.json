@@ -1,0 +1,83 @@
+{
+  "version": "1.0.0",
+  "specId": "20270101-085300-close-ashline-residuals",
+  "status": "escalation",
+  "summary": "已复核 AC1–AC4 的可执行证据。AC2 与 AC3 通过，AC1 缺少线上入口/离线 triad 的规格级 browser evidence，AC4 的真实 artifact meta gate 失败 4 条，因此不能声明完成。未修改产品代码或测试。",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "在 tests/e2e 中执行 npm ci 后运行 CSP_MODE=local E2E_REPO_ROOT=../../_site npx playwright test specs/csp-sweep.spec.mjs --project=chromium --retries=0。结果为 86 tests 全部 ok、退出码 0，覆盖本地 artifact 的 CSP sweep。当前环境未取得 https://xs06.is-a.dev/resources/ashline/ASHLINE.html?map=harbor#qa 的线上 Chrome 证据，也未取得解压 ASHLINE-088.zip 后 triad#qa 的规格级 mode=play/units=140、pageErrors=0、requestFailures=0 记录，故不能据此证明 AC1 全部条件。",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC2",
+      "probe": "运行 python scripts/deploy/check_forbidden.py _site deploy/forbidden.txt，输出显示 resources/ashline/ASHLINE-088.zip 与 resources/ashline/rift-088.js 为 ALLOW，最终为 0 FAIL、58 WARN、退出码 0。另在临时扫描树创建 10485761 bytes 的 unapproved.bin，输出为 WARN: 超过 10MB：unapproved.bin（10485761 bytes），检查 1 个文件：0 FAIL，1 WARN，TEMP_EXIT=0。",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "创建临时 detached worktree，设置 core.autocrlf=true，重新 checkout space/assets 并运行 node .github/scripts/check-meta.cjs。实测 ASSET_COUNT=3、CRLF_COUNT=0、HASH_DRIFT=[]，meta gate 输出‘SEO、theme-color 与 space 资产一致性检查通过’，META_EXIT=0。",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "按 .github/workflows/deploy-pages.yml 的 build 顺序执行 assemble、forbidden、manifest-drift、check-refs、three-lock、mecha-gate、check-meta、check-sitemap、check-budget。assemble 输出 PASS: assembled 2791 files, 1260109933 bytes; 0 FAIL。forbidden 输出 0 FAIL、58 WARN，manifest drift 输出 0 FAIL，refs 输出 0 FAIL，three-lock 输出 OK，mecha 输出 OK。artifact meta gate 真实失败 4 条：space/assets/app.96abb848.css hash 96abb848 != 内容 MD5 d888c1ed，space/assets/app.9a44e048.js hash 9a44e048 != 内容 MD5 45857d85，space/assets/shim.7d38af06.js hash 7d38af06 != 内容 MD5 41d7148e，three-lock[T207] addons 总字节 42537 != 锁值 40817，整体 GATE_EXIT=1。未继续声称 sitemap/budget 或线上 HTTP/ZIP/三图通过。",
+      "probeStatus": "failed"
+    }
+  ],
+  "notes": [
+    "仅创建本 handoff 文件，未修改产品代码或测试，也未重写用户已有改动。",
+    "npm ci 仅用于恢复 tests/e2e 的现有锁定依赖，首次 Playwright probe 因缺少 @playwright/test 未形成任务失败判定，安装后重跑成功。",
+    "当前工作树原已有用户改动，git status 显示 deploy/forbidden.txt、resources/ashline/ASHLINE-088.zip、resources/ashline/ASHLINE.html 已修改，.gitattributes 与 .specs/ 为未跟踪。"
+  ],
+  "escalations": [
+    {
+      "id": "E1",
+      "question": "是否由上游修复或确认 artifact meta gate 的 3 个 hash drift 与 three-lock[T207] 字节锁值漂移后，再重跑 AC4？",
+      "context": "真实 Pages 等价门禁的 assemble/forbidden/manifest-drift/refs/three-lock/mecha 均有输出，但 check-meta 在当前候选 artifact 上失败 4 条，AC4 要求全部门禁通过。",
+      "options": [
+        {
+          "id": "A",
+          "description": "修复或回滚导致 hash drift 与 three-lock 字节漂移的候选改动，再重跑完整门禁",
+          "consequences": "可能改变当前候选资源或锁值，需要重新生成并复核 artifact",
+          "nextStep": "由实现方处理根因后通知 Builder 重跑 AC4 全套命令"
+        },
+        {
+          "id": "B",
+          "description": "确认这些漂移是有意变更并同步合法 hash 名称与 three-lock 锁值",
+          "consequences": "需要修改受控资产命名或锁文件，随后仍需完整门禁与 E2E 回归",
+          "nextStep": "由实现方完成同步后通知 Builder 重跑 AC3/AC4"
+        }
+      ],
+      "recommendation": {
+        "optionId": "A",
+        "reason": "规格要求保持现有发布行为，当前真实门禁失败应先定位候选改动造成的漂移，避免直接改验收基准。"
+      },
+      "resolution": null
+    },
+    {
+      "id": "E2",
+      "question": "如何补齐 AC1 所需的线上 harbor 与离线 ZIP triad 规格级浏览器证据？",
+      "context": "本环境只有本地 CSP sweep 的 86/86 通过输出，没有可用的 Chrome/HTTP 工具结果来记录线上入口的 Cloudflare beacon 阻断、harbor mode=play/140，以及离线 ZIP triad 的 pageErrors/requestFailures。",
+      "options": [
+        {
+          "id": "A",
+          "description": "在具备线上 Chrome 与 ZIP 解压浏览器运行能力的环境执行 AC1 两个明确动作并回传日志",
+          "consequences": "可直接完成规格要求的线上与离线证据闭环",
+          "nextStep": "运行 harbor 线上入口与 ASHLINE-088.zip triad 场景，记录脚本列表、mode、units、错误计数"
+        },
+        {
+          "id": "B",
+          "description": "仅接受当前本地 CSP sweep 作为候选证据",
+          "consequences": "无法证明规格明确要求的线上入口与离线 ZIP 行为，AC1 仍不能通过",
+          "nextStep": "保持 AC1 not-run，待具备真实运行证据后重验"
+        }
+      ],
+      "recommendation": {
+        "optionId": "A",
+        "reason": "AC1 的 GIVEN/WHEN 明确要求线上 harbor 和离线 ZIP triad，当前本地 sweep 不能替代这两个场景。"
+      },
+      "resolution": null
+    }
+  ]
+}
