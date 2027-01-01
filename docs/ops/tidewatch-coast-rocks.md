@@ -24,3 +24,7 @@ The loader is asynchronous and failure-tolerant. If the derived package cannot b
 - [Three.js KTX2Loader](https://github.com/mrdoob/three.js/blob/r161/examples/jsm/loaders/KTX2Loader.js)
 
 The generated file hashes and toolchain are recorded in `games/tidewatch/assets/coast-rocks-01/manifest.json`.
+
+## Open prop pass
+
+The cinematic harbor also uses a small curated subset of [Kenney's CC0 library](https://github.com/shorepine/kenney). The pack contains low-cost rocks, grass, lantern and barrel details, with the source and hashes in `games/tidewatch/assets/open-props/manifest.json`. These props are secondary dressing loaded only in the desktop cinematic profile. Existing procedural collision remains authoritative.
