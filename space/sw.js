@@ -19,7 +19,7 @@ const HASHED_ASSET = /\.[0-9a-f]{8}\.[a-z0-9]+$/i;
 const PRECACHE = [
   '/space/',
   '/space/assets/app.9a44e048.js',
-  '/space/assets/app.96abb848.css',
+  '/space/assets/app.86f4923e.css',
   '/space/assets/shim.7d38af06.js',
   OFFLINE_URL
 ];

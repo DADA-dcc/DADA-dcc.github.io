@@ -9,6 +9,10 @@ const { chromium, devices } = require('playwright');
 
 const CHROME = process.env.CHROME_PATH || undefined;
 const SRC = path.resolve(__dirname, '../..');
+const LAW_SW_SOURCE = fs.readFileSync(path.join(SRC, 'space/law/sw.js'), 'utf8');
+const LAW_VERSION = (LAW_SW_SOURCE.match(/const VERSION = '([^']+)'/) || [null, null])[1];
+if (!LAW_VERSION) throw new Error('无法从 space/law/sw.js 读取 VERSION');
+const LAW_CACHE = `law-agent-${LAW_VERSION}`;
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -135,7 +139,7 @@ async function scenario1(browser, base) {
   const shell = await cacheList(page, 'space-shell-v1-20261217b');
   const assets = await cacheList(page, 'space-assets');
   check('1.4 预缓存 shell 含 /space/ 与 offline.html', shell && shell.includes('/space/') && shell.includes('/space/offline.html'), JSON.stringify(shell));
-  check('1.5 预缓存 hashed 资源 3 个（新 MD5 文件名）', assets && assets.length === 3 && ['/space/assets/app.9a44e048.js', '/space/assets/app.96abb848.css', '/space/assets/shim.7d38af06.js'].every(p => assets.includes(p)), JSON.stringify(assets));
+  check('1.5 预缓存 hashed 资源 3 个（新 MD5 文件名）', assets && assets.length === 3 && ['/space/assets/app.9a44e048.js', '/space/assets/app.86f4923e.css', '/space/assets/shim.7d38af06.js'].every(p => assets.includes(p)), JSON.stringify(assets));
   const bodyText = await page.evaluate(() => document.body.innerText.trim().length);
   const promptHidden = await page.evaluate(() => document.getElementById('swUpdate').hidden);
   check('1.6 首页渲染正常（非白屏、无 pageerror）且首次安装不误弹更新提示', bodyText > 100 && pageErrors.length === 0 && promptHidden, 'textLen=' + bodyText + ', pageErrors=' + pageErrors.length + ', promptHidden=' + promptHidden);
@@ -403,7 +407,7 @@ async function scenario5(browser, base) {
   });
   const lawKeptSpace = afterLaw.keys.some(k => k.startsWith('space-'));
   const lawKeptPark = afterLaw.keys.includes('park-core-v17-20261210') && afterLaw.keys.includes('park-vendor-v17-20261210');
-  const lawOwnOk = afterLaw.keys.includes('law-agent-v11') && !afterLaw.keys.includes('law-agent-v9');
+  const lawOwnOk = afterLaw.keys.includes(LAW_CACHE) && !afterLaw.keys.some(k => k.startsWith('law-agent-') && k !== LAW_CACHE);
   check('5.1 law SW activate 只清理旧 law-agent-*，保留 space-* 与 park-*', lawKeptSpace && lawKeptPark && lawOwnOk && afterLaw.keys.includes('space-shell-v1-20261217b') && afterLaw.keys.includes('space-assets'), JSON.stringify(afterLaw.keys));
   console.log('INFO law SW 激活后缓存：' + JSON.stringify(afterLaw.keys));
 
