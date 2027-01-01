@@ -9,6 +9,10 @@ const { chromium, devices } = require('playwright');
 
 const CHROME = process.env.CHROME_PATH || undefined;
 const SRC = path.resolve(__dirname, '../..');
+const LAW_SW_SOURCE = fs.readFileSync(path.join(SRC, 'space/law/sw.js'), 'utf8');
+const LAW_VERSION = (LAW_SW_SOURCE.match(/const VERSION = '([^']+)'/) || [null, null])[1];
+if (!LAW_VERSION) throw new Error('无法从 space/law/sw.js 读取 VERSION');
+const LAW_CACHE = `law-agent-${LAW_VERSION}`;
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -403,7 +407,7 @@ async function scenario5(browser, base) {
   });
   const lawKeptSpace = afterLaw.keys.some(k => k.startsWith('space-'));
   const lawKeptPark = afterLaw.keys.includes('park-core-v17-20261210') && afterLaw.keys.includes('park-vendor-v17-20261210');
-  const lawOwnOk = afterLaw.keys.includes('law-agent-v11') && !afterLaw.keys.includes('law-agent-v9');
+  const lawOwnOk = afterLaw.keys.includes(LAW_CACHE) && !afterLaw.keys.some(k => k.startsWith('law-agent-') && k !== LAW_CACHE);
   check('5.1 law SW activate 只清理旧 law-agent-*，保留 space-* 与 park-*', lawKeptSpace && lawKeptPark && lawOwnOk && afterLaw.keys.includes('space-shell-v1-20261217b') && afterLaw.keys.includes('space-assets'), JSON.stringify(afterLaw.keys));
   console.log('INFO law SW 激活后缓存：' + JSON.stringify(afterLaw.keys));
 
