@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灰线·裂境 RIFT 08.8 · 三楼攻坚</title><meta name="theme-color" content="#121618"><link rel="canonical" href="https://xs06.is-a.dev/resources/ashline/ASHLINE.html"><meta name="description" content="灰线·裂境 08.8，第一人称战术射击，挑战黑潮断港、断裂街区与三楼攻坚。"><meta property="og:url" content="https://xs06.is-a.dev/resources/ashline/ASHLINE.html"><meta property="og:image" content="https://xs06.is-a.dev/resources/ashline/cover.webp"><meta property="og:title" content="灰线·裂境 08.8"><meta property="og:description" content="灰线·裂境 08.8，第一人称战术射击，挑战黑潮断港、断裂街区与三楼攻坚。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121618;color:#f3f3ed;font:14px 'Microsoft YaHei',sans-serif;overflow:hidden;user-select:none}
+canvas,#hud,#menu,#hurt{position:fixed;inset:0;width:100%;height:100%}
+[hidden]{display:none!important}
+.fine,b,.numeric{font:600 13px Consolas,monospace;letter-spacing:2px}
+b{color:white;letter-spacing:1px}
+#hud{pointer-events:none;text-shadow:0 1px 4px #000,0 1px 8px #000;font:600 14px Consolas,'Microsoft YaHei';letter-spacing:1px}.row{position:absolute;left:3vw;right:3vw;display:flex;align-items:center;justify-content:space-between}#north{top:4vh}#south{bottom:5vh;align-items:end}#rec:before{content:'● ';color:#ff543e}#rec{letter-spacing:2px}.blue{color:#90e2ff}.red{color:#ff957a}#round{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}#notice{position:absolute;top:72%;width:100%;text-align:center}#dot,#hit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}#dot{border-radius:50%;width:4px;height:4px;background:#fff;box-shadow:0 0 3px #000}#hit{font-size:30px}#ammo{font-size:36px}#hurt{pointer-events:none;opacity:0;box-shadow:inset 0 0 13vw 4vw #ac1a09}#objective{font-size:12px;text-align:center;white-space:nowrap;color:#ffd293}#life{display:block;width:130px;height:4px;margin-top:9px;background:#fff}#map{position:fixed;width:min(69vh,80vw);height:76vh;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #afbdc584}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#151819;z-index:10;color:#eca954}
+#hud.clean>*:not(#map){display:none}#sites,.target{position:fixed;transform:translateX(-50%);font:600 13px Consolas,'Microsoft YaHei',sans-serif;text-shadow:0 1px 4px #000}#sites{left:50%;top:9%;display:flex;align-items:center;gap:4px}#sites span,.target,#owned{white-space:nowrap;background:#10181bc9;padding:6px 10px;border-radius:2px}#sites span{background:linear-gradient(currentColor,currentColor) bottom left/var(--progress) 3px no-repeat,#10181bc9}.target{border-left:2px solid;letter-spacing:0}.clean #sites{display:none}@media(max-height:720px){#sites{top:12%}}
+#menu{--gold:#ffb75e;display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,34vw,500px);grid-template-rows:1fr auto;align-items:center;gap:3vh 4vw;overflow:auto;padding:6vh 5vw 4vh;background:linear-gradient(90deg,#080f14ef,transparent 67%,#080e1480),linear-gradient(0deg,#070d12ec,transparent 48%)}
+#copy{max-width:510px;text-shadow:0 2px 6px #02070b}
+#code,.rack-head,#settings,footer,.stats,.weapon label{display:flex;align-items:center}
+#code{gap:14px;color:var(--gold)}#code:before{content:'';width:32px;height:2px;background:currentColor}
+h1{font:700 clamp(60px,8vw,132px)/1 Impact,'Arial Narrow',sans-serif;letter-spacing:.012em;margin:2vh 0 1vh;transform:scaleX(.83);transform-origin:left}
+h2{font-size:clamp(20px,1.7vw,34px);letter-spacing:.22em;margin:0}
+#brief{color:#e2e7e7;line-height:1.95;max-width:405px;margin:2.4vh 0 3.6vh}
+button,select,input{cursor:pointer;accent-color:var(--gold);font:inherit;color:inherit}
+button,select{border:1px solid #c6d5d633;background:#192327;transition:background .15s,color .15s}
+button:hover,select:hover{background:#35464b}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:2px}
+#go{display:flex;align-items:center;justify-content:space-between;width:min(100%,275px);background:var(--gold);color:#141a1b;font-size:16px;font-weight:700;letter-spacing:.2em;padding:15px 22px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+#go:hover{background:#ffd18f}#go:focus-visible{outline-offset:-5px;outline-color:#161d1f}#go:after{content:'⟶';letter-spacing:0}
+#settings{flex-wrap:wrap;gap:10px;margin-top:18px;color:#d2dbde;font-size:12px}
+#settings label,footer span{white-space:nowrap}input{vertical-align:middle}#sens{width:72px}#settings select{padding:5px 3px}
+#loadout{padding:clamp(14px,1.5vw,24px);background:linear-gradient(125deg,#1c292ef7,#0b1217f5);border:1px solid #aababe52;border-top:2px solid var(--gold);box-shadow:0 12px 38px #0004}
+.rack-head{gap:12px}.rack-head h3{margin:0;letter-spacing:.16em;font-size:17px}.rack-head h3:before{content:'//';color:var(--gold);margin-right:10px}
+#storageNote,#restore{font-size:12px;color:#c6d1d2}#restore{margin-left:auto;padding:5px 0;border:none;background:none}#restore:hover{color:var(--gold)}
+#presets{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 4px}
+#presets button{padding:10px 0;background:#ffffff09}#presets button:hover{background:#ffffff20}#presets [aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#ffb75e14;box-shadow:inset 0 -2px var(--gold)}
+.weapon{padding-top:16px}.weapon+.weapon{margin-top:16px;border-top:1px solid #d8ecf025}
+.weapon label{font-size:13px;color:#c4ced1;gap:10px;white-space:nowrap}.weapon select{min-width:0;flex:1;color:#fff;padding:7px;font-weight:600;background:#27353b}
+.weapon select:hover{border-color:var(--gold)}.weapon b{color:var(--gold)}
+.preview svg{display:block;width:100%;height:clamp(74px,13vh,138px);margin:9px 0;color:#d8dfdc;background:linear-gradient(#819ba30b 1px,transparent 1px),linear-gradient(90deg,#819ba30b 1px,transparent 1px),radial-gradient(ellipse,#68848e21,transparent 80%);background-size:20px 20px,20px 20px,auto}
+.stats{justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:12px;font-variant-numeric:tabular-nums;color:#c5d1d4}.stats strong{color:var(--gold)}
+footer{grid-column:1/-1;flex-wrap:wrap;gap:8px 1.6vw;color:#ced7d9;font-size:12px;border-top:1px solid #ffffff42;padding-top:14px}footer b{color:#fff}#ident{margin-left:auto;color:#a9b9bd;font-size:11px}
+@media(max-height:700px),(max-width:950px){#menu{padding:3vh 3vw;gap:2vh 3vw}h1{font-size:min(9vw,80px)}#brief{margin:12px 0 18px;line-height:1.7}#loadout{padding:12px}#presets{margin:8px 0 0}#presets button{padding:7px 0}.weapon{padding-top:10px}.weapon+.weapon{margin-top:10px}.preview svg{height:clamp(58px,12vh,88px);margin:5px 0}#settings{margin-top:12px}footer{padding-top:8px}#ident{display:none}}
+@media(min-width:640px) and (max-width:760px){#menu{grid-template-columns:minmax(0,1fr) 310px;padding:2vh 2vw;gap:2vh 2vw}#loadout{padding:9px}h1{font-size:50px}h2{font-size:17px}#code,.stats{font-size:11px}#brief{font-size:13px}.weapon label{gap:5px}#go{padding:10px 14px}#settings{gap:6px}}
+@media(max-width:639px){#menu{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;padding:18px 4vw;gap:18px;background:#080f14be}#copy,#loadout{width:100%;max-width:520px;justify-self:center}h1{font-size:clamp(44px,12vw,65px);margin:8px 0}h2{font-size:17px}#brief{font-size:13px;margin:8px 0 12px}#go{width:100%;padding:10px 15px}#settings{gap:6px}#loadout{padding:10px}.weapon label{gap:6px}.weapon select{padding:6px 2px}.stats{font-size:11px}footer{gap:7px 12px}}
+#dot{--gap:8px;width:2px;height:2px}
+#dot i{position:absolute;inset:0;filter:drop-shadow(0 1px 1px #000b)}
+#dot i+i{transform:rotate(90deg)}
+#dot i:before,#dot i:after{content:'';position:absolute;top:0;height:2px;width:6px;background:#e0fcf7;border-radius:1px}
+#dot i:before{right:calc(50% + var(--gap))}#dot i:after{left:calc(50% + var(--gap))}
+#equipment::after{content:'';position:absolute;left:0;bottom:0;width:var(--power,0%);height:3px;background:currentColor;box-shadow:0 0 8px currentColor}
+#deployment{display:flex;flex-wrap:wrap;align-items:center;gap:.8em;margin:12px 0;font-size:14px;color:#d6e6ed}
+#rosterError{color:#ffb399;flex-basis:100%}
+#rosterError:empty{display:none}
+#restart{padding:10px 18px;margin:8px;background:#23343a;color:#ffd28a;border:1px solid currentColor;cursor:pointer}
+#attackerCount,#guardCount{background:#112027;color:#ffd28a;font:600 17px Consolas;border:1px solid #75888a;padding:6px;width:4em}
+#shade,#scope{position:fixed;pointer-events:none}
+#shade{inset:0;background:radial-gradient(ellipse,transparent 38%,#09101592 100%);opacity:0}
+#scope{left:50%;top:50%;transform:translate(-50%,-50%);width:94vmin;height:94vmin;border-radius:50%;box-shadow:0 0 0 110vmax #000,inset 0 0 3.6vmin 1vmin #000b;overflow:hidden}
+#scopeZoom{position:absolute;left:57%;bottom:13%;padding:.15em .5em;background:#101416ba;color:#ffd598;font:600 2vmin monospace}
+#scope i,#scope b{position:absolute;background:#101416;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:1px;box-shadow:0 0 1px #fff9}
+#scope b{transform:translate(-50%,-50%) rotate(90deg)}
+#scope i:before,#scope b:before{content:'';position:absolute;inset:-1px 0;background:linear-gradient(90deg,#080b0d 32%,transparent 32% 68%,#080b0d 68%)}
+#scope:not([hidden])~#hud #dot{display:none}
+#sites.front{max-width:96vw;font-size:clamp(11px,.8vw,14px)}
+#sites.front span{padding:6px 7px}
+#sites.front span:nth-child(even){margin-left:5px}
+@media(max-width:1100px){#sites.front{display:grid;grid-template-columns:auto repeat(3,1fr)}#sites.front #owned{grid-row:span 2}#sites.front span:nth-child(even){margin:0}}
+#advance{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);padding:4px 16px;white-space:nowrap;letter-spacing:.14em;font-size:12px;color:#9fe9e3;background:linear-gradient(90deg,transparent,#0c191ee6 16% 84%,transparent)}
+#hurt::before{content:'';position:absolute;left:50%;top:50%;width:24vmin;height:24vmin;transform:translate(-50%,-50%) rotate(var(--incoming,0rad));border-radius:50%;background:conic-gradient(#ffb199,transparent 22deg 338deg,#ffb199);mask:radial-gradient(closest-side,transparent 94%,#000 97%)}
+#advance:empty{display:none}
+#advance::before,#advance::after{content:'';display:inline-block;width:13px;height:2px;margin:0 8px;vertical-align:middle;background:currentColor;opacity:.27}
+#advance[data-phase=wave1]::before,#advance[data-phase=wave2]::before,#advance[data-phase=wave2]::after{opacity:1;box-shadow:0 0 6px #87ede580}
+#advance[data-phase=volley]{color:#ffda98}
+#fieldPack{position:fixed;z-index:9;inset:4vh max(3vw,calc(50vw - 590px));overflow:auto;padding:0 2vw 20px;color:#e4e8e6;background:#10191bed;box-shadow:0 0 0 100vmax #060e13aa;border-top:3px solid #faaf57;scrollbar-color:#ba9260 #111b1e}
+#fieldPack header{display:flex;align-items:center;gap:2vw;position:sticky;top:0;background:#10191b;padding:14px 0;z-index:1}
+#fieldPack header button{margin-left:auto;color:#ffbf71;padding:10px}
+#fieldPack strong{font-size:19px;letter-spacing:2px}
+#fieldPack p,#fieldPack header span{color:#aac2c4;font-size:13px}
+#fieldPack .inventory,#fieldPack .blades{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,42vw),1fr));gap:6px}
+#fieldPack button{background:#233033;border:1px solid #394648;color:#d7e2e1;cursor:pointer;height:auto;font:14px inherit;padding:9px;text-align:left;line-height:1.4;min-width:0;width:auto}
+#fieldPack button[aria-pressed=true]{border-color:#efab59;background:#453a2c;color:#ffbd73}
+#fieldPack button:hover,#fieldPack button:focus-visible{background:#40565b;outline:1px solid #fff}
+#fieldPack svg{display:block;width:100%;height:48px}#fieldPack small{color:#b3c4c4}#fieldPack b{font-size:13px}
+</style></head><body>
+<div id="loading" class="fine">ASHLINE　/　RIFT 08.8 · 三楼攻坚　/　正在装载三栋楼 …</div><canvas id="screen"></canvas><div id="hurt"></div>
+<div id="shade"></div><div id="scope" hidden><i></i><b></b><span id="scopeZoom"></span></div><div id="hud" hidden><div class="row" id="north"><span id="rec">REC　/　A-01</span><span id="round"></span><span id="bearing"></span></div><div id="equipment" style="position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:clamp(11px,1vw,16px);color:#ffe2ab;text-align:center;background:#0b151ac9;padding:.45em .8em;line-height:1.6;white-space:pre-line"></div><div id="dot"><i></i><i></i></div><div id="hit">×</div><div id="objective"></div><div id="sites"><b id="owned"></b></div><div id="notice"></div><div class="row" id="south"><div><span id="health"></span><i id="life"></i></div><span id="droneStatus" hidden></span><div><span id="ammo"></span>　<span id="reserve"></span><br><span id="sightState" style="color:#ffda98;margin-right:1em"></span><span id="weaponName"></span>　<span id="firemode">AUTO</span></div></div><canvas id="map" width="640" height="720" hidden></canvas></div>
+<div id="menu">
+  <div id="copy">
+    <div class="fine" id="code">RIFT　/　08.8 TRIAD　 ·　自选兵力 · 三栋九层</div>
+    <h1>ASHLINE</h1><h2 id="title">裂境　/　三楼攻坚</h2>
+    <p id="brief">真人入楼开始计时，12 分钟内占齐三点，每点累计 8 秒，争夺时暂停。<br>A 接待楼 1F　B 仓储楼 2F　C 指挥楼 3F<br>4 选弹 / 轮换 · 5 / 6 放飞无人机 · 空格升 / C 降<br>左键按住蓄力预瞄，1.2 秒满蓄，松开投出，右键取消。</p>
+    <label id="mapDeployment">地图 <select id="mapChoice" aria-label="选择地图"><option value="triad">三楼攻坚 · 旧地图</option><option value="urban">断裂街区 · 灰烬环线</option><option value="harbor">黑潮断港 · 港区三线</option></select></label> <div id="deployment">
+      <label>进攻人数（含真人） <input id="attackerCount" type="number" min="1" max="70" step="1" value="16" required aria-describedby="rosterError"></label>
+      <label>防守人数 <input id="guardCount" type="number" min="1" max="70" step="1" value="22" required aria-describedby="rosterError"></label>
+      <span id="rosterHint">双方各 1–70 人</span>
+      <span id="rosterError" role="alert"></span>
+    </div>
+    <button id="go">开始行动</button><button id="restart" hidden>重新部署</button>
+    <div id="settings"><label>灵敏度 <input id="sens" type="range" min="3" max="24" value="10"></label><select id="aimMode" aria-label="右键瞄准"><option value="toggle">右键 · 切换</option><option value="hold">右键 · 按住</option></select><select id="lensMode" aria-label="镜头模式" title="纪实保留步伐惯性，竞技减弱晃动"><option value="doc">纪实镜头</option><option value="sport">竞技镜头</option></select><select id="quality" aria-label="画质"><option value="1">标准画质</option><option value="1.4">高清画质</option><option value="0.72">流畅画质</option><option value="-1">自适应 · 60 FPS</option></select><label><input id="sound" type="checkbox" checked> 音效</label></div>
+  </div>
+  <section id="loadout" aria-label="战术背包">
+    <div class="rack-head"><h3>战术背包</h3><span id="storageNote">部署时保存</span><button id="restore" title="恢复当前背包的默认武器">恢复默认</button></div>
+    <div id="presets" role="group" aria-label="配装预设"><button data-preset="0">突击</button><button data-preset="1">近战</button><button data-preset="2">侦察</button><button data-preset="3">支援</button></div>
+    <div class="weapon"><label><b>1</b> 主武器<select id="primary" aria-label="主武器"></select></label><div class="preview" aria-live="polite"></div></div>
+    <div class="weapon"><label><b>2</b> 副武器<select id="secondary" aria-label="副武器"></select></label><div class="preview" aria-live="polite"></div></div>
+  </section>
+  <footer><span><b>WASD</b> 移动</span><span><b>SHIFT</b> 冲刺</span><span><b>C</b> 蹲伏</span><span><b>空格</b> 跳跃</span><span><b>Q/E</b> 侧探</span><span><b>B</b> 背包</span><span><b>1/2/3</b> 主 / 副 / 近战</span><span><b>I / 侧键</b> 检视</span><span><b>左键</b> 开火</span><span><b>右键 / F</b> 瞄准 · S-5 滚轮变倍</span><span><b>R</b> 换弹</span><span><b>V</b> 射击模式</span><span><b>TAB</b> 地图</span><span><b>H</b> 精简界面</span><span><b>ESC</b> 暂停</span><span id="ident" class="fine">SECTOR 08.8</span></footer>
+</div>
+<div id="pointerTip" hidden style="position:fixed;top:17%;left:50%;transform:translateX(-50%);pointer-events:none;background:#101719da;color:#ffda98;padding:7px 14px">按 M 重试锁定鼠标　·　也可按住右键拖动视角</div><div id="network" style="position:fixed;top:12%;left:50%;transform:translateX(-50%);color:#e8d6ac;font:600 15px monospace;z-index:9;pointer-events:none;background:#14212ad0"></div><script>window.onerror=(msg)=>{document.getElementById('loading').textContent='启动异常 / 请使用支持 WebGL 2 的桌面浏览器并开启硬件加速。 '+msg}</script><script src="./rift-088.js"></script></body></html>
+
+<!--The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+CC0: Poly Haven, Aerial Asphalt 01, Rough Plaster 03 and Kloofendal 48d Partly Cloudy PureSky.
+Adapted from HSRD-100, HSR0042-Body-003 (Digital Reality Lab, 2025),
+https://huggingface.co/datasets/digitalrealitylab/HSRD-100 , CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ .
+Segmented, reshaped, resampled, recolored, rigged and animated. Characters are fictional.
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+MakeHuman base mesh CC0.
+Harbor uses adapted Quixel Megascans assets from Fab under the Fab Standard License (https://www.fab.com/eula).
+Huge Icelandic Lava Cliff (siErE), Ground Rubble (tc2idcek), Asphalt Rubble (tlejacniw).
+-->

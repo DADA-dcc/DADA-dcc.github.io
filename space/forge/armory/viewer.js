@@ -136,9 +136,31 @@ const inspectWeapon = (() => {
     get('reference').setAttribute('aria-pressed',String(show));
     panX=panY=0;draw();
   }
+  const gearKey = 'ashline.melee.v1';
+  const equip = get('equipAshline');
+  function showGear() {
+    const gear = get('ashlineGear');
+    gear.hidden = !current || current.category === '枪械';
+    if (gear.hidden) return;
+    try {
+      equip.textContent = localStorage.getItem(gearKey) === current.code ? '已装备 · 按 3 使用' : '装备到灰线';
+    } catch { equip.textContent = '请允许本站存储'; }
+  }
+  equip.onclick = () => {
+    if (!current || current.category === '枪械') return;
+    try {
+      localStorage.setItem(gearKey, current.code);
+      showGear();
+    } catch { equip.textContent = '保存失败 · 请检查存储权限'; }
+  };
+  window.addEventListener('storage', event => {
+    if (event.key === gearKey || event.key === null) showGear();
+  });
+
   async function inspect(item, push=true) {
     const token = ++generation;
     release(); current = item;
+    showGear();
     dialog.dataset.code = item.code; dialog.dataset.state = 'loading';
     get('notice').textContent = '正在布展…';
     get('stamp').textContent = item.code.toUpperCase();

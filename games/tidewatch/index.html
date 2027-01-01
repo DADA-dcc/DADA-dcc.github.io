@@ -2,80 +2,136 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#172b2d">
-  <title>潮痕 · XS 空间站</title>
-  <meta name="description" content="在暴潮后的海岛自由步行，找回旧渔港、松林和岩岸的三笔潮位记录，重新点亮灯塔。">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#12282c">
+  <meta name="description" content="潮痕 Remastered，一款浏览器里的海岛巡潮探索游戏。">
+  <title>潮痕 · 白岬来信</title>
   <link rel="canonical" href="https://xs06.is-a.dev/games/tidewatch/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="潮痕 · XS 空间站">
-  <meta property="og:description" content="在暴潮后的海岛自由步行，找回旧渔港、松林和岩岸的三笔潮位记录，重新点亮灯塔。">
+  <meta property="og:title" content="潮痕 · 白岬来信">
+  <meta property="og:description" content="潮痕 Remastered，一款浏览器里的海岛巡潮探索游戏。">
   <meta property="og:url" content="https://xs06.is-a.dev/games/tidewatch/">
   <meta property="og:image" content="https://xs06.is-a.dev/games/tidewatch/cover.webp">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="暮色中的潮痕海岛，前景是旧渔港，山脊上立着红白灯塔">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="潮痕 · XS 空间站">
-  <meta name="twitter:description" content="在暴潮后的海岛自由步行，找回旧渔港、松林和岩岸的三笔潮位记录，重新点亮灯塔。">
   <meta name="twitter:image" content="https://xs06.is-a.dev/games/tidewatch/cover.webp">
   <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="./tidewatch.css">
   <link rel="modulepreload" href="../3d-park/vendor/three/three.module.js">
-  <script type="module" src="./tidewatch.mjs"></script>
+  <link rel="stylesheet" href="./tidewatch.css">
 </head>
 <body>
   <main id="game" aria-label="潮痕海岛">
-    <div id="world" aria-hidden="true"></div>
+    <div id="world" aria-label="3D 海岛场景" tabindex="0"></div>
     <div class="vignette" aria-hidden="true"></div>
+
     <section id="landing" class="landing" aria-labelledby="title">
       <div class="intro">
-        <a class="station-link" href="../../space/#games">← XS 空间站</a>
-        <h1 id="title">潮痕<span lang="en">TIDEWATCH</span></h1>
-        <p>暴潮已经过去。旧渔港、松林和岩岸各留着一笔潮位记录。找回它们，沿山脊上灯塔，把信号送回海上。</p>
-        <button id="start" class="primary" disabled>正在准备海岛…</button>
+        <p class="eyebrow"><svg width="72" height="32" viewBox="0 0 72 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 23q6-5 12 0t12 0t12 0t12 0t12 0t12 0M0 29q6-5 12 0t12 0t12 0t12 0t12 0t12 0M18 17a11 11 0 0 1 22 0M5 17h48M29 0v4M11 5l5 5M47 5l-5 5"/></svg> 白岬群岛　/　第七巡潮站</p>
+        <h1 id="title">潮痕<span>TIDEWATCH</span></h1>
+        <p>暴潮过后的第七天，北屿传来微弱的呼叫。<br>读懂三道潮痕，为归航的人点亮白岬。</p>
+        <div class="landing-actions">
+          <button disabled id="start" class="primary" type="button">走进海岛</button>
+          <button id="landing-help" type="button">巡潮手册</button><button id="tour" type="button" disabled>静观海岛</button>
+        </div>
         <p id="startup-note" class="muted" role="status"></p>
-        <noscript><p>开启浏览器的 JavaScript 后即可进入海岛。</p></noscript>
+        <p class="reference-note"><a href="../../space/#games" style="color:inherit">← XS 空间站</a>　W A S D　行走　 /　拖动环视　 /　支持触控</p>
       </div>
     </section>
-    <section id="hud" hidden aria-label="巡潮记录与操作">
+
+    <section id="hud" hidden aria-label="巡潮 HUD">
       <div class="topbar">
-        <div class="journal" aria-label="巡潮进度">
+        <div class="journal compact-panel" aria-label="巡潮进度">
           <div class="journal-heading"><strong>巡潮记录</strong><span id="count" aria-live="polite">0 / 3</span></div>
-          <div id="objectives"></div>
+          <button id="objectives"></button>
         </div>
         <nav aria-label="游戏菜单">
           <button type="button" id="open-map">地图 <kbd>M</kbd></button>
-          <button type="button" id="open-help">帮助 <kbd>H</kbd></button>
-          <button type="button" id="sound" aria-pressed="false">声音关</button>
+          <button type="button" id="open-journal">日志 <kbd>J</kbd></button>
+          <button id="watch-btn">值班 <kbd>L</kbd></button><button type="button" id="open-settings">设置 <kbd>P</kbd></button>
         </nav>
       </div>
-      <div id="location" class="location" aria-hidden="true"></div>
+      <div id="location" class="location" aria-live="polite"></div>
+      <div class="compass" aria-label="朝向"><span id="compass-label">N</span><i id="compass-needle"></i></div>
       <div class="reticle" aria-hidden="true"></div>
-      <div id="notice" class="notice" role="status"></div>
+      <div class="status-strip compact-panel"><span id="body-state"></span>
+        <span id="tide-status">退潮中</span><span class="status-separator">·</span><span id="weather-status">薄雾</span><span class="status-separator">·</span><span id="clock-status">18:42</span>
+      </div>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
       <div class="controls">
         <div id="joystick" class="joystick" aria-label="拖动控制行走"><span></span></div>
-        <p id="movement-hint" class="movement-hint">WASD 行走 · 拖动环视 · M 地图</p>
-        <button type="button" id="interact" class="interact" disabled>交互 <kbd>E</kbd></button>
+        <p id="movement-hint" class="movement-hint">WASD 行走 · 鼠标环视 · E 交互 · M 地图</p>
+        <div class="control-actions"><div class="touch"><button id="jump">跃</button><button id="run">跑</button><button id="lamp">灯</button></div><button type="button" id="interact" class="interact" disabled>交互 <kbd>E</kbd></button><button type="button" id="photo-mode">摄影 <kbd>C</kbd></button></div>
       </div>
     </section>
+
     <dialog id="map" aria-labelledby="map-title">
-      <div class="dialog-heading"><h2 id="map-title">海岛地图</h2><button type="button" data-close autofocus>关闭</button></div>
-      <canvas id="chart" width="480" height="420" aria-label="北朝上的海岛地图，箭头表示当前位置与朝向"></canvas>
-      <p id="chart-readout" class="muted"></p>
+      <div class="dialog-heading"><h2 id="map-title">海岛航海图</h2><button type="button" data-close>关闭</button></div>
+      <canvas id="chart" width="640" height="500" aria-label="海岛地图"></canvas>
+      <div class="row"><button id="plus">放大</button><button id="minus">缩小</button><button id="unmark">撤销标记</button><small>拖动平移 · 轻点标记</small></div><div class="map-meta"><p id="chart-readout" class="muted"></p><p id="tide-readout" class="muted"></p></div>
       <ul id="chart-stations" class="map-key"></ul>
     </dialog>
-    <dialog id="help" aria-labelledby="help-title">
-      <div class="dialog-heading"><h2 id="help-title">巡潮员手册</h2><button type="button" data-close autofocus>关闭</button></div>
-      <dl class="help-list">
-        <dt>键鼠</dt><dd>WASD 或 ↑↓ 行走，拖动场景或按 ← → 转向，Shift 加快脚步。走近装置后按 E 或点「交互」。</dd>
-        <dt>触控</dt><dd>拖动左下的圆盘行走，在场景上滑动环视，走近装置后点右下的「交互」。</dd>
-        <dt>路线</dt><dd>浅色碎石路连着三台记录器和山脊灯塔。打开地图查看当前位置和朝向，三笔数据齐了再回灯塔。</dd>
-        <dt>进度</dt><dd>浏览器自动保存记录、信号和最近位置。点亮灯塔后仍可留在岛上。</dd>
-      </dl>
-      <button type="button" id="return-harbor">返回港口</button>
-      <a class="station-link" href="../../space/#games">返回 XS 空间站</a>
+
+    <dialog id="journal-dialog" aria-labelledby="journal-title">
+      <div class="dialog-heading"><h2 id="journal-title">巡潮日志</h2><button type="button" data-close>关闭</button></div>
+      <div id="journal-content" class="journal-content"></div>
     </dialog>
+
+    <dialog id="settings" aria-labelledby="settings-title">
+      <div class="dialog-heading"><h2 id="settings-title">暂停 · 巡潮设置</h2><button type="button" data-close>关闭</button></div>
+      <form id="settings-form" class="settings-form">
+        <label>画质<select id="quality"><option value="auto">自动 · 按帧耗时调节</option><option value="low">低 · 30 FPS</option><option value="medium">中 · 平衡</option><option value="high">高 · 细节</option><option value="ultra">极高 · 远景</option><option value="cinematic">电影 · 桌面光影</option></select></label>
+        <div class="row"><button type="button" id="manual">手册</button><button type="button" id="rescue">返回港口</button><button type="button" id="scope">望远镜</button></div>
+        <label>巡岛方式<select id="mode"><option value="walk">漫游 · 自由调查</option><option value="hike">远足 · 体力与保暖</option></select></label>
+        <label>存档位<select id="slot"><option value="1">01</option><option value="2">02</option><option value="3">03</option></select></label>
+        <label>视角宽度<input type="range" id="fov" min="48" max="95"></label>
+        <label>行走起伏<input type="range" id="bob" min="0" max="100"></label>
+        <label class="check-row"><input id="invert" type="checkbox">反转垂直方向</label>
+<label class="check-row"><input id="toggle" type="checkbox">切换奔跑</label>
+<label class="check-row"><input id="lock" type="checkbox">点击场景锁定鼠标</label>
+<label class="check-row"><input id="aim" type="checkbox">显示准星</label>
+<label class="check-row"><input id="hard" type="checkbox">仅凭地标和指南针探索</label>
+<label class="check-row"><input id="north" type="checkbox">显示指南针</label>
+<label class="check-row"><input id="stats" type="checkbox">显示性能统计</label>
+        <label>视角灵敏度<input id="sensitivity" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+        <label>环境音量<input id="volume" type="range" min="0" max="1" step="0.05" value="0.35"></label>
+        <label class="check-row"><input id="reducedMotion" type="checkbox"> 减少镜头起伏与动态效果</label>
+        <label class="check-row"><input id="showHud" type="checkbox" checked> 始终显示操作提示</label>
+        <button class="primary" type="submit">保存设置</button>
+        <button id="reset-save" type="button" class="danger">重新开始本次巡潮</button>
+      </form>
+    </dialog>
+
+    <dialog id="help" aria-labelledby="help-title">
+      <div class="dialog-heading"><h2 id="help-title">巡潮员手册</h2><button type="button" data-close>关闭</button></div>
+      <dl class="help-list">
+        <dt>键鼠</dt><dd>WASD 行走，按住 Shift 奔跑，拖动环视或点击锁定，方向键转向，Space 跳跃，X 或 Ctrl 蹲下，F 手电，B 望远镜，滚轮调倍率，V 隐藏界面，Esc 暂停，按 E 交互，M 地图，J 日志，C 摄影模式，P 设置。</dd>
+        <dt>触控</dt><dd>拖动左下圆盘行走，在场景上滑动环视，靠近装置后点击右下角交互。</dd>
+        <dt>潮汐</dt><dd>海水会缓慢涨落。低潮时可以发现被水覆盖的岸线，涨潮时请沿高处的浅色碎石路返回。</dd>
+        <dt>值班</dt><dd>L 查看灯塔气象、巡查委托和信件。通关后在灯室回报每一班，可切换灯色、约定出发时间。抵达七处新地标后按 E 查看往事。</dd>
+        <dt>远足</dt><dd>设置里可启用。跑步消耗体力，雨夜消耗体温，放慢脚步、进屋避雨或到营地休息即可恢复。不会死亡或丢失收集物。</dd>
+        <dt>静观</dt><dd>开场可直接静观。游戏中按 C 摄影，使用预设机位巡看各地，返回原地继续巡潮。</dd><dt>目标</dt><dd>点左上角或在日志切换追踪。沿白桩通过东礁，涨潮时救生索会将你送回。登塔后按前进上楼，后退下楼。通关后可以继续探索和拍照。</dd>
+      </dl>
+      <button type="button" id="return-harbor">返回旧渔港</button>
+    </dialog>
+
+    <dialog id="watch" aria-labelledby="watch-title">
+      <div class="dialog-heading"><h2 id="watch-title">白岬灯塔 · 值班室</h2><button data-close>关闭</button></div>
+      <p id="forecast"></p><section id="mail"></section>
+      <div class="row"><button id="track-duty">追踪委托</button><button id="plot">海图标记</button><button id="send">发送巡查报告</button></div>
+      <div class="row"><button id="lamp-color">切换灯色</button><button id="dawn">等到清晨</button><button id="evening">等到黄昏</button><button id="retire">下塔</button></div>
+      <p id="radio" role="status"></p><div id="letters"></div>
+    </dialog>
+    <dialog id="tune"><div class="dialog-heading"><h2 id="tune-title"></h2><button data-close>取消</button></div><p id="clue"></p><input id="dial" type="range"><output id="reading"></output><button id="tuned">确认</button></dialog>
+    <div id="photo-hud" hidden><select id="scene-pick" aria-label="观景机位"><option value="">自由摄影</option></select><button id="drift">自动巡景</button>
+      <label>曝光<input id="ev" type="range" min="-1.5" max="1.5" step=".1" value="0"></label>
+      <label>时间<input id="hour" type="range" min="0" max="23.9" step=".1"></label>
+      <label>焦距<input id="zoom" type="range" min="14" max="90"></label>
+      <label>景深<input id="blur" value="0" type="range" min="0" max="8"></label>
+      <select aria-label="摄影天气" id="sky"><option>晴空</option><option>薄雾</option><option>阵雨</option><option>暴潮</option></select>
+      <select aria-label="画幅" id="ratio"><option>原幅</option><option>2.39</option><option>1.0</option></select>
+      <button id="up">升</button><button id="down">降</button><button id="snap">保存照片</button><button id="postcard">明信片</button><button id="back">退出</button></div>
+    <button id="skip" hidden>跳过演出</button><div id="caption" hidden></div><div id="bin" hidden></div><output id="fps"></output>
+    <div id="loading" class="loading" role="status"><p>正在铺开潮线……</p><progress max="4" value="1"></progress></div>
   </main>
+  <script type="module" src="./game.js"></script>
 </body>
 </html>
