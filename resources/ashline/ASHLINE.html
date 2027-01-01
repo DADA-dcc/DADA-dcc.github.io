@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-MRrWPdkG3Nmdd8F+G95C9Ss/gUABJMacq1LVQFhA0MI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://g.cdn.meoo.host; font-src 'self' https://fonts.gstatic.com; connect-src 'self' data: blob: https://ai.xs06.de5.net https://sync.xs06.de5.net; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
-<title>灰线·裂境 RIFT 08.8 · 三楼攻坚</title><meta name="theme-color" content="#121618"><link rel="canonical" href="https://xs06.is-a.dev/resources/ashline/ASHLINE.html"><meta name="description" content="灰线·裂境 08.8，第一人称战术射击，挑战黑潮断港、断裂街区与三楼攻坚。"><meta property="og:url" content="https://xs06.is-a.dev/resources/ashline/ASHLINE.html"><meta property="og:image" content="https://xs06.is-a.dev/resources/ashline/cover.webp"><meta property="og:title" content="灰线·裂境 08.8"><meta property="og:description" content="灰线·裂境 08.8，第一人称战术射击，挑战黑潮断港、断裂街区与三楼攻坚。">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121618"><meta name="description" content="灰线·裂境 08.8，第一人称战术射击，挑战断裂街区、三楼攻坚与黑潮断港。"><link rel="canonical" href="https://xs06.is-a.dev/resources/ashline/ASHLINE.html"><meta property="og:url" content="https://xs06.is-a.dev/resources/ashline/ASHLINE.html"><meta property="og:image" content="https://xs06.is-a.dev/resources/ashline/cover.webp"><meta property="og:title" content="灰线·裂境 08.8"><title>灰线·裂境 08.8 | XS 空间站</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#121618;color:#f3f3ed;font:14px 'Microsoft YaHei',sans-serif;overflow:hidden;user-select:none}
@@ -77,22 +77,166 @@ footer{grid-column:1/-1;flex-wrap:wrap;gap:8px 1.6vw;color:#ced7d9;font-size:12p
 #fieldPack button[aria-pressed=true]{border-color:#efab59;background:#453a2c;color:#ffbd73}
 #fieldPack button:hover,#fieldPack button:focus-visible{background:#40565b;outline:1px solid #fff}
 #fieldPack svg{display:block;width:100%;height:48px}#fieldPack small{color:#b3c4c4}#fieldPack b{font-size:13px}
+:root{--signal:#ffb663;--ice:#9cd8dc;--mono:Consolas,'Microsoft YaHei',monospace;--glass:rgba(9,17,20,.88)}
+#perf{position:fixed;z-index:21;top:16px;left:2.6vw;font:600 12px/1.25 var(--mono);color:#e1e9e9;letter-spacing:.02em;pointer-events:none;background:#0a1316ed;border-left:3px solid #91e5c5;border-bottom:1px solid #d5f8ff38;box-shadow:0 4px 18px #0003;font-variant-numeric:tabular-nums}
+#perf[data-slow=true]{border-left-color:#ffb663}
+#meter{display:flex;align-items:center;gap:9px;white-space:nowrap;padding:6px 11px}
+#fps{font:bold 21px/1 var(--mono);color:#bdfde1;min-width:2ch;text-align:right}
+#perfScene{border-left:1px solid #74919366;padding-left:9px;color:#d9cfb9}
+#frameMs,#tail,#gpuTime{color:#bbced1}
+#history{width:107px;height:21px;display:block}
+#telemetry{padding:0 11px 7px;display:flex;gap:13px;font-size:11px;align-items:center}
+#perfTier{color:#f6cd94}
+#perf[data-size=small] :is(#history,#telemetry,#tail){display:none}
+#monitor{border-color:#729995;color:#c3e5dd}
+#menu{--gold:var(--signal);padding:clamp(68px,10vh,120px) 5% 3vh;grid-template-columns:minmax(0,1fr) clamp(360px,34vw,505px);background:linear-gradient(90deg,#040b11f2,rgba(6,15,21,.76) 21%,#08121615 54%,#06101579 96%),linear-gradient(0deg,#03090ff5,#080f1633 28%,transparent 59%,#0810185c);gap:1.6vh 4vw}
+#copy{max-width:540px;align-self:center}
+#code{font:600 12px var(--mono);letter-spacing:.16em;color:#ffd49d}
+#code:before{height:12px;width:28px;background:repeating-linear-gradient(110deg,currentColor 0 4px,transparent 4px 7px)}
+h1{margin:1.1vh 0 .9vh;font-size:clamp(72px,min(9vw,13.5vh),156px);letter-spacing:.025em;line-height:1.08;transform:scaleX(.88);text-shadow:0 6px 38px #0003}
+#title{font-size:clamp(18px,2vw,31px);letter-spacing:.14em}
+#brief{color:#d4dee0;max-width:100%;margin:1.8vh 0 2.3vh;line-height:1.9;font-size:clamp(12px,1vw,15px)}
+#mapDeployment{display:flex;align-items:center;gap:12px;color:#b9ced0;font-size:13px}
+#mapChoice{padding:7px 12px;border:1px solid #a7bec34f;color:white;background:#122025e0;font-size:14px;font-weight:600;letter-spacing:.05em}
+#deployment{gap:12px;margin:11px 0 15px;font-size:13px}
+#deployment label{display:flex;gap:8px;align-items:center}
+#attackerCount,#guardCount{width:59px;padding:5px 4px 5px 9px;border-color:#d5eaf044;color:var(--ice);background:#0c1519b8;font-size:16px}
+#guardCount{color:#ffab89}
+#rosterHint{font-size:12px;color:#bdc6cc}
+#go{width:min(100%,311px);padding:15px 20px;letter-spacing:.24em;display:inline-flex;vertical-align:middle;box-shadow:inset 3px 0 #ffe3be}
+#go:after{content:"→";font:22px/1 var(--mono)}
+#settings{gap:6px 7px;max-width:475px;font-size:12px;margin-top:15px}
+#settings select,#settings label{padding:6px;border:1px solid #d7e4e433;min-height:33px;background:#0a151be0;display:inline-flex;align-items:center;gap:4px}
+#settings label{padding:5px 8px}
+#settings input{margin:0}
+#settings #sens{width:54px}
+#settings #monitor{color:#a2edda;border-color:#9ce6d160}
+#settings #soundLevel{width:56px}
+#settings select:hover,#settings label:hover,#mapChoice:hover{border-color:var(--signal)}
+#settings option,#loadout option,#mapChoice option{background:#101a20;color:white}
+#loadout{padding:clamp(14px,1.4vw,25px);background:linear-gradient(120deg,#1a262bf5,#091215f5);border-color:#b7ccc447;border-top:2px solid #d6b17d;position:relative;box-shadow:0 15px 44px #0004}
+#loadout::after{content:'';position:absolute;bottom:-1px;right:-1px;width:14px;height:14px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);pointer-events:none}
+.rack-head h3{font-size:16px}
+.rack-head h3:before{content:'▥';color:var(--gold)}
+#presets{gap:0;margin:13px 0 0}
+#presets button{border-width:0 0 2px;letter-spacing:.13em;font-size:13px}
+#presets [aria-pressed=true]{box-shadow:none}
+.weapon{padding-top:13px}
+.weapon+.weapon{margin-top:13px}
+.weapon label b{color:var(--gold);font:italic bold 15px/1 var(--mono)}
+.weapon select{background:#101a1f7a;color:#fff;font-size:13px;padding:7px 9px}
+.preview{position:relative}
+.preview canvas{display:block;position:relative;inset:auto;margin:5px 0 8px;width:100%;height:clamp(84px,14vh,158px);object-fit:contain;filter:drop-shadow(0 9px 6px #0007);z-index:1}
+.preview:has(canvas):before{content:"";position:absolute;inset:0 0 24px;pointer-events:none;background:linear-gradient(#c1d4dc0a 1px,transparent 1px),linear-gradient(90deg,#c1d4dc0a 1px,transparent 1px),radial-gradient(ellipse,#42606b6b,transparent 80%);background-size:22px 22px,22px 22px,auto}
+.stats{font-size:12px;color:#ccdad9}
+footer{gap:6px 1.3vw;color:#afbec1;line-height:1.6;padding-top:10px}
+footer b{font:600 12px var(--mono);color:#f1f3ef}
+#ident{color:#c2c7be}
+#loading{background:radial-gradient(ellipse at 50% 92%,#172732,#091217 72%);font-size:13px;line-height:2;text-align:center;padding:0 5vw}
+#loading::after{content:"";position:absolute;top:55%;width:210px;height:2px;background:linear-gradient(90deg,transparent,#e5b37d,transparent);animation:loader 1.6s ease-in-out infinite alternate}
+@keyframes loader{from{opacity:.15;transform:scaleX(.34)}to{opacity:.96;transform:scaleX(1)}}
+#north,#south{left:2.6vw;right:2.6vw}
+#north{top:20px;height:30px}
+#rec{font-size:12px;letter-spacing:.12em}
+body:not([data-monitor=off]) #rec{visibility:hidden}
+#north #round,#bearing,#rec{padding:7px 12px;background:#091416b3;font:600 13px var(--mono);font-variant-numeric:tabular-nums}
+#round .blue{color:#9ee5f2}#round .red{color:#ffad88}
+#sites,#sites.front{top:60px;gap:3px}
+#sites span,#sites.front span,#owned{font-size:12px;letter-spacing:0;line-height:1.2;padding:6px 9px;border-radius:0;margin:0;background-color:#0a1418bd}
+#hud[data-layout=doc] #sites span{padding:6px 10px;min-width:29px;text-align:center;border-bottom:1px solid #d9bf8b52}
+#hud[data-layout=doc] #sites span[data-idle]{color:#d3dddc!important}
+#hud .target{padding:5px 7px;font:600 12px var(--mono);background:#071319ae;border-radius:0}
+#hud[data-layout=doc] .target{border:0;background:linear-gradient(90deg,transparent,#020c14c9 16% 84%,transparent);padding:4px 12px;letter-spacing:.04em}
+#hud[data-layout=doc] .target:before{content:'◇ ';color:currentColor}
+#hud[data-layout=doc] #equipment[data-passive]{display:none}
+#hud #equipment{font-size:clamp(11px,.9vw,14px)!important;bottom:4.5vh!important;max-width:48vw;width:max-content;text-wrap:balance;letter-spacing:.02em;padding:6px 12px!important;background:linear-gradient(90deg,transparent,#0a151ce0 8% 92%,transparent)!important}
+#south{bottom:4.5vh;align-items:end}
+#south>div{background:linear-gradient(90deg,#050e14b8,transparent);padding:9px 16px 9px 10px;border-left:2px solid #ade2dc;line-height:1.6}
+#south>div:last-child{text-align:right;background:linear-gradient(270deg,#050e14c9,transparent);padding:5px 12px 5px 18px;border:0;border-right:2px solid var(--ammoColor,#ffc37c);font-size:12px}
+#health{font-size:14px}
+#life{background:repeating-linear-gradient(90deg,#b5f1e1 0 24px,transparent 24px 26px);height:5px;margin-top:5px}
+#hud[data-lowhp] #life{background:#ff8960}
+#ammo{font:bold 42px/1.12 var(--mono);letter-spacing:-.02em;color:var(--ammoColor,#fff)}
+#reserve{font-size:16px;color:#d8dfde}
+#hud[data-lowammo]{--ammoColor:#ff936a}
+#hud[data-layout=doc] #sightState:not([data-action]){display:none}
+#hud[data-layout=doc] #ammo{font-size:34px}
+#notice{top:69%;font-size:13px}
+#notice:not(:empty){padding:6px;background:linear-gradient(90deg,transparent 40%,#090f14c9,transparent 60%)}
+#hit{font:0/1 var(--mono);width:24px;height:24px}
+#hit:before,#hit:after{content:'';position:absolute;top:11px;left:0;width:100%;height:2px;transform:rotate(45deg);background:linear-gradient(90deg,currentColor 27%,transparent 27% 73%,currentColor 73%);filter:drop-shadow(0 1px 2px #0b0f10)}
+#hit:after{transform:rotate(-45deg)}
+#scope:before{content:'';position:absolute;inset:2.3%;border:1px solid #888c8544;border-radius:100%;background:repeating-conic-gradient(#091116a1 0deg .32deg,transparent .32deg 5deg);mask:radial-gradient(closest-side,transparent 97.5%,black 97.5%)}
+#scope:after{content:'';position:absolute;width:2px;height:2px;top:50%;left:50%;background:#ff522f;box-shadow:0 0 5px #e63500;transform:translate(-50%,-50%)}
+#scope i{background:repeating-linear-gradient(90deg,#100f0f 0 1px,transparent 1px 2.25vmin) center/4.5vmin 100%,linear-gradient(0deg,transparent calc(50% - .5px),#111 calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px));height:.85vmin;box-shadow:none}
+#scope i:before{inset:calc(50% - 1.5px) 0}
+#pointerTip{top:18%!important;max-width:78vw;font-size:12px;text-align:center}
+#map{z-index:4}
+#fieldPack{z-index:24}
+#hud[data-map] > :not(#map){display:none}
+#hud.clean>*:not(#map){display:none}
+@media(max-width:1130px){
+ #menu{padding:68px 3vw 3vh;gap:2vh 3vw}
+ #settings{max-width:405px}
+ #hud #sites.front{display:grid;grid-template-columns:auto repeat(3,1fr)}
+ #hud[data-layout=doc] #sites.front{display:flex}
+ #hud #equipment{max-width:40vw}
+ #perf[data-size=full] #history{display:none}
+ #perf #telemetry{flex-wrap:wrap;max-width:230px;gap:2px 7px}
+}
+@media(max-width:910px),(max-height:695px){
+ #menu{padding:66px 3vw 2vh;gap:10px 2vw}
+ #loadout{padding:12px} h1{font-size:clamp(51px,10vh,94px);margin:5px 0}
+ #brief{font-size:12px;margin:8px 0 10px;line-height:1.65}
+ #go{padding:10px 15px}
+ #settings{gap:4px;margin-top:9px}#settings select,#settings label{font-size:11px;padding:5px;min-height:28px}
+ #deployment{margin:8px 0;gap:7px;font-size:12px}
+ .weapon{padding-top:8px}.weapon+.weapon{margin-top:9px}
+ .preview canvas{height:clamp(65px,13vh,98px)}
+ #presets button{padding:7px}
+ #hud #equipment{bottom:15vh!important;max-width:85vw}
+ #hud #sites.front,#hud #sites{top:78px}
+ #north #round{transform:none;left:auto;right:0;top:0}
+ #bearing{position:absolute;right:0;top:29px}
+ #pointerTip{top:26%!important}
+ #south>div:last-child{max-width:50%;font-size:11px}
+}
+@media(max-width:769px){#menu{grid-template-columns:minmax(0,1fr) 310px}#deployment #rosterHint{font-size:11px}}
+@media(max-width:670px){
+ #menu{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding:80px 5% 24px}
+ #copy,#loadout{width:100%;max-width:none}
+ #hud .target{font-size:10px;padding:3px}
+ #hud #sites span{font-size:10px;padding:4px}
+ #hud[data-layout=sport] #sites{display:grid;grid-template-columns:auto repeat(3,1fr);gap:1px}
+ #hud[data-layout=sport] #sites span{max-width:27vw;white-space:normal}
+ #meter{gap:6px;padding:4px 6px}#perf #tail,#perfScene,#history{display:none}
+ #perf #telemetry{width:152px;font-size:10px;padding:0 6px 4px}
+ #north #round,#bearing{font-size:10px;padding:5px}
+ #south #health{font-size:12px}#south>div{padding:5px;border:none}
+ #settings{max-width:none}
+}
+@media(prefers-reduced-motion:reduce){#loading::after{animation:none}}
+
 </style></head><body>
-<div id="loading" class="fine">ASHLINE　/　RIFT 08.8 · 三楼攻坚　/　正在装载三栋楼 …</div><canvas id="screen"></canvas><div id="hurt"></div>
-<div id="shade"></div><div id="scope" hidden><i></i><b></b><span id="scopeZoom"></span></div><div id="hud" hidden><div class="row" id="north"><span id="rec">REC　/　A-01</span><span id="round"></span><span id="bearing"></span></div><div id="equipment" style="position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:clamp(11px,1vw,16px);color:#ffe2ab;text-align:center;background:#0b151ac9;padding:.45em .8em;line-height:1.6;white-space:pre-line"></div><div id="dot"><i></i><i></i></div><div id="hit">×</div><div id="objective"></div><div id="sites"><b id="owned"></b></div><div id="notice"></div><div class="row" id="south"><div><span id="health"></span><i id="life"></i></div><span id="droneStatus" hidden></span><div><span id="ammo"></span>　<span id="reserve"></span><br><span id="sightState" style="color:#ffda98;margin-right:1em"></span><span id="weaponName"></span>　<span id="firemode">AUTO</span></div></div><canvas id="map" width="640" height="720" hidden></canvas></div>
+<div id="loading" class="fine">ASHLINE　/　RIFT 08.8 　/　正在装载战区 …</div><canvas id="screen"></canvas><div id="hurt"></div>
+<div id="shade"></div><div id="scope" hidden><i></i><b></b><span id="scopeZoom"></span></div><div id="hud" hidden><div class="row" id="north"><span id="rec">REC　/　A-01</span><span id="round"></span><span id="bearing"></span></div><div id="reconPanel" hidden></div><div id="equipment" style="position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:clamp(11px,1vw,16px);color:#ffe2ab;text-align:center;background:#0b151ac9;padding:.45em .8em;line-height:1.6;white-space:pre-line"></div><div id="dot"><i></i><i></i></div><div id="hit">×</div><div id="objective"></div><div id="sites"><b id="owned"></b></div><div id="notice"></div><div class="row" id="south"><div><span id="health"></span><i id="life"></i><i id="stamina"></i></div><span id="droneStatus" hidden></span><div><span id="ammo"></span>　<span id="reserve"></span><br><span id="sightState" style="color:#ffda98;margin-right:1em"></span><span id="weaponName"></span>　<span id="firemode">AUTO</span></div></div><canvas id="map" width="640" height="720" hidden></canvas></div>
+<aside id="perf" aria-label="实时渲染统计，F2 切换">
+  <div id="meter"><span id="fps">··</span> FPS <span id="frameMs">载入中</span><span id="gpuTime"></span><span id="tail"></span>
+  <svg id="history" viewBox="0 0 140 24" aria-hidden="true"><path stroke="#647e834d" stroke-dasharray="4 3" d="M0 13H140"/><polyline id="historyLine" points="" stroke="#99edd7" stroke-width="1.6" fill="none"/></svg>
+  <span id="perfScene">部署</span></div><div id="telemetry"><span id="perfTier">正在初始化</span><span id="calls"></span></div></aside>
 <div id="menu">
   <div id="copy">
     <div class="fine" id="code">RIFT　/　08.8 TRIAD　 ·　自选兵力 · 三栋九层</div>
     <h1>ASHLINE</h1><h2 id="title">裂境　/　三楼攻坚</h2>
     <p id="brief">真人入楼开始计时，12 分钟内占齐三点，每点累计 8 秒，争夺时暂停。<br>A 接待楼 1F　B 仓储楼 2F　C 指挥楼 3F<br>4 选弹 / 轮换 · 5 / 6 放飞无人机 · 空格升 / C 降<br>左键按住蓄力预瞄，1.2 秒满蓄，松开投出，右键取消。</p>
-    <label id="mapDeployment">地图 <select id="mapChoice" aria-label="选择地图"><option value="triad">三楼攻坚 · 旧地图</option><option value="urban">断裂街区 · 灰烬环线</option><option value="harbor">黑潮断港 · 港区三线</option></select></label> <div id="deployment">
-      <label>进攻人数（含真人） <input id="attackerCount" type="number" min="1" max="70" step="1" value="16" required aria-describedby="rosterError"></label>
-      <label>防守人数 <input id="guardCount" type="number" min="1" max="70" step="1" value="22" required aria-describedby="rosterError"></label>
+    <label id="mapDeployment">地图 <select id="mapChoice" aria-label="选择地图"><option value="triad">三楼攻坚 · 中庭突入</option><option value="urban">断裂街区 · 灰烬环线</option><option value="harbor">黑潮断港 · 港区三线</option><option value="foundry">赤炉铸造区 · Foundry 04</option></select></label> <div id="deployment">
+      <label>进攻（含你） <input id="attackerCount" type="number" min="1" max="70" step="1" value="16" required aria-describedby="rosterError"></label>
+      <label>防守 <input id="guardCount" type="number" min="1" max="70" step="1" value="22" required aria-describedby="rosterError"></label>
       <span id="rosterHint">双方各 1–70 人</span>
       <span id="rosterError" role="alert"></span>
     </div>
     <button id="go">开始行动</button><button id="restart" hidden>重新部署</button>
-    <div id="settings"><label>灵敏度 <input id="sens" type="range" min="3" max="24" value="10"></label><select id="aimMode" aria-label="右键瞄准"><option value="toggle">右键 · 切换</option><option value="hold">右键 · 按住</option></select><select id="lensMode" aria-label="镜头模式" title="纪实保留步伐惯性，竞技减弱晃动"><option value="doc">纪实镜头</option><option value="sport">竞技镜头</option></select><select id="quality" aria-label="画质"><option value="1">标准画质</option><option value="1.4">高清画质</option><option value="0.72">流畅画质</option><option value="-1">自适应 · 60 FPS</option></select><label><input id="sound" type="checkbox" checked> 音效</label></div>
+    <div id="settings"><label>灵敏度 <input id="sens" type="range" min="3" max="24" value="10"></label><select id="aimMode" aria-label="右键瞄准"><option value="toggle">右键 · 切换</option><option value="hold">右键 · 按住</option></select><select id="lensMode" aria-label="镜头模式" title="纪实保留步伐惯性，竞技减弱晃动"><option value="doc">纪实镜头</option><option value="sport">竞技镜头</option></select><select id="quality" aria-label="画质"><option value="1">标准画质</option><option value="1.4">高清画质</option><option value="2" selected>极致电影级</option><option value="0.72">流畅画质</option><option value="-1">自适应 · 60 FPS</option></select><select id="hudMode" aria-label="战场界面"><option value="auto">HUD · 跟随镜头</option><option value="doc">HUD · 纪实</option><option value="sport">HUD · 竞技</option></select><label><input id="sound" type="checkbox" checked>音效<input type="range" id="soundLevel" aria-label="游戏音量" min="0" max="100" value="80" step="1"></label><select id="monitor" aria-label="性能面板"><option value="small">性能 · 简洁</option><option value="full" selected>性能 · 详细</option><option value="off">性能 · 关闭</option></select></div>
   </div>
   <section id="loadout" aria-label="战术背包">
     <div class="rack-head"><h3>战术背包</h3><span id="storageNote">部署时保存</span><button id="restore" title="恢复当前背包的默认武器">恢复默认</button></div>
@@ -100,9 +244,11 @@ footer{grid-column:1/-1;flex-wrap:wrap;gap:8px 1.6vw;color:#ced7d9;font-size:12p
     <div class="weapon"><label><b>1</b> 主武器<select id="primary" aria-label="主武器"></select></label><div class="preview" aria-live="polite"></div></div>
     <div class="weapon"><label><b>2</b> 副武器<select id="secondary" aria-label="副武器"></select></label><div class="preview" aria-live="polite"></div></div>
   </section>
-  <footer><span><b>WASD</b> 移动</span><span><b>SHIFT</b> 冲刺</span><span><b>C</b> 蹲伏</span><span><b>空格</b> 跳跃</span><span><b>Q/E</b> 侧探</span><span><b>B</b> 背包</span><span><b>1/2/3</b> 主 / 副 / 近战</span><span><b>I / 侧键</b> 检视</span><span><b>左键</b> 开火</span><span><b>右键 / F</b> 瞄准 · S-5 滚轮变倍</span><span><b>R</b> 换弹</span><span><b>V</b> 射击模式</span><span><b>TAB</b> 地图</span><span><b>H</b> 精简界面</span><span><b>ESC</b> 暂停</span><span id="ident" class="fine">SECTOR 08.8</span></footer>
+  <footer><span><b>WASD</b> 移动</span><span><b>SHIFT</b> 冲刺</span><span><b>G</b> 侦察脉冲</span><span><b>C</b> 蹲伏</span><span><b>空格</b> 跳跃</span><span><b>Q/E</b> 侧探</span><span><b>B</b> 背包</span><span><b>1/2/3</b> 主 / 副 / 近战</span><span><b>I / 侧键</b> 检视</span><span><b>左键</b> 开火</span><span><b>右键 / F</b> 瞄准 · S-5 滚轮变倍</span><span><b>R</b> 换弹</span><span><b>V</b> 射击模式</span><span><b>TAB</b> 地图</span><span><b>H</b> 精简界面</span><span><b>ESC</b> 暂停</span><span><b>F2</b> 性能面板</span><span id="ident" class="fine">SECTOR 08.8</span></footer>
 </div>
-<div id="pointerTip" hidden style="position:fixed;top:17%;left:50%;transform:translateX(-50%);pointer-events:none;background:#101719da;color:#ffda98;padding:7px 14px">按 M 重试锁定鼠标　·　也可按住右键拖动视角</div><div id="network" style="position:fixed;top:12%;left:50%;transform:translateX(-50%);color:#e8d6ac;font:600 15px monospace;z-index:9;pointer-events:none;background:#14212ad0"></div><script>window.onerror=(msg)=>{document.getElementById('loading').textContent='启动异常 / 请使用支持 WebGL 2 的桌面浏览器并开启硬件加速。 '+msg}</script><script src="./rift-088.js"></script></body></html>
+<div id="pointerTip" hidden style="position:fixed;top:17%;left:50%;transform:translateX(-50%);pointer-events:none;background:#101719da;color:#ffda98;padding:7px 14px">按 M 重试锁定鼠标　·　也可按住右键拖动视角</div><div id="network" style="position:fixed;top:12%;left:50%;transform:translateX(-50%);color:#e8d6ac;font:600 15px monospace;z-index:9;pointer-events:none;background:#14212ad0"></div><script>window.onerror=(msg)=>{document.getElementById('loading').textContent='启动异常 / 请使用支持 WebGL 2 的桌面浏览器并开启硬件加速。 '+msg}</script><script src="./rift-088.js?v=279db1c6bfb0"></script></body></html>
+
+
 
 <!--The MIT License
 
