@@ -1,0 +1,7 @@
+# Keep hash-named browser assets byte-stable across platforms.
+space/assets/*.css text eol=lf
+space/assets/**/*.css text eol=lf
+space/assets/*.js text eol=lf
+space/assets/**/*.js text eol=lf
+games/3d-park/vendor/three/**/*.js text eol=lf
+space/index.html text eol=lf

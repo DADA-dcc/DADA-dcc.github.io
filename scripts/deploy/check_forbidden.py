@@ -10,7 +10,7 @@ import sys
 
 TEXT_SUFFIXES = {".html", ".js", ".css", ".json", ".xml", ".txt", ".webmanifest"}
 LARGE_FILE = 10 * 1024 * 1024
-SECTIONS = {"[path:FAIL]", "[path:WARN]", "[content:FAIL]", "[content:ALLOW]", "[allow]"}
+SECTIONS = {"[path:FAIL]", "[path:WARN]", "[path:ALLOW]", "[size:ALLOW]", "[content:FAIL]", "[content:ALLOW]", "[allow]"}
 
 
 @lru_cache(maxsize=None)
@@ -45,6 +45,8 @@ def load_rules(path):
     rules = {
         "[path:FAIL]": [],
         "[path:WARN]": [],
+        "[path:ALLOW]": [],
+        "[size:ALLOW]": [],
         "[content:FAIL]": [],
         "[content:ALLOW]": [],
         "[allow]": [],
@@ -108,21 +110,29 @@ def main():
     failures = []
     warnings = []
     used_content_exceptions = set()
+    used_path_exceptions = set()
+    used_size_exceptions = set()
     for relative, absolute in files:
         if absolute.is_symlink():
             failures.append(f"{relative}（符号链接）")
             continue
         if matches(relative, rules["[path:FAIL]"]):
             failures.append(relative)
-        if matches(relative, rules["[path:WARN]"]):
+        path_exception = matches(relative, rules["[path:ALLOW]"])
+        if matches(relative, rules["[path:WARN]"]) and not path_exception:
             warnings.append(f"路径审查：{relative}")
+        elif path_exception and matches(relative, rules["[path:WARN]"]):
+            used_path_exceptions.add(relative)
         try:
             size = absolute.stat().st_size
         except OSError as error:
             failures.append(f"{relative}（无法读取：{error}）")
             continue
         if size > LARGE_FILE:
-            warnings.append(f"超过 10MB：{relative}（{size} bytes）")
+            if matches(relative, rules["[size:ALLOW]"]):
+                used_size_exceptions.add(relative)
+            else:
+                warnings.append(f"超过 10MB：{relative}（{size} bytes）")
         if absolute.suffix.lower() not in TEXT_SUFFIXES or matches(relative, rules["[allow]"]):
             continue
         try:
@@ -146,6 +156,10 @@ def main():
                 # 公开 Actions 日志不能回显匹配内容或规则本身。
                 failures.append(f"{relative}:{number}（敏感内容）")
 
+    for relative in sorted(used_path_exceptions):
+        print(f"ALLOW: 路径例外：{relative}")
+    for relative in sorted(used_size_exceptions):
+        print(f"ALLOW: 体积例外：{relative}")
     for relative, _pattern in sorted(used_content_exceptions):
         warnings.append(f"内容例外：{relative}（仅豁免指定规则）")
 
