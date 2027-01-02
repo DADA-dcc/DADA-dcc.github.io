@@ -93,6 +93,19 @@ async function clickFirst(page, selector) {
   await target.click({ timeout: 1500 }).catch(() => {});
 }
 
+// 页面被重渲染卡住时 page.title() 没有默认超时；给元数据读取封顶，避免拖到整条测试超时。
+async function readPageTitle(page, timeout = 10_000) {
+  let timer;
+  try {
+    return await Promise.race([
+      page.title().catch(() => ''),
+      new Promise((resolve) => { timer = setTimeout(() => resolve(''), timeout); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function commonInteractions(page) {
   // theme-init 尚未上线时不新增主题行为；只操作页面已有的控件。
   await clickFirst(page, '[data-theme-toggle], #theme-toggle, #themeToggle, .theme-chip:not(.hidden)');
@@ -151,6 +164,14 @@ async function sweepPage(page, testInfo, p, { allowSw = false } = {}) {
       });
     }
     await page.addInitScript(() => {
+      try {
+        if (location.pathname.endsWith('/resources/ashline/ASHLINE.html')) {
+          // 该页默认 2560×1440“极致电影级”在无 GPU 的 CI 上会拖到整页无响应；
+          // CSP 扫描只验证加载与运行，用最低画质并关掉实时监控，避免把性能问题误判成测试超时。
+          localStorage.setItem('ashline.quality', '0.72');
+          localStorage.setItem('ashline.monitor', 'off');
+        }
+      } catch {}
       window.__csp = [];
       document.addEventListener('securitypolicyviolation', (e) => {
         window.__csp.push({
@@ -182,7 +203,7 @@ async function sweepPage(page, testInfo, p, { allowSw = false } = {}) {
     await page.waitForTimeout(1500);
 
     violations = await page.evaluate(() => window.__csp || []);
-    const title = await page.title().catch(() => '');
+    const title = await readPageTitle(page);
     const finalUrl = page.url();
     const challenge = CHALLENGE_TITLE.test(title) || /\/cdn-cgi\/challenge-platform/.test(finalUrl);
     if (MODE === 'live-header' && !challenge) {
@@ -205,7 +226,7 @@ async function sweepPage(page, testInfo, p, { allowSw = false } = {}) {
       }),
     });
   } catch (e) {
-    const title = await page.title().catch(() => '');
+    const title = await readPageTitle(page);
     const finalUrl = page.url();
     const challenge = CHALLENGE_TITLE.test(title) || /\/cdn-cgi\/challenge-platform/.test(finalUrl);
     testInfo.annotations.push({
