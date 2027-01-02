@@ -321,3 +321,13 @@
 - `npm run test:front` 通过。目标 CSP sweep `/resources/ashline/ASHLINE.html` 通过，页面错误和 CSP 强制违规均为 0。
 - 新制品 SHA-256：HTML `05A06CF8495E31317E22BFAA0EA6ABF0EE377AB70250FF48194B085206385861`，JS `421ED343EA0D7F628BFBF20AF33354B9353DDE0DF92E70144B931E4F89985F3D`，ZIP `FA9DFA496EA0992EC531DAE6265EC7FB018A9A5A786E77F5DAC1C3A44198E015`。
 - `chrome088.mjs urban` 的旧辅助断言仍把当前武器栏按 16 项计数，实际页面为 17 项。该脚本断言与当前武器目录不一致，未修改游戏目录或把它误报为游戏回归。四图实机回归和 `npm run test:front` 仍是本轮验收依据。
+
+## 第十八轮：四图 CQB、战斗反馈与武器惯性（2027-01-02）
+
+- 四图加入统一 CQB dressing 管线。门框、门楣、走廊入口、湿润阈值、白色室内灯、金属楼梯扶手、楼梯深阴影和轻微荧光过曝均由 `cqb.js` 生成。场景仍复用原碰撞与导航网格，联机快照不变。
+- 敌方部署新增 doorway/corner CQB 站位。Harbor/Foundry 的守军优先在 CQB 阈值和转角附近生成，Triad 的楼层站位补充门框和转角点，现有掩体、楼梯、走廊站位继续保留。
+- 玩家非瞄准状态的武器惯性回正增强。腰射增加肩部拖拽、枪械重量和转向滞后，ADS 仍保持稳定占屏比例和准星路径。
+- HUD 收敛到任务、弹药、体力、侦察脉冲、命中反馈与性能面板，隐藏录制标签、方位装饰、装备提示和占点装饰条。
+- 统一反馈新增命中确认、爆头/装甲/击倒提示、受击左右方向、短时失焦、队友无线电确认和阵亡后的低饱和回放层。
+- 四图实机回归在 1440×900 Chrome headless 通过。页面错误 0、requestfailed 0、HTTP 4xx/5xx 0，`G` 侦察脉冲和 `SHIFT+W` 体力下降均验证。
+- 新制品 SHA-256：HTML `EF197B74F6B988219C82D0E08C9020F759D34E02F0D3E89D7593B7FFA313E470`，JS `6C086C72D2E64E1976FCB1EA76306827E190D4F1988267D7C820382A2217D96D`，ZIP `A66EEE3E3CAB33C06F41240699FD68A8F7697AD487B5E778F3D53CE32C7F1DBD`。
