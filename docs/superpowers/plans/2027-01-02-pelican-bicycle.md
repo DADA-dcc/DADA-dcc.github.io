@@ -1,6 +1,6 @@
 # Pelican Bicycle SVG Animation Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 创建一个可直接打开的 `pelican-bicycle.html`，用内嵌 SVG + CSS 动画绘制鹈鹕骑自行车的 2D 场景。
 
@@ -39,27 +39,27 @@
 - Produces: SVG groups with IDs `background`, `road`, `bicycle`, `pelican`, and `controls`.
 - Produces: CSS animation names `wheel-spin`, `pedal-cycle`, `pelican-bob`, `wing-flap`, and `road-loop`.
 
-- [ ] **Step 1: Write the failing structural check**
+- [x] **Step 1: Write the failing structural check**
 
 Run a Python assertion script that opens `pelican-bicycle.html` as UTF-8 and requires the file, the `<svg>` root, the five scene IDs, two wheel circles, a pedal group, `@keyframes`, and the text `prefers-reduced-motion`.
 
 Expected result before implementation is a missing-file or assertion failure.
 
-- [ ] **Step 2: Run the structural check and record the expected failure**
+- [x] **Step 2: Run the structural check and record the expected failure**
 
 Run the inline Python check from the repository root. It must fail because `pelican-bicycle.html` does not exist yet.
 
-- [ ] **Step 3: Implement the scene in `pelican-bicycle.html`**
+- [x] **Step 3: Implement the scene in `pelican-bicycle.html`**
 
 Create a self-contained document with a warm sky gradient, sun, clouds, distant hills, a road with looping lane markings, a bicycle with two wheels and spokes, a visible pedal crank, and a stylized pelican with body, long beak, eye, wing, tail feathers, feet, and basket. Add a small title and instruction panel without external resources.
 
 Use SVG `viewBox="0 0 1200 700"` and keep the main scene inside a responsive wrapper. Use named CSS animations for the movement layers and set `transform-box` / `transform-origin` where rotating SVG groups need stable pivots.
 
-- [ ] **Step 4: Run the structural check and verify it passes**
+- [x] **Step 4: Run the structural check and verify it passes**
 
 Run the same inline Python check. Expected result is all assertions passing and a reported file size.
 
-- [ ] **Step 5: Commit the scene**
+- [x] **Step 5: Commit the scene**
 
 ```bash
 git add pelican-bicycle.html docs/superpowers/specs/2027-01-02-pelican-bicycle-design.md docs/superpowers/plans/2027-01-02-pelican-bicycle.md
@@ -76,21 +76,21 @@ git commit -m "feat: add pelican bicycle svg animation"
 - Consumes: scene animation names from Task 1.
 - Produces: buttons `toggleMotion` and `replayMotion`, status node `motionStatus`, and keyboard handlers for `Space` and `R`.
 
-- [ ] **Step 1: Write the failing browser checks**
+- [x] **Step 1: Write the failing browser checks**
 
 Open the file in a browser and assert that the two buttons exist, the status node reports the current state, clicking `toggleMotion` changes the root animation state, clicking `replayMotion` restarts the animation timeline, and pressing `Space` toggles the state.
 
-- [ ] **Step 2: Run the browser checks and verify the missing-control failure**
+- [x] **Step 2: Run the browser checks and verify the missing-control failure**
 
 Run the checks against the Task 1 file. Expected result is failure because the control IDs and behavior are not implemented.
 
-- [ ] **Step 3: Implement controls in the same HTML file**
+- [x] **Step 3: Implement controls in the same HTML file**
 
 Add labeled buttons with visible focus styles. Use a root class such as `is-paused` to set `animation-play-state: paused` across the animation groups. The replay handler removes and reapplies a replay class with a forced layout read so all animation names restart. Add `aria-live="polite"` status text and keyboard shortcuts that ignore typing inside form fields.
 
 Add a `prefers-reduced-motion` media query that pauses the moving layers and updates the status text to explain the reduced-motion state.
 
-- [ ] **Step 4: Run the browser checks and verify controls**
+- [x] **Step 4: Run the browser checks and verify controls**
 
 Expected result is passing button, status, keyboard, and replay assertions.
 
@@ -104,18 +104,18 @@ Expected result is passing button, status, keyboard, and replay assertions.
 - Consumes: the complete standalone document from Tasks 1 and 2.
 - Produces: verified delivery evidence for direct opening, reduced motion, keyboard access, and viewport fit.
 
-- [ ] **Step 1: Run static integrity checks**
+- [x] **Step 1: Run static integrity checks**
 
 Confirm the document contains no `http://` or `https://` resource references, no external `<script src>` or `<link href>` dependencies, exactly one inline SVG root, the expected IDs, and balanced HTML/SVG tags using a parser or browser load.
 
-- [ ] **Step 2: Run browser verification at desktop and mobile sizes**
+- [x] **Step 2: Run browser verification at desktop and mobile sizes**
 
 Open `pelican-bicycle.html` in Chrome at 1440×900 and 390×844. Verify the SVG is visible, the animation style changes after pause, replay restores motion, keyboard shortcuts work, and `scrollWidth - clientWidth` is zero at both sizes.
 
-- [ ] **Step 3: Run reduced-motion verification**
+- [x] **Step 3: Run reduced-motion verification**
 
 Emulate `prefers-reduced-motion: reduce` and verify the page remains readable, controls remain usable, and animation play states are paused or reduced according to the CSS rule.
 
-- [ ] **Step 4: Report the deliverable with evidence**
+- [x] **Step 4: Report the deliverable with evidence**
 
 Include the linked file, measured byte size, checks run, and any remaining limitation. Do not claim completion without the actual browser output.
