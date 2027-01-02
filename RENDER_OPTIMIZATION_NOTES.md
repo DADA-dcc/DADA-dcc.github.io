@@ -331,3 +331,14 @@
 - 统一反馈新增命中确认、爆头/装甲/击倒提示、受击左右方向、短时失焦、队友无线电确认和阵亡后的低饱和回放层。
 - 四图实机回归在 1440×900 Chrome headless 通过。页面错误 0、requestfailed 0、HTTP 4xx/5xx 0，`G` 侦察脉冲和 `SHIFT+W` 体力下降均验证。
 - 新制品 SHA-256：HTML `EF197B74F6B988219C82D0E08C9020F759D34E02F0D3E89D7593B7FFA313E470`，JS `6C086C72D2E64E1976FCB1EA76306827E190D4F1988267D7C820382A2217D96D`，ZIP `A66EEE3E3CAB33C06F41240699FD68A8F7697AD487B5E778F3D53CE32C7F1DBD`。
+
+## 第十七轮：全项目重构基线与第一轮实测优化（2027-01-02）
+
+- 冻结基线证据：`D:\Ashline1227\Release087\work\evidence\refactor-round0-20270102`，包括 Harbor、Urban、Triad、Foundry 的菜单与实机截图、DOM 加载、FPS、CPU 帧时间、GPU 帧时间、P95、Draw Calls、三角形、WebGL 几何/纹理数量和 JS Heap。
+- `npm run test:front` 在重构前和第一轮改动后均通过。
+- GitHub 参考：`Pierreg99/nightwire` 已浅克隆并运行完整 `npm test`。其 Three.js/Vite 质量分级、模式自测和构建自测仅作为工程参考，没有复制代码或素材。
+- 第一轮只改动菜单武器预览：渲染目标从 960×310、4x MSAA 改为 640×207、无 MSAA。缓存像素从每张 1,190,400 bytes 降到 529,920 bytes，组件级降低 55.5%。
+- 四图 Chrome 回归两次均 HTTP 200，页面错误 0，请求失败 0，HTTP 4xx/5xx 0。对比 JSON 位于 `D:\Ashline1227\Release087\work\evidence\refactor-round1-repeat\comparison.json`。
+- UI 前后截图位于 `refactor-round0-20270102` 和 `refactor-round1-repeat`，菜单及 Triad 实机画面保持一致。
+- 未声称整体内存降低 70%、启动降低 90% 或速度提升 200%。Chrome 页面无法可靠给出跨平台进程内存，因此报告 JS Heap 和 WebGL 资源计数。
+- 第二轮几何/质量改动暂缓。Triad GPU 读数在重复样本中波动明显，当前证据不足以支持删除几何或强制降质。
