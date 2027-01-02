@@ -3,6 +3,7 @@ CNAME
 .nojekyll
 robots.txt
 sitemap.xml
+pelican-bicycle.html
 index.html
 404.html
 favicon.ico
