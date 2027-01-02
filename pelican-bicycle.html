@@ -139,6 +139,7 @@
     .animated { animation-play-state: running; }
     .is-paused .animated { animation-play-state: paused !important; }
     .is-replay .animated { animation-name: none !important; }
+    .allow-motion .animated, .allow-motion .clouds, .allow-motion .spark { animation-play-state: running !important; }
 
     @keyframes wheel-spin { to { transform: rotate(360deg); } }
     @keyframes pedal-cycle { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(180deg); } }
@@ -157,7 +158,9 @@
     .spark { animation: sparkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
     @media (prefers-reduced-motion: reduce) {
-      .animated, .clouds, .spark { animation-play-state: paused !important; }
+      .stage:not(.allow-motion) .animated,
+      .stage:not(.allow-motion) .clouds,
+      .stage:not(.allow-motion) .spark { animation-play-state: paused !important; }
       button { transition: none; }
     }
 
@@ -212,8 +215,8 @@
         <g id="background">
           <rect width="1200" height="700" fill="url(#skyGradient)" />
           <circle cx="972" cy="132" r="68" fill="#fff1b2" opacity=".9" />
-          <circle class="spark" cx="972" cy="132" r="92" fill="none" stroke="#fff5ce" stroke-width="3" stroke-dasharray="4 16" opacity=".8" />
-          <g class="clouds" fill="#fffdf8" opacity=".83">
+          <circle class="spark animated" cx="972" cy="132" r="92" fill="none" stroke="#fff5ce" stroke-width="3" stroke-dasharray="4 16" opacity=".8" />
+          <g class="clouds animated" fill="#fffdf8" opacity=".83">
             <path d="M130 167c0-25 20-45 45-45 11 0 21 4 29 10 10-26 35-44 65-44 36 0 65 27 69 62 7-4 15-6 24-6 27 0 49 22 49 49H130z" />
             <path d="M748 211c0-19 15-34 34-34 8 0 16 3 22 8 8-20 27-34 50-34 28 0 50 20 53 47 6-3 12-5 19-5 21 0 38 17 38 38H748z" opacity=".72" />
           </g>
@@ -268,6 +271,9 @@
           <path d="M500 461h-55" stroke="#1a334c" stroke-width="7" />
           <path d="M463 438h-20" stroke="#1a334c" stroke-width="6" />
           <path d="M755 435q28 18 38 49" fill="none" stroke="#f06c58" stroke-width="7" />
+          <path d="M727 365h74l-8 40h-58z" fill="#f5b942" stroke="#1a334c" stroke-width="5" />
+          <path d="M735 373h58M732 386h64" stroke="#d88d3c" stroke-width="3" />
+          <path d="M470 510a166 166 0 0 1 320 0" fill="none" stroke="#1a334c" stroke-width="3" stroke-dasharray="5 6" opacity=".8" />
         </g>
 
         <g id="pelican" class="rider animated">
@@ -284,6 +290,7 @@
             <path d="M615 406q-26-10-51-16M609 412q-28-1-48 6" fill="none" stroke="#a8c8cb" stroke-width="4" />
           </g>
           <path d="M638 438q28 4 48 23" fill="none" stroke="#f5b942" stroke-width="7" />
+          <path d="M598 401l-34-18 8 34zM602 411l-42 3 31 18z" fill="#d9e7e8" stroke="#172238" stroke-width="5" />
           <path d="M635 462q17 15 21 47M681 458q-2 23-2 51" fill="none" stroke="#d88d3c" stroke-width="8" />
           <path d="M655 512h-31l-5 12h39M679 512h29l6 12h-38" fill="none" stroke="#172238" stroke-width="6" />
           <path d="M641 414q-4 19 0 35M657 414q-2 17 5 29" fill="none" stroke="#fffdf8" stroke-width="4" opacity=".8" />
@@ -323,8 +330,12 @@
       );
 
       const updateStatus = () => {
-        if (motionQuery.matches) {
-          status.textContent = '减弱动效已启用 · 可用按钮手动播放';
+        if (motionQuery.matches && !scene.classList.contains('allow-motion')) {
+          status.textContent = '减弱动效已启用 · 已暂停动画';
+          return;
+        }
+        if (motionQuery.matches && scene.classList.contains('allow-motion')) {
+          status.textContent = '减弱动效已启用 · 手动播放中';
           return;
         }
         status.textContent = paused ? '动画已暂停 · Space 继续 · R 重播' : '正在巡航 · Space 暂停 · R 重播';
@@ -333,6 +344,7 @@
       const setPaused = (value) => {
         paused = value;
         scene.classList.toggle('is-paused', paused);
+        scene.classList.toggle('allow-motion', motionQuery.matches && !paused);
         toggle.setAttribute('aria-pressed', String(paused));
         toggle.textContent = paused ? '继续动画' : '暂停动画';
         updateStatus();
@@ -356,8 +368,14 @@
         }
         if (event.key.toLowerCase() === 'r') replayMotion();
       });
-      motionQuery.addEventListener?.('change', updateStatus);
-      updateStatus();
+      const syncMotionPreference = () => {
+        if (motionQuery.matches) setPaused(true);
+        else updateStatus();
+      };
+      if (motionQuery.addEventListener) motionQuery.addEventListener('change', syncMotionPreference);
+      else motionQuery.addListener?.(syncMotionPreference);
+      if (motionQuery.matches) setPaused(true);
+      else updateStatus();
     })();
   </script>
 </body>
