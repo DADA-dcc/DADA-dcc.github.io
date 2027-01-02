@@ -1,6 +1,7 @@
 import {focusPass} from './focus.js'
 import {furnish} from './craft.js'
 import {coastRocks} from './coast-rocks.js'
+import {openProps} from './open-props.js'
 import {planar,surface,follow} from './water.js'
 import * as T from '../3d-park/vendor/three/three.module.js'
 import {sin,cos,abs,PI,tau,clamp,smooth,rand,mix,hypot,H,N,trail,bridge,gate,onDeck,sample,homes,items,water,open} from './land.js'
@@ -205,6 +206,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  ocean.renderOrder=cinema?-5:4 // opaque land first, then sea, then sky
  const floor=(x,z)=>sample(grid,x,z)
  const heroRocks=coastRocks(scene,{renderer,cinema,mobile,software,ground:floor})
+ const harborProps=openProps(scene,{cinema,mobile,software})
  const bounds=[],batches=new Map(),rockList=[],grassList=[],trees=[],trunks=[],boxes=new T.BoxGeometry(),stem=new T.CylinderGeometry(.5,.5,1,9),pine=new T.ConeGeometry(.5,1,7),stone=new T.IcosahedronGeometry(.5),grass=new T.ConeGeometry(.5,1,3),dummy=new T.Object3D()
  function batch(g,c,x,y,z,a,b,d,r=0,rx=0,rz=0,wind=0){
  const proxy=(level===0||cinema)&&wind===1?trees:level===0&&wind===4?trunks:g===grass?grassList:g===stone&&Math.max(a,b,d)<10&&c!==0xf3b747?rockList:null
@@ -626,6 +628,7 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  U.mist.value=scene.fog.density
  refreshLOD(camera)
  heroRocks.update(camera)
+ harborProps.update(camera)
  for(let o of [...floats,ship,...timber]){
  if(o.userData.drift)o.position.x=o.userData.home+3*sin(t*.17+o.userData.home)
  if(cinema){const [roll,pitch]=follow(o.position,waves,t,storm,U.tide.value);o.rotation.z=roll;o.rotation.x=pitch;continue}
@@ -640,5 +643,5 @@ export function build(canvas,grid,level,{software=false,mobile=false,cinema=fals
  reflect?.(camera,U.tide.value,renderer.getPixelRatio())
  renderFrame();clock+=dt
  }
- return {renderer,camera,draw,capture(){refreshLOD(camera);heroRocks.update(camera);reflect?.(camera,U.tide.value,1,true);renderFrame()},ground,safe,sight,grid,scene,oceanSegments:size,refreshLOD,heroRocks}
+ return {renderer,camera,draw,capture(){refreshLOD(camera);heroRocks.update(camera);harborProps.update(camera);reflect?.(camera,U.tide.value,1,true);renderFrame()},ground,safe,sight,grid,scene,oceanSegments:size,refreshLOD,heroRocks,harborProps}
 }

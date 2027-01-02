@@ -1,0 +1,73 @@
+{
+  "source": "Kenney nature and fantasy-town CC0 models",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://kenney.nl/support",
+  "sourceRepository": "https://github.com/shorepine/kenney",
+  "runtimeProfile": "cinematic desktop only",
+  "collision": "procedural Tidewatch collision retained",
+  "assets": [
+    "rock_largeA",
+    "rock_smallFlatA",
+    "grass_leafsLarge",
+    "lantern",
+    "barrel",
+    "bridge_wood"
+  ],
+  "files": [
+    {
+      "file": "barrel.glb",
+      "bytes": 26812,
+      "sha256": "da46fd63ab9d1f1a57ea0ef022c8ecea6d9651810975e1f4723b0047b1ffee4d"
+    },
+    {
+      "file": "bridge.glb",
+      "bytes": 15692,
+      "sha256": "3da4c208b0f72b7f2ba42db521b62ec4b0278050c75256a6982c40d21aab5701"
+    },
+    {
+      "file": "fantasy-town/lantern.glb",
+      "bytes": 14984,
+      "sha256": "f270637e3083d6e84a30626ee05df2b09597a642985a7f5c3e4ab5bb1c7a8d55"
+    },
+    {
+      "file": "fantasy-town/Textures/colormap.png",
+      "bytes": 11143,
+      "sha256": "4aac939dc33195e35caf8c382ee3cb170054da763577f22d3c22692ec6afccdf"
+    },
+    {
+      "file": "food/barrel.glb",
+      "bytes": 26812,
+      "sha256": "da46fd63ab9d1f1a57ea0ef022c8ecea6d9651810975e1f4723b0047b1ffee4d"
+    },
+    {
+      "file": "food/Textures/colormap.png",
+      "bytes": 10715,
+      "sha256": "75baf74d9483a0fc56ac21ceba346fbe16fc24a2a1bf0524c53e6bbe802e1153"
+    },
+    {
+      "file": "grass.glb",
+      "bytes": 13988,
+      "sha256": "a68b9b3d9639afaeb4ace840d5a8e3f21ffc4e8afc1eab15566500fbb2bee3e3"
+    },
+    {
+      "file": "lantern.glb",
+      "bytes": 14984,
+      "sha256": "f270637e3083d6e84a30626ee05df2b09597a642985a7f5c3e4ab5bb1c7a8d55"
+    },
+    {
+      "file": "rock.glb",
+      "bytes": 7552,
+      "sha256": "6dd15390fd96501dcd1454765a17ba61dbbd8d47705dfe5149c8dd92b353ce25"
+    },
+    {
+      "file": "rockFlat.glb",
+      "bytes": 3300,
+      "sha256": "40ceafacfaabb0f04f93688fd8696c1464c65512bef219e1459c1f238cbbbe21"
+    },
+    {
+      "file": "Textures/colormap.png",
+      "bytes": 10715,
+      "sha256": "75baf74d9483a0fc56ac21ceba346fbe16fc24a2a1bf0524c53e6bbe802e1153"
+    }
+  ]
+}
