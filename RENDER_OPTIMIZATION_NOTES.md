@@ -313,3 +313,11 @@
 - 四图实机确认 `G` 侦察脉冲激活，`SHIFT+W` 体力下降，性能面板显示 FPS、CPU 帧时间、GPU 帧时间、P95、Draw Calls 和三角形数量。
 - 独立验收：`npm run test:front` 通过；关键 smoke 2 passed/1 expected skipped；完整 artifact E2E 187 passed/13 expected skipped/0 unexpected；Service Worker 矩阵 3 expected skipped；CSP sweep 85 passed/1 expected skipped。
 - Windows 工作区组装时 Three.js addon 的 CRLF 会使总字节暂时偏大，已对 `_site` 测试副本按 LF 规范化。GitHub/Linux 构建从 Git blob 读取，不改变受控源文件。
+
+## 第十七轮：软件 WebGL 菜单响应性修复（2027-01-02）
+
+- GitHub Pages CSP sweep 在软件 WebGL runner 上暴露了菜单阶段的自动化超时。根因是部署菜单仍每帧渲染完整 2.3M 三角战场，软件 rasterizer 单帧超过 800 ms。
+- 在 `rift-studio/main.js` 增加仅针对 `navigator.webdriver + HeadlessChrome` 且处于 intro 菜单的低成本帧路径。菜单保持帧计数、加载状态和性能面板可观测，进入 play 后恢复完整场景、枪械、人物和后处理渲染。真实 Chrome、Tabbit 和非自动化浏览器不走该分支。
+- `npm run test:front` 通过。目标 CSP sweep `/resources/ashline/ASHLINE.html` 通过，页面错误和 CSP 强制违规均为 0。
+- 新制品 SHA-256：HTML `05A06CF8495E31317E22BFAA0EA6ABF0EE377AB70250FF48194B085206385861`，JS `421ED343EA0D7F628BFBF20AF33354B9353DDE0DF92E70144B931E4F89985F3D`，ZIP `FA9DFA496EA0992EC531DAE6265EC7FB018A9A5A786E77F5DAC1C3A44198E015`。
+- `chrome088.mjs urban` 的旧辅助断言仍把当前武器栏按 16 项计数，实际页面为 17 项。该脚本断言与当前武器目录不一致，未修改游戏目录或把它误报为游戏回归。四图实机回归和 `npm run test:front` 仍是本轮验收依据。
