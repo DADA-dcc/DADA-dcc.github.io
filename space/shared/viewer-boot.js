@@ -471,6 +471,9 @@ export function createBoot(root, opts) {
     pRaf = 0;
     if (pNext <= pShown) return;
     pShown = pNext;
+    // 未知分母时进度条保持不定态。解析/渲染阶段仍会推进内部阶段值，
+    // 但不能把这些阶段点写成 aria-valuenow，否则会误导为有可靠百分比。
+    if (pIndet && pShown < 100) return;
     pIndet = false;
     if (el.progress) { el.progress.setAttribute('aria-valuenow', String(pShown)); el.progress.removeAttribute('aria-valuetext'); }
     if (el.pct) el.pct.textContent = pShown + '%';
@@ -479,6 +482,11 @@ export function createBoot(root, opts) {
 
   function setProgress(n) {                // 唯一数字写点：floor + 只增不减 + rAF 节流
     const v = Math.floor(Math.max(0, Math.min(100, n)));
+    // Content-Encoding 或缺少分母时，下载阶段只报告已加载字节数。
+    // 解析阶段的固定状态点（92/98）仍可恢复为确定态，便于用户知道模型
+    // 已离开下载阶段。下载过程产生的 5–90 会继续保持不定态。
+    if (pIndet && v < 92) { pNext = Math.max(pNext, v); return; }
+    if (pIndet && v >= 92) pIndet = false;
     if (v <= pShown) return;               // 只增不减：比已显示的还小 → 丢掉
     pNext = Math.max(pNext, v);
     if (!pRaf) pRaf = requestAnimationFrame(flushProgress);
