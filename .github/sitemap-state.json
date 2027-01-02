@@ -5,6 +5,346 @@
       "hash": "sha256-eca64c7d046a2ba35de0c8ee59eeebe4146bb8f827b240e96102f302cf331316",
       "lastmod": "2026-12-20"
     },
+    "/_site-round15-20270102003141/": {
+      "hash": "sha256-eca64c7d046a2ba35de0c8ee59eeebe4146bb8f827b240e96102f302cf331316",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/404.html": {
+      "hash": "sha256-cbd3f74739f7df6f29a58586bbf0160fa86197f758a4ea65bdaa8d09d2db87a2",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/2048/": {
+      "hash": "sha256-f004fdcd7d80f0ddc95b2be3155fd22a534bfbc8bd882f1ff1a25ec5d3ba0814",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/3d-park/": {
+      "hash": "sha256-2a6abde0e813121b368a1379697f61f1cf55291acd8f0bcc8f1f0d9b3417e363",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/arena-zero/": {
+      "hash": "sha256-10f168db6600e0e439872f1a3c8eff407ce3828daf91bee973c68a2049193054",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/breakout/": {
+      "hash": "sha256-199dd502c9da3ee9d88552bc4df7317b045b10fcb9e14e19a5d162a2780c89d2",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/fruit/": {
+      "hash": "sha256-4b27623293589f16b22710104e00966d274390a3c74fd4651d2db4df9b597e4a",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/gomoku/": {
+      "hash": "sha256-60f8e34bd4b3f89ddf0808d4926990a4386d0a3eb554ca77b97621c339e2ac9b",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/lianliankan/": {
+      "hash": "sha256-56446a1559b51e02665c59fa0fb6093db5538f6c191aa7e22de70d0007e232a8",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/match3/": {
+      "hash": "sha256-25667b19a9f12332c0f028d211a9553f373f84997c37b404432c5a684c42ee76",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/memory/": {
+      "hash": "sha256-186f5384ccfd8f9a85ef5f070d463cda156c21fe2ca7c863cdfd1c424fcf62c1",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/minesweeper/": {
+      "hash": "sha256-0ddec90d11834eebff2e9caecb4bc7d2c7f218b6c44b65215441379951b388cc",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/puzzle/": {
+      "hash": "sha256-aa2e77d2a7c6a42f56c8bb3977f0eb4eeace0d214581f16176dc3a0425167aa0",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/shooter/": {
+      "hash": "sha256-5ea5dc843a7a2b17909eec77f6d7d98f72affb8bb019b46253344b6975ed9266",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/snake/": {
+      "hash": "sha256-675c445ac84b24fe1f4ab50f4244a4a7c85541044600366f52befdf2e93d4662",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/starfighter/": {
+      "hash": "sha256-e26a62915d5d49bfea9857d26c1e31e7d2135c467eb707c0ea3b715aaee430f2",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/sudoku/": {
+      "hash": "sha256-fea9c43855f1c64d660d1580dd077a56c0bd4990e1344cfa4ea19ce0de17f2c7",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/tetris/": {
+      "hash": "sha256-c4d45620027d8361692cfccf180340c5c34aff9dadb60351710e9094442d3617",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/tidewatch/": {
+      "hash": "sha256-5fd61ae20903eba2c8d9d686f01fda4e2fb43869c0d570526083495686729035",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/whack/": {
+      "hash": "sha256-550872e0a9ec91f653d650376b78f7e011ae2ecd47dd95ac242a13de459624f0",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/games/xiangqi/": {
+      "hash": "sha256-4292000986525899e8ab793f57c1291d54296d703a8b3290f5fa303a7ad05fcd",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/resources/ashline/ASHLINE.html": {
+      "hash": "sha256-7428d51ec09922dc87dc51922268ba1cc996c0c7d190591ff893a5e7a78d29d6",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/": {
+      "hash": "sha256-9232ab952b742e2ad6490425cfcf17b23740bc78ada1064b4deb86327e87ca94",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/chengdu-promo.html": {
+      "hash": "sha256-7f99f9d1bab7516a9f548784ea40815345563dfcde86aaf9b54753996b7f2cac",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/claude/": {
+      "hash": "sha256-d2377d2eaada1b47107902c50a159fef6d9d2f5fc14b7ad8099a11779225e2ef",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/flavors/": {
+      "hash": "sha256-b187afea35053c39d20c3acf3b7b55a36e36e35e8ff87da2e94acefb490531cb",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/forge/": {
+      "hash": "sha256-b3ecd01b8ddbdc0cf762355bc10d56ab22f976f0834bb3464057abe6d068ec1c",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/forge/armory/": {
+      "hash": "sha256-233e95a006307d56a236c870a5ae86153398d198779764c03018b9c66277cbb8",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gemini/": {
+      "hash": "sha256-7428f4129ed0d8ccb2311334ed639996497af4b3ab5e4d596e995ec949d171b0",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/": {
+      "hash": "sha256-118a8c845675fc7656829283a3a7af86ff56f91700b1d8e7cd33026d9e5f7a66",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W46.html": {
+      "hash": "sha256-64ab814ab1dab4aa97f744937ef8265a72418731aaae949c5a120c3e35dc2cc4",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W47.html": {
+      "hash": "sha256-b4bd14de76197137f14b1eb3883dfc7ef5d758e3c780ddd59c1cf3e392f45f67",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/%E5%91%A8%E5%90%88%E8%BE%91_2026-W48.html": {
+      "hash": "sha256-0743a678535bc4ee850d245321256d3e02d077bfe6e1f4bfc567c57a2cf10ae6",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-15_craft-anything.html": {
+      "hash": "sha256-512d60474e780f57b14950f9e2144d0e213de86bd0aa706fad21d9584deb867c",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-16_yogurt.html": {
+      "hash": "sha256-e39fa7f44de70a09ab79d4ef8b53b1e9c84e1209c7e0dde34dba3dda8611168c",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-17_abyssal-garden.html": {
+      "hash": "sha256-a5c19b93c83d234b39e2c9925609b6d0af06463c970ba4d079f535d500ca7763",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-18_rust-anything.html": {
+      "hash": "sha256-ff29d102ac8d918dd9dcd3eb53bf912c44767640eb82ebf5002688a3dca8c5c1",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-19_BatteryHub.html": {
+      "hash": "sha256-226b2c4247fd3a4555ec3537dc61a5d84b98b39e37b250370d61f49284e980eb",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-20_SkillEvaluator.html": {
+      "hash": "sha256-a2f48a30c071308cfddf4893d1e89f7b38be88087d851f05bb0f331d047580f5",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-21_CLI-Anything.html": {
+      "hash": "sha256-acc6b5b721b4f7a3beeaef2714c3620acfdb7f1ca1c6b9a1110d51300eb826cf",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-22_firecrawl.html": {
+      "hash": "sha256-406e53d80d5ad1b0c3b8145a658feb137321604cc4c668387dee0175cf36a66b",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-23_superpowers.html": {
+      "hash": "sha256-44067698286842a880d56109a35e2e4c83e914250fcfac93cc31c171b36970c5",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-24_stitch-skills.html": {
+      "hash": "sha256-0d2b80719e56a1ca720c49d0b327fb4286e3c7c33938bd9d64c1d3976ec6b718",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-26_last30days.html": {
+      "hash": "sha256-deca07d9d19c0846af962e5240ced7f8686a7d288236094cf0496f4fd52e35cc",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-27_cursor-plugins.html": {
+      "hash": "sha256-fa3281b53c651cb71c182c33e05a761ad9fb1191c1009fdcc175c62b290aa5a2",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-28_opensre.html": {
+      "hash": "sha256-aedbc0348956abc0c219091fed4c8eefa181b5967bb758f9072b1421056dfe84",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-29_Claude-BugHunter.html": {
+      "hash": "sha256-7eb1c3838fe0b6a7641c2e01a4c0c6c05f25feaa2e97f126840d80a8bf6b8a01",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-11-30_MemOS.html": {
+      "hash": "sha256-a2f5f1e75d9ba18ca717d5cd7c34384f1a8b83054bc1f2232347bb489bd31b71",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-01_rtk.html": {
+      "hash": "sha256-0987ea0c97b755feda7ee1a17b0d98104cadb9b6d1d224d3355e4d9ae60356c9",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-02_ruflo.html": {
+      "hash": "sha256-32a28dd44b1b6c801f853e10165916767bb59ad5ef9bbeb6e29d2b2b716699ff",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-03_TokenEconomizer.html": {
+      "hash": "sha256-0ccedd9cdcdd9ba3e8e38f9d41bddf1fdaedd6a153b2563777b5f8a128038f56",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-05_chrome-devtools-mcp.html": {
+      "hash": "sha256-2ada143daaeb61521554331c5b232396b1a7687cde94fefeec7b3108ee941c9a",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-06_free-claude-code.html": {
+      "hash": "sha256-b1b1a209ce283a0a64cc706fa5f84a2338a53d7c007718775076d6eca3af9572",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-07_liteparse.html": {
+      "hash": "sha256-6ec9dd7e9021386d25870300809e58db3a0b81033438f3faf010615dcc1dd28e",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-08_OfficeCLI.html": {
+      "hash": "sha256-db5dbe336cc3aa51608ff613925213bbaf6883e658a09933f79002771ce689d2",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-08_ponytail.html": {
+      "hash": "sha256-afd69fe8a56cbcd2eaf38221d7e496515f6194aa73ec00844b3df6796a622e2b",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-09_genoffice.html": {
+      "hash": "sha256-155612f31da184b8a0e421ec9bef0fe439bd7f6b5ad85307de31e932b81e9696",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-10_gstack.html": {
+      "hash": "sha256-8ac686d8df1ccdf662a096e061b9400a7c52c4e747086ed2c05d5a61a54ff2c6",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-11_pygwalker.html": {
+      "hash": "sha256-79df2b2c84583493b63ca9dccf702e7a7fb5cc591d864584fc9be7c8de1d60aa",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-12_marimo.html": {
+      "hash": "sha256-cd842910e753202d667a926616b631a5511de9942e2e24b0ebb768e6ee0b49ea",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-13_Umi-OCR.html": {
+      "hash": "sha256-9f026baf50a14254411eb277e959e853847d98c76a08d5dd535788118eedf27f",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-14_Stirling-PDF.html": {
+      "hash": "sha256-ce74beb21cc5c705f200fd603d4986648101dc10025a63d5fa0775a4e169b60f",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-15_AutoHotkey.html": {
+      "hash": "sha256-0435d62a042e301e1b307189f3bd9e316fda10b48fc7c7d893cd783930fd6a8b",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-16_PDFMathTranslate.html": {
+      "hash": "sha256-f5f914c869cfa254734e361fc52f9d5f2b077d295b2a49be4fd24e49fce691ea",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-17_Slidev.html": {
+      "hash": "sha256-39c2c968f6e46d9bda5e44bb59b0547de43b4915f5a43f03d43e8bf0d79dc299",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/2026-12-18_wrangler.html": {
+      "hash": "sha256-ef73ed917f269a129af07a70d8b57ebac32770fdd843d996dd2b05895ae16bf5",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/44%E4%BB%BD%E8%B5%9B%E4%BA%8B%E6%96%87%E6%A1%A3%E4%BD%93%E6%A3%80%E6%B8%85%E5%8D%95.html": {
+      "hash": "sha256-e8a3fe9cbfb28e13c9bedfa17ad1ba074db9ae75d496a4d78e1d4f982ff5bce8",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/gh/44%E4%BB%BD%E8%B5%9B%E4%BA%8B%E6%96%87%E6%A1%A3%E7%BC%A9%E8%BF%9B%E4%BF%AE%E5%A4%8D%E6%8A%A5%E5%91%8A.html": {
+      "hash": "sha256-a23de5e6a17e31b4c97d3a236b282a77ddc38289d07347bb4984ef0cad460edc",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/law/": {
+      "hash": "sha256-fb3b46eec5866002635e15cf6a4ccbcba85b6604958eab04b38762e7515a551c",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/mecha/": {
+      "hash": "sha256-2d190d1a7615958ec504ccbc517d409d64b3cc1efcce735df8c8e63d5cf23d46",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/mecha/viewer.html": {
+      "hash": "sha256-dbe991b7a49286fbfbe5b97fba867959d9bd0f973034c2d6e12cffb255a18c28",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/muse/": {
+      "hash": "sha256-19c0e50132ab65e9209a7eecf3a43d52c1e070ad57659731fbe9934ceb04d965",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes.html": {
+      "hash": "sha256-5dbf13df4396e1e06546a234608ad6b0c54f9a10fcb41a899180f2e74b98c697",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes/fzgemini-11-s-3c60e4402d3d036b.html": {
+      "hash": "sha256-4aa4aa929ed55faaa15c840f0278009ebe4d9f1e3d0e288b70a7bde71da7cabf",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes/fzgemini-s-169349f11f1f1c16.html": {
+      "hash": "sha256-522e4f86af8c199f39ec84408447b2074c07135d9456dab66980dc3118949177",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes/fzgemini-s-2b36610de8b41cdb.html": {
+      "hash": "sha256-ff80b1c8fe467cdd00600cc883e18c06272164961c32077d09b9a2b6661a845f",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes/fzgemini-s-37b9f07b4b13993f-1f6caa635a.html": {
+      "hash": "sha256-5a2f9803ccd782f7c803c9b5d64eda88325345e047e640418a29bef474b4d497",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes/fzgemini-s-44ecb12782d01b39.html": {
+      "hash": "sha256-d7c3a0658a99ccf2614797f8858f41e743e51d73846f031d60706482b1419f83",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes/fzgemini-s-80490123aa107574.html": {
+      "hash": "sha256-afe5ebebd5e6fd5c59689328e6648778d3e4fe86f5e76e556a2af01953145880",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes/fzgemini-s-f403e7665d8ea3fd-a2f602a091.html": {
+      "hash": "sha256-4d58a516beec428a48496afbad23b434d6f276d95712332b82d26b19bfc9224e",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes/fzgemini-s-f403e7665d8ea3fd.html": {
+      "hash": "sha256-58386195f51924eafbab135982cd5e6b11df7dcb523de64dafd2d717ae9a584f",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes/fzonggang-s-0387fe4a8e74f2bf.html": {
+      "hash": "sha256-b1f6a772a6146e179e7a7ab18439f04bb48155f949f815a9ea71ff5b4cbbc090",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/notes/fzonggang-s-bfe9d0b0863410f1.html": {
+      "hash": "sha256-1b96da30dc4d54668a57f8e93d77e3b5382482cec1c235dd0141c323d6044a47",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/offline.html": {
+      "hash": "sha256-64ec44195b7f09bbd2e469ff0ed65c0fa0b5bbf499a3aa19ecf1948d1e605972",
+      "lastmod": "2027-01-02"
+    },
+    "/_site-round15-20270102003141/space/promo/": {
+      "hash": "sha256-4ecabf3390e7f9c3bb29da53880158916822967e63e36f44c0c29e0baeca2fed",
+      "lastmod": "2027-01-02"
+    },
     "/games/2048/": {
       "hash": "sha256-f004fdcd7d80f0ddc95b2be3155fd22a534bfbc8bd882f1ff1a25ec5d3ba0814",
       "lastmod": "2027-01-01"
@@ -82,8 +422,8 @@
       "lastmod": "2027-01-01"
     },
     "/resources/ashline/ASHLINE.html": {
-      "hash": "sha256-06464e091c0cb5e5059d7c1089b8feaccb5b4cff81819332625b35e38903ccf0",
-      "lastmod": "2027-01-01"
+      "hash": "sha256-7428d51ec09922dc87dc51922268ba1cc996c0c7d190591ff893a5e7a78d29d6",
+      "lastmod": "2027-01-02"
     },
     "/space/": {
       "hash": "sha256-549a2fe44a0db6d2e4c30ff12b18b889af01aadf5136d266f10f1a4be49a8cb3",
